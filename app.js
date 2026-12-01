@@ -597,13 +597,45 @@
     });
     return rows;
   }
-  function chkTable(rows, tp) {
-    const cap = capOf(tp);
+  // Bảng kiểm tra đáp án: hàng = câu / ý, cột = mã đề, có cột điểm; cuối bảng: số câu, A/B/C/D, tổng điểm, lỗi
+  function chkGrid(rows, tp, keys) {
+    const cap = capOf(tp), P = ptsOf(S.tpl), set = P.c1 != null || P.c2 != null || P.c3 != null;
+    const ms = rows.map(r => r.m), want = [P.c1 || 0, cap.n2 ? P.c2 || 0 : 0, cap.n3 ? P.c3 || 0 : 0];
+    const n = [0, 1, 2].map(j => Math.max(set ? want[j] : 0, ...rows.map(r => r.n[j])));
+    const G = []; // {sec, lab, pt, cells:[{v, cls}]}
+    const cell = (v, j, i) => { const missing = v === '' || v === '?' || v == null; const extra = set && i >= want[j];
+      if (missing && extra) return { v: '', cls: '' };
+      return { v: missing ? '—' : v, cls: missing ? 'm' : extra ? 'x' : '' }; };
+    for (let i = 0; i < n[0]; i++) G.push({ sec: i ? '' : 'Phần I. Trắc nghiệm', lab: 'Câu ' + (i + 1), pt: fmt(P.d1), cells: ms.map(m => cell((keys[m].p1 || '')[i], 0, i)) });
+    for (let i = 0; i < n[1]; i++) {
+      const bo = P.d2mode !== 'deu';
+      G.push({ sec: i ? '' : 'Phần II. Đúng/Sai' + (bo ? ' <small>(theo Bộ: đúng 1 ý ' + fmt(P.d2 * .1) + ' · 2 ý ' + fmt(P.d2 * .25) + ' · 3 ý ' + fmt(P.d2 * .5) + ' · 4 ý ' + fmt(P.d2) + ' điểm)</small>' : ' <small>(chia đều 4 ý)</small>'), lab: '<b>Câu ' + (i + 1) + '</b>', pt: fmt(P.d2), head: true, cells: ms.map(() => ({ v: '', cls: '' })) });
+      for (let j = 0; j < 4; j++) G.push({ sec: '', lab: '&nbsp;&nbsp;ý ' + 'abcd'[j], pt: bo ? '' : fmt(P.d2 / 4), cells: ms.map(m => { const v = (keys[m].p2 || '')[i * 4 + j]; return cell(v ? showP2(v) : '', 1, i); }) });
+    }
+    for (let i = 0; i < n[2]; i++) G.push({ sec: i ? '' : 'Phần III. Trả lời ngắn', lab: 'Câu ' + (i + 1), pt: fmt(P.d3), cells: ms.map(m => cell((keys[m].p3 || [])[i], 2, i)) });
+    const tot = r => { const k = keys[r.m]; return (k.p1 || '').replace(/\?/g, '').length * P.d1 + Math.floor((k.p2 || '').length / 4) * (cap.n2 ? P.d2 : 0) + (k.p3 || []).filter(Boolean).length * (cap.n3 ? P.d3 : 0); };
+    const wantTot = want[0] * P.d1 + want[1] * P.d2 + want[2] * P.d3;
+    const th = ms.map(m => `<th>${pad3(m)}</th>`).join('');
+    let h = `<div class="gridw"><table class="chk grid"><thead><tr><th class="st">Câu</th><th class="st2">Điểm</th>${th}</tr></thead><tbody>`;
+    G.forEach(g => { if (g.sec) h += `<tr class="sec"><td colspan="${ms.length + 2}">${g.sec}</td></tr>`;
+      h += `<tr${g.head ? ' class="qh"' : ''}><td class="st">${g.lab}</td><td class="st2">${g.pt}</td>` + g.cells.map(c => `<td class="${c.cls}">${esc(c.v)}</td>`).join('') + '</tr>'; });
+    h += `<tr class="sec"><td colspan="${ms.length + 2}">Tổng hợp</td></tr>`;
+    h += `<tr><td class="st">Số câu TN</td><td class="st2">${set ? want[0] : ''}</td>` + rows.map(r => `<td class="${set && r.n[0] !== want[0] ? 'm' : ''}">${r.n[0]}</td>`).join('') + '</tr>';
+    if (cap.n2) h += `<tr><td class="st">Số câu Đ/S</td><td class="st2">${set ? want[1] : ''}</td>` + rows.map(r => `<td class="${set && r.n[1] !== want[1] ? 'm' : ''}">${r.n[1]}</td>`).join('') + '</tr>';
+    if (cap.n3) h += `<tr><td class="st">Số câu TL ngắn</td><td class="st2">${set ? want[2] : ''}</td>` + rows.map(r => `<td class="${set && r.n[2] !== want[2] ? 'm' : ''}">${r.n[2]}</td>`).join('') + '</tr>';
+    ['A', 'B', 'C', 'D'].forEach(L => { h += `<tr><td class="st">Số câu ${L}</td><td class="st2"></td>` + rows.map(r => `<td>${r.c[L]}</td>`).join('') + '</tr>'; });
+    h += `<tr class="tot"><td class="st">Tổng điểm</td><td class="st2">${set ? fmt(wantTot) : ''}</td>` + rows.map(r => `<td class="${set && Math.abs(tot(r) - wantTot) > 1e-9 ? 'm' : ''}">${fmt(tot(r))}</td>`).join('') + '</tr>';
+    h += `<tr><td class="st">Kiểm tra</td><td class="st2"></td>` + rows.map(r => `<td class="${r.err.length ? 'm' : r.warn.length ? 'x' : 'ok'}">${r.err.length || r.warn.length ? '⚠' : '✔'}</td>`).join('') + '</tr>';
+    h += '</tbody></table></div>';
+    const errs = rows.filter(r => r.err.length || r.warn.length);
+    h += errs.length ? '<div class="flag blk">' + errs.map(r => `<b>Mã ${pad3(r.m)}</b>: ${esc(r.err.concat(r.warn).join('; '))}`).join('<br>') + '</div>' : '<div class="okmsg">✔ Đáp án các mã khớp nhau' + (set ? ' và khớp số câu đã đặt' : '') + '</div>';
+    return { html: h, grid: G, ms, rows, tot, want, set, wantTot };
+  }
+  function chkTable(rows, tp, keys) {
     if (!rows.length) return '<p class="help bad">Chưa có đáp án cho mẫu này.</p>';
-    const P = ptsOf(S.tpl), set = P.c1 != null || P.c2 != null || P.c3 != null;
-    const cap0 = set ? `<p class="help">So với số câu đã đặt ở mục Đợt chấm: TN ${P.c1 || 0}${cap.n2 ? ' · Đ/S ' + (P.c2 || 0) : ''}${cap.n3 ? ' · TL ngắn ' + (P.c3 || 0) : ''}.</p>` : '<p class="help">Chưa đặt số câu từng phần (mục Đợt chấm) – đang so các mã với nhau.</p>';
-    return cap0 + `<table class="chk"><thead><tr><th>Mã</th><th>TN</th>${cap.n2 ? '<th>Đ/S</th>' : ''}${cap.n3 ? '<th>TLN</th>' : ''}<th>A/B/C/D</th><th>Ghi chú</th></tr></thead><tbody>` +
-      rows.map(r => `<tr class="${r.err.length ? 'bad' : r.warn.length ? 'warn' : ''}"><td><b>${pad3(r.m)}</b></td><td>${r.n[0]}</td>${cap.n2 ? `<td>${r.n[1]}</td>` : ''}${cap.n3 ? `<td>${r.n[2]}</td>` : ''}<td>${r.c.A}/${r.c.B}/${r.c.C}/${r.c.D}</td><td>${esc(r.err.concat(r.warn).join('; ')) || '✔'}</td></tr>`).join('') + '</tbody></table>';
+    const cap = capOf(tp), P = ptsOf(S.tpl), set = P.c1 != null || P.c2 != null || P.c3 != null;
+    const cap0 = set ? `<p class="help">Số câu đã đặt (mục Đợt chấm): TN ${P.c1 || 0}${cap.n2 ? ' · Đ/S ' + (P.c2 || 0) : ''}${cap.n3 ? ' · TL ngắn ' + (P.c3 || 0) : ''}. Ô <span class="m">đỏ</span>: thiếu/khác; ô <span class="x">cam</span>: thừa so với số câu đã đặt.</p>` : '<p class="help">Chưa đặt số câu từng phần (mục Đợt chấm) – đang so các mã với nhau.</p>';
+    return '<h3 style="margin-top:12px">Bảng kiểm tra đáp án</h3>' + cap0 + chkGrid(rows, tp, keys).html;
   }
   function keysGuide(tp) {
     const cap = capOf(tp), n1 = Math.min(cap.n1, 12), f = [];
@@ -624,7 +656,7 @@
     $('#keysGuide').innerHTML = keysGuide(tp);
     $('#keysTxt').placeholder = keysGuide.ph = '101|…\n102|…';
     if (document.activeElement !== $('#keysTxt')) $('#keysTxt').value = keysToText(S.tpl);
-    $('#keysChk').innerHTML = chkTable(checkKeys(keysOf(S.tpl), tp), tp);
+    $('#keysChk').innerHTML = chkTable(checkKeys(keysOf(S.tpl), tp), tp, keysOf(S.tpl)) + (Object.keys(keysOf(S.tpl)).length ? '<button class="big sec" id="btnKeysXlsx">⬇ Tải bảng kiểm tra đáp án (Excel)</button>' : '');
   }
   function renderSetup() {
     $('#stTpl').innerHTML = TPL.LIST.map(([id, nm]) => `<option value="${id}" ${id === S.tpl ? 'selected' : ''}>${esc(nm)}</option>`).join('');
@@ -815,7 +847,7 @@
     if (!pending) { $('#keyImport').innerHTML = ''; return; }
     const tp = TPL.get(S.tpl), rows = checkKeys(pending.keys, tp), nErr = rows.filter(r => r.err.length).length, sug = suggestTpl(pending.keys);
     const better = nErr && sug && sug !== S.tpl;
-    $('#keyImport').innerHTML = `<div class="card"><h3>File ${esc(pending.name)}: ${rows.length} mã đề</h3>` + chkTable(rows, tp) +
+    $('#keyImport').innerHTML = `<div class="card"><h3>File ${esc(pending.name)}: ${rows.length} mã đề</h3>` + chkTable(rows, tp, pending.keys) +
       (pending.bad.length ? `<p class="help bad">Bỏ qua: ${esc(pending.bad.join('; '))}</p>` : '') +
       (better ? `<p class="help bad">Đáp án không vừa ${esc(tplName(S.tpl))}. Mẫu phù hợp: <b>${esc(tplName(sug))}</b>.</p><button class="big" data-imp="tpl" data-tpl="${sug}">Chuyển sang mẫu này và nhập</button>` : '') +
       `<div class="row"><button class="big" data-imp="replace">Thay toàn bộ</button><button class="big sec" data-imp="merge">Thêm vào (ghi đè mã trùng)</button></div><button class="big sec" data-imp="cancel">Huỷ</button></div>`;
@@ -830,6 +862,16 @@
     const n = Object.keys(pending.keys).length, ac = autoCounts(keysOf(S.tpl)); pending = null; saveCfg(); showImport(); renderSetup(); renderResults();
     const errs = checkKeys(keysOf(S.tpl), TPL.get(S.tpl)).filter(r => r.err.length).length;
     $('#keysMsg').innerHTML = '<b style="color:#12a34a">✔ Đã nhập ' + n + ' mã đề từ file.</b>' + esc(ac) + (errs ? ` <span class="bad">${errs} mã có lỗi – xem bảng bên dưới.</span>` : ''); toast('Đã nhập đáp án ' + n + ' mã đề');
+  });
+  $('#keysChk').addEventListener('click', e => {
+    if (e.target.id !== 'btnKeysXlsx') return;
+    const tp = TPL.get(S.tpl), keys = keysOf(S.tpl), g = chkGrid(checkKeys(keys, tp), tp, keys), txt = h => String(h).replace(/<br>/g, ' ').replace(/<[^>]+>/g, '').replace(/&nbsp;/g, ' ').trim();
+    const rows = [['Bảng kiểm tra đáp án – ' + tplName(S.tpl) + ' – ' + S.ten], ['Phần', 'Câu', 'Điểm'].concat(g.ms.map(pad3))];
+    let sec = '';
+    g.grid.forEach(r => { if (r.sec) sec = r.sec; const pn = parseFloat(txt(r.pt).replace(',', '.')); rows.push([txt(sec), txt(r.lab), isNaN(pn) ? '' : pn].concat(r.cells.map(c => c.v === '—' ? '' : c.v))); });
+    rows.push(['Tổng điểm', '', g.set ? g.wantTot : ''].concat(g.rows.map(r => round2(g.tot(r)))));
+    rows.push(['Kiểm tra', '', ''].concat(g.rows.map(r => r.err.concat(r.warn).join('; ') || 'OK')));
+    download(xlsx(null, [{ name: 'Kiem tra dap an', rows }]), 'Kiem_tra_dap_an_' + S.tpl + '.xlsx');
   });
   // ---- tải file mẫu (đúng khung: Ma de | Cau | Dap an) ----
   $('#btnTplKeys').onclick = () => {

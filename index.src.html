@@ -71,6 +71,14 @@
   #curTpl { margin:0 0 6px; }
   .chk { font-size:13px; } .chk td, .chk th { padding:5px 4px; } .chk tr.bad td { background:#fdecee; } .chk tr.warn td { background:#fff7e6; }
   #keysGuide { background:#f1f7f5; border-radius:8px; padding:8px 10px; } #keysGuide code { display:block; font-size:13px; margin:3px 0; white-space:pre; overflow-x:auto; } #keysGuide ul { margin:4px 0; padding-left:18px; }
+  .gridw { overflow-x:auto; max-height:70vh; overflow-y:auto; border:1px solid var(--line); border-radius:8px; margin:6px 0; }
+  table.grid { width:auto; min-width:100%; } table.grid th, table.grid td { text-align:center; white-space:nowrap; border:1px solid #e5ecea; padding:4px 7px; }
+  table.grid thead th { position:sticky; top:0; background:#e2ece9; z-index:2; }
+  table.grid .st { position:sticky; left:0; background:#fff; text-align:left; z-index:1; } table.grid thead .st { z-index:3; background:#e2ece9; }
+  table.grid .st2 { color:#0f766e; font-weight:600; } table.grid small { font-weight:400; color:#64748b; font-size:11px; }
+  table.grid tr.sec td { white-space:normal; background:#f1f7f5; text-align:left; font-weight:700; color:#0f3f3a; }
+  table.grid tr.qh td { background:#fafcfb; } table.grid tr.tot td { font-weight:700; }
+  table.grid td.m, span.m { background:#fdecee; color:#b91c1c; font-weight:700; } table.grid td.x, span.x { background:#ffedd5; color:#9a3412; } table.grid td.ok { color:#12a34a; }
   #keyImport .card { border-color:var(--pri); }
   .sw { display:flex; align-items:center; gap:10px; font-weight:500; } .sw input { width:auto; transform:scale(1.3); }
 </style>
