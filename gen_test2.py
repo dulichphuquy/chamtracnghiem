@@ -22,11 +22,15 @@ def fill(img, b, kind='full'):
 def fill_sheet(s, opt):
     tr = {'p1': [], 'p2': [], 'p3': [], 'doubt': []}
     stt = random.randint(1, 45); tr['stt'] = stt
-    if stt >= 10: fill(s, T['stt'][0][stt // 10])
+    if stt >= 10 or random.random() < 0.3: fill(s, T['stt'][0][stt // 10])
     fill(s, T['stt'][1][stt % 10])
-    mi = random.randint(0, 3); fill(s, T['ma'][mi]); tr['ma'] = mi
-    if T['lop']:
-        li = random.randint(0, 1); fill(s, T['lop'][li]); tr['lop'] = li
+    def num(cols, v):  # tô số v theo cột; đôi khi bỏ trống các số 0 bên trái (vẫn hợp lệ)
+        ds = str(v).zfill(len(cols)); skip = random.random() < 0.2
+        for k, ch in enumerate(ds):
+            if skip and ch == '0' and all(c == '0' for c in ds[:k + 1]): continue
+            fill(s, cols[k][int(ch)])
+    tr['ma'] = random.choice([random.randint(1, 999), random.choice([101, 102, 103, 104, 201, 305, 12, 7])]); num(T['ma'], tr['ma'])
+    tr['lop'] = random.randint(1, 99); num(T['lop'], tr['lop'])
     for i, q in enumerate(T['p1']):
         r = random.random()
         if r < 0.9: j = random.randint(0, 3); fill(s, q[j]); tr['p1'].append(j)
@@ -62,7 +66,7 @@ def fill_sheet(s, opt):
 
 
 def make(idx, opt):
-    per = 2 if T['H'] > 120 else 3
+    per = round(297 / T['H'])
     page = np.full((2970, 2100), 255, np.uint8)
     target = random.randint(0, per - 1)
     truth = None

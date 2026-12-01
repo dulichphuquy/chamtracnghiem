@@ -3,7 +3,7 @@ import cv2, numpy as np, json, random, os, sys
 random.seed(int(os.environ.get("SEED",7))); np.random.seed(int(os.environ.get("SEED",7)))
 OUT = sys.argv[1] if len(sys.argv) > 1 else 'tests'
 os.makedirs(OUT, exist_ok=True)
-sheet = cv2.imread('/home/claude/kt/img/phieu_101.png', 0)
+sheet = cv2.imread(os.environ.get('SHEET', 'phieu20_cu.png'), 0)
 SH, SW = sheet.shape
 R = 21
 cp = (1947 - 120 - 70) / 20

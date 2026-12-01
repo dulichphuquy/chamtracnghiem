@@ -17,7 +17,7 @@ for (const f of fs.readdirSync(dir).filter(f => f.endsWith('.json')).sort()) {
     if (x.state !== want || (want === 'ok' && x.str !== s)) { e.push(`III${i + 1}:${s}->${x.str}(${x.state})`); err++; } });
   if (r.stt !== t.stt) e.push(`STT ${t.stt}->${r.stt}`), err++;
   if (r.ma !== t.ma) e.push(`MA ${t.ma}->${r.ma}`), err++;
-  if (tp.lop.length && r.lop !== t.lop) e.push(`LOP ${t.lop}->${r.lop}`), err++;
+  if (r.lop !== t.lop) e.push(`LOP ${t.lop}->${r.lop}`), err++;
   if (e.length) console.log(f, JSON.stringify(t.opt), e.join(' | '));
 }
 console.log(`Phiếu ${n}, không đọc được ${fail}, lỗi ${err}/${tot}, nghi ngờ ${dbt}, tb ${Math.round(ms.reduce((a, b) => a + b, 0) / ms.length)} ms`);
