@@ -125,7 +125,7 @@
   const FMT = {
     2: { H: 148.5, inset: 9, cs: 6, ms: 3.5, title: 4.2, nameY: 16.5, nameS: 3.2, nameDots: 70, top: 20, cp: 4.6, rp: 4.9, rr: 1.9, small: 2.6, compact: false },
     3: { H: 99, inset: 7, cs: 6, ms: 3.5, title: 3.4, nameY: 12.6, nameS: 2.8, nameDots: 72, top: 14.5, cp: 4.3, rp: 4.2, rr: 1.7, small: 2.4, compact: true },
-    4: { H: 74.25, inset: 5.2, cs: 6, ms: 3.5, title: 3.2, nameY: 10.4, nameS: 2.6, nameDots: 72, top: 12, cp: 4.2, rp: 4.0, rr: 1.65, small: 2.3, compact: true }
+    4: { H: 74.25, inset: 6.5, cs: 6, ms: 3.5, title: 3.2, nameY: 10.4, nameS: 2.6, nameDots: 72, top: 12, cp: 4.2, rp: 4.0, rr: 1.65, small: 2.3, compact: true }
   };
   const HINT = ['Tô kín ô tròn bằng bút chì', 'hoặc bút bi đen.', 'Ô vuông: viết số.', 'Không viết vào 4 ô vuông đen.'];
   const HDS = ['Đúng/Sai: mỗi ý a), b), c), d)', 'tô một ô Đ (đúng) hoặc S (sai).'];
@@ -177,20 +177,17 @@
     };
   }
 
+  // 5 mẫu chính thức (thầy An chọn 01/12/2026) + phiếu cũ
   const LIST = [
-    ['tn20_4', '20 câu trắc nghiệm – 4 phiếu/A4'],
-    ['tn20_2', '20 câu trắc nghiệm – 2 phiếu/A4'],
-    ['tn40_4', '40 câu trắc nghiệm – 4 phiếu/A4'],
-    ['tn40_3', '40 câu trắc nghiệm – 3 phiếu/A4'],
-    ['tn40_2', '40 câu trắc nghiệm – 2 phiếu/A4'],
-    ['p3_3', '3 phần (20 TN + 4 Đ/S + 6 TLN) – 3 phiếu/A4'],
-    ['p3_2', '3 phần (20 TN + 4 Đ/S + 6 TLN) – 2 phiếu/A4'],
-    ['tnds_3', 'Trắc nghiệm (tối đa 24) + đúng/sai (tối đa 8) – 3 phiếu/A4'],
-    ['tnds_2', 'Trắc nghiệm (tối đa 24) + đúng/sai (tối đa 8) – 2 phiếu/A4'],
-    ['tnl_3', 'Trắc nghiệm (tối đa 24) + trả lời ngắn (tối đa 6) – 3 phiếu/A4'],
-    ['tnl_2', 'Trắc nghiệm (tối đa 24) + trả lời ngắn (tối đa 8) – 2 phiếu/A4'],
-    ['tn20_cu', 'Phiếu 20 câu (mẫu trong đề kiểm tra B10–B13)']
+    ['tn20_4', 'Mẫu 1 – 20 câu trắc nghiệm (4 phiếu/A4)'],
+    ['tn40_3', 'Mẫu 2 – 40 câu trắc nghiệm (3 phiếu/A4)'],
+    ['p3_2', 'Mẫu 3 – 3 phần chuẩn 2025: 20 TN + 4 Đ/S + 6 TLN (2 phiếu/A4)'],
+    ['tnds_3', 'Mẫu 4 – Trắc nghiệm (tối đa 24) + Đúng/Sai (tối đa 8) (3 phiếu/A4)'],
+    ['tnl_2', 'Mẫu 5 – Trắc nghiệm (tối đa 24) + Trả lời ngắn (tối đa 8) (2 phiếu/A4)'],
+    ['tn20_cu', 'Phiếu 20 câu cũ (mẫu trong đề kiểm tra B10–B13)']
   ];
+  // Các khổ khác vẫn dựng được bằng TPL.get(id) nhưng không hiện trong danh sách:
+  const HIDDEN = ['tn20_2', 'tn40_4', 'tn40_2', 'p3_3', 'tnds_2', 'tnl_3'];
   const cache = {};
   function get(id) { return cache[id] || (cache[id] = id === 'tn20_cu' ? legacy20() : build(id)); }
 
@@ -237,5 +234,5 @@
     return o.join('');
   }
 
-  root.TPL = { LIST, get, svg, page, FMT };
+  root.TPL = { LIST, HIDDEN, get, svg, page, FMT };
 })(typeof window !== 'undefined' ? window : globalThis);

@@ -150,7 +150,7 @@
       const ratio = long / short;
       if (ratio < Math.max(1.05, TR * 0.68) || ratio > TR * 1.5) continue;
       if (Math.max(e[0], e[2]) / Math.min(e[0], e[2]) > 1.6 || Math.max(e[1], e[3]) / Math.min(e[1], e[3]) > 1.6) continue;
-      const side = Math.sqrt((amax + amin) / 2);
+      const side = Math.sqrt((amax + amin) / 2) + 4; // + phần bị ăn mòn (erode 5 → mất ~2 px mỗi cạnh)
       const rel = side / long; // kỳ vọng ≈ 80/1987 ≈ 0,04
       if (rel < REL * 0.6 || rel > REL * 1.75) continue;
       // lồi
@@ -390,21 +390,33 @@
     if (tp.marks && best.sc < 25) return { ok: false, reason: 'Không thấy 2 ô đánh dấu chiều – có thể sai mẫu phiếu' };
     const H = best.H, R = tp.legacy ? [1.3, 1.45] : [1.15, 1.27];
     const D = b => sampleB(img, H, b, R);
-    const raw = { stt: tp.stt.map(r => r.map(D)), ma: tp.ma.map(D), lop: tp.lop.map(D), p1: tp.p1.map(q => q.map(D)),
+    const raw = { stt: tp.stt.map(r => r.map(D)), ma: tp.legacy ? [tp.ma.map(D)] : tp.ma.map(r => r.map(D)), lop: tp.lop.map(r => r.map(D)), p1: tp.p1.map(q => q.map(D)),
       p2: tp.p2.map(q => q.map(it => it.map(D))), p3: tp.p3.map(q => q.map(col => col.map(D))) };
-    const all = [].concat(...raw.stt, raw.ma, raw.lop, ...raw.p1, ...raw.p2.flat(), ...raw.p3.flat()).sort((a, b) => a - b);
+    const all = [].concat(...raw.stt, ...raw.ma, ...raw.lop, ...raw.p1, ...raw.p2.flat(), ...raw.p3.flat()).sort((a, b) => a - b);
     const blank = all[Math.floor(all.length * 0.35)], top = all.slice(-12);
     let full = top.reduce((s, v) => s + v, 0) / top.length; if (full - blank < 35) full = blank + 120;
     const C = ds2 => classify(ds2.map(v => (v - blank) / (full - blank)));
-    const tens = C(raw.stt[0]), units = C(raw.stt[1]);
-    let stt = null, sttState = 'ok';
-    if (units.state === 'ok' && (tens.state === 'ok' || tens.state === 'blank')) stt = (tens.state === 'ok' ? tens.pick * 10 : 0) + units.pick;
-    else sttState = (units.state === 'blank' && tens.state === 'blank') ? 'blank' : 'doubt';
+    // Số nhiều chữ số tô theo cột (STT, mã đề, mã lớp): cột trống bên trái coi là 0; cột trống xen giữa/bên phải → nghi ngờ
+    const num = cols => {
+      const cs = cols.map(C), st = cs.map(c => c.state);
+      if (st.every(s => s === 'blank')) return { val: null, state: 'blank', cols: cs };
+      if (st.some(s => s === 'multi')) return { val: null, state: 'multi', cols: cs };
+      if (st.some(s => s === 'doubt')) return { val: null, state: 'doubt', cols: cs };
+      const first = st.indexOf('ok');
+      if (st.slice(first).some(s => s !== 'ok')) return { val: null, state: 'doubt', cols: cs };
+      return { val: cs.reduce((v, c) => v * 10 + (c.state === 'ok' ? c.pick : 0), 0), state: 'ok', cols: cs };
+    };
+    const S = num(raw.stt), Lp = num(raw.lop);
+    let M;
+    if (tp.legacy) { const m = C(raw.ma[0]); M = { val: m.state === 'ok' ? tp.fixedCodes[m.pick] : null, state: m.state, cols: [m] }; } // phiếu cũ: 4 ô mã in sẵn
+    else M = num(raw.ma);
+    let stt = S.val, sttState = S.state;
     if (stt === 0) { stt = null; sttState = 'doubt'; }
-    const ma = C(raw.ma), lop = raw.lop.length ? C(raw.lop) : { state: 'none', pick: -1, rs: [] };
+    if (Lp.val === 0) { Lp.val = null; Lp.state = 'doubt'; }
     const p1 = raw.p1.map(C), p2 = raw.p2.map(q => q.map(C));
     const p3 = raw.p3.map((q, k) => { const cols = q.map(C); return Object.assign({ cols }, p3String(cols, tp.p3[k])); });
-    return { ok: true, H, pts: best.pts, stt, sttState, sttRaw: [tens, units], ma: ma.state === 'ok' ? ma.pick : null, maState: ma.state, lop: lop.state === 'ok' ? lop.pick : null, lopState: lop.state, p1, p2, p3 };
+    return { ok: true, H, pts: best.pts, stt, sttState, sttRaw: S.cols, ma: M.val, maState: M.state, maRaw: M.cols,
+      lop: Lp.val, lopState: Lp.state, lopRaw: Lp.cols, p1, p2, p3 };
   }
   function warpT(img, H, tp, scale) {
     const w = Math.round(tp.W * scale), h = Math.round(tp.H * scale), out = new Uint8ClampedArray(w * h * 4);
