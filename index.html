@@ -78,7 +78,7 @@
 <body>
 <header><h1>Chấm trắc nghiệm</h1><small id="curCls"></small></header>
 <div id="upd"><b id="updTitle"></b><ul id="updNotes"></ul><div class="row"><button id="updGo">⟳ Cập nhật ngay</button><button id="updLater">Để sau</button></div></div>
-<nav><button data-tab="tCham" class="act">Chấm</button><button data-tab="tKq">Kết quả</button><button data-tab="tSet">Thiết lập</button></nav>
+<nav><button data-tab="tSet">Thiết lập</button><button data-tab="tCham" class="act">Chấm bài</button><button data-tab="tKq">Kết quả</button></nav>
 
 <section class="tab show" id="tCham">
   <div class="card">
@@ -1528,7 +1528,7 @@
     $('#stList').innerHTML = st.length ? `${st.length} học sinh` + (dupNames.length ? ` · <span class="bad">trùng tên: ${esc([...new Set(dupNames)].join(', '))} (phân biệt bằng STT)</span>` : '') : '';
     $('#optStop').checked = S.stopOnWarn; $('#optAuto').checked = S.autoSave; $('#optSound').checked = S.sound;
   }
-  $('#curTpl').addEventListener('click', e => { if (e.target.id === 'goSet') { e.preventDefault(); $$('nav button')[2].click(); } });
+  $('#curTpl').addEventListener('click', e => { if (e.target.id === 'goSet') { e.preventDefault(); $('nav button[data-tab=tSet]').click(); } });
   $('#stTpl').onchange = e => { S.tpl = e.target.value; saveCfg(); renderSetup(); renderResults(); };
   $('#stTen').onchange = e => { S.ten = e.target.value; saveCfg(); };
   $('#stPts').addEventListener('change', e => {
@@ -1785,7 +1785,7 @@
   setTimeout(() => checkUpdate(), 1500);
 
   renderSetup(); renderResults();
-  if (!Object.keys(S.classes).length) { $$('nav button')[2].click(); }
+  if (!Object.keys(S.classes).length) { $('nav button[data-tab=tSet]').click(); }
   window.__app = { S: () => S, R: () => R, score, flags, readImage, makeRec, parseKeys, keysToText, parseLong, readXlsx, drawResult };
 })();
 

@@ -640,7 +640,7 @@
     $('#stList').innerHTML = st.length ? `${st.length} học sinh` + (dupNames.length ? ` · <span class="bad">trùng tên: ${esc([...new Set(dupNames)].join(', '))} (phân biệt bằng STT)</span>` : '') : '';
     $('#optStop').checked = S.stopOnWarn; $('#optAuto').checked = S.autoSave; $('#optSound').checked = S.sound;
   }
-  $('#curTpl').addEventListener('click', e => { if (e.target.id === 'goSet') { e.preventDefault(); $$('nav button')[2].click(); } });
+  $('#curTpl').addEventListener('click', e => { if (e.target.id === 'goSet') { e.preventDefault(); $('nav button[data-tab=tSet]').click(); } });
   $('#stTpl').onchange = e => { S.tpl = e.target.value; saveCfg(); renderSetup(); renderResults(); };
   $('#stTen').onchange = e => { S.ten = e.target.value; saveCfg(); };
   $('#stPts').addEventListener('change', e => {
@@ -897,6 +897,6 @@
   setTimeout(() => checkUpdate(), 1500);
 
   renderSetup(); renderResults();
-  if (!Object.keys(S.classes).length) { $$('nav button')[2].click(); }
+  if (!Object.keys(S.classes).length) { $('nav button[data-tab=tSet]').click(); }
   window.__app = { S: () => S, R: () => R, score, flags, readImage, makeRec, parseKeys, keysToText, parseLong, readXlsx, drawResult };
 })();
