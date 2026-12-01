@@ -1,0 +1,420 @@
+/* Lõi nhận dạng phiếu trả lời 20 câu – không phụ thuộc thư viện.
+   Ảnh vào: {w, h, g: Uint8Array (xám 0..255)} */
+(function (root) {
+  'use strict';
+
+  // ---------------- MẪU PHIẾU (toạ độ theo ảnh gốc 2067 x 850) ----------------
+  const T = (function () {
+    const W = 2067, H = 850, R = 21;
+    const corners = [[40, 40], [2027, 40], [2027, 810], [40, 810]]; // TL TR BR BL
+    const stt = [0, 1].map(k => Array.from({ length: 10 }, (_, c) => [430 + 62 * c, 250 + 70 * k]));
+    const ma = [101, 102, 103, 104].map((m, i) => [1145 + 116 * i, 260]);
+    const cp = (1947 - 120 - 70) / 20;
+    const q = Array.from({ length: 20 }, (_, i) => [0, 1, 2, 3].map(j => [190 + cp * (i + 0.5), 484 + 78 * j]));
+    const title = [760, 18, 1307, 64];        // vùng chữ tiêu đề (để xác định chiều)
+    const blankTitle = [760, 786, 1307, 832];  // vùng tương ứng ở đáy (trắng)
+    return { W, H, R, corners, stt, ma, maCodes: [101, 102, 103, 104], q, title, blankTitle };
+  })();
+
+  // ---------------- TIỆN ÍCH ẢNH ----------------
+  function toGray(rgba, w, h) {
+    const g = new Uint8Array(w * h);
+    for (let i = 0, j = 0; i < g.length; i++, j += 4) g[i] = (rgba[j] * 77 + rgba[j + 1] * 150 + rgba[j + 2] * 29) >> 8;
+    return { w, h, g };
+  }
+
+  function downscale(img, maxW) {
+    const s = Math.max(1, Math.ceil(img.w / maxW));
+    if (s === 1) return { img, s: 1 };
+    const w = Math.floor(img.w / s), h = Math.floor(img.h / s), g = new Uint8Array(w * h);
+    for (let y = 0; y < h; y++) for (let x = 0; x < w; x++) {
+      let sum = 0;
+      for (let dy = 0; dy < s; dy++) { const row = (y * s + dy) * img.w + x * s; for (let dx = 0; dx < s; dx++) sum += img.g[row + dx]; }
+      g[y * w + x] = sum / (s * s);
+    }
+    return { img: { w, h, g }, s };
+  }
+
+  // Ngưỡng thích nghi bằng ảnh tích phân: điểm tối hơn trung bình vùng lân cận
+  function adaptiveBinary(img, win, C) {
+    const { w, h, g } = img, W1 = w + 1;
+    const ii = new Float64Array(W1 * (h + 1));
+    for (let y = 0; y < h; y++) {
+      let row = 0;
+      for (let x = 0; x < w; x++) { row += g[y * w + x]; ii[(y + 1) * W1 + x + 1] = ii[y * W1 + x + 1] + row; }
+    }
+    const b = new Uint8Array(w * h), r = win >> 1;
+    for (let y = 0; y < h; y++) {
+      const y0 = Math.max(0, y - r), y1 = Math.min(h, y + r + 1);
+      for (let x = 0; x < w; x++) {
+        const x0 = Math.max(0, x - r), x1 = Math.min(w, x + r + 1);
+        const sum = ii[y1 * W1 + x1] - ii[y0 * W1 + x1] - ii[y1 * W1 + x0] + ii[y0 * W1 + x0];
+        const mean = sum / ((x1 - x0) * (y1 - y0));
+        const v = g[y * w + x];
+        b[y * w + x] = (v < mean - C && v < 150) ? 1 : 0;
+      }
+    }
+    return b;
+  }
+
+  // Co ảnh nhị phân bằng ô k x k (dùng ảnh tích phân)
+  function erode(b, w, h, k) {
+    const W1 = w + 1, ii = new Int32Array(W1 * (h + 1)), r = k >> 1, out = new Uint8Array(w * h);
+    for (let y = 0; y < h; y++) { let row = 0; for (let x = 0; x < w; x++) { row += b[y * w + x]; ii[(y + 1) * W1 + x + 1] = ii[y * W1 + x + 1] + row; } }
+    for (let y = r; y < h - r; y++) for (let x = r; x < w - r; x++) {
+      const s = ii[(y + r + 1) * W1 + x + r + 1] - ii[(y - r) * W1 + x + r + 1] - ii[(y + r + 1) * W1 + x - r] + ii[(y - r) * W1 + x - r];
+      out[y * w + x] = s === k * k ? 1 : 0;
+    }
+    return out;
+  }
+
+  // Thành phần liên thông (4 lân cận) – trả về các khối có thống kê
+  function components(b, w, h, minArea, maxArea) {
+    const lab = new Int32Array(w * h), out = [], stack = new Int32Array(w * h);
+    let id = 0;
+    for (let p = 0; p < w * h; p++) {
+      if (!b[p] || lab[p]) continue;
+      id++; let sp = 0; stack[sp++] = p; lab[p] = id;
+      let area = 0, sx = 0, sy = 0, minx = 1e9, maxx = -1, miny = 1e9, maxy = -1;
+      while (sp) {
+        const q = stack[--sp], x = q % w, y = (q / w) | 0;
+        area++; sx += x; sy += y;
+        if (x < minx) minx = x; if (x > maxx) maxx = x; if (y < miny) miny = y; if (y > maxy) maxy = y;
+        if (x > 0 && b[q - 1] && !lab[q - 1]) { lab[q - 1] = id; stack[sp++] = q - 1; }
+        if (x < w - 1 && b[q + 1] && !lab[q + 1]) { lab[q + 1] = id; stack[sp++] = q + 1; }
+        if (y > 0 && b[q - w] && !lab[q - w]) { lab[q - w] = id; stack[sp++] = q - w; }
+        if (y < h - 1 && b[q + w] && !lab[q + w]) { lab[q + w] = id; stack[sp++] = q + w; }
+      }
+      if (area >= minArea && area <= maxArea) out.push({ area, cx: sx / area, cy: sy / area, bw: maxx - minx + 1, bh: maxy - miny + 1 });
+    }
+    return out;
+  }
+
+  // ---------------- HOMOGRAPHY ----------------
+  function solve(A, bv) { // Gauss
+    const n = bv.length, M = A.map((r, i) => r.concat([bv[i]]));
+    for (let c = 0; c < n; c++) {
+      let p = c; for (let r = c + 1; r < n; r++) if (Math.abs(M[r][c]) > Math.abs(M[p][c])) p = r;
+      [M[c], M[p]] = [M[p], M[c]];
+      if (Math.abs(M[c][c]) < 1e-12) return null;
+      for (let r = 0; r < n; r++) if (r !== c) { const f = M[r][c] / M[c][c]; for (let k = c; k <= n; k++) M[r][k] -= f * M[c][k]; }
+    }
+    return M.map((r, i) => r[n] / r[i]);
+  }
+  function homography(src, dst) { // src -> dst, 4 điểm
+    const A = [], bv = [];
+    for (let i = 0; i < 4; i++) {
+      const [x, y] = src[i], [u, v] = dst[i];
+      A.push([x, y, 1, 0, 0, 0, -u * x, -u * y]); bv.push(u);
+      A.push([0, 0, 0, x, y, 1, -v * x, -v * y]); bv.push(v);
+    }
+    const h = solve(A, bv); if (!h) return null;
+    return h.concat([1]);
+  }
+  function apply(H, x, y) { const d = H[6] * x + H[7] * y + H[8]; return [(H[0] * x + H[1] * y + H[2]) / d, (H[3] * x + H[4] * y + H[5]) / d]; }
+
+  // ---------------- TÌM 4 Ô ĐỊNH VỊ ----------------
+  function orderClockwise(pts) {
+    const cx = pts.reduce((s, p) => s + p.cx, 0) / 4, cy = pts.reduce((s, p) => s + p.cy, 0) / 4;
+    return pts.slice().sort((a, b) => Math.atan2(a.cy - cy, a.cx - cx) - Math.atan2(b.cy - cy, b.cx - cx));
+  }
+  const dist = (a, b) => Math.hypot(a.cx - b.cx, a.cy - b.cy);
+  const TARGET_RATIO = (2027 - 40) / (810 - 40); // ≈ 2,58
+
+  function findMarkers(img, opt) {
+    opt = opt || {};
+    const TR = opt.ratio || TARGET_RATIO, REL = opt.rel || 0.0403;
+    const { w, h } = img;
+    const win = Math.max(15, (Math.min(w, h) / 8) | 1);
+    const b0 = adaptiveBinary(img, win, 12);
+    const b = erode(b0, w, h, 5);   // bỏ nét chữ mảnh, tách ô góc khỏi chữ dính sát
+    const minA = Math.max(9, (w * h) * 0.00002), maxA = (w * h) * 0.01;
+    const allc = components(b, w, h, minA, maxA);
+    let comps = allc.filter(c => {
+      const ar = c.bw / c.bh, fill = c.area / (c.bw * c.bh);
+      return ar > 0.5 && ar < 2 && fill > 0.62;
+    });
+    if (comps.length < 4) return null;
+    comps.sort((a, b2) => b2.area - a.area);
+    comps = comps.slice(0, 26);
+    let best = null;
+    const n = comps.length;
+    for (let i = 0; i < n; i++) for (let j = i + 1; j < n; j++) for (let k = j + 1; k < n; k++) for (let l = k + 1; l < n; l++) {
+      const set = [comps[i], comps[j], comps[k], comps[l]];
+      const areas = set.map(s => s.area), amax = Math.max(...areas), amin = Math.min(...areas);
+      if (amax / amin > (opt.maxAreaRatio || 3)) continue;
+      const o = orderClockwise(set);
+      const e = [dist(o[0], o[1]), dist(o[1], o[2]), dist(o[2], o[3]), dist(o[3], o[0])];
+      const L = (e[0] + e[2]) / 2, S = (e[1] + e[3]) / 2;
+      const long = Math.max(L, S), short = Math.min(L, S);
+      const ratio = long / short;
+      if (ratio < Math.max(1.05, TR * 0.68) || ratio > TR * 1.5) continue;
+      if (Math.max(e[0], e[2]) / Math.min(e[0], e[2]) > 1.6 || Math.max(e[1], e[3]) / Math.min(e[1], e[3]) > 1.6) continue;
+      const side = Math.sqrt((amax + amin) / 2);
+      const rel = side / long; // kỳ vọng ≈ 80/1987 ≈ 0,04
+      if (rel < REL * 0.6 || rel > REL * 1.75) continue;
+      // lồi
+      let sgn = 0, convex = true;
+      for (let t = 0; t < 4; t++) {
+        const a = o[t], bb = o[(t + 1) % 4], c = o[(t + 2) % 4];
+        const cr = (bb.cx - a.cx) * (c.cy - bb.cy) - (bb.cy - a.cy) * (c.cx - bb.cx);
+        if (sgn === 0) sgn = Math.sign(cr); else if (Math.sign(cr) !== sgn) { convex = false; break; }
+      }
+      if (!convex) continue;
+      const meanA = areas.reduce((x, y) => x + y, 0) / 4;
+      const score = Math.abs(Math.log(ratio / TR)) + Math.log(amax / amin) + Math.abs(Math.log(rel / REL)) - Math.log(meanA) * 1.5;
+      if (!best || score < best.score) best = { score, o, L, S };
+    }
+    if (!best) return null;
+    // Bắt đầu từ cạnh dài: 2 khả năng (0° hoặc 180°)
+    const o = best.o;
+    const startLong = best.L >= best.S ? 0 : 1;
+    const starts = opt.all4 ? [startLong, startLong + 1, startLong + 2, startLong + 3] : [startLong, startLong + 2];
+    const cand = starts.map(s => [0, 1, 2, 3].map(t => o[(s + t) % 4]));
+    return cand.map(c => c.map(p => [p.cx, p.cy]));
+  }
+
+  // ---------------- LẤY MẪU ĐỘ TỐI ----------------
+  function sampleDisk(img, H, tx, ty, rT) {
+    // trung bình độ sáng trong đĩa bán kính rT (đơn vị mẫu) quanh (tx,ty)
+    let sum = 0, n = 0;
+    const steps = 6;
+    for (let a = -steps; a <= steps; a++) for (let bq = -steps; bq <= steps; bq++) {
+      const dx = a / steps * rT, dy = bq / steps * rT;
+      if (dx * dx + dy * dy > rT * rT) continue;
+      const [x, y] = apply(H, tx + dx, ty + dy);
+      const xi = Math.round(x), yi = Math.round(y);
+      if (xi < 0 || yi < 0 || xi >= img.w || yi >= img.h) continue;
+      sum += img.g[yi * img.w + xi]; n++;
+    }
+    if (!n) return 0;
+    const inner = sum / n;
+    // nền giấy quanh ô (vành ngoài) – trung vị để bỏ nét kẻ, chữ
+    const ring = [];
+    for (let t = 0; t < 24; t++) {
+      const ang = t / 24 * Math.PI * 2;
+      for (const rr of [1.3, 1.45]) {
+        const [x, y] = apply(H, tx + Math.cos(ang) * T.R * rr, ty + Math.sin(ang) * T.R * rr);
+        const xi = Math.round(x), yi = Math.round(y);
+        if (xi >= 0 && yi >= 0 && xi < img.w && yi < img.h) ring.push(img.g[yi * img.w + xi]);
+      }
+    }
+    ring.sort((p, q) => p - q);
+    const bg = ring.length ? ring[Math.floor(ring.length * 0.7)] : 255;
+    return Math.max(0, (bg - inner) / Math.max(bg, 30)) * 255;  // độ tối so với nền tại chỗ
+  }
+  // độ "lổn nhổn" (độ lệch chuẩn) – chữ in có độ lệch lớn, bóng râm mịn thì nhỏ
+  function regionDark(img, H, r) {
+    let sum = 0, sq = 0, n = 0;
+    for (let y = r[1]; y <= r[3]; y += 3) for (let x = r[0]; x <= r[2]; x += 3) {
+      const [px, py] = apply(H, x, y); const xi = Math.round(px), yi = Math.round(py);
+      if (xi < 0 || yi < 0 || xi >= img.w || yi >= img.h) continue;
+      const v = img.g[yi * img.w + xi]; sum += v; sq += v * v; n++;
+    }
+    if (!n) return 0;
+    const m = sum / n; return Math.sqrt(Math.max(0, sq / n - m * m)) / Math.max(m, 30) * 100;
+  }
+
+  // ---------------- ĐỌC PHIẾU ----------------
+  // Trả về {ok, H, stt, sttState, ma, maState, ans:[{d:[4], pick:'A'|''|'*', state}], ...}
+  function readSheet(img, markerSets) {
+    // chọn chiều có chữ tiêu đề ở trên
+    let best = null;
+    for (const pts of markerSets) {
+      const H = homography(T.corners, pts); if (!H) continue;
+      const s = regionDark(img, H, T.title) - regionDark(img, H, T.blankTitle);
+      if (!best || s > best.s) best = { H, s, pts };
+    }
+    if (!best) return { ok: false, reason: 'Không tính được phối cảnh' };
+    const H = best.H, rIn = T.R * 0.62;
+    const D = p => sampleDisk(img, H, p[0], p[1], rIn);
+    const qd = T.q.map(row => row.map(D));
+    const sd = T.stt.map(row => row.map(D));
+    const md = T.ma.map(D);
+    // mức trắng / mức tô của riêng tờ này
+    const all = qd.flat().concat(sd.flat(), md).sort((a, b) => a - b);
+    const blank = all[Math.floor(all.length * 0.35)];
+    const top = all.slice(-12);
+    let full = top.reduce((s, v) => s + v, 0) / top.length;
+    if (full - blank < 35) full = blank + 120; // tờ gần như không tô
+    const r = v => (v - blank) / (full - blank);
+    function classify(ds) {
+      const rs = ds.map(r);
+      const filled = [], amb = [];
+      rs.forEach((x, i) => { if (x >= 0.55) filled.push(i); else if (x >= 0.25) amb.push(i); });
+      let state, pick;
+      const ghostOk = filled.length === 1 && amb.every(i => rs[i] < 0.4 && rs[filled[0]] - rs[i] > 0.4); // 1 ô tô rõ + vết tẩy mờ
+      if (filled.length === 1 && (amb.length === 0 || ghostOk)) { state = 'ok'; pick = filled[0]; }
+      else if (filled.length === 0 && amb.length === 0) { state = 'blank'; pick = -1; }
+      else if (filled.length >= 2 && amb.length === 0) { state = 'multi'; pick = -2; }
+      else { state = 'doubt'; pick = filled.length === 1 ? filled[0] : (amb.length === 1 && filled.length === 0 ? amb[0] : -1); }
+      return { rs, state, pick };
+    }
+    const ans = qd.map(classify);
+    const tens = classify(sd[0]), units = classify(sd[1]);
+    let stt = null, sttState = 'ok';
+    if (units.state === 'ok' && (tens.state === 'ok' || tens.state === 'blank')) stt = (tens.state === 'ok' ? tens.pick * 10 : 0) + units.pick;
+    else sttState = (units.state === 'blank' && tens.state === 'blank') ? 'blank' : 'doubt';
+    if (stt === 0) { stt = null; sttState = 'doubt'; }
+    const mc = classify(md);
+    const ma = mc.state === 'ok' ? T.maCodes[mc.pick] : null;
+    return { ok: true, H, pts: best.pts, orientScore: best.s, blank, full, ans, stt, sttState, sttRaw: [tens, units], ma, maState: mc.state, maRaw: mc };
+  }
+
+  function process(img) {
+    const ds = downscale(img, 900);
+    const m = findMarkers(ds.img);
+    if (!m) return { ok: false, reason: 'Không tìm thấy đủ 4 ô vuông định vị' };
+    const sets = m.map(set => set.map(([x, y]) => [x * ds.s + (ds.s - 1) / 2, y * ds.s + (ds.s - 1) / 2]));
+    // tinh chỉnh tâm ô góc trên ảnh gốc
+    const refined = sets.map(set => set.map(p => refineMarker(img, p, ds.s)));
+    return readSheet(img, refined);
+  }
+
+  function refineMarker(img, p, s) {
+    if (s === 1) return p;
+    const r = Math.round(s * 14);
+    const x0 = Math.max(0, Math.round(p[0] - r)), y0 = Math.max(0, Math.round(p[1] - r));
+    const x1 = Math.min(img.w - 1, Math.round(p[0] + r)), y1 = Math.min(img.h - 1, Math.round(p[1] + r));
+    let lo = 255, hi = 0;
+    for (let y = y0; y <= y1; y++) for (let x = x0; x <= x1; x++) { const v = img.g[y * img.w + x]; if (v < lo) lo = v; if (v > hi) hi = v; }
+    const th = (lo + hi) / 2;
+    // khối tối liên thông chứa điểm gần p nhất
+    const w = x1 - x0 + 1, h = y1 - y0 + 1, b = new Uint8Array(w * h);
+    for (let y = 0; y < h; y++) for (let x = 0; x < w; x++) b[y * w + x] = img.g[(y + y0) * img.w + x + x0] < th ? 1 : 0;
+    const comps = components(b, w, h, 4, w * h);
+    if (!comps.length) return p;
+    let bestc = null;
+    for (const c of comps) { const d = Math.hypot(c.cx + x0 - p[0], c.cy + y0 - p[1]) - Math.sqrt(c.area) * 0.2; if (!bestc || d < bestc.d) bestc = { d, c }; }
+    return [bestc.c.cx + x0, bestc.c.cy + y0];
+  }
+
+  // ---------------- CHẤM ĐIỂM ----------------
+  const LET = 'ABCD';
+  function grade(read, key, perQ, overrides) {
+    // overrides: {q: pickIndex | -1}
+    const res = [];
+    let right = 0;
+    for (let i = 0; i < 20; i++) {
+      let a = read.ans[i];
+      let pick = a.pick, state = a.state;
+      if (overrides && overrides[i] !== undefined) { pick = overrides[i]; state = pick >= 0 ? 'ok' : 'blank'; }
+      const k = LET.indexOf(key[i]);
+      const correct = state === 'ok' && pick === k;
+      if (correct) right++;
+      res.push({ pick, state, key: k, correct });
+    }
+    return { right, score: Math.round(right * perQ * 100) / 100, items: res };
+  }
+  function bestKey(read, keys) { // phát hiện tô nhầm mã đề
+    const sc = {};
+    for (const m in keys) { let c = 0; for (let i = 0; i < 20; i++) if (read.ans[i].state === 'ok' && read.ans[i].pick === LET.indexOf(keys[m][i])) c++; sc[m] = c; }
+    return sc;
+  }
+
+  // Nắn ảnh phiếu về khung mẫu (để vẽ kết quả) – scale so với mẫu
+  function warp(img, H, scale) {
+    const w = Math.round(T.W * scale), h = Math.round(T.H * scale), out = new Uint8ClampedArray(w * h * 4);
+    for (let y = 0; y < h; y++) for (let x = 0; x < w; x++) {
+      const [px, py] = apply(H, x / scale, y / scale);
+      const xi = Math.round(px), yi = Math.round(py), o = (y * w + x) * 4;
+      const v = (xi >= 0 && yi >= 0 && xi < img.w && yi < img.h) ? img.g[yi * img.w + xi] : 255;
+      out[o] = out[o + 1] = out[o + 2] = v; out[o + 3] = 255;
+    }
+    return { w, h, data: out };
+  }
+
+  // ================= ĐỌC THEO MẪU TỔNG QUÁT =================
+  function sampleB(img, H, b, R) { // độ tối của 1 ô, có so với nền giấy quanh ô
+    const rT = b.r * 0.62; let sum = 0, n = 0;
+    for (let a = -5; a <= 5; a++) for (let c = -5; c <= 5; c++) {
+      const dx = a / 5 * rT, dy = c / 5 * rT; if (dx * dx + dy * dy > rT * rT) continue;
+      const [x, y] = apply(H, b.x + dx, b.y + dy); const xi = Math.round(x), yi = Math.round(y);
+      if (xi < 0 || yi < 0 || xi >= img.w || yi >= img.h) continue; sum += img.g[yi * img.w + xi]; n++;
+    }
+    if (!n) return 0;
+    const ring = [];
+    for (let k = 0; k < 24; k++) { const an = k / 24 * Math.PI * 2;
+      for (const rr of R) { const [x, y] = apply(H, b.x + Math.cos(an) * b.r * rr, b.y + Math.sin(an) * b.r * rr); const xi = Math.round(x), yi = Math.round(y);
+        if (xi >= 0 && yi >= 0 && xi < img.w && yi < img.h) ring.push(img.g[yi * img.w + xi]); } }
+    ring.sort((p, q) => p - q); const bg = ring.length ? ring[Math.floor(ring.length * 0.75)] : 255;
+    return Math.max(0, (bg - sum / n) / Math.max(bg, 30)) * 255;
+  }
+  function markScore(img, H, tp) { // ô đánh dấu chiều phải tối hơn nền xung quanh
+    let s = 0;
+    for (const p of tp.marks.pts) {
+      const h = tp.marks.size * 0.3, d = (x, y) => { const [u, v] = apply(H, x, y); const xi = Math.round(u), yi = Math.round(v); return (xi < 0 || yi < 0 || xi >= img.w || yi >= img.h) ? 255 : img.g[yi * img.w + xi]; };
+      let inn = 0, out = 0;
+      for (let a = -1; a <= 1; a++) for (let c = -1; c <= 1; c++) { inn += d(p[0] + a * h, p[1] + c * h); out += d(p[0] + a * h * 3.4, p[1] + tp.marks.size * 1.4 + c * h * 0.5); }
+      s += (out - inn) / 9;
+    }
+    return s / tp.marks.pts.length;
+  }
+  function classify(rs) {
+    const filled = [], amb = [];
+    rs.forEach((x, i) => { if (x >= 0.55) filled.push(i); else if (x >= 0.25) amb.push(i); });
+    let state, pick;
+    const ghostOk = filled.length === 1 && amb.every(i => rs[i] < 0.4 && rs[filled[0]] - rs[i] > 0.4);
+    if (filled.length === 1 && (amb.length === 0 || ghostOk)) { state = 'ok'; pick = filled[0]; }
+    else if (filled.length === 0 && amb.length === 0) { state = 'blank'; pick = -1; }
+    else if (filled.length >= 2 && amb.length === 0) { state = 'multi'; pick = -2; }
+    else { state = 'doubt'; pick = filled.length === 1 ? filled[0] : (amb.length === 1 && filled.length === 0 ? amb[0] : -1); }
+    return { rs: rs.map(v => Math.round(v * 100) / 100), state, pick };
+  }
+  function p3String(cols, colsTpl) {
+    if (cols.some(c => c.state === 'doubt')) return { state: 'doubt', str: '' };
+    if (cols.some(c => c.state === 'multi')) return { state: 'multi', str: '' };
+    const syms = cols.map((c, j) => c.state === 'ok' ? colsTpl[j][c.pick].l : '');
+    if (syms.every(x => !x)) return { state: 'blank', str: '' };
+    const first = syms.findIndex(Boolean), last = syms.length - 1 - [...syms].reverse().findIndex(Boolean);
+    for (let j = first; j <= last; j++) if (!syms[j]) return { state: 'invalid', str: syms.join('') };
+    const str = syms.join('').replace('−', '-');
+    return /^-?\d+(,\d+)?$/.test(str) ? { state: 'ok', str } : { state: 'invalid', str };
+  }
+  function tplGeom(tp) {
+    const c = tp.corner.pts, L = Math.hypot(c[1][0] - c[0][0], c[1][1] - c[0][1]), S = Math.hypot(c[2][0] - c[1][0], c[2][1] - c[1][1]);
+    return { ratio: L / S, rel: tp.corner.size / L };
+  }
+  function processT(img, tp) {
+    const ds = downscale(img, 900), g = tplGeom(tp);
+    const m = findMarkers(ds.img, { ratio: g.ratio, rel: g.rel, all4: true, maxAreaRatio: tp.legacy ? 3 : 2.2 });
+    if (!m) return { ok: false, reason: 'Không tìm thấy đủ 4 ô vuông định vị' };
+    const sets = m.map(set => set.map(([x, y]) => refineMarker(img, [x * ds.s + (ds.s - 1) / 2, y * ds.s + (ds.s - 1) / 2], ds.s)));
+    let best = null;
+    for (const pts of sets) {
+      const H = homography(tp.corner.pts, pts); if (!H) continue;
+      const sc = tp.marks ? markScore(img, H, tp) : regionDark(img, H, tp.title) - regionDark(img, H, tp.blankTitle);
+      if (!best || sc > best.sc) best = { H, sc, pts };
+    }
+    if (!best) return { ok: false, reason: 'Không tính được phối cảnh' };
+    if (tp.marks && best.sc < 25) return { ok: false, reason: 'Không thấy 2 ô đánh dấu chiều – có thể sai mẫu phiếu' };
+    const H = best.H, R = tp.legacy ? [1.3, 1.45] : [1.15, 1.27];
+    const D = b => sampleB(img, H, b, R);
+    const raw = { stt: tp.stt.map(r => r.map(D)), ma: tp.ma.map(D), lop: tp.lop.map(D), p1: tp.p1.map(q => q.map(D)),
+      p2: tp.p2.map(q => q.map(it => it.map(D))), p3: tp.p3.map(q => q.map(col => col.map(D))) };
+    const all = [].concat(...raw.stt, raw.ma, raw.lop, ...raw.p1, ...raw.p2.flat(), ...raw.p3.flat()).sort((a, b) => a - b);
+    const blank = all[Math.floor(all.length * 0.35)], top = all.slice(-12);
+    let full = top.reduce((s, v) => s + v, 0) / top.length; if (full - blank < 35) full = blank + 120;
+    const C = ds2 => classify(ds2.map(v => (v - blank) / (full - blank)));
+    const tens = C(raw.stt[0]), units = C(raw.stt[1]);
+    let stt = null, sttState = 'ok';
+    if (units.state === 'ok' && (tens.state === 'ok' || tens.state === 'blank')) stt = (tens.state === 'ok' ? tens.pick * 10 : 0) + units.pick;
+    else sttState = (units.state === 'blank' && tens.state === 'blank') ? 'blank' : 'doubt';
+    if (stt === 0) { stt = null; sttState = 'doubt'; }
+    const ma = C(raw.ma), lop = raw.lop.length ? C(raw.lop) : { state: 'none', pick: -1, rs: [] };
+    const p1 = raw.p1.map(C), p2 = raw.p2.map(q => q.map(C));
+    const p3 = raw.p3.map((q, k) => { const cols = q.map(C); return Object.assign({ cols }, p3String(cols, tp.p3[k])); });
+    return { ok: true, H, pts: best.pts, stt, sttState, sttRaw: [tens, units], ma: ma.state === 'ok' ? ma.pick : null, maState: ma.state, lop: lop.state === 'ok' ? lop.pick : null, lopState: lop.state, p1, p2, p3 };
+  }
+  function warpT(img, H, tp, scale) {
+    const w = Math.round(tp.W * scale), h = Math.round(tp.H * scale), out = new Uint8ClampedArray(w * h * 4);
+    for (let y = 0; y < h; y++) for (let x = 0; x < w; x++) {
+      const [px, py] = apply(H, x / scale, y / scale); const xi = Math.round(px), yi = Math.round(py), o = (y * w + x) * 4;
+      const v = (xi >= 0 && yi >= 0 && xi < img.w && yi < img.h) ? img.g[yi * img.w + xi] : 255;
+      out[o] = out[o + 1] = out[o + 2] = v; out[o + 3] = 255;
+    }
+    return { w, h, data: out };
+  }
+
+  root.OMR = { T, toGray, process, processT, warpT, p3String, classify, readSheet, findMarkers, grade, bestKey, warp, homography, apply, LET };
+})(typeof window !== 'undefined' ? window : globalThis);

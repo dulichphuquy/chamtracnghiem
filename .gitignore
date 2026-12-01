@@ -1,0 +1,5 @@
+node_modules/
+tpl/
+test_*/
+*.gray
+__pycache__/

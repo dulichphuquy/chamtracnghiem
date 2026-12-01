@@ -1,0 +1,142 @@
+<!DOCTYPE html>
+<html lang="vi">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<meta name="theme-color" content="#0f766e">
+<link rel="icon" href="data:image/svg+xml,%3Csvg xmlns=%22http://www.w3.org/2000/svg%22 viewBox=%220 0 100 100%22%3E%3Crect width=%22100%22 height=%22100%22 rx=%2220%22 fill=%22%230f766e%22/%3E%3Ccircle cx=%2250%22 cy=%2250%22 r=%2224%22 fill=%22white%22/%3E%3C/svg%3E">
+<meta name="apple-mobile-web-app-capable" content="yes">
+<title>Chấm trắc nghiệm – Phiếu 20 câu</title>
+<style>
+  :root { --pri:#0f766e; --bg:#f4f7f6; --card:#fff; --line:#dde5e3; --red:#e11d2e; --yel:#f59e0b; --grn:#12a34a; }
+  * { box-sizing:border-box; }
+  body { margin:0; font-family: system-ui, -apple-system, "Segoe UI", Roboto, Arial, sans-serif; background:var(--bg); color:#1f2937; font-size:16px; }
+  header { background:var(--pri); color:#fff; padding:10px 14px calc(10px); padding-top:max(10px, env(safe-area-inset-top)); }
+  header h1 { margin:0; font-size:18px; } header small { opacity:.85; }
+  nav { display:flex; position:sticky; top:0; z-index:5; background:#fff; border-bottom:1px solid var(--line); }
+  nav button { flex:1; border:0; background:none; padding:12px 4px; font-size:15px; font-weight:600; color:#64748b; border-bottom:3px solid transparent; }
+  nav button.act { color:var(--pri); border-color:var(--pri); }
+  .tab { display:none; padding:12px; max-width:900px; margin:auto; } .tab.show { display:block; }
+  .card { background:var(--card); border:1px solid var(--line); border-radius:12px; padding:12px; margin-bottom:12px; }
+  .card h3 { margin:0 0 8px; font-size:16px; }
+  button.big { width:100%; padding:14px; font-size:17px; font-weight:700; border-radius:12px; border:0; background:var(--pri); color:#fff; margin:4px 0; }
+  button.sec { background:#e2ece9; color:#0f3f3a; }
+  button { font-family:inherit; cursor:pointer; }
+  input, select, textarea { font:inherit; padding:9px; border:1px solid #cbd5d1; border-radius:8px; width:100%; background:#fff; }
+  textarea { min-height:120px; }
+  label { display:block; margin:6px 0; font-weight:600; font-size:14px; }
+  label small { font-weight:400; color:#64748b; display:block; }
+  .row { display:flex; gap:8px; align-items:center; } .row > * { flex:1; }
+  .key input { font-family:ui-monospace, Menlo, Consolas, monospace; letter-spacing:2px; text-transform:uppercase; }
+  .bad { color:var(--red); } .muted { color:#94a3b8; }
+  #camBox { position:relative; background:#000; border-radius:12px; overflow:hidden; display:none; }
+  #camBox.on { display:block; }
+  #video { width:100%; display:block; }
+  #overlay { position:absolute; inset:0; width:100%; height:100%; pointer-events:none; }
+  #camMsg { position:absolute; left:0; right:0; bottom:0; padding:10px; background:rgba(0,0,0,.55); color:#fff; text-align:center; font-weight:600; }
+  #btnTorch { position:absolute; top:8px; right:8px; background:rgba(0,0,0,.5); color:#fff; border:0; border-radius:20px; padding:8px 12px; }
+  #rv { position:fixed; inset:0; background:rgba(15,23,42,.6); z-index:20; display:none; overflow:auto; }
+  #rv.show { display:block; }
+  #rv .panel { background:#fff; max-width:900px; margin:0 auto; min-height:100%; padding:10px 12px 90px; }
+  #rvName { font-size:22px; font-weight:800; } #rvName small { font-size:13px; color:#64748b; font-weight:500; }
+  #rvScore b { font-size:34px; color:var(--red); }
+  #rvCanvas { width:100%; border:1px solid var(--line); border-radius:8px; touch-action:manipulation; }
+  .flag { background:#fff7e6; border-left:4px solid var(--yel); padding:7px 9px; margin:5px 0; border-radius:6px; font-size:14px; }
+  .flag.blk { background:#fdecee; border-color:var(--red); }
+  .flag button { border:1px solid #cbd5d1; background:#fff; border-radius:6px; padding:3px 8px; margin-left:4px; }
+  .okmsg { color:var(--grn); font-weight:700; margin:6px 0; }
+  #rvHint { font-size:13px; color:#92400e; background:#fef3c7; padding:6px 8px; border-radius:6px; }
+  #rvAuto { color:var(--pri); font-weight:700; min-height:20px; text-align:center; }
+  .bar { position:fixed; left:0; right:0; bottom:0; background:#fff; border-top:1px solid var(--line); display:flex; gap:8px; padding:8px 12px max(8px, env(safe-area-inset-bottom)); max-width:900px; margin:auto; }
+  .bar button { flex:1; padding:14px 6px; border-radius:10px; border:0; font-weight:700; font-size:16px; }
+  #rvSave { background:var(--grn); color:#fff; flex:2; } #rvSkip { background:#f1f5f9; } #rvDl { background:#f1f5f9; }
+  table { width:100%; border-collapse:collapse; font-size:14px; }
+  th, td { padding:8px 6px; border-bottom:1px solid var(--line); text-align:left; }
+  tr[data-id] { cursor:pointer; } tr.err td { background:#fdecee; } tr.warn td { background:#fff7e6; }
+  td button { border:1px solid #cbd5d1; border-radius:6px; background:#fff; padding:3px 8px; }
+  .chip { border:1px solid var(--line); background:#f8fafc; border-radius:16px; padding:6px 10px; margin:3px 2px; font-size:13px; }
+  .chip.red { background:#fdecee; border-color:#f5b5bb; } .chip.yel { background:#fff7e6; border-color:#fcd9a0; } .chip.sel { outline:2px solid var(--pri); }
+  .done { margin-top:8px; font-weight:700; color:var(--red); } .done.ok { color:var(--grn); }
+  #rsQ { display:flex; gap:3px; align-items:flex-end; height:120px; padding-top:16px; }
+  .qb { flex:1; position:relative; height:100%; display:flex; flex-direction:column; justify-content:flex-end; align-items:center; }
+  .qb i { width:100%; border-radius:3px 3px 0 0; min-height:2px; } .qb span { position:absolute; bottom:-18px; font-size:11px; } .qb em { font-size:9px; font-style:normal; color:#64748b; }
+  #toast { position:fixed; left:50%; bottom:90px; transform:translateX(-50%); background:#0f172a; color:#fff; padding:10px 16px; border-radius:10px; opacity:0; transition:.25s; z-index:50; max-width:90%; text-align:center; pointer-events:none; }
+  #toast.show { opacity:.95; } #toast.warn { background:#b91c1c; }
+  .help { font-size:14px; color:#475569; line-height:1.5; } .help li { margin:3px 0; }
+  .sw { display:flex; align-items:center; gap:10px; font-weight:500; } .sw input { width:auto; transform:scale(1.3); }
+</style>
+</head>
+<body>
+<header><h1>Chấm trắc nghiệm</h1><small id="curCls"></small></header>
+<nav><button data-tab="tCham" class="act">Chấm</button><button data-tab="tKq">Kết quả</button><button data-tab="tSet">Thiết lập</button></nav>
+
+<section class="tab show" id="tCham">
+  <div class="card">
+    <button class="big" id="btnCam">📷 Bật camera chấm nhanh</button>
+    <div id="camBox"><video id="video" playsinline muted autoplay></video><canvas id="overlay"></canvas><button id="btnTorch" style="display:none">🔦 Đèn</button><div id="camMsg">Đưa phiếu vào khung</div></div>
+    <ul class="help">
+      <li>Đặt phiếu trên mặt phẳng, đủ sáng. Đưa điện thoại sao cho thấy <b>đủ 4 ô vuông đen</b> – app tự chụp và chấm.</li>
+      <li>Bài không lỗi: tự lưu sau 2 giây. Bài có lỗi (STT, mã đề, ô tô mờ): app dừng để thầy <b>chạm vào ô trên ảnh</b> sửa rồi bấm Lưu.</li>
+      <li>Lưu xong, <b>đổi tờ khác</b> vào khung để chấm tiếp.</li>
+    </ul>
+  </div>
+  <div class="card">
+    <h3>Chấm bài scan / ảnh có sẵn</h3>
+    <button class="big sec" onclick="document.getElementById('fileIn').click()">🖼 Chọn ảnh bài làm (nhiều ảnh)</button>
+    <input type="file" id="fileIn" accept="image/*" multiple hidden>
+    <div id="upMsg" class="help">Ảnh scan được chấm liền một mạch, không dừng; bài có lỗi được gom vào mục Rà soát lỗi.</div>
+  </div>
+</section>
+
+<section class="tab" id="tKq">
+  <div class="card"><div class="row"><label>Lớp <select id="rsCls"></select></label></div><div id="rsSum" class="help"></div></div>
+  <div class="card"><h3>Rà soát lỗi</h3><div id="rsErr"></div></div>
+  <div class="card"><table id="rsTable"><thead><tr><th>STT</th><th>Họ tên</th><th>Mã</th><th>Đúng</th><th>Điểm</th><th></th></tr></thead><tbody></tbody></table>
+    <p class="help">Chạm vào một dòng để xem ảnh bài đã chấm và sửa.</p></div>
+  <div class="card"><h3>Tỉ lệ đúng từng câu</h3><div id="rsQ"></div><div style="height:18px"></div></div>
+  <div class="card"><button class="big" id="btnXlsx">⬇ Xuất bảng điểm Excel</button><button class="big sec" id="btnImgs">⬇ Tải ảnh bài đã chấm (.zip)</button></div>
+</section>
+
+<section class="tab" id="tSet">
+  <div class="card"><h3>Đợt chấm</h3>
+    <label>Tên đợt chấm <input id="stTen"></label>
+    <label>Điểm mỗi câu <small>20 câu × 0,5 = 10 điểm</small><input id="stPerQ" inputmode="decimal"></label>
+  </div>
+  <div class="card"><h3>Đáp án</h3><div id="stKeys"></div><button class="big sec" id="btnPasteKeys">📋 Dán đáp án từ Word/Excel/Zalo</button></div>
+  <div class="card"><h3>Lớp đang chấm</h3>
+    <div class="row"><select id="stCls"></select><button class="big sec" id="btnDelCls" style="flex:0 0 90px">Xoá</button></div>
+    <div id="stList" class="help"></div>
+  </div>
+  <div class="card"><h3>Thêm lớp</h3>
+    <label>Tên lớp <input id="newCls" placeholder="VD: 10A2"></label>
+    <label>Danh sách học sinh <small>Dán từ Excel, mỗi dòng: STT &nbsp; Họ tên (hoặc chỉ họ tên theo đúng thứ tự)</small><textarea id="newList" placeholder="1	Nguyễn Văn An&#10;2	Trần Thị Bình"></textarea></label>
+    <button class="big" id="btnAddCls">Lưu lớp</button>
+  </div>
+  <div class="card"><h3>Tuỳ chọn</h3>
+    <label class="sw"><input type="checkbox" id="optStop"> Camera: dừng lại khi bài có lỗi để sửa ngay</label>
+    <label class="sw"><input type="checkbox" id="optAuto"> Camera: tự lưu bài không có lỗi</label>
+    <label class="sw"><input type="checkbox" id="optSound"> Âm báo và rung</label>
+  </div>
+  <div class="card"><h3>Dữ liệu</h3>
+    <button class="big sec" id="btnBackup">💾 Sao lưu (đáp án, lớp, điểm)</button>
+    <button class="big sec" onclick="document.getElementById('restoreIn').click()">📂 Khôi phục từ file sao lưu</button><input type="file" id="restoreIn" accept=".json" hidden>
+    <button class="big sec" id="btnReset" style="color:#b91c1c">🗑 Xoá kết quả để chấm đợt mới</button>
+    <p class="help">Dữ liệu chỉ lưu trên điện thoại này, không gửi lên mạng.</p>
+  </div>
+</section>
+
+<div id="rv"><div class="panel">
+  <div id="rvName"></div><div id="rvScore"></div>
+  <canvas id="rvCanvas"></canvas>
+  <div id="rvHint">Chạm vào ô học sinh định tô để sửa; chạm lại lần nữa để bỏ chọn (tính là bỏ trống).</div>
+  <div id="rvFlags"></div>
+  <div class="row"><label>Học sinh <select id="rvStt"></select></label><label style="flex:0 0 110px">Mã đề <select id="rvMa"></select></label></div>
+  <div id="rvAuto"></div>
+  <p class="help">Khoanh <b style="color:#12a34a">xanh</b>: đúng · khoanh <b style="color:#e11d2e">đỏ</b>: đáp án đúng của câu làm sai · <b style="color:#e11d2e">gạch</b>: bỏ trống/tô nhiều ô · <b style="color:#e6a700">vàng</b>: cần thầy xem.</p>
+  <div class="bar"><button id="rvSkip">Bỏ qua</button><button id="rvDl">Tải ảnh</button><button id="rvSave">✔ Lưu</button></div>
+</div></div>
+<div id="toast"></div>
+<script>/*CORE*/</script>
+<script>/*APP*/</script>
+</body>
+</html>
