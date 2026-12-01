@@ -907,12 +907,135 @@
   $('#restoreIn').onchange = async e => { const f = e.target.files[0]; if (!f) return; try { const d = JSON.parse(await f.text()); S = Object.assign(JSON.parse(JSON.stringify(DEF)), d.S); R = d.R || []; migrate(); saveCfg(); saveRes(); renderSetup(); renderResults(); toast('Đã khôi phục (ảnh bài làm không nằm trong file sao lưu)'); } catch (er) { toast('File không hợp lệ', 1); } };
   $('#btnReset').onclick = async () => { if (!confirm('Xoá toàn bộ kết quả đã chấm (giữ đáp án và danh sách lớp)?')) return; R = []; S.vang = {}; saveRes(); saveCfg(); await idbClear(); renderResults(); toast('Đã xoá kết quả'); };
 
+  // ---------------- PHÂN TÍCH (kiểu Microsoft Forms) ----------------
+  const ALL = '__all__';
+  const COLS = ['#0f766e', '#2563eb', '#d97706', '#9333ea', '#dc2626', '#0891b2', '#65a30d', '#db2777'];
+  function ptData() {
+    const clsSel = $('#ptCls').value || S.cur, maSel = +$('#ptMa').value;
+    const clsList = clsSel === ALL ? [...new Set(R.filter(r => r.tpl === S.tpl).map(r => r.cls))].sort() : [clsSel];
+    const recs = R.filter(r => r.tpl === S.tpl && clsList.includes(r.cls)).map(r => ({ r, s: score(r) })).filter(x => x.s.hasKey);
+    return { clsSel, maSel, clsList, recs, byMa: recs.filter(x => x.s.e.ma === maSel) };
+  }
+  const pct = (a, b) => b ? Math.round(a / b * 100) : 0;
+  let THANG = 10; const N10 = v => v / THANG * 10; // quy điểm về thang 10 để chia mức (đề có tự luận: phần trắc nghiệm < 10 điểm)
+  const stat = arr => { if (!arr.length) return null; const n = arr.length, m = arr.reduce((a, b) => a + b, 0) / n;
+    return { n, tb: m, max: Math.max(...arr), min: Math.min(...arr), g5: arr.filter(v => N10(v) >= 5 - 1e-9).length, g8: arr.filter(v => N10(v) >= 8 - 1e-9).length }; };
+  const XL0 = [['Giỏi', 8, 99], ['Khá', 6.5, 8], ['TB', 5, 6.5], ['Yếu', 3.5, 5], ['Kém', -1, 3.5]];
+  const XL = () => XL0.map(([l, a, b]) => [l + (a < 0 ? ' (< ' + fmt(b * THANG / 10) : b > 10 ? ' (≥ ' + fmt(a * THANG / 10) : ' (' + fmt(a * THANG / 10) + ' – ' + fmt(b * THANG / 10)) + ')', v => N10(v) >= a - 1e-9 && N10(v) < b - 1e-9]);
+  const binOf = v => Math.max(0, Math.min(9, Math.floor(N10(v) + 1e-9))), binLab = b => fmt(b * THANG / 10) + '–' + fmt((b + 1) * THANG / 10);
+  // Thống kê từng câu của một mã đề
+  function questions(list, cls) {
+    const K = keysOf(S.tpl)[$('#ptMa').value]; if (!K || !list.length) return [];
+    const n1 = (K.p1 || '').length, nq = Math.floor((K.p2 || '').length / 4), n3 = (K.p3 || []).length, out = [], P = ptsOf(S.tpl);
+    const perCls = f => cls.length > 1 ? cls.map(c => { const l = list.filter(x => x.r.cls === c); return { c, n: l.length, p: l.length ? l.reduce((a, x) => a + f(x), 0) / l.length : null }; }) : null;
+    for (let i = 0; i < n1; i++) {
+      const c = { A: 0, B: 0, C: 0, D: 0, blank: 0, multi: 0, doubt: 0 }; let ok = 0;
+      list.forEach(x => { const it = x.s.i1[i]; if (it.state === 'ok') c[LET[it.pick]]++; else c[it.state] = (c[it.state] || 0) + 1; if (it.correct) ok++; });
+      out.push({ part: 1, i, key: K.p1[i], c, ok, n: list.length, rate: ok / list.length, cls: perCls(x => x.s.i1[i].correct ? 1 : 0) });
+    }
+    for (let i = 0; i < nq; i++) {
+      const items = [0, 1, 2, 3].map(j => { const r = { ok: 0, bad: 0, blank: 0 }; list.forEach(x => { const it = x.s.i2[i].items[j]; if (it.correct) r.ok++; else if (it.state === 'blank') r.blank++; else r.bad++; }); return r; });
+      const dist = [0, 0, 0, 0, 0]; list.forEach(x => dist[x.s.i2[i].right]++);
+      const pts = x => (P.d2mode === 'deu' ? x.s.i2[i].right / 4 : BO[x.s.i2[i].right]);
+      out.push({ part: 2, i, key: showP2(K.p2.slice(i * 4, i * 4 + 4)), items, dist, n: list.length, rate: list.reduce((a, x) => a + pts(x), 0) / list.length, cls: perCls(pts) });
+    }
+    for (let i = 0; i < n3; i++) {
+      let ok = 0, blank = 0; const wrong = {};
+      list.forEach(x => { const it = x.s.i3[i]; if (it.correct) ok++; else if (it.state === 'blank') blank++; else { const v = it.state === 'ok' ? it.str : '(tô sai dạng)'; wrong[v] = (wrong[v] || 0) + 1; } });
+      out.push({ part: 3, i, key: K.p3[i], ok, blank, bad: list.length - ok - blank, wrong: Object.entries(wrong).sort((a, b) => b[1] - a[1]), n: list.length, rate: ok / list.length, cls: perCls(x => x.s.i3[i].correct ? 1 : 0) });
+    }
+    return out;
+  }
+  const bar = (label, n, tot, cls) => `<div class="pb ${cls || ''}"><span class="pl">${label}</span><span class="pt"><i style="width:${pct(n, tot)}%"></i></span><span class="pn">${n} · ${pct(n, tot)}%</span></div>`;
+  const qName = q => q.part === 1 ? 'Câu ' + (q.i + 1) : q.part === 2 ? 'Đ/S câu ' + (q.i + 1) : 'TL ngắn câu ' + (q.i + 1);
+  function card(q) {
+    const r = Math.round(q.rate * 100), hard = r < 40 ? 'hard' : '';
+    let h = `<div class="qc ${hard}"><div class="qt"><b>${qName(q)}</b> · đáp án <b>${esc(q.key)}</b><span class="qr">${r}% ${q.part === 2 ? 'điểm' : 'đúng'}</span></div>`;
+    if (q.part === 1) {
+      const wrong = 'ABCD'.split('').filter(L => L !== q.key).sort((a, b) => q.c[b] - q.c[a])[0];
+      h += 'ABCD'.split('').map(L => bar(L, q.c[L], q.n, L === q.key ? 'ok' : (L === wrong && q.c[L] > 0 ? 'nhieu' : ''))).join('');
+      h += bar('Bỏ trống', q.c.blank, q.n, 'bt'); if (q.c.multi) h += bar('Tô nhiều ô', q.c.multi, q.n, 'bt'); if (q.c.doubt) h += bar('Chưa rõ', q.c.doubt, q.n, 'bt');
+    } else if (q.part === 2) {
+      h += q.items.map((it, j) => `<div class="pb"><span class="pl">ý ${'abcd'[j]} (${q.key[j]})</span><span class="pt st"><i class="g" style="width:${pct(it.ok, q.n)}%"></i><i class="r" style="width:${pct(it.bad, q.n)}%"></i><i class="b" style="width:${pct(it.blank, q.n)}%"></i></span><span class="pn">${pct(it.ok, q.n)}% đúng</span></div>`).join('');
+      h += `<div class="help">Số HS đúng 0/1/2/3/4 ý: <b>${q.dist.join(' / ')}</b> · <span class="lg g"></span>đúng <span class="lg r"></span>sai <span class="lg b"></span>bỏ trống</div>`;
+    } else {
+      h += bar('Đúng', q.ok, q.n, 'ok') + bar('Sai', q.bad, q.n, 'nhieu') + bar('Bỏ trống', q.blank, q.n, 'bt');
+      if (q.wrong.length) h += '<div class="help">Đáp số sai hay gặp: ' + q.wrong.slice(0, 4).map(([v, n]) => `<b>${esc(v)}</b>: ${n} HS`).join(' · ') + '</div>';
+    }
+    if (q.cls) h += '<div class="qcls">' + q.cls.map((x, k) => x.p == null ? '' : `<span><i style="background:${COLS[k % COLS.length]}"></i>${esc(x.c)}: <b>${Math.round(x.p * 100)}%</b></span>`).join('') + '</div>';
+    return h + '</div>';
+  }
+  function renderAnalysis() {
+    if (!$('#tPt').classList.contains('show')) return;
+    const cls = [...new Set(R.filter(r => r.tpl === S.tpl).map(r => r.cls))].sort();
+    const keys = Object.keys(keysOf(S.tpl)).sort((a, b) => a - b);
+    const cv = $('#ptCls').value, mv = $('#ptMa').value;
+    $('#ptCls').innerHTML = cls.map(c => `<option>${esc(c)}</option>`).join('') + (cls.length > 1 ? `<option value="${ALL}">Tất cả các lớp</option>` : '');
+    if (cv && [...$('#ptCls').options].some(o => o.value === cv)) $('#ptCls').value = cv; else if (cls.includes(S.cur)) $('#ptCls').value = S.cur;
+    const D0 = ptData(); const cnt = m => D0.recs.filter(x => x.s.e.ma === +m).length;
+    $('#ptMa').innerHTML = keys.map(m => `<option value="${m}">${pad3(m)} (${cnt(m)} bài)</option>`).join('');
+    if (mv && keys.includes(mv)) $('#ptMa').value = mv; else { const best = keys.slice().sort((a, b) => cnt(b) - cnt(a))[0]; if (best) $('#ptMa').value = best; }
+    const D = ptData();
+    if (!D.recs.length) { $('#ptOut').innerHTML = '<p class="help">Chưa có bài đã chấm của ' + esc(tplName(S.tpl)) + ' (mẫu phiếu đang chọn).</p>'; return; }
+    const all = D.clsSel === ALL;
+    THANG = Math.max(...D.recs.map(x => x.s.max)) || 10; const st = stat(D.recs.map(x => x.s.diem));
+    let h = (THANG < 10 - 1e-9 ? `<p class="help">Phần trắc nghiệm tối đa <b>${fmt(THANG)}</b> điểm: phổ điểm, xếp loại và các mốc 5/8 điểm được quy theo tỉ lệ (vd ≥ 5 nghĩa là ≥ ${fmt(THANG / 2)} điểm).</p>` : '') + `<div class="card"><h3>Tổng quan ${all ? '– ' + D.clsList.length + ' lớp' : '– lớp ' + esc(D.clsSel)}</h3>
+      <div class="kpi"><div><b>${st.n}</b>bài</div><div><b>${fmt(st.tb)}</b>điểm TB</div><div><b>${fmt(st.max)}</b>cao nhất</div><div><b>${fmt(st.min)}</b>thấp nhất</div><div><b>${pct(st.g5, st.n)}%</b>đạt ≥ ${fmt(THANG / 2)}</div></div>`;
+    // phổ điểm
+    const bins = Array.from({ length: 10 }, (_, k) => k);
+    const groups = all ? D.clsList.map(c => D.recs.filter(x => x.r.cls === c)) : [D.recs];
+    const mx = Math.max(1, ...groups.flatMap(g => bins.map(b => pct(g.filter(x => binOf(x.s.diem) === b).length, g.length))));
+    h += '<h4>Phổ điểm' + (all ? ' (% học sinh mỗi lớp)' : '') + '</h4><div class="pho">' + bins.map(b => `<div class="pc"><div class="pbars">` +
+      groups.map((g, k) => { const n = g.filter(x => binOf(x.s.diem) === b).length, p = pct(n, g.length); return `<i title="${n} HS" style="height:${p / mx * 100}%;background:${all ? COLS[k % COLS.length] : '#0f766e'}"><em>${all ? '' : n || ''}</em></i>`; }).join('') +
+      `</div><span>${fmt(b * THANG / 10)}</span></div>`).join('') + '</div>';
+    if (all) h += '<div class="qcls">' + D.clsList.map((c, k) => `<span><i style="background:${COLS[k % COLS.length]}"></i>${esc(c)}</span>`).join('') + '</div>';
+    h += '<h4>Xếp loại</h4>' + XL().map(([l, f]) => bar(l, D.recs.filter(x => f(x.s.diem)).length, st.n)).join('');
+    h += '</div>';
+    // so sánh lớp
+    if (all) {
+      const rows = D.clsList.map(c => ({ c, s: stat(D.recs.filter(x => x.r.cls === c).map(x => x.s.diem)) })).filter(x => x.s);
+      const best = Math.max(...rows.map(x => x.s.tb)), worst = Math.min(...rows.map(x => x.s.tb));
+      h += `<div class="card"><h3>So sánh giữa các lớp</h3><div class="gridw"><table class="chk grid"><thead><tr><th class="st">Lớp</th><th>Số bài</th><th>Điểm TB</th><th>Cao</th><th>Thấp</th><th>≥ ${fmt(THANG / 2)}</th><th>≥ ${fmt(THANG * .8)}</th></tr></thead><tbody>` +
+        rows.map(x => `<tr><td class="st"><b>${esc(x.c)}</b></td><td>${x.s.n}</td><td class="${x.s.tb === best && rows.length > 1 ? 'ok' : x.s.tb === worst && rows.length > 1 ? 'm' : ''}"><b>${fmt(x.s.tb)}</b></td><td>${fmt(x.s.max)}</td><td>${fmt(x.s.min)}</td><td>${pct(x.s.g5, x.s.n)}%</td><td>${pct(x.s.g8, x.s.n)}%</td></tr>`).join('') +
+        `<tr class="tot"><td class="st">Chung</td><td>${st.n}</td><td>${fmt(st.tb)}</td><td>${fmt(st.max)}</td><td>${fmt(st.min)}</td><td>${pct(st.g5, st.n)}%</td><td>${pct(st.g8, st.n)}%</td></tr></tbody></table></div></div>`;
+    }
+    // từng câu
+    let qs = questions(D.byMa, D.clsList);
+    if ($('#ptSort').value === 'kho') qs = qs.slice().sort((a, b) => a.rate - b.rate);
+    h += `<div class="card"><h3>Từng câu – mã ${pad3(D.maSel)} (${D.byMa.length} bài)</h3>` +
+      (D.byMa.length ? '<p class="help">Thanh <span class="lg g"></span>xanh: đáp án đúng · <span class="lg o"></span>cam: phương án sai được chọn nhiều nhất (nhiễu mạnh) · câu dưới 40% viền đỏ.' + (all ? ' Dòng cuối mỗi thẻ: tỉ lệ đúng từng lớp.' : '') + '</p>' + qs.map(card).join('') : '<p class="help">Chưa có bài nào làm mã này.</p>') + '</div>';
+    $('#ptOut').innerHTML = h;
+  }
+  ['#ptCls', '#ptMa', '#ptSort'].forEach(id => $(id).addEventListener('change', renderAnalysis));
+  $('#btnPtXlsx').onclick = () => {
+    const D = ptData(); if (!D.recs.length) return toast('Chưa có bài để phân tích', 1);
+    const all = D.clsSel === ALL, sheets = [];
+    THANG = Math.max(...D.recs.map(x => x.s.max)) || 10; const st = stat(D.recs.map(x => x.s.diem));
+    const t = [['Phân tích – ' + S.ten], ['Mẫu phiếu', tplName(S.tpl)], ['Lớp', all ? 'Tất cả: ' + D.clsList.join(', ') : D.clsSel], [''],
+      ['Số bài', st.n], ['Điểm TB', round2(st.tb)], ['Cao nhất', st.max], ['Thấp nhất', st.min], ['Điểm tối đa (phần trắc nghiệm)', THANG], ['Đạt ≥ ' + fmt(THANG / 2), st.g5], ['Đạt ≥ ' + fmt(THANG * .8), st.g8], [''], ['Phổ điểm', 'Số HS']];
+    for (let b = 0; b < 10; b++) t.push([binLab(b), D.recs.filter(x => binOf(x.s.diem) === b).length]);
+    t.push([''], ['Xếp loại', 'Số HS']); XL().forEach(([l, f]) => t.push([l, D.recs.filter(x => f(x.s.diem)).length]));
+    sheets.push({ name: 'Tong quan', rows: t });
+    if (all) sheets.push({ name: 'So sanh lop', rows: [['Lớp', 'Số bài', 'Điểm TB', 'Cao nhất', 'Thấp nhất', '% đạt ≥ ' + fmt(THANG / 2), '% đạt ≥ ' + fmt(THANG * .8)]].concat(D.clsList.map(c => { const s = stat(D.recs.filter(x => x.r.cls === c).map(x => x.s.diem)); return s ? [c, s.n, round2(s.tb), s.max, s.min, pct(s.g5, s.n), pct(s.g8, s.n)] : [c, 0]; })) });
+    const qs = questions(D.byMa, D.clsList);
+    const q = [['Mã đề ' + pad3(D.maSel) + ' – ' + D.byMa.length + ' bài'], ['Câu', 'Đáp án', '% đúng (Đ/S: % điểm)', 'A', 'B', 'C', 'D', 'Đúng', 'Sai', 'Bỏ trống', 'Tô nhiều ô', 'Đáp số sai hay gặp'].concat(D.clsList.length > 1 ? D.clsList.map(c => '% ' + c) : [])];
+    qs.forEach(x => {
+      const base = [qName(x), x.key, Math.round(x.rate * 100)];
+      const pc = x.cls ? x.cls.map(y => y.p == null ? '' : Math.round(y.p * 100)) : [];
+      if (x.part === 1) q.push(base.concat([x.c.A, x.c.B, x.c.C, x.c.D, x.ok, x.n - x.ok - x.c.blank, x.c.blank, x.c.multi, ''], pc));
+      else if (x.part === 2) { q.push(base.concat(['', '', '', '', '', '', '', '', 'Số HS đúng 0/1/2/3/4 ý: ' + x.dist.join('/')], pc)); x.items.forEach((it, j) => q.push(['  ý ' + 'abcd'[j], x.key[j], pct(it.ok, x.n), '', '', '', '', it.ok, it.bad, it.blank, '', ''])); }
+      else q.push(base.concat(['', '', '', '', x.ok, x.bad, x.blank, '', x.wrong.slice(0, 4).map(([v, n]) => v + ': ' + n).join('; ')], pc));
+    });
+    sheets.push({ name: 'Tung cau ma ' + pad3(D.maSel), rows: q });
+    download(xlsx(null, sheets), `Phan_tich_${all ? 'tat_ca_lop' : D.clsSel}_${S.tpl}.xlsx`);
+  };
+
   // ---------------- TAB ----------------
   $$('nav button').forEach(b => b.onclick = () => {
     $$('nav button').forEach(x => x.classList.toggle('act', x === b));
     $$('.tab').forEach(t => t.classList.toggle('show', t.id === b.dataset.tab));
     if (b.dataset.tab !== 'tCham' && cam.on) cam.stop();
-    renderSetup(); renderResults();
+    renderSetup(); renderResults(); renderAnalysis();
   });
   // ---------------- THÔNG BÁO BẢN CẬP NHẬT ----------------
   // Mỗi lần mở app / quay lại app: đọc version.json trên GitHub Pages (không dùng bộ nhớ đệm), so với bản đang chạy.
@@ -940,5 +1063,5 @@
 
   renderSetup(); renderResults();
   if (!Object.keys(S.classes).length) { $('nav button[data-tab=tSet]').click(); }
-  window.__app = { S: () => S, R: () => R, score, flags, readImage, makeRec, parseKeys, keysToText, parseLong, readXlsx, drawResult };
+  window.__app = { renderAnalysis, questions, S: () => S, R: () => R, score, flags, readImage, makeRec, parseKeys, keysToText, parseLong, readXlsx, drawResult };
 })();

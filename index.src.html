@@ -79,6 +79,20 @@
   table.grid tr.sec td { white-space:normal; background:#f1f7f5; text-align:left; font-weight:700; color:#0f3f3a; }
   table.grid tr.qh td { background:#fafcfb; } table.grid tr.tot td { font-weight:700; }
   table.grid td.m, span.m { background:#fdecee; color:#b91c1c; font-weight:700; } table.grid td.x, span.x { background:#ffedd5; color:#9a3412; } table.grid td.ok { color:#12a34a; }
+  nav button { font-size:14px; }
+  .kpi { display:flex; flex-wrap:wrap; gap:6px; } .kpi div { flex:1 1 30%; background:#f1f7f5; border-radius:8px; padding:6px; text-align:center; font-size:12px; color:#475569; } .kpi b { display:block; font-size:20px; color:#0f3f3a; }
+  h4 { margin:12px 0 4px; font-size:14px; }
+  .pho { display:flex; gap:3px; height:130px; align-items:flex-end; padding-bottom:18px; }
+  .pc { flex:1; height:100%; position:relative; display:flex; flex-direction:column; justify-content:flex-end; } .pc > span { position:absolute; bottom:-18px; left:0; right:0; text-align:center; font-size:11px; color:#64748b; }
+  .pbars { display:flex; align-items:flex-end; gap:1px; height:100%; } .pbars i { flex:1; min-height:1px; border-radius:2px 2px 0 0; position:relative; } .pbars em { position:absolute; top:-15px; left:0; right:0; text-align:center; font-size:10px; font-style:normal; color:#334155; }
+  .pb { display:flex; align-items:center; gap:6px; margin:3px 0; font-size:13px; } .pb .pl { flex:0 0 74px; } .pb .pn { flex:0 0 78px; text-align:right; color:#475569; font-size:12px; }
+  .pb .pt { flex:1; height:16px; background:#eef2f1; border-radius:4px; overflow:hidden; display:flex; } .pb .pt i { display:block; height:100%; background:#94a3b8; }
+  .pb.ok .pt i { background:#12a34a; } .pb.ok .pl { font-weight:700; color:#12a34a; } .pb.nhieu .pt i { background:#f59e0b; } .pb.bt .pt i { background:#cbd5e1; }
+  .pt.st i.g, .lg.g { background:#12a34a; } .pt.st i.r, .lg.r { background:#e11d2e; } .pt.st i.b, .lg.b { background:#cbd5e1; } .lg.o { background:#f59e0b; }
+  .lg { display:inline-block; width:10px; height:10px; border-radius:2px; margin:0 3px 0 6px; vertical-align:middle; }
+  .qc { border:1px solid var(--line); border-radius:10px; padding:8px 10px; margin:8px 0; } .qc.hard { border-color:#f5b5bb; background:#fffafa; }
+  .qt { display:flex; align-items:baseline; gap:4px; margin-bottom:4px; font-size:14px; } .qr { margin-left:auto; font-weight:800; color:#0f766e; } .qc.hard .qr { color:#e11d2e; }
+  .qcls { display:flex; flex-wrap:wrap; gap:4px 12px; font-size:12px; margin-top:4px; color:#334155; } .qcls i { display:inline-block; width:9px; height:9px; border-radius:2px; margin-right:3px; }
   #keyImport .card { border-color:var(--pri); }
   .sw { display:flex; align-items:center; gap:10px; font-weight:500; } .sw input { width:auto; transform:scale(1.3); }
 </style>
@@ -86,7 +100,7 @@
 <body>
 <header><h1>Chấm trắc nghiệm</h1><small id="curCls"></small></header>
 <div id="upd"><b id="updTitle"></b><ul id="updNotes"></ul><div class="row"><button id="updGo">⟳ Cập nhật ngay</button><button id="updLater">Để sau</button></div></div>
-<nav><button data-tab="tSet">Thiết lập</button><button data-tab="tCham" class="act">Chấm bài</button><button data-tab="tKq">Kết quả</button></nav>
+<nav><button data-tab="tSet">Thiết lập</button><button data-tab="tCham" class="act">Chấm bài</button><button data-tab="tKq">Kết quả</button><button data-tab="tPt">Phân tích</button></nav>
 
 <section class="tab show" id="tCham">
   <div class="card">
@@ -115,6 +129,14 @@
     <p class="help">Chạm vào một dòng để xem ảnh bài đã chấm và sửa.</p></div>
   <div class="card"><h3>Tỉ lệ đúng từng câu</h3><div id="rsQ"></div><div style="height:18px"></div></div>
   <div class="card"><button class="big" id="btnXlsx">⬇ Xuất bảng điểm Excel</button><button class="big sec" id="btnImgs">⬇ Tải ảnh bài đã chấm (.zip)</button></div>
+</section>
+
+<section class="tab" id="tPt">
+  <div class="card"><div class="row"><label>Lớp <select id="ptCls"></select></label><label>Mã đề <select id="ptMa"></select></label></div>
+    <label>Thứ tự câu <select id="ptSort"><option value="so">Theo số câu</option><option value="kho">Câu khó nhất lên đầu</option></select></label>
+    <button class="big sec" id="btnPtXlsx">⬇ Xuất Excel phân tích</button>
+    <p class="help">Tổng quan và so sánh lớp tính trên mọi mã đề; thống kê từng câu tính riêng cho mã đề đã chọn (các mã thường đảo câu, đảo phương án).</p></div>
+  <div id="ptOut"></div>
 </section>
 
 <section class="tab" id="tSet">

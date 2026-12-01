@@ -7,6 +7,8 @@
     "Tải file đáp án Excel 3 cột: Mã đề | Câu | Đáp án; xem bảng đối chiếu trước khi nhập.",
     "Đặt số câu từng phần trong mục Đợt chấm; bảng đối chiếu báo mã nào thiếu/thừa câu so với số câu đã đặt.",
     "Nút Tải file mẫu nhập đáp án đúng khung trên.",
-    "Tự gợi ý mẫu phiếu phù hợp với số câu trong file."
+    "Bảng kiểm tra đáp án: câu/ý × mã đề, kèm điểm, tải ra Excel.",
+    "Thứ tự nút mới: Thiết lập · Chấm bài · Kết quả · Phân tích.",
+    "Phân tích kiểu Microsoft Forms: tổng quan, phổ điểm, xếp loại, so sánh giữa các lớp, thẻ từng câu theo mã đề, xuất Excel."
   ]
 }
