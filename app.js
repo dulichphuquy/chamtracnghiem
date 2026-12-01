@@ -37,7 +37,7 @@
   migrate(); saveCfg();
 
   const keysOf = tpl => S.keysBy[tpl] || (S.keysBy[tpl] = {});
-  const ptsOf = tpl => Object.assign({ d1: 0.25, d2: 1, d2mode: 'bo', d3: 0.25 }, PTS0[tpl] || {}, S.ptsBy[tpl] || {});
+  const ptsOf = tpl => Object.assign({ d1: 0.25, d2: 1, d2mode: 'bo', d3: 0.25, c1: null, c2: null, c3: null }, PTS0[tpl] || {}, S.ptsBy[tpl] || {});
   const tplName = id => (TPL.LIST.find(x => x[0] === id) || [id, id])[1];
   const isLeg = tp => tp.id === LEG;
   const pad3 = m => String(m).padStart(3, '0');
@@ -551,11 +551,15 @@
   function renderPts() {
     const tp = TPL.get(S.tpl), cap = capOf(tp), P = ptsOf(S.tpl);
     const sel = (k, v) => `<select data-pt="${k}">` + MUC.map(m => `<option value="${m}" ${Math.abs(m - v) < 1e-9 ? 'selected' : ''}>${fmt(m)}</option>`).join('') + '</select>';
-    let h = `<div class="row"><label>Phần I – điểm mỗi câu ${sel('d1', P.d1)}</label></div>`;
-    if (cap.n2) h += `<div class="row"><label>Đúng/Sai – điểm tối đa mỗi câu ${sel('d2', P.d2)}</label><label>Cách tính Đ/S <select data-pt="d2mode"><option value="bo" ${P.d2mode === 'bo' ? 'selected' : ''}>Theo Bộ</option><option value="deu" ${P.d2mode === 'deu' ? 'selected' : ''}>Chia đều 4 ý</option></select></label></div><p class="help">Theo Bộ: đúng 1 ý 10% · 2 ý 25% · 3 ý 50% · 4 ý 100% điểm câu.</p>`;
-    if (cap.n3) h += `<div class="row"><label>Trả lời ngắn – điểm mỗi câu ${sel('d3', P.d3)}</label></div>`;
-    const k0 = Object.values(keysOf(S.tpl))[0];
-    if (k0) { const g = grade({ p1: tp.p1.map(() => ({ state: 'blank', pick: -1 })), p2: tp.p2.map(() => [0, 1, 2, 3].map(() => ({ state: 'blank', pick: -1 }))), p3: tp.p3.map(() => ({ state: 'blank', str: '' })) }, k0, P);
+    const num = (k, v, max) => `<input type="number" inputmode="numeric" min="0" max="${max}" data-pt="${k}" value="${v ?? ''}" placeholder="theo đáp án">`;
+    let h = '<p class="help">Số câu từng phần của đề này: app dùng để kiểm tra đáp án nhập vào (mã nào thiếu/thừa câu sẽ báo đỏ) và tính tổng điểm.</p>';
+    h += `<div class="row"><label>Trắc nghiệm – số câu <small>tối đa ${cap.n1}</small>${num('c1', P.c1, cap.n1)}</label><label>Điểm mỗi câu <small>&nbsp;</small>${sel('d1', P.d1)}</label></div>`;
+    if (cap.n2) h += `<div class="row"><label>Đúng/Sai – số câu <small>tối đa ${cap.n2}</small>${num('c2', P.c2, cap.n2)}</label><label>Điểm tối đa mỗi câu <small>&nbsp;</small>${sel('d2', P.d2)}</label></div>` +
+      `<label>Cách tính Đ/S <select data-pt="d2mode"><option value="bo" ${P.d2mode === 'bo' ? 'selected' : ''}>Theo Bộ: đúng 1 ý 10% · 2 ý 25% · 3 ý 50% · 4 ý 100%</option><option value="deu" ${P.d2mode === 'deu' ? 'selected' : ''}>Chia đều cho 4 ý</option></select></label>`;
+    if (cap.n3) h += `<div class="row"><label>Trả lời ngắn – số câu <small>tối đa ${cap.n3}</small>${num('c3', P.c3, cap.n3)}</label><label>Điểm mỗi câu <small>&nbsp;</small>${sel('d3', P.d3)}</label></div>`;
+    const k0 = Object.values(keysOf(S.tpl))[0], set = P.c1 != null || P.c2 != null || P.c3 != null;
+    if (set) h += `<p class="help">Tổng điểm tối đa: <b>${fmt((P.c1 || 0) * P.d1 + (cap.n2 ? (P.c2 || 0) * P.d2 : 0) + (cap.n3 ? (P.c3 || 0) * P.d3 : 0))}</b></p>`;
+    else if (k0) { const g = grade({ p1: tp.p1.map(() => ({ state: 'blank', pick: -1 })), p2: tp.p2.map(() => [0, 1, 2, 3].map(() => ({ state: 'blank', pick: -1 }))), p3: tp.p3.map(() => ({ state: 'blank', str: '' })) }, k0, P);
       h += `<p class="help">Tổng điểm tối đa theo đáp án đã nhập: <b>${fmt(g.max)}</b></p>`; }
     $('#stPts').innerHTML = h;
   }
@@ -576,7 +580,8 @@
     const cap = capOf(tp), ms = Object.keys(keys).sort((a, b) => a - b);
     const cnt = m => { const k = keys[m]; return [(k.p1 || '').length, Math.ceil((k.p2 || '').length / 4), (k.p3 || []).length]; };
     const mode = j => { const c = {}; ms.forEach(m => { const v = cnt(m)[j]; c[v] = (c[v] || 0) + 1; }); return +Object.keys(c).sort((a, b) => c[b] - c[a])[0]; };
-    const md = [0, 1, 2].map(mode);
+    const md = [0, 1, 2].map(mode), P = ptsOf(S.tpl), want = [P.c1, cap.n2 ? P.c2 : 0, cap.n3 ? P.c3 : 0], set = P.c1 != null || P.c2 != null || P.c3 != null;
+    const LB = ['TN', 'Đ/S', 'TL ngắn'];
     const rows = ms.map(m => {
       const k = keys[m], n = cnt(m), err = [], warn = [];
       if (n[0] > cap.n1) err.push(`TN ${n[0]} câu, phiếu chỉ có ${cap.n1}`);
@@ -585,7 +590,8 @@
       if ((k.p1 || '').includes('?')) err.push('TN thiếu đáp án câu ' + [...k.p1].map((c, i) => c === '?' ? i + 1 : 0).filter(Boolean).join(', '));
       if ((k.p2 || '').length % 4) err.push('Đ/S: câu cuối không đủ 4 ý');
       const b3 = (k.p3 || []).filter(v => !/^-?\d+(,\d+)?$/.test(v) || v.length > 4); if (b3.length) err.push('TL ngắn không ghi được trên phiếu (tối đa 4 ký tự): ' + b3.join(' '));
-      if (n.some((v, j) => v !== md[j])) warn.push('số câu khác các mã còn lại');
+      if (set) n.forEach((v, j) => { const w = want[j] || 0; if (v < w) err.push(`${LB[j]} thiếu ${w - v} câu (đặt ${w})`); else if (v > w) err.push(`${LB[j]} thừa ${v - w} câu (đặt ${w})`); });
+      else if (n.some((v, j) => v !== md[j])) warn.push('số câu khác các mã còn lại');
       const c = { A: 0, B: 0, C: 0, D: 0 }; [...(k.p1 || '')].forEach(x => c[x] !== undefined && c[x]++);
       return { m, n, c, err, warn };
     });
@@ -594,7 +600,9 @@
   function chkTable(rows, tp) {
     const cap = capOf(tp);
     if (!rows.length) return '<p class="help bad">Chưa có đáp án cho mẫu này.</p>';
-    return `<table class="chk"><thead><tr><th>Mã</th><th>TN</th>${cap.n2 ? '<th>Đ/S</th>' : ''}${cap.n3 ? '<th>TLN</th>' : ''}<th>A/B/C/D</th><th>Ghi chú</th></tr></thead><tbody>` +
+    const P = ptsOf(S.tpl), set = P.c1 != null || P.c2 != null || P.c3 != null;
+    const cap0 = set ? `<p class="help">So với số câu đã đặt ở mục Đợt chấm: TN ${P.c1 || 0}${cap.n2 ? ' · Đ/S ' + (P.c2 || 0) : ''}${cap.n3 ? ' · TL ngắn ' + (P.c3 || 0) : ''}.</p>` : '<p class="help">Chưa đặt số câu từng phần (mục Đợt chấm) – đang so các mã với nhau.</p>';
+    return cap0 + `<table class="chk"><thead><tr><th>Mã</th><th>TN</th>${cap.n2 ? '<th>Đ/S</th>' : ''}${cap.n3 ? '<th>TLN</th>' : ''}<th>A/B/C/D</th><th>Ghi chú</th></tr></thead><tbody>` +
       rows.map(r => `<tr class="${r.err.length ? 'bad' : r.warn.length ? 'warn' : ''}"><td><b>${pad3(r.m)}</b></td><td>${r.n[0]}</td>${cap.n2 ? `<td>${r.n[1]}</td>` : ''}${cap.n3 ? `<td>${r.n[2]}</td>` : ''}<td>${r.c.A}/${r.c.B}/${r.c.C}/${r.c.D}</td><td>${esc(r.err.concat(r.warn).join('; ')) || '✔'}</td></tr>`).join('') + '</tbody></table>';
   }
   function keysGuide(tp) {
@@ -638,8 +646,10 @@
   $('#stPts').addEventListener('change', e => {
     const s = e.target.closest('[data-pt]'); if (!s) return;
     const P = S.ptsBy[S.tpl] = Object.assign({}, S.ptsBy[S.tpl] || {});
-    P[s.dataset.pt] = s.dataset.pt === 'd2mode' ? s.value : parseFloat(s.value);
-    saveCfg(); renderPts(); renderResults();
+    const k = s.dataset.pt;
+    if (/^c\d$/.test(k)) { const v = parseInt(s.value, 10), mx = +s.max; P[k] = isNaN(v) ? null : Math.max(0, Math.min(mx, v)); }
+    else P[k] = k === 'd2mode' ? s.value : parseFloat(s.value);
+    saveCfg(); renderPts(); renderKeys(); renderResults();
   });
   // ---- đọc đáp án ----
   const cellStr = v => v == null ? '' : typeof v === 'number' ? String(v).replace('.', ',') : String(v).trim();
@@ -714,6 +724,18 @@
     });
     return { keys: out, bad: [] };
   }
+  // Chưa đặt số câu từng phần → lấy theo số câu phổ biến nhất trong đáp án vừa nhập
+  function autoCounts(keys) {
+    const P0 = ptsOf(S.tpl); if (P0.c1 != null || P0.c2 != null || P0.c3 != null) return '';
+    const cap = capOf(TPL.get(S.tpl)), ms = Object.keys(keys); if (!ms.length) return '';
+    const mode = f => { const c = {}; ms.forEach(m => { const v = f(keys[m]); c[v] = (c[v] || 0) + 1; }); return +Object.keys(c).sort((a, b) => c[b] - c[a])[0]; };
+    const P = S.ptsBy[S.tpl] = Object.assign({}, S.ptsBy[S.tpl] || {});
+    P.c1 = Math.min(cap.n1, mode(k => (k.p1 || '').length));
+    if (cap.n2) P.c2 = Math.min(cap.n2, mode(k => Math.ceil((k.p2 || '').length / 4)));
+    if (cap.n3) P.c3 = Math.min(cap.n3, mode(k => (k.p3 || []).length));
+    saveCfg();
+    return ` Đã đặt số câu theo đáp án: TN ${P.c1}${cap.n2 ? ', Đ/S ' + P.c2 : ''}${cap.n3 ? ', TL ngắn ' + P.c3 : ''} – thầy xem ở mục Đợt chấm.`;
+  }
   // Mẫu phiếu nhỏ nhất chứa được bộ đáp án
   function suggestTpl(keys) {
     const need = [0, 0, 0]; for (const m in keys) { const k = keys[m]; need[0] = Math.max(need[0], (k.p1 || '').length); need[1] = Math.max(need[1], Math.ceil((k.p2 || '').length / 4)); need[2] = Math.max(need[2], (k.p3 || []).length); }
@@ -729,10 +751,10 @@
     if (!txt.trim()) { if (Object.keys(keysOf(S.tpl)).length && !confirm('Ô trống – xoá hết đáp án của mẫu này?')) return; S.keysBy[S.tpl] = {}; saveCfg(); renderSetup(); renderResults(); return; }
     const { keys, bad } = parseKeys(txt, tp);
     if (!Object.keys(keys).length) { $('#keysMsg').innerHTML = '<span class="bad">Không nhận ra mã đề nào. Mỗi dòng bắt đầu bằng mã đề, ví dụ 101|ABCD…</span>'; return; }
-    S.keysBy[S.tpl] = keys; saveCfg(); $('#keysTxt').blur(); renderSetup(); renderResults();
+    S.keysBy[S.tpl] = keys; saveCfg(); const ac = autoCounts(keys); $('#keysTxt').blur(); renderSetup(); renderResults();
     const errs = checkKeys(keys, tp).filter(r => r.err.length).length;
     toast('✔ Đã lưu đáp án ' + Object.keys(keys).length + ' mã đề');
-    $('#keysMsg').innerHTML = `<b style="color:#12a34a">✔ Đã lưu ${Object.keys(keys).length} mã đề</b> lúc ${new Date().toLocaleTimeString('vi-VN', { hour: '2-digit', minute: '2-digit' })}. Đáp án đã lưu hiện lại trong ô trên – thầy kiểm tra, sửa rồi bấm Lưu lần nữa nếu cần.` + (bad.length ? ` <span class="bad">Bỏ qua: ${esc(bad.join('; '))}</span>` : '') + (errs ? ` <span class="bad">${errs} mã có lỗi – xem bảng bên dưới.</span>` : '');
+    $('#keysMsg').innerHTML = `<b style="color:#12a34a">✔ Đã lưu ${Object.keys(keys).length} mã đề</b> lúc ${new Date().toLocaleTimeString('vi-VN', { hour: '2-digit', minute: '2-digit' })}. Đáp án đã lưu hiện lại trong ô trên – thầy kiểm tra, sửa rồi bấm Lưu lần nữa nếu cần.` + (bad.length ? ` <span class="bad">Bỏ qua: ${esc(bad.join('; '))}</span>` : '') + esc(ac) + (errs ? ` <span class="bad">${errs} mã có lỗi – xem bảng bên dưới.</span>` : '');
   };
   // ---- tải file đáp án ----
   async function unzipEntries(buf) { // đọc file .xlsx (zip) bằng DecompressionStream có sẵn trong trình duyệt
@@ -805,8 +827,9 @@
     if (act === 'tpl') { S.tpl = b.dataset.tpl; S.keysBy[S.tpl] = pending.keys; }
     else if (act === 'replace') S.keysBy[S.tpl] = pending.keys;
     else Object.assign(keysOf(S.tpl), pending.keys);
-    const n = Object.keys(pending.keys).length; pending = null; saveCfg(); showImport(); renderSetup(); renderResults();
-    $('#keysMsg').textContent = 'Đã nhập ' + n + ' mã đề từ file.'; toast('Đã nhập đáp án ' + n + ' mã đề');
+    const n = Object.keys(pending.keys).length, ac = autoCounts(keysOf(S.tpl)); pending = null; saveCfg(); showImport(); renderSetup(); renderResults();
+    const errs = checkKeys(keysOf(S.tpl), TPL.get(S.tpl)).filter(r => r.err.length).length;
+    $('#keysMsg').innerHTML = '<b style="color:#12a34a">✔ Đã nhập ' + n + ' mã đề từ file.</b>' + esc(ac) + (errs ? ` <span class="bad">${errs} mã có lỗi – xem bảng bên dưới.</span>` : ''); toast('Đã nhập đáp án ' + n + ' mã đề');
   });
   // ---- tải file mẫu (đúng khung: Ma de | Cau | Dap an) ----
   $('#btnTplKeys').onclick = () => {

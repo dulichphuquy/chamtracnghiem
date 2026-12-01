@@ -5,6 +5,7 @@
     "Nhập đáp án trực tiếp, mỗi mã một dòng: 101|ABCD…|DSSD SSDS|-1,5 9.3 (D = Đúng, S = Sai; trả lời ngắn dùng dấu phẩy hay chấm đều được).",
     "Nút Lưu đáp án có thông báo đã lưu; đáp án hiện lại để kiểm tra, sửa.",
     "Tải file đáp án Excel 3 cột: Mã đề | Câu | Đáp án; xem bảng đối chiếu trước khi nhập.",
+    "Đặt số câu từng phần trong mục Đợt chấm; bảng đối chiếu báo mã nào thiếu/thừa câu so với số câu đã đặt.",
     "Nút Tải file mẫu nhập đáp án đúng khung trên.",
     "Tự gợi ý mẫu phiếu phù hợp với số câu trong file."
   ]
