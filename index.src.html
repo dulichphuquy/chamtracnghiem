@@ -60,6 +60,9 @@
   #rsQ { display:flex; gap:3px; align-items:flex-end; height:120px; padding-top:16px; }
   .qb { flex:1; position:relative; height:100%; display:flex; flex-direction:column; justify-content:flex-end; align-items:center; }
   .qb i { width:100%; border-radius:3px 3px 0 0; min-height:2px; } .qb span { position:absolute; bottom:-18px; font-size:11px; } .qb em { font-size:9px; font-style:normal; color:#64748b; }
+  #upd { display:none; background:#fef3c7; border-bottom:1px solid #f59e0b; padding:10px 14px; font-size:14px; color:#78350f; }
+  #upd.show { display:block; } #upd ul { margin:4px 0 6px; padding-left:20px; } #upd .row button { padding:9px; border-radius:8px; border:0; font-weight:700; }
+  #updGo { background:var(--pri); color:#fff; } #updLater { background:#fde68a; color:#78350f; }
   #toast { position:fixed; left:50%; bottom:90px; transform:translateX(-50%); background:#0f172a; color:#fff; padding:10px 16px; border-radius:10px; opacity:0; transition:.25s; z-index:50; max-width:90%; text-align:center; pointer-events:none; }
   #toast.show { opacity:.95; } #toast.warn { background:#b91c1c; }
   .help { font-size:14px; color:#475569; line-height:1.5; } .help li { margin:3px 0; }
@@ -71,6 +74,7 @@
 </head>
 <body>
 <header><h1>Chấm trắc nghiệm</h1><small id="curCls"></small></header>
+<div id="upd"><b id="updTitle"></b><ul id="updNotes"></ul><div class="row"><button id="updGo">⟳ Cập nhật ngay</button><button id="updLater">Để sau</button></div></div>
 <nav><button data-tab="tCham" class="act">Chấm</button><button data-tab="tKq">Kết quả</button><button data-tab="tSet">Thiết lập</button></nav>
 
 <section class="tab show" id="tCham">
@@ -142,6 +146,7 @@
     <button class="big sec" onclick="document.getElementById('restoreIn').click()">📂 Khôi phục từ file sao lưu</button><input type="file" id="restoreIn" accept=".json" hidden>
     <button class="big sec" id="btnReset" style="color:#b91c1c">🗑 Xoá kết quả để chấm đợt mới</button>
     <p class="help">Dữ liệu chỉ lưu trên điện thoại này, không gửi lên mạng.</p>
+    <p class="help" id="verInfo"></p><button class="big sec" id="btnCheckUpd">⟳ Kiểm tra bản cập nhật</button>
   </div>
 </section>
 
@@ -156,6 +161,7 @@
   <div class="bar"><button id="rvSkip">Bỏ qua</button><button id="rvDl">Tải ảnh</button><button id="rvSave">✔ Lưu</button></div>
 </div></div>
 <div id="toast"></div>
+<script>/*VER*/</script>
 <script>/*CORE*/</script>
 <script>/*TPL*/</script>
 <script>/*APP*/</script>

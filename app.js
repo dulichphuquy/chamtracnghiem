@@ -683,6 +683,30 @@
     if (b.dataset.tab !== 'tCham' && cam.on) cam.stop();
     renderSetup(); renderResults();
   });
+  // ---------------- THÔNG BÁO BẢN CẬP NHẬT ----------------
+  // Mỗi lần mở app / quay lại app: đọc version.json trên GitHub Pages (không dùng bộ nhớ đệm), so với bản đang chạy.
+  const VER = window.APP_VER || { version: '0' };
+  const newer = (a, b) => { const x = String(a).split('.').map(Number), y = String(b).split('.').map(Number); for (let i = 0; i < Math.max(x.length, y.length); i++) { if ((x[i] || 0) !== (y[i] || 0)) return (x[i] || 0) > (y[i] || 0); } return false; };
+  let updSkip = '';
+  async function checkUpdate(manual) {
+    if (location.protocol !== 'https:' && location.protocol !== 'http:') { if (manual) toast('Chỉ kiểm tra được khi mở app qua địa chỉ web', 1); return; }
+    try {
+      const r = await fetch('version.json?t=' + Date.now(), { cache: 'no-store' }); if (!r.ok) throw 0;
+      const v = await r.json();
+      if (!newer(v.version, VER.version)) { if (manual) toast('Đang dùng bản mới nhất (' + VER.version + ')'); return; }
+      if (!manual && updSkip === v.version) return;
+      $('#updTitle').textContent = 'Có bản cập nhật mới ' + v.version + (v.date ? ' (' + v.date + ')' : '') + ':';
+      $('#updNotes').innerHTML = (v.notes || []).map(n => '<li>' + esc(n) + '</li>').join('');
+      $('#upd').classList.add('show'); $('#upd').dataset.v = v.version;
+    } catch (e) { if (manual) toast('Không kiểm tra được – máy đang không có mạng?', 1); }
+  }
+  $('#updGo').onclick = () => { if (cam.on) cam.stop(); location.replace(location.pathname + '?v=' + encodeURIComponent($('#upd').dataset.v || Date.now())); };
+  $('#updLater').onclick = () => { updSkip = $('#upd').dataset.v; $('#upd').classList.remove('show'); };
+  $('#btnCheckUpd').onclick = () => checkUpdate(true);
+  $('#verInfo').textContent = 'Phiên bản đang dùng: ' + VER.version + (VER.date ? ' (' + VER.date + ')' : '');
+  document.addEventListener('visibilitychange', () => { if (!document.hidden) checkUpdate(); });
+  setTimeout(() => checkUpdate(), 1500);
+
   renderSetup(); renderResults();
   if (!Object.keys(S.classes).length) { $$('nav button')[2].click(); }
   window.__app = { S: () => S, R: () => R, score, flags, readImage, makeRec, parseKeys, drawResult };

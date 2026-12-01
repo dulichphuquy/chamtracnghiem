@@ -60,6 +60,9 @@
   #rsQ { display:flex; gap:3px; align-items:flex-end; height:120px; padding-top:16px; }
   .qb { flex:1; position:relative; height:100%; display:flex; flex-direction:column; justify-content:flex-end; align-items:center; }
   .qb i { width:100%; border-radius:3px 3px 0 0; min-height:2px; } .qb span { position:absolute; bottom:-18px; font-size:11px; } .qb em { font-size:9px; font-style:normal; color:#64748b; }
+  #upd { display:none; background:#fef3c7; border-bottom:1px solid #f59e0b; padding:10px 14px; font-size:14px; color:#78350f; }
+  #upd.show { display:block; } #upd ul { margin:4px 0 6px; padding-left:20px; } #upd .row button { padding:9px; border-radius:8px; border:0; font-weight:700; }
+  #updGo { background:var(--pri); color:#fff; } #updLater { background:#fde68a; color:#78350f; }
   #toast { position:fixed; left:50%; bottom:90px; transform:translateX(-50%); background:#0f172a; color:#fff; padding:10px 16px; border-radius:10px; opacity:0; transition:.25s; z-index:50; max-width:90%; text-align:center; pointer-events:none; }
   #toast.show { opacity:.95; } #toast.warn { background:#b91c1c; }
   .help { font-size:14px; color:#475569; line-height:1.5; } .help li { margin:3px 0; }
@@ -71,6 +74,7 @@
 </head>
 <body>
 <header><h1>Chấm trắc nghiệm</h1><small id="curCls"></small></header>
+<div id="upd"><b id="updTitle"></b><ul id="updNotes"></ul><div class="row"><button id="updGo">⟳ Cập nhật ngay</button><button id="updLater">Để sau</button></div></div>
 <nav><button data-tab="tCham" class="act">Chấm</button><button data-tab="tKq">Kết quả</button><button data-tab="tSet">Thiết lập</button></nav>
 
 <section class="tab show" id="tCham">
@@ -142,6 +146,7 @@
     <button class="big sec" onclick="document.getElementById('restoreIn').click()">📂 Khôi phục từ file sao lưu</button><input type="file" id="restoreIn" accept=".json" hidden>
     <button class="big sec" id="btnReset" style="color:#b91c1c">🗑 Xoá kết quả để chấm đợt mới</button>
     <p class="help">Dữ liệu chỉ lưu trên điện thoại này, không gửi lên mạng.</p>
+    <p class="help" id="verInfo"></p><button class="big sec" id="btnCheckUpd">⟳ Kiểm tra bản cập nhật</button>
   </div>
 </section>
 
@@ -156,6 +161,7 @@
   <div class="bar"><button id="rvSkip">Bỏ qua</button><button id="rvDl">Tải ảnh</button><button id="rvSave">✔ Lưu</button></div>
 </div></div>
 <div id="toast"></div>
+<script>window.APP_VER = {"version": "2.0.0", "date": "01/12/2026", "notes": ["Chấm được 5 mẫu phiếu mới (MẪU 01–05): trắc nghiệm, Đúng/Sai, trả lời ngắn.", "Nhập đáp án theo mã đề 3 số, dán thẳng bảng Excel.", "Chọn mức điểm từng phần; Đ/S tính theo Bộ hoặc chia đều.", "Nhận đúng phiếu trên tờ A4 chưa cắt (đưa phiếu cần chấm vào giữa màn hình).", "Thông báo khi có bản cập nhật mới."]};</script>
 <script>
 /* Lõi nhận dạng phiếu trả lời 20 câu – không phụ thuộc thư viện.
    Ảnh vào: {w, h, g: Uint8Array (xám 0..255)} */
@@ -1562,6 +1568,30 @@
     if (b.dataset.tab !== 'tCham' && cam.on) cam.stop();
     renderSetup(); renderResults();
   });
+  // ---------------- THÔNG BÁO BẢN CẬP NHẬT ----------------
+  // Mỗi lần mở app / quay lại app: đọc version.json trên GitHub Pages (không dùng bộ nhớ đệm), so với bản đang chạy.
+  const VER = window.APP_VER || { version: '0' };
+  const newer = (a, b) => { const x = String(a).split('.').map(Number), y = String(b).split('.').map(Number); for (let i = 0; i < Math.max(x.length, y.length); i++) { if ((x[i] || 0) !== (y[i] || 0)) return (x[i] || 0) > (y[i] || 0); } return false; };
+  let updSkip = '';
+  async function checkUpdate(manual) {
+    if (location.protocol !== 'https:' && location.protocol !== 'http:') { if (manual) toast('Chỉ kiểm tra được khi mở app qua địa chỉ web', 1); return; }
+    try {
+      const r = await fetch('version.json?t=' + Date.now(), { cache: 'no-store' }); if (!r.ok) throw 0;
+      const v = await r.json();
+      if (!newer(v.version, VER.version)) { if (manual) toast('Đang dùng bản mới nhất (' + VER.version + ')'); return; }
+      if (!manual && updSkip === v.version) return;
+      $('#updTitle').textContent = 'Có bản cập nhật mới ' + v.version + (v.date ? ' (' + v.date + ')' : '') + ':';
+      $('#updNotes').innerHTML = (v.notes || []).map(n => '<li>' + esc(n) + '</li>').join('');
+      $('#upd').classList.add('show'); $('#upd').dataset.v = v.version;
+    } catch (e) { if (manual) toast('Không kiểm tra được – máy đang không có mạng?', 1); }
+  }
+  $('#updGo').onclick = () => { if (cam.on) cam.stop(); location.replace(location.pathname + '?v=' + encodeURIComponent($('#upd').dataset.v || Date.now())); };
+  $('#updLater').onclick = () => { updSkip = $('#upd').dataset.v; $('#upd').classList.remove('show'); };
+  $('#btnCheckUpd').onclick = () => checkUpdate(true);
+  $('#verInfo').textContent = 'Phiên bản đang dùng: ' + VER.version + (VER.date ? ' (' + VER.date + ')' : '');
+  document.addEventListener('visibilitychange', () => { if (!document.hidden) checkUpdate(); });
+  setTimeout(() => checkUpdate(), 1500);
+
   renderSetup(); renderResults();
   if (!Object.keys(S.classes).length) { $$('nav button')[2].click(); }
   window.__app = { S: () => S, R: () => R, score, flags, readImage, makeRec, parseKeys, drawResult };
