@@ -26,7 +26,7 @@ const T = ['tn20_4', 'tn40_3', 'p3_2', 'tnds_3', 'tnl_2', 'leg'];
     });
     await p.evaluate(([tid]) => { document.querySelector('#stTpl').value = tid; document.querySelector('#stTpl').dispatchEvent(new Event('change')); }, [tid]);
     await p.evaluate(() => { const S = window.__app.S(); S.classes['10A2'] = Array.from({ length: 99 }, (_, i) => ({ stt: i + 1, ten: 'HS ' + (i + 1) })); S.cur = '10A2'; });
-    await p.click('#btnPasteKeys'); await p.fill('#pasteTxt', lines.join('\n')); await p.click('#btnPasteOk');
+    await p.fill('#keysTxt', lines.join('\n')); await p.click('#btnSaveKeys');
     const before = await p.evaluate(() => window.__app.R().length);
     await p.setInputFiles('#fileIn', files.map(f => path.join(dir, f)));
     await p.waitForFunction(n => window.__app.R().length >= n || /Đã chấm/.test(document.querySelector('#upMsg').textContent), before + files.length, { timeout: 120000 });
