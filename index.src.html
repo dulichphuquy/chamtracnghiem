@@ -69,6 +69,9 @@
   .keyblk { border:1px solid var(--line); border-radius:10px; padding:8px 10px; margin:8px 0; background:#fbfdfc; }
   .keyblk .row b { flex:1; } button.mini { flex:0 0 auto; border:1px solid #cbd5d1; background:#fff; border-radius:6px; padding:4px 10px; color:#b91c1c; }
   #curTpl { margin:0 0 6px; }
+  .chk { font-size:13px; } .chk td, .chk th { padding:5px 4px; } .chk tr.bad td { background:#fdecee; } .chk tr.warn td { background:#fff7e6; }
+  #keysGuide { background:#f1f7f5; border-radius:8px; padding:8px 10px; } #keysGuide code { display:block; font-size:13px; margin:3px 0; white-space:pre; overflow-x:auto; } #keysGuide ul { margin:4px 0; padding-left:18px; }
+  #keyImport .card { border-color:var(--pri); }
   .sw { display:flex; align-items:center; gap:10px; font-weight:500; } .sw input { width:auto; transform:scale(1.3); }
 </style>
 </head>
@@ -115,17 +118,17 @@
     <label>Tên đợt chấm <input id="stTen"></label>
     <div id="stPts"></div>
   </div>
-  <div class="card"><h3>Đáp án theo mã đề</h3><div id="stKeys"></div>
-    <div class="row"><button class="big sec" id="btnAddKey">＋ Thêm mã đề</button><button class="big sec" id="btnPasteKeys">📋 Dán đáp án</button></div>
-    <div id="pasteBox" style="display:none">
-      <textarea id="pasteTxt" placeholder="Dán bảng đáp án từ Excel, hoặc mỗi mã một dòng"></textarea>
-      <button class="big" id="btnPasteOk">Nhập đáp án</button>
-      <div class="help">Cách dán:
-        <ul>
-          <li><b>Bảng Excel</b> theo mẫu: hàng 1 tên phần (Trắc nghiệm nhiều lựa chọn / đúng/sai / trả lời ngắn), hàng 2 số câu (1…n, 1a…4d, 1…6), có thể có hàng “Điểm”; từ hàng sau: mã đề + đáp án. Chọn cả bảng trong Excel → Sao chép → dán vào đây.</li>
-          <li><b>Mỗi mã một dòng</b>, các phần cách nhau bởi dấu <b>|</b>:<br><code>101: ABCDABCD… | ĐSĐS SSĐĐ ĐĐSS SĐSĐ | 1,5 -2 12 0,25</code><br>Mẫu chỉ có trắc nghiệm: <code>101 CAAACBACDD…</code> hoặc <code>101: 1A 2B 3C…</code></li>
-        </ul></div>
-    </div>
+  <div class="card"><h3>Đáp án theo mã đề</h3>
+    <div class="row"><button class="big sec" id="btnLoadKeys">📂 Tải file đáp án</button><button class="big sec" id="btnTplKeys">⬇ Tải file mẫu</button></div>
+    <input type="file" id="keyFile" accept=".xlsx,.csv,.txt" hidden>
+    <div id="keyImport"></div>
+    <label>Nhập trực tiếp – mỗi mã đề một dòng</label>
+    <div class="help" id="keysGuide"></div>
+    <label>
+      <textarea id="keysTxt" wrap="off" spellcheck="false" autocapitalize="characters" style="font-family:ui-monospace,Menlo,Consolas,monospace;min-height:150px"></textarea></label>
+    <button class="big" id="btnSaveKeys">✔ Lưu đáp án</button>
+    <div id="keysMsg" class="help"></div>
+    <div id="keysChk"></div>
   </div>
   <div class="card"><h3>Lớp đang chấm</h3>
     <div class="row"><select id="stCls"></select><button class="big sec" id="btnDelCls" style="flex:0 0 90px">Xoá</button></div>

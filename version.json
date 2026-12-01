@@ -1,11 +1,11 @@
 {
-  "version": "2.0.0",
-  "date": "01/12/2026",
+  "version": "2.1.0",
+  "date": "02/12/2026",
   "notes": [
-    "Chấm được 5 mẫu phiếu mới (MẪU 01–05): trắc nghiệm, Đúng/Sai, trả lời ngắn.",
-    "Nhập đáp án theo mã đề 3 số, dán thẳng bảng Excel.",
-    "Chọn mức điểm từng phần; Đ/S tính theo Bộ hoặc chia đều.",
-    "Nhận đúng phiếu trên tờ A4 chưa cắt (đưa phiếu cần chấm vào giữa màn hình).",
-    "Thông báo khi có bản cập nhật mới."
+    "Nhập đáp án trực tiếp, mỗi mã một dòng: 101|ABCD…|DSSD SSDS|-1,5 9.3 (D = Đúng, S = Sai; trả lời ngắn dùng dấu phẩy hay chấm đều được).",
+    "Nút Lưu đáp án có thông báo đã lưu; đáp án hiện lại để kiểm tra, sửa.",
+    "Tải file đáp án Excel 3 cột: Mã đề | Câu | Đáp án; xem bảng đối chiếu trước khi nhập.",
+    "Nút Tải file mẫu nhập đáp án đúng khung trên.",
+    "Tự gợi ý mẫu phiếu phù hợp với số câu trong file."
   ]
 }
