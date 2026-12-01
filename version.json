@@ -1,14 +1,10 @@
 {
-  "version": "2.1.0",
+  "version": "2.2.0",
   "date": "02/12/2026",
   "notes": [
-    "Nhập đáp án trực tiếp, mỗi mã một dòng: 101|ABCD…|DSSD SSDS|-1,5 9.3 (D = Đúng, S = Sai; trả lời ngắn dùng dấu phẩy hay chấm đều được).",
-    "Nút Lưu đáp án có thông báo đã lưu; đáp án hiện lại để kiểm tra, sửa.",
-    "Tải file đáp án Excel 3 cột: Mã đề | Câu | Đáp án; xem bảng đối chiếu trước khi nhập.",
-    "Đặt số câu từng phần trong mục Đợt chấm; bảng đối chiếu báo mã nào thiếu/thừa câu so với số câu đã đặt.",
-    "Nút Tải file mẫu nhập đáp án đúng khung trên.",
-    "Bảng kiểm tra đáp án: câu/ý × mã đề, kèm điểm, tải ra Excel.",
-    "Thứ tự nút mới: Thiết lập · Chấm bài · Kết quả · Phân tích.",
-    "Phân tích kiểu Microsoft Forms: tổng quan, phổ điểm, xếp loại, so sánh giữa các lớp, thẻ từng câu theo mã đề, xuất Excel."
+    "Cài app vào màn hình chính (iPhone và Android): nút Cài đặt và hướng dẫn từng bước.",
+    "Mở và chấm được khi không có mạng sau lần mở đầu tiên.",
+    "Nút Chia sẻ app cho đồng nghiệp (gửi link qua Zalo).",
+    "Biểu tượng app mới."
   ]
 }

@@ -1037,6 +1037,40 @@
     if (b.dataset.tab !== 'tCham' && cam.on) cam.stop();
     renderSetup(); renderResults(); renderAnalysis();
   });
+  // ---------------- CÀI VÀO MÀN HÌNH CHÍNH (PWA) + CHIA SẺ ----------------
+  const APP_URL = 'https://dulichphuquy.github.io/chamtracnghiem/';
+  const UA = navigator.userAgent, isIOS = /iPhone|iPad|iPod/i.test(UA) || (navigator.platform === 'MacIntel' && navigator.maxTouchPoints > 1);
+  const inApp = /Zalo|FBAN|FBAV|Messenger|Instagram|Line\//i.test(UA), iosNotSafari = isIOS && /CriOS|FxiOS|EdgiOS|GSA/i.test(UA);
+  const standalone = () => window.matchMedia('(display-mode: standalone)').matches || navigator.standalone === true;
+  let deferredPrompt = null;
+  window.addEventListener('beforeinstallprompt', e => { e.preventDefault(); deferredPrompt = e; showInstBanner(); });
+  window.addEventListener('appinstalled', () => { deferredPrompt = null; $('#instBanner').style.display = 'none'; toast('Đã cài app vào màn hình chính'); });
+  function instGuide() {
+    if (standalone()) return '<p class="okmsg">✔ Thầy đang mở app từ màn hình chính.</p>';
+    if (inApp) return '<p><b>Thầy đang mở trong Zalo/Facebook.</b> Trình duyệt trong Zalo không cài app được:</p><ol><li>Bấm nút <span class="ico">⋯</span> hoặc <span class="ico">⋮</span> ở góc trên.</li><li>Chọn <b>Mở bằng trình duyệt</b> (' + (isIOS ? 'Safari' : 'Chrome') + ').</li><li>Trong trình duyệt, bấm lại nút <b>Cài app vào màn hình chính</b>.</li></ol>';
+    if (isIOS) return (iosNotSafari ? '<p class="bad">Trên iPhone, chỉ <b>Safari</b> thêm được vào màn hình chính – thầy mở link bằng Safari.</p>' : '') +
+      '<p><b>iPhone / iPad (Safari):</b></p><ol><li>Bấm nút <b>Chia sẻ</b> <span class="ico">⬆︎</span> (ô vuông có mũi tên lên, ở thanh dưới hoặc trên cùng).</li><li>Kéo xuống, chọn <b>Thêm vào MH chính</b> (Add to Home Screen).</li><li>Bấm <b>Thêm</b>. Biểu tượng “Chấm TN” hiện trên màn hình chính.</li></ol>';
+    return '<p><b>Android (Chrome):</b></p><ol><li>Bấm nút <span class="ico">⋮</span> ở góc trên bên phải.</li><li>Chọn <b>Cài đặt ứng dụng</b> hoặc <b>Thêm vào màn hình chính</b>.</li><li>Bấm <b>Cài đặt</b>. Biểu tượng “Chấm TN” hiện trên màn hình chính.</li></ol>';
+  }
+  function showInstBanner() {
+    let later = 0; try { later = +localStorage.getItem('inst_later') || 0; } catch (e) { }
+    $('#instBanner').style.display = !standalone() && Date.now() - later > 3 * 864e5 && (deferredPrompt || isIOS || inApp) ? '' : 'none';
+  }
+  document.addEventListener('click', async e => {
+    const b = e.target.closest('[data-inst]'); if (!b) return;
+    if (b.dataset.inst === 'later') { try { localStorage.setItem('inst_later', Date.now()); } catch (er) { } $('#instBanner').style.display = 'none'; return; }
+    if (deferredPrompt) { deferredPrompt.prompt(); const r = await deferredPrompt.userChoice.catch(() => ({})); if (r.outcome === 'accepted') $('#instBanner').style.display = 'none'; deferredPrompt = null; return; }
+    $('nav button[data-tab=tSet]').click(); $('#instHelp').innerHTML = instGuide(); $('#instHelp').scrollIntoView({ behavior: 'smooth', block: 'center' });
+  });
+  $('#btnShare').onclick = async () => {
+    const data = { title: 'Chấm trắc nghiệm bỏ túi', text: 'App chấm phiếu trắc nghiệm bằng camera điện thoại, không cần mạng:', url: APP_URL };
+    try { if (navigator.share) { await navigator.share(data); return; } } catch (e) { if (e.name === 'AbortError') return; }
+    try { await navigator.clipboard.writeText(APP_URL); toast('Đã chép link app – dán vào Zalo để gửi'); } catch (e) { prompt('Chép link app:', APP_URL); }
+  };
+  $('#instHelp').innerHTML = standalone() ? instGuide() : '';
+  showInstBanner();
+  if ('serviceWorker' in navigator && /^https?:$/.test(location.protocol)) navigator.serviceWorker.register('sw.js').catch(() => { });
+
   // ---------------- THÔNG BÁO BẢN CẬP NHẬT ----------------
   // Mỗi lần mở app / quay lại app: đọc version.json trên GitHub Pages (không dùng bộ nhớ đệm), so với bản đang chạy.
   const VER = window.APP_VER || { version: '0' };

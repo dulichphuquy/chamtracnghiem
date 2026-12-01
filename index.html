@@ -4,7 +4,12 @@
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
 <meta name="theme-color" content="#0f766e">
-<link rel="icon" href="data:image/svg+xml,%3Csvg xmlns=%22http://www.w3.org/2000/svg%22 viewBox=%220 0 100 100%22%3E%3Crect width=%22100%22 height=%22100%22 rx=%2220%22 fill=%22%230f766e%22/%3E%3Ccircle cx=%2250%22 cy=%2250%22 r=%2224%22 fill=%22white%22/%3E%3C/svg%3E">
+<link rel="icon" type="image/png" href="icons/favicon-32.png">
+<link rel="manifest" href="manifest.webmanifest">
+<link rel="apple-touch-icon" href="icons/apple-touch-icon.png">
+<meta name="apple-mobile-web-app-title" content="Chấm TN">
+<meta name="apple-mobile-web-app-status-bar-style" content="black-translucent">
+<meta name="mobile-web-app-capable" content="yes">
 <meta name="apple-mobile-web-app-capable" content="yes">
 <title>Chấm trắc nghiệm bỏ túi</title>
 <style>
@@ -79,7 +84,11 @@
   table.grid tr.sec td { white-space:normal; background:#f1f7f5; text-align:left; font-weight:700; color:#0f3f3a; }
   table.grid tr.qh td { background:#fafcfb; } table.grid tr.tot td { font-weight:700; }
   table.grid td.m, span.m { background:#fdecee; color:#b91c1c; font-weight:700; } table.grid td.x, span.x { background:#ffedd5; color:#9a3412; } table.grid td.ok { color:#12a34a; }
-  nav button { font-size:14px; }
+  nav button { font-size:12.5px; display:flex; flex-direction:column; align-items:center; gap:2px; padding:7px 2px 6px; }
+  nav svg { width:22px; height:22px; fill:none; stroke:currentColor; stroke-width:1.9; stroke-linecap:round; stroke-linejoin:round; }
+  header { display:flex; align-items:center; gap:10px; } header img { width:36px; height:36px; border-radius:9px; } header > div { flex:1; }
+  .inst { background:#effaf7; border-bottom:1px solid #99d5c9; padding:10px 14px; font-size:14px; } .inst .row { margin-top:8px; }
+  #instHelp ol { padding-left:20px; margin:6px 0; } #instHelp li { margin:4px 0; } .ico { display:inline-block; border:1px solid #94a3b8; border-radius:5px; padding:0 5px; font-weight:700; background:#fff; }
   .kpi { display:flex; flex-wrap:wrap; gap:6px; } .kpi div { flex:1 1 30%; background:#f1f7f5; border-radius:8px; padding:6px; text-align:center; font-size:12px; color:#475569; } .kpi b { display:block; font-size:20px; color:#0f3f3a; }
   h4 { margin:12px 0 4px; font-size:14px; }
   .pho { display:flex; gap:3px; height:130px; align-items:flex-end; padding-bottom:18px; }
@@ -98,9 +107,11 @@
 </style>
 </head>
 <body>
-<header><h1>Chấm trắc nghiệm</h1><small id="curCls"></small></header>
+<header><img src="icons/icon-192.png" alt=""><div><h1>Chấm trắc nghiệm</h1><small id="curCls"></small></div></header>
+<div class="inst" id="instBanner" style="display:none"><b>📲 Cài app vào màn hình chính</b> để mở nhanh như ứng dụng, chấm được cả khi không có mạng.
+    <div class="row"><button class="big" data-inst="go">Cài đặt</button><button class="big sec" data-inst="later" style="flex:0 0 90px">Để sau</button></div></div>
 <div id="upd"><b id="updTitle"></b><ul id="updNotes"></ul><div class="row"><button id="updGo">⟳ Cập nhật ngay</button><button id="updLater">Để sau</button></div></div>
-<nav><button data-tab="tSet">Thiết lập</button><button data-tab="tCham" class="act">Chấm bài</button><button data-tab="tKq">Kết quả</button><button data-tab="tPt">Phân tích</button></nav>
+<nav><button data-tab="tSet"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M12 15a3 3 0 1 0 0-6 3 3 0 0 0 0 6Z"/><path d="M19.4 15a1.7 1.7 0 0 0 .3 1.8l.1.1a2 2 0 1 1-2.8 2.8l-.1-.1a1.7 1.7 0 0 0-1.8-.3 1.7 1.7 0 0 0-1 1.5V21a2 2 0 1 1-4 0v-.1a1.7 1.7 0 0 0-1.1-1.5 1.7 1.7 0 0 0-1.8.3l-.1.1a2 2 0 1 1-2.8-2.8l.1-.1a1.7 1.7 0 0 0 .3-1.8 1.7 1.7 0 0 0-1.5-1H3a2 2 0 1 1 0-4h.1a1.7 1.7 0 0 0 1.5-1.1 1.7 1.7 0 0 0-.3-1.8l-.1-.1a2 2 0 1 1 2.8-2.8l.1.1a1.7 1.7 0 0 0 1.8.3H9a1.7 1.7 0 0 0 1-1.5V3a2 2 0 1 1 4 0v.1a1.7 1.7 0 0 0 1 1.5 1.7 1.7 0 0 0 1.8-.3l.1-.1a2 2 0 1 1 2.8 2.8l-.1.1a1.7 1.7 0 0 0-.3 1.8V9a1.7 1.7 0 0 0 1.5 1H21a2 2 0 1 1 0 4h-.1a1.7 1.7 0 0 0-1.5 1Z"/></svg><span>Thiết lập</span></button><button data-tab="tCham" class="act"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M3 7V5a2 2 0 0 1 2-2h2M17 3h2a2 2 0 0 1 2 2v2M21 17v2a2 2 0 0 1-2 2h-2M7 21H5a2 2 0 0 1-2-2v-2"/><path d="m8 12 3 3 5-6"/></svg><span>Chấm bài</span></button><button data-tab="tKq"><svg viewBox="0 0 24 24" aria-hidden="true"><rect x="4" y="3" width="16" height="18" rx="2"/><path d="M8 8h8M8 12h8M8 16h5"/></svg><span>Kết quả</span></button><button data-tab="tPt"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M3 3v18h18"/><path d="M7 16v-4M11 16V8M15 16v-6M19 16V5"/></svg><span>Phân tích</span></button></nav>
 
 <section class="tab show" id="tCham">
   <div class="card">
@@ -174,6 +185,11 @@
     <label class="sw"><input type="checkbox" id="optAuto"> Camera: tự lưu bài không có lỗi</label>
     <label class="sw"><input type="checkbox" id="optSound"> Âm báo và rung</label>
   </div>
+  <div class="card"><h3>Cài đặt và chia sẻ app</h3>
+    <button class="big" data-inst="go">📲 Cài app vào màn hình chính</button>
+    <button class="big sec" id="btnShare">🔗 Chia sẻ app cho đồng nghiệp</button>
+    <div id="instHelp" class="help"></div>
+  </div>
   <div class="card"><h3>Dữ liệu</h3>
     <button class="big sec" id="btnBackup">💾 Sao lưu (đáp án, lớp, điểm)</button>
     <button class="big sec" onclick="document.getElementById('restoreIn').click()">📂 Khôi phục từ file sao lưu</button><input type="file" id="restoreIn" accept=".json" hidden>
@@ -194,7 +210,7 @@
   <div class="bar"><button id="rvSkip">Bỏ qua</button><button id="rvDl">Tải ảnh</button><button id="rvSave">✔ Lưu</button></div>
 </div></div>
 <div id="toast"></div>
-<script>window.APP_VER = {"version": "2.1.0", "date": "02/12/2026", "notes": ["Nhập đáp án trực tiếp, mỗi mã một dòng: 101|ABCD…|DSSD SSDS|-1,5 9.3 (D = Đúng, S = Sai; trả lời ngắn dùng dấu phẩy hay chấm đều được).", "Nút Lưu đáp án có thông báo đã lưu; đáp án hiện lại để kiểm tra, sửa.", "Tải file đáp án Excel 3 cột: Mã đề | Câu | Đáp án; xem bảng đối chiếu trước khi nhập.", "Đặt số câu từng phần trong mục Đợt chấm; bảng đối chiếu báo mã nào thiếu/thừa câu so với số câu đã đặt.", "Nút Tải file mẫu nhập đáp án đúng khung trên.", "Bảng kiểm tra đáp án: câu/ý × mã đề, kèm điểm, tải ra Excel.", "Thứ tự nút mới: Thiết lập · Chấm bài · Kết quả · Phân tích.", "Phân tích kiểu Microsoft Forms: tổng quan, phổ điểm, xếp loại, so sánh giữa các lớp, thẻ từng câu theo mã đề, xuất Excel."]};</script>
+<script>window.APP_VER = {"version": "2.2.0", "date": "02/12/2026", "notes": ["Cài app vào màn hình chính (iPhone và Android): nút Cài đặt và hướng dẫn từng bước.", "Mở và chấm được khi không có mạng sau lần mở đầu tiên.", "Nút Chia sẻ app cho đồng nghiệp (gửi link qua Zalo).", "Biểu tượng app mới."]};</script>
 <script>
 /* Lõi nhận dạng phiếu trả lời 20 câu – không phụ thuộc thư viện.
    Ảnh vào: {w, h, g: Uint8Array (xám 0..255)} */
@@ -1955,6 +1971,40 @@
     if (b.dataset.tab !== 'tCham' && cam.on) cam.stop();
     renderSetup(); renderResults(); renderAnalysis();
   });
+  // ---------------- CÀI VÀO MÀN HÌNH CHÍNH (PWA) + CHIA SẺ ----------------
+  const APP_URL = 'https://dulichphuquy.github.io/chamtracnghiem/';
+  const UA = navigator.userAgent, isIOS = /iPhone|iPad|iPod/i.test(UA) || (navigator.platform === 'MacIntel' && navigator.maxTouchPoints > 1);
+  const inApp = /Zalo|FBAN|FBAV|Messenger|Instagram|Line\//i.test(UA), iosNotSafari = isIOS && /CriOS|FxiOS|EdgiOS|GSA/i.test(UA);
+  const standalone = () => window.matchMedia('(display-mode: standalone)').matches || navigator.standalone === true;
+  let deferredPrompt = null;
+  window.addEventListener('beforeinstallprompt', e => { e.preventDefault(); deferredPrompt = e; showInstBanner(); });
+  window.addEventListener('appinstalled', () => { deferredPrompt = null; $('#instBanner').style.display = 'none'; toast('Đã cài app vào màn hình chính'); });
+  function instGuide() {
+    if (standalone()) return '<p class="okmsg">✔ Thầy đang mở app từ màn hình chính.</p>';
+    if (inApp) return '<p><b>Thầy đang mở trong Zalo/Facebook.</b> Trình duyệt trong Zalo không cài app được:</p><ol><li>Bấm nút <span class="ico">⋯</span> hoặc <span class="ico">⋮</span> ở góc trên.</li><li>Chọn <b>Mở bằng trình duyệt</b> (' + (isIOS ? 'Safari' : 'Chrome') + ').</li><li>Trong trình duyệt, bấm lại nút <b>Cài app vào màn hình chính</b>.</li></ol>';
+    if (isIOS) return (iosNotSafari ? '<p class="bad">Trên iPhone, chỉ <b>Safari</b> thêm được vào màn hình chính – thầy mở link bằng Safari.</p>' : '') +
+      '<p><b>iPhone / iPad (Safari):</b></p><ol><li>Bấm nút <b>Chia sẻ</b> <span class="ico">⬆︎</span> (ô vuông có mũi tên lên, ở thanh dưới hoặc trên cùng).</li><li>Kéo xuống, chọn <b>Thêm vào MH chính</b> (Add to Home Screen).</li><li>Bấm <b>Thêm</b>. Biểu tượng “Chấm TN” hiện trên màn hình chính.</li></ol>';
+    return '<p><b>Android (Chrome):</b></p><ol><li>Bấm nút <span class="ico">⋮</span> ở góc trên bên phải.</li><li>Chọn <b>Cài đặt ứng dụng</b> hoặc <b>Thêm vào màn hình chính</b>.</li><li>Bấm <b>Cài đặt</b>. Biểu tượng “Chấm TN” hiện trên màn hình chính.</li></ol>';
+  }
+  function showInstBanner() {
+    let later = 0; try { later = +localStorage.getItem('inst_later') || 0; } catch (e) { }
+    $('#instBanner').style.display = !standalone() && Date.now() - later > 3 * 864e5 && (deferredPrompt || isIOS || inApp) ? '' : 'none';
+  }
+  document.addEventListener('click', async e => {
+    const b = e.target.closest('[data-inst]'); if (!b) return;
+    if (b.dataset.inst === 'later') { try { localStorage.setItem('inst_later', Date.now()); } catch (er) { } $('#instBanner').style.display = 'none'; return; }
+    if (deferredPrompt) { deferredPrompt.prompt(); const r = await deferredPrompt.userChoice.catch(() => ({})); if (r.outcome === 'accepted') $('#instBanner').style.display = 'none'; deferredPrompt = null; return; }
+    $('nav button[data-tab=tSet]').click(); $('#instHelp').innerHTML = instGuide(); $('#instHelp').scrollIntoView({ behavior: 'smooth', block: 'center' });
+  });
+  $('#btnShare').onclick = async () => {
+    const data = { title: 'Chấm trắc nghiệm bỏ túi', text: 'App chấm phiếu trắc nghiệm bằng camera điện thoại, không cần mạng:', url: APP_URL };
+    try { if (navigator.share) { await navigator.share(data); return; } } catch (e) { if (e.name === 'AbortError') return; }
+    try { await navigator.clipboard.writeText(APP_URL); toast('Đã chép link app – dán vào Zalo để gửi'); } catch (e) { prompt('Chép link app:', APP_URL); }
+  };
+  $('#instHelp').innerHTML = standalone() ? instGuide() : '';
+  showInstBanner();
+  if ('serviceWorker' in navigator && /^https?:$/.test(location.protocol)) navigator.serviceWorker.register('sw.js').catch(() => { });
+
   // ---------------- THÔNG BÁO BẢN CẬP NHẬT ----------------
   // Mỗi lần mở app / quay lại app: đọc version.json trên GitHub Pages (không dùng bộ nhớ đệm), so với bản đang chạy.
   const VER = window.APP_VER || { version: '0' };
