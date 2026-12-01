@@ -1091,6 +1091,7 @@
   $('#updGo').onclick = () => { if (cam.on) cam.stop(); location.replace(location.pathname + '?v=' + encodeURIComponent($('#upd').dataset.v || Date.now())); };
   $('#updLater').onclick = () => { updSkip = $('#upd').dataset.v; $('#upd').classList.remove('show'); };
   $('#btnCheckUpd').onclick = () => checkUpdate(true);
+  $('#verTag').textContent = 'v' + VER.version;
   $('#verInfo').textContent = 'Phiên bản đang dùng: ' + VER.version + (VER.date ? ' (' + VER.date + ')' : '');
   document.addEventListener('visibilitychange', () => { if (!document.hidden) checkUpdate(); });
   setTimeout(() => checkUpdate(), 1500);

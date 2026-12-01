@@ -65,6 +65,7 @@
   #rsQ { display:flex; gap:3px; align-items:flex-end; height:120px; padding-top:16px; }
   .qb { flex:1; position:relative; height:100%; display:flex; flex-direction:column; justify-content:flex-end; align-items:center; }
   .qb i { width:100%; border-radius:3px 3px 0 0; min-height:2px; } .qb span { position:absolute; bottom:-18px; font-size:11px; } .qb em { font-size:9px; font-style:normal; color:#64748b; }
+  #verTag { font-size:11px; font-weight:600; background:rgba(255,255,255,.2); border-radius:8px; padding:2px 7px; vertical-align:middle; }
   #upd { display:none; background:#fef3c7; border-bottom:1px solid #f59e0b; padding:10px 14px; font-size:14px; color:#78350f; }
   #upd.show { display:block; } #upd ul { margin:4px 0 6px; padding-left:20px; } #upd .row button { padding:9px; border-radius:8px; border:0; font-weight:700; }
   #updGo { background:var(--pri); color:#fff; } #updLater { background:#fde68a; color:#78350f; }
@@ -107,7 +108,7 @@
 </style>
 </head>
 <body>
-<header><img src="icons/icon-192.png" alt=""><div><h1>Chấm trắc nghiệm</h1><small id="curCls"></small></div></header>
+<header><img src="icons/icon-192.png" alt=""><div><h1>Chấm trắc nghiệm <span id="verTag"></span></h1><small id="curCls"></small></div></header>
 <div class="inst" id="instBanner" style="display:none"><b>📲 Cài app vào màn hình chính</b> để mở nhanh như ứng dụng, chấm được cả khi không có mạng.
     <div class="row"><button class="big" data-inst="go">Cài đặt</button><button class="big sec" data-inst="later" style="flex:0 0 90px">Để sau</button></div></div>
 <div id="upd"><b id="updTitle"></b><ul id="updNotes"></ul><div class="row"><button id="updGo">⟳ Cập nhật ngay</button><button id="updLater">Để sau</button></div></div>
@@ -2025,6 +2026,7 @@
   $('#updGo').onclick = () => { if (cam.on) cam.stop(); location.replace(location.pathname + '?v=' + encodeURIComponent($('#upd').dataset.v || Date.now())); };
   $('#updLater').onclick = () => { updSkip = $('#upd').dataset.v; $('#upd').classList.remove('show'); };
   $('#btnCheckUpd').onclick = () => checkUpdate(true);
+  $('#verTag').textContent = 'v' + VER.version;
   $('#verInfo').textContent = 'Phiên bản đang dùng: ' + VER.version + (VER.date ? ' (' + VER.date + ')' : '');
   document.addEventListener('visibilitychange', () => { if (!document.hidden) checkUpdate(); });
   setTimeout(() => checkUpdate(), 1500);
