@@ -21,7 +21,16 @@
     t.text(W / 2, inset + L.title * 0.36, L.title, 'PHIẾU TRẢ LỜI TRẮC NGHIỆM', { b: 1, a: 'middle' });
     // dòng họ tên bắt đầu sau ô đánh dấu chiều (vùng ngay dưới ô đánh dấu phải để trống – app dùng để xác định chiều phiếu)
     t.text(mx + ms + 3, L.nameY, L.nameS, 'Họ và tên: ' + '.'.repeat(L.nameDots) + '   Lớp: ' + '.'.repeat(16));
+    // ghi chú mẫu ở cuối dòng họ tên, canh phải, chừa vùng ngay dưới ô đánh dấu chiều bên phải
+    if (LABEL[t.id]) t.text(W - mx - ms - 3, L.nameY, L.nameS * 0.95, LABEL[t.id], { b: 1, a: 'end' });
   }
+  const LABEL = {
+    tn20_4: 'MẪU 01 · 20 câu trắc nghiệm',
+    tn40_3: 'MẪU 02 · 40 câu trắc nghiệm',
+    p3_2: 'MẪU 03 · 3 phần: 20 TN + 4 Đ/S + 6 TLN',
+    tnds_3: 'MẪU 04 · TN 24 câu + Đúng/Sai 8 câu',
+    tnl_2: 'MẪU 05 · TN 24 câu + Trả lời ngắn 8 câu'
+  };
 
   // ---- Khối thông tin kiểu cột dọc (như phiếu thi tốt nghiệp) ----
   // 7 cột: STT 2 cột, Mã đề 3 cột, Mã lớp 2 cột. Mỗi cột: ô vuông viết số ở đầu + 10 ô tròn 0–9.
@@ -132,7 +141,7 @@
   const H3 = ['Trả lời ngắn: tô từ cột trái sang,', 'mỗi cột một ký tự. Dấu "−" ở', 'cột 1, dấu phẩy ở cột 2 hoặc 3.', 'Ví dụ −1,5 → − | 1 | , | 5'];
   function build(id) {
     const per = +id.split('_')[1], L = FMT[per];
-    const t = makeBuilder(210, L.H, L.compact); t.per = per;
+    const t = makeBuilder(210, L.H, L.compact); t.per = per; t.id = id;
     frame(t, L);
     const X0 = L.inset + 5, X1 = 210 - L.inset - 5, Y0 = L.top, Y1 = L.H - L.inset + 0.5;  // vùng nội dung
     const iw = infoV(t, X0, Y0, L), ib = t.infoBox;
