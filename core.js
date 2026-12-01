@@ -137,7 +137,7 @@
     if (comps.length < 4) return null;
     comps.sort((a, b2) => b2.area - a.area);
     comps = comps.slice(0, 26);
-    let best = null;
+    let best = null; const cands = [];
     const n = comps.length;
     for (let i = 0; i < n; i++) for (let j = i + 1; j < n; j++) for (let k = j + 1; k < n; k++) for (let l = k + 1; l < n; l++) {
       const set = [comps[i], comps[j], comps[k], comps[l]];
@@ -164,8 +164,13 @@
       const meanA = areas.reduce((x, y) => x + y, 0) / 4;
       const score = Math.abs(Math.log(ratio / TR)) + Math.log(amax / amin) + Math.abs(Math.log(rel / REL)) - Math.log(meanA) * 1.5;
       if (!best || score < best.score) best = { score, o, L, S };
+      if (opt.multi) cands.push({ score, o, L, S });
     }
     if (!best) return null;
+    if (opt.multi) { // nhiều bộ 4 góc (tờ chưa cắt: phiếu bên cạnh, bộ lẫn góc 2 phiếu) – để bước sau kiểm tra
+      cands.sort((a, b2) => a.score - b2.score);
+      return cands.slice(0, opt.multi).map(c => [0, 1, 2, 3].map(s0 => [0, 1, 2, 3].map(t => c.o[(s0 + t) % 4]).map(p => [p.cx, p.cy])));
+    }
     // Bắt đầu từ cạnh dài: 2 khả năng (0° hoặc 180°)
     const o = best.o;
     const startLong = best.L >= best.S ? 0 : 1;
@@ -375,17 +380,47 @@
     const c = tp.corner.pts, L = Math.hypot(c[1][0] - c[0][0], c[1][1] - c[0][1]), S = Math.hypot(c[2][0] - c[1][0], c[2][1] - c[1][1]);
     return { ratio: L / S, rel: tp.corner.size / L };
   }
+  // Ô tròn in sẵn có khớp với ảnh không: viền ô (bán kính r) phải tối hơn giấy ngay bên ngoài (1,45r).
+  // Bộ góc lệch (vd lẫn góc của phiếu bên cạnh) làm các ô lệch chỗ → điểm khớp gần 0.
+  function fitScore(img, H, tp) {
+    const bs = [].concat(...tp.stt, ...(tp.legacy ? [] : tp.ma), ...tp.lop, ...tp.p1, ...tp.p2.flat(), ...tp.p3.flat()).filter(b => b && b.r);
+    if (!bs.length) return 0;
+    const step = Math.max(1, Math.floor(bs.length / 120));
+    const px = (x, y) => { const [u, v] = apply(H, x, y); const xi = Math.round(u), yi = Math.round(v); return (xi < 0 || yi < 0 || xi >= img.w || yi >= img.h) ? -1 : img.g[yi * img.w + xi]; };
+    let s = 0, n = 0;
+    for (let i = 0; i < bs.length; i += step) { const b = bs[i];
+      let ring = 0, out = 0, k = 0;
+      for (let a = 0; a < 12; a++) { const an = a / 12 * Math.PI * 2, c = Math.cos(an), sn = Math.sin(an);
+        const p = px(b.x + c * b.r, b.y + sn * b.r), q = px(b.x + c * b.r * 1.45, b.y + sn * b.r * 1.45);
+        if (p < 0 || q < 0) continue; ring += p; out += q; k++; }
+      if (k < 6) { n++; continue; } // ô nằm ngoài ảnh: tính 0 điểm
+      s += (out - ring) / k / Math.max(out / k, 30) * 100; n++; }
+    return s / n;
+  }
   function processT(img, tp) {
     const ds = downscale(img, 900), g = tplGeom(tp);
-    const m = findMarkers(ds.img, { ratio: g.ratio, rel: g.rel, all4: true, maxAreaRatio: tp.legacy ? 3 : 2.2 });
+    const m = findMarkers(ds.img, { ratio: g.ratio, rel: g.rel, all4: true, maxAreaRatio: tp.legacy ? 3 : 2.2, multi: tp.marks ? 40 : 0 });
     if (!m) return { ok: false, reason: 'Không tìm thấy đủ 4 ô vuông định vị' };
-    const sets = m.map(set => set.map(([x, y]) => refineMarker(img, [x * ds.s + (ds.s - 1) / 2, y * ds.s + (ds.s - 1) / 2], ds.s)));
-    let best = null;
+    const cache = new Map(); // mỗi ô góc chỉ tinh chỉnh 1 lần dù nằm trong nhiều bộ
+    const up = p => { const k = p[0] + ',' + p[1]; if (!cache.has(k)) cache.set(k, refineMarker(img, [p[0] * ds.s + (ds.s - 1) / 2, p[1] * ds.s + (ds.s - 1) / 2], ds.s)); return cache.get(k); };
+    const sets = (tp.marks ? m.flat() : m).map(set => set.map(up));
+    let best = null; const good = [];
     for (const pts of sets) {
       const H = homography(tp.corner.pts, pts); if (!H) continue;
       const sc = tp.marks ? markScore(img, H, tp) : regionDark(img, H, tp.title) - regionDark(img, H, tp.blankTitle);
-      if (!best || sc > best.sc) best = { H, sc, pts };
+      if (!tp.marks) { if (!best || sc > best.sc) best = { H, sc, pts }; continue; }
+      if (sc < 25) continue;
+      const fit = fitScore(img, H, tp);
+      const cx = pts.reduce((a, p) => a + p[0], 0) / 4 / img.w - 0.5, cy = pts.reduce((a, p) => a + p[1], 0) / 4 / img.h - 0.5;
+      good.push({ H, sc, pts, fit, dc: Math.hypot(cx, cy) });
     }
+    if (good.length) { // các bộ khớp tốt gần bằng nhau (cả phiếu bên cạnh) → lấy phiếu gần giữa khung hình nhất
+      const fmax = Math.max(...good.map(x => x.fit));
+      // ảnh thử: bộ đúng khớp ≥ 20, bộ lẫn góc ≤ 13 → dưới 10 coi như không có phiếu nào khớp mẫu
+      if (fmax < 10) return { ok: false, reason: 'Ô tròn trên ảnh không khớp mẫu phiếu – kiểm tra lại mẫu phiếu đã chọn' };
+      best = good.filter(x => x.fit >= fmax * 0.7).sort((a, b) => a.dc - b.dc)[0];
+    }
+    if (tp.marks && !best) return { ok: false, reason: 'Không thấy 2 ô đánh dấu chiều – có thể sai mẫu phiếu' };
     if (!best) return { ok: false, reason: 'Không tính được phối cảnh' };
     if (tp.marks && best.sc < 25) return { ok: false, reason: 'Không thấy 2 ô đánh dấu chiều – có thể sai mẫu phiếu' };
     const H = best.H, R = tp.legacy ? [1.3, 1.45] : [1.15, 1.27];

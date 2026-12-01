@@ -6,7 +6,7 @@
 <meta name="theme-color" content="#0f766e">
 <link rel="icon" href="data:image/svg+xml,%3Csvg xmlns=%22http://www.w3.org/2000/svg%22 viewBox=%220 0 100 100%22%3E%3Crect width=%22100%22 height=%22100%22 rx=%2220%22 fill=%22%230f766e%22/%3E%3Ccircle cx=%2250%22 cy=%2250%22 r=%2224%22 fill=%22white%22/%3E%3C/svg%3E">
 <meta name="apple-mobile-web-app-capable" content="yes">
-<title>Chấm trắc nghiệm – Phiếu 20 câu</title>
+<title>Chấm trắc nghiệm bỏ túi</title>
 <style>
   :root { --pri:#0f766e; --bg:#f4f7f6; --card:#fff; --line:#dde5e3; --red:#e11d2e; --yel:#f59e0b; --grn:#12a34a; }
   * { box-sizing:border-box; }
@@ -60,22 +60,31 @@
   #rsQ { display:flex; gap:3px; align-items:flex-end; height:120px; padding-top:16px; }
   .qb { flex:1; position:relative; height:100%; display:flex; flex-direction:column; justify-content:flex-end; align-items:center; }
   .qb i { width:100%; border-radius:3px 3px 0 0; min-height:2px; } .qb span { position:absolute; bottom:-18px; font-size:11px; } .qb em { font-size:9px; font-style:normal; color:#64748b; }
+  #upd { display:none; background:#fef3c7; border-bottom:1px solid #f59e0b; padding:10px 14px; font-size:14px; color:#78350f; }
+  #upd.show { display:block; } #upd ul { margin:4px 0 6px; padding-left:20px; } #upd .row button { padding:9px; border-radius:8px; border:0; font-weight:700; }
+  #updGo { background:var(--pri); color:#fff; } #updLater { background:#fde68a; color:#78350f; }
   #toast { position:fixed; left:50%; bottom:90px; transform:translateX(-50%); background:#0f172a; color:#fff; padding:10px 16px; border-radius:10px; opacity:0; transition:.25s; z-index:50; max-width:90%; text-align:center; pointer-events:none; }
   #toast.show { opacity:.95; } #toast.warn { background:#b91c1c; }
   .help { font-size:14px; color:#475569; line-height:1.5; } .help li { margin:3px 0; }
+  .keyblk { border:1px solid var(--line); border-radius:10px; padding:8px 10px; margin:8px 0; background:#fbfdfc; }
+  .keyblk .row b { flex:1; } button.mini { flex:0 0 auto; border:1px solid #cbd5d1; background:#fff; border-radius:6px; padding:4px 10px; color:#b91c1c; }
+  #curTpl { margin:0 0 6px; }
   .sw { display:flex; align-items:center; gap:10px; font-weight:500; } .sw input { width:auto; transform:scale(1.3); }
 </style>
 </head>
 <body>
 <header><h1>Chấm trắc nghiệm</h1><small id="curCls"></small></header>
+<div id="upd"><b id="updTitle"></b><ul id="updNotes"></ul><div class="row"><button id="updGo">⟳ Cập nhật ngay</button><button id="updLater">Để sau</button></div></div>
 <nav><button data-tab="tCham" class="act">Chấm</button><button data-tab="tKq">Kết quả</button><button data-tab="tSet">Thiết lập</button></nav>
 
 <section class="tab show" id="tCham">
   <div class="card">
+    <p class="help" id="curTpl"></p>
     <button class="big" id="btnCam">📷 Bật camera chấm nhanh</button>
     <div id="camBox"><video id="video" playsinline muted autoplay></video><canvas id="overlay"></canvas><button id="btnTorch" style="display:none">🔦 Đèn</button><div id="camMsg">Đưa phiếu vào khung</div></div>
     <ul class="help">
       <li>Đặt phiếu trên mặt phẳng, đủ sáng. Đưa điện thoại sao cho thấy <b>đủ 4 ô vuông đen</b> – app tự chụp và chấm.</li>
+      <li>Tờ A4 chưa cắt rời: đưa <b>phiếu cần chấm vào giữa màn hình</b>.</li>
       <li>Bài không lỗi: tự lưu sau 2 giây. Bài có lỗi (STT, mã đề, ô tô mờ): app dừng để thầy <b>chạm vào ô trên ảnh</b> sửa rồi bấm Lưu.</li>
       <li>Lưu xong, <b>đổi tờ khác</b> vào khung để chấm tiếp.</li>
     </ul>
@@ -98,11 +107,26 @@
 </section>
 
 <section class="tab" id="tSet">
+  <div class="card"><h3>Mẫu phiếu</h3>
+    <select id="stTpl"></select>
+    <p class="help">Mỗi mẫu có đáp án và cách tính điểm riêng. Đổi mẫu không mất đáp án của mẫu khác.</p>
+  </div>
   <div class="card"><h3>Đợt chấm</h3>
     <label>Tên đợt chấm <input id="stTen"></label>
-    <label>Điểm mỗi câu <small>20 câu × 0,5 = 10 điểm</small><input id="stPerQ" inputmode="decimal"></label>
+    <div id="stPts"></div>
   </div>
-  <div class="card"><h3>Đáp án</h3><div id="stKeys"></div><button class="big sec" id="btnPasteKeys">📋 Dán đáp án từ Word/Excel/Zalo</button></div>
+  <div class="card"><h3>Đáp án theo mã đề</h3><div id="stKeys"></div>
+    <div class="row"><button class="big sec" id="btnAddKey">＋ Thêm mã đề</button><button class="big sec" id="btnPasteKeys">📋 Dán đáp án</button></div>
+    <div id="pasteBox" style="display:none">
+      <textarea id="pasteTxt" placeholder="Dán bảng đáp án từ Excel, hoặc mỗi mã một dòng"></textarea>
+      <button class="big" id="btnPasteOk">Nhập đáp án</button>
+      <div class="help">Cách dán:
+        <ul>
+          <li><b>Bảng Excel</b> theo mẫu: hàng 1 tên phần (Trắc nghiệm nhiều lựa chọn / đúng/sai / trả lời ngắn), hàng 2 số câu (1…n, 1a…4d, 1…6), có thể có hàng “Điểm”; từ hàng sau: mã đề + đáp án. Chọn cả bảng trong Excel → Sao chép → dán vào đây.</li>
+          <li><b>Mỗi mã một dòng</b>, các phần cách nhau bởi dấu <b>|</b>:<br><code>101: ABCDABCD… | ĐSĐS SSĐĐ ĐĐSS SĐSĐ | 1,5 -2 12 0,25</code><br>Mẫu chỉ có trắc nghiệm: <code>101 CAAACBACDD…</code> hoặc <code>101: 1A 2B 3C…</code></li>
+        </ul></div>
+    </div>
+  </div>
   <div class="card"><h3>Lớp đang chấm</h3>
     <div class="row"><select id="stCls"></select><button class="big sec" id="btnDelCls" style="flex:0 0 90px">Xoá</button></div>
     <div id="stList" class="help"></div>
@@ -122,21 +146,24 @@
     <button class="big sec" onclick="document.getElementById('restoreIn').click()">📂 Khôi phục từ file sao lưu</button><input type="file" id="restoreIn" accept=".json" hidden>
     <button class="big sec" id="btnReset" style="color:#b91c1c">🗑 Xoá kết quả để chấm đợt mới</button>
     <p class="help">Dữ liệu chỉ lưu trên điện thoại này, không gửi lên mạng.</p>
+    <p class="help" id="verInfo"></p><button class="big sec" id="btnCheckUpd">⟳ Kiểm tra bản cập nhật</button>
   </div>
 </section>
 
 <div id="rv"><div class="panel">
   <div id="rvName"></div><div id="rvScore"></div>
   <canvas id="rvCanvas"></canvas>
-  <div id="rvHint">Chạm vào ô học sinh định tô để sửa; chạm lại lần nữa để bỏ chọn (tính là bỏ trống).</div>
+  <div id="rvHint">Chạm vào ô học sinh định tô để sửa (cả STT, mã đề, Đ/S, trả lời ngắn); chạm lại lần nữa để bỏ chọn.</div>
   <div id="rvFlags"></div>
   <div class="row"><label>Học sinh <select id="rvStt"></select></label><label style="flex:0 0 110px">Mã đề <select id="rvMa"></select></label></div>
   <div id="rvAuto"></div>
-  <p class="help">Khoanh <b style="color:#12a34a">xanh</b>: đúng · khoanh <b style="color:#e11d2e">đỏ</b>: đáp án đúng của câu làm sai · <b style="color:#e11d2e">gạch</b>: bỏ trống/tô nhiều ô · <b style="color:#e6a700">vàng</b>: cần thầy xem.</p>
+  <p class="help">Khoanh <b style="color:#12a34a">xanh</b>: đúng · khoanh <b style="color:#e11d2e">đỏ</b>: đáp án đúng của câu làm sai · <b style="color:#e11d2e">gạch</b>: bỏ trống/tô nhiều ô · trả lời ngắn: khung xanh đúng, khung đỏ kèm đáp án đúng · <b style="color:#e6a700">vàng</b>: cần thầy xem.</p>
   <div class="bar"><button id="rvSkip">Bỏ qua</button><button id="rvDl">Tải ảnh</button><button id="rvSave">✔ Lưu</button></div>
 </div></div>
 <div id="toast"></div>
+<script>/*VER*/</script>
 <script>/*CORE*/</script>
+<script>/*TPL*/</script>
 <script>/*APP*/</script>
 </body>
 </html>
