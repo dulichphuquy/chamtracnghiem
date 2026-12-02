@@ -18,7 +18,10 @@
   let S = load('omr_cfg', DEF);
   let R = load('omr_res', []);
   function load(k, d) { try { const v = JSON.parse(localStorage.getItem(k)); return v ? (Array.isArray(d) ? v : Object.assign(JSON.parse(JSON.stringify(d)), v)) : JSON.parse(JSON.stringify(d)); } catch (e) { return JSON.parse(JSON.stringify(d)); } }
-  function saveCfg() { try { localStorage.setItem('omr_cfg', JSON.stringify(S)); } catch (e) { } }
+  function saveCfg() { try { const o = Object.assign({}, S); delete o.classes; localStorage.setItem('omr_cfg', JSON.stringify(o)); } catch (e) { } }
+  // năm học: từ tháng 8 tính sang năm học mới
+  const namNow = () => { const d = new Date(), y = d.getFullYear(); return d.getMonth() >= 7 ? y + '–' + (y + 1) : (y - 1) + '–' + y; };
+  const newId = () => 'd' + Date.now().toString(36) + Math.random().toString(36).slice(2, 6);
   function saveRes() { try { localStorage.setItem('omr_res', JSON.stringify(R)); } catch (e) { toast('Bộ nhớ trình duyệt đầy – hãy xuất Excel và sao lưu', 1); } }
   function migrate() {
     if (!S || Array.isArray(S) || typeof S !== 'object') S = JSON.parse(JSON.stringify(DEF));
@@ -27,6 +30,10 @@
     if (S.keys) { S.keysBy = S.keysBy || {}; S.keysBy[LEG] = {}; for (const m in S.keys) S.keysBy[LEG][+m] = { p1: S.keys[m] }; delete S.keys; }
     if (S.perQ !== undefined) { S.ptsBy = S.ptsBy || {}; S.ptsBy[LEG] = { d1: S.perQ }; delete S.perQ; }
     S.keysBy = S.keysBy || {}; S.ptsBy = S.ptsBy || {};
+    // danh sách lớp lưu theo năm học: S.classes trỏ tới S.lopBy[năm học đang chấm]
+    S.nam = S.nam || namNow(); S.lopBy = S.lopBy || {};
+    if (S.lopBy[S.nam]) S.classes = S.lopBy[S.nam]; else S.lopBy[S.nam] = S.classes = S.classes || {};
+    S.dotId = S.dotId || newId(); S.dotCreated = S.dotCreated || Date.now(); S.vang = S.vang || {};
     if (!TPL.LIST.some(x => x[0] === S.tpl)) S.tpl = LEG;
     R.forEach(r => {
       if (!r.tpl) r.tpl = LEG;
@@ -46,14 +53,21 @@
   let db = null;
   const dbReady = new Promise(res => {
     try {
-      const rq = indexedDB.open('omr_img', 1);
-      rq.onupgradeneeded = () => rq.result.createObjectStore('img');
+      const rq = indexedDB.open('omr_img', 2);
+      rq.onupgradeneeded = () => { const d = rq.result; if (!d.objectStoreNames.contains('img')) d.createObjectStore('img'); if (!d.objectStoreNames.contains('hist')) d.createObjectStore('hist'); };
       rq.onsuccess = () => { db = rq.result; res(); };
       rq.onerror = () => res();
     } catch (e) { res(); }
   });
   function idbPut(k, v) { return dbReady.then(() => new Promise(r => { if (!db) return r(); const tx = db.transaction('img', 'readwrite'); tx.objectStore('img').put(v, k); tx.oncomplete = r; tx.onerror = r; })); }
   function idbGet(k) { return dbReady.then(() => new Promise(r => { if (!db) return r(null); const q = db.transaction('img').objectStore('img').get(k); q.onsuccess = () => r(q.result); q.onerror = () => r(null); })); }
+  // lịch sử các đợt (IndexedDB 'hist'), xoá ảnh theo danh sách
+  function idb(store, mode, fn) { return dbReady.then(() => new Promise(r => { if (!db) return r(null); let out = null; try { const tx = db.transaction(store, mode), q = fn(tx.objectStore(store)); if (q) q.onsuccess = () => out = q.result; tx.oncomplete = () => r(out); tx.onerror = tx.onabort = () => r(null); } catch (e) { r(null); } })); }
+  const histAll = () => idb('hist', 'readonly', st => st.getAll()).then(a => a || []);
+  const histPut = d => idb('hist', 'readwrite', st => st.put(JSON.parse(JSON.stringify(d)), d.id));
+  const histDel = id => idb('hist', 'readwrite', st => st.delete(id));
+  const imgDel = ids => idb('img', 'readwrite', st => { ids.forEach(id => st.delete(id)); });
+  function imgSizes() { return dbReady.then(() => new Promise(r => { const m = new Map(); if (!db) return r(m); try { const q = db.transaction('img').objectStore('img').openCursor(); q.onsuccess = () => { const c = q.result; if (!c) return r(m); m.set(c.key, (c.value && c.value.size) || 0); c.continue(); }; q.onerror = () => r(m); } catch (e) { r(m); } })); }
   function idbClear() { return dbReady.then(() => new Promise(r => { if (!db) return r(); const tx = db.transaction('img', 'readwrite'); tx.objectStore('img').clear(); tx.oncomplete = r; })); }
 
   // ---------------- TIỆN ÍCH ----------------
@@ -661,11 +675,12 @@
   function renderSetup() {
     $('#stTpl').innerHTML = TPL.LIST.map(([id, nm]) => `<option value="${id}" ${id === S.tpl ? 'selected' : ''}>${esc(nm)}</option>`).join('');
     $('#stTen').value = S.ten;
+    $('#stNam').innerHTML = namList().map(n => `<option ${n === S.nam ? 'selected' : ''}>${n}</option>`).join('');
     renderPts(); renderKeys();
     const cls = Object.keys(S.classes);
     $('#stCls').innerHTML = cls.map(c => `<option ${c === S.cur ? 'selected' : ''}>${esc(c)}</option>`).join('') || '<option value="">(chưa có lớp)</option>';
     $('#rsCls').innerHTML = cls.map(c => `<option ${c === S.cur ? 'selected' : ''}>${esc(c)}</option>`).join('');
-    $('#curCls').textContent = (S.cur ? 'Lớp ' + S.cur + ' (' + students(S.cur).length + ' HS)' : 'Chưa chọn lớp') + ' · ' + tplName(S.tpl).split(/ [–(]/)[0];
+    $('#curCls').textContent = S.nam + ' · ' + (S.cur ? 'Lớp ' + S.cur + ' (' + students(S.cur).length + ' HS)' : 'Chưa chọn lớp') + ' · ' + tplName(S.tpl).split(/ [–(]/)[0];
     $('#curTpl').innerHTML = 'Mẫu phiếu đang chấm: <b>' + esc(tplName(S.tpl)) + '</b> · ' + Object.keys(keysOf(S.tpl)).length + ' mã đề · <a href="#" id="goSet">đổi</a>';
     const st = students($('#stCls').value);
     const dupNames = st.map(x => x.ten.toLowerCase()).filter((n, i, a) => a.indexOf(n) !== i);
@@ -904,8 +919,190 @@
   $('#optAuto').onchange = e => { S.autoSave = e.target.checked; saveCfg(); };
   $('#optSound').onchange = e => { S.sound = e.target.checked; saveCfg(); };
   $('#btnBackup').onclick = () => download(new Blob([JSON.stringify({ S, R })], { type: 'application/json' }), 'sao_luu_cham_trac_nghiem.json');
-  $('#restoreIn').onchange = async e => { const f = e.target.files[0]; if (!f) return; try { const d = JSON.parse(await f.text()); S = Object.assign(JSON.parse(JSON.stringify(DEF)), d.S); R = d.R || []; migrate(); saveCfg(); saveRes(); renderSetup(); renderResults(); toast('Đã khôi phục (ảnh bài làm không nằm trong file sao lưu)'); } catch (er) { toast('File không hợp lệ', 1); } };
-  $('#btnReset').onclick = async () => { if (!confirm('Xoá toàn bộ kết quả đã chấm (giữ đáp án và danh sách lớp)?')) return; R = []; S.vang = {}; saveRes(); saveCfg(); await idbClear(); renderResults(); toast('Đã xoá kết quả'); };
+  $('#restoreIn').onchange = async e => {
+    const f = e.target.files[0]; e.target.value = ''; if (!f) return;
+    let d; try { d = JSON.parse(await f.text()); } catch (er) { return toast('File không hợp lệ', 1); }
+    if (d && d.kind === 'nam') return restoreYear(d);
+    if (!d || !d.S) return toast('File không hợp lệ', 1);
+    if (R.length && !confirm('Đợt đang chấm "' + S.ten + '" sẽ được cất vào Lịch sử, rồi mở đợt trong file sao lưu. Tiếp tục?')) return;
+    await archiveCur();
+    const keepLop = S.lopBy, oldCur = S.dotId;
+    S = Object.assign(JSON.parse(JSON.stringify(DEF)), d.S); R = d.R || [];
+    if (!d.S.lopBy && d.S.classes) { S.lopBy = {}; S.lopBy[S.nam || namNow()] = d.S.classes; }
+    migrate();
+    for (const y in keepLop) { if (!S.lopBy[y]) S.lopBy[y] = keepLop[y]; else for (const c in keepLop[y]) if (!S.lopBy[y][c]) S.lopBy[y][c] = keepLop[y][c]; }
+    S.classes = S.lopBy[S.nam]; if (S.cur && !S.classes[S.cur]) S.cur = Object.keys(S.classes)[0] || '';
+    if (S.dotId === oldCur) S.dotId = newId();
+    await histDel(S.dotId);
+    saveCfg(); saveRes(); renderSetup(); renderResults(); toast('Đã khôi phục (ảnh bài làm không nằm trong file sao lưu)');
+  };
+  $('#btnReset').onclick = async () => { if (!confirm('Xoá kết quả đã chấm của đợt "' + S.ten + '" (giữ đáp án, danh sách lớp và các đợt trong Lịch sử)?')) return; const ids = R.map(r => r.id); R = []; S.vang = {}; saveRes(); saveCfg(); await imgDel(ids); renderResults(); toast('Đã xoá kết quả'); };
+
+  // ---------------- NĂM HỌC, ĐỢT CHẤM, LỊCH SỬ ----------------
+  let histCache = [];
+  function namList() {
+    const y = +namNow().slice(0, 4), set = new Set([S.nam, ...Object.keys(S.lopBy), ...histCache.map(d => d.nam)]);
+    for (let k = y - 2; k <= y + 1; k++) set.add(k + '–' + (k + 1));
+    return [...set].filter(Boolean).sort().reverse();
+  }
+  const snapCur = () => ({ id: S.dotId, nam: S.nam, ten: S.ten, tpl: S.tpl, keysBy: S.keysBy, ptsBy: S.ptsBy, vang: S.vang || {}, cur: S.cur, classes: S.classes, R, created: S.dotCreated, saved: Date.now() });
+  async function archiveCur() { if (!R.length) return false; await histPut(snapCur()); return true; }
+  function useNam(nam, carry) { // đổi năm học đang chấm; lớp đi theo năm học
+    if (nam === S.nam) return;
+    S.lopBy[S.nam] = S.classes;
+    if (!S.lopBy[nam] || !Object.keys(S.lopBy[nam]).length) S.lopBy[nam] = carry ? JSON.parse(JSON.stringify(S.classes)) : {};
+    S.nam = nam; S.classes = S.lopBy[nam];
+    if (!S.classes[S.cur]) S.cur = Object.keys(S.classes)[0] || '';
+  }
+  $('#stNam').onchange = e => {
+    const nam = e.target.value, has = S.lopBy[nam] && Object.keys(S.lopBy[nam]).length;
+    useNam(nam, true); saveCfg(); renderSetup(); renderResults();
+    toast('Đợt đang chấm thuộc năm học ' + nam + (has ? ' · dùng ' + Object.keys(S.classes).length + ' lớp đã có của năm này' : ''));
+  };
+  $('#btnNewDot').onclick = () => {
+    if ($('#newDot').innerHTML) { $('#newDot').innerHTML = ''; return; }
+    $('#newDot').innerHTML = `<div class="card"><h3>Đợt chấm mới</h3>
+      <label>Năm học <select id="ndNam">${namList().map(n => `<option ${n === S.nam ? 'selected' : ''}>${n}</option>`).join('')}</select></label>
+      <label>Tên đợt chấm <input id="ndTen" placeholder="VD: Kiểm tra giữa kì I – Vật lí 10"></label>
+      <label class="sw"><input type="checkbox" id="ndKeep"> Giữ đáp án của đợt đang chấm (thường là không – đề mới có đáp án mới)</label>
+      <p class="help">${R.length ? `Đợt "<b>${esc(S.ten)}</b>" (${R.length} bài) sẽ chuyển vào Lịch sử, giữ nguyên điểm và ảnh.` : 'Đợt đang chấm chưa có bài nào nên không cần cất vào Lịch sử.'} Mẫu phiếu, số câu, điểm mỗi câu và danh sách lớp của năm học được giữ.</p>
+      <div class="row"><button class="big" id="ndGo">Tạo đợt</button><button class="big sec" id="ndCancel" style="flex:0 0 90px">Huỷ</button></div></div>`;
+    $('#ndTen').focus();
+  };
+  $('#newDot').addEventListener('click', async e => {
+    if (e.target.id === 'ndCancel') { $('#newDot').innerHTML = ''; return; }
+    if (e.target.id !== 'ndGo') return;
+    const ten = $('#ndTen').value.trim(), nam = $('#ndNam').value, keep = $('#ndKeep').checked;
+    if (!ten) { toast('Nhập tên đợt chấm', 1); $('#ndTen').focus(); return; }
+    const old = S.ten, moved = await archiveCur();
+    useNam(nam, false);
+    S.ten = ten; S.dotId = newId(); S.dotCreated = Date.now(); S.vang = {}; R = [];
+    if (!keep) S.keysBy = {};
+    saveCfg(); saveRes(); $('#newDot').innerHTML = ''; renderSetup(); renderResults();
+    toast('Đã tạo đợt "' + ten + '"' + (moved ? ' · đợt "' + old + '" đã vào Lịch sử' : '') + (Object.keys(S.classes).length ? '' : ' · năm học mới: thêm danh sách lớp'));
+  });
+  document.addEventListener('click', e => { const a = e.target.closest('[data-go]'); if (!a) return; e.preventDefault(); $(`nav button[data-tab=${a.dataset.go}]`).click(); window.scrollTo(0, 0); });
+
+  const MB = b => (b / 1048576).toLocaleString('vi-VN', { maximumFractionDigits: 1 }) + ' MB';
+  function withDot(d, fn) { // tính điểm một đợt cũ bằng đáp án/điểm của chính đợt đó
+    const k = S.keysBy, p = S.ptsBy; S.keysBy = d.keysBy || {}; S.ptsBy = d.ptsBy || {};
+    try { return fn(); } finally { S.keysBy = k; S.ptsBy = p; }
+  }
+  function dotStats(d) {
+    return withDot(d, () => {
+      const by = {};
+      d.R.forEach(r => { const s = score(r), c = by[r.cls] = by[r.cls] || { n: 0, sum: 0, k: 0 }; c.n++; if (s.hasKey) { c.sum += s.diem; c.k++; } });
+      return Object.keys(by).sort().map(c => [c, by[c].n, by[c].k ? by[c].sum / by[c].k : null]);
+    });
+  }
+  async function renderHistory() {
+    histCache = await histAll();
+    const nams = namList().filter(n => n === S.nam || histCache.some(d => d.nam === n) || (S.lopBy[n] && Object.keys(S.lopBy[n]).length));
+    const sel = $('#lsNam').value && nams.includes($('#lsNam').value) ? $('#lsNam').value : S.nam;
+    $('#lsNam').innerHTML = nams.map(n => `<option ${n === sel ? 'selected' : ''}>${n}</option>`).join('');
+    const sizes = await imgSizes(), imgOf = d => d.R.reduce((a, r) => { const z = sizes.get(r.id); return z ? [a[0] + 1, a[1] + z] : a; }, [0, 0]);
+    let tot = 0; sizes.forEach(z => tot += z);
+    let est = ''; try { const e = navigator.storage && navigator.storage.estimate && await navigator.storage.estimate(); if (e && e.usage) est = ` · app đang dùng tổng cộng khoảng ${MB(e.usage)}`; } catch (e) { }
+    $('#lsMem').innerHTML = `Ảnh bài làm đang lưu: <b>${sizes.size}</b> ảnh, <b>${MB(tot)}</b>${est}. Điểm và đáp án rất nhẹ; muốn máy nhẹ hơn thì xoá ảnh các đợt cũ (vẫn giữ điểm).`;
+    const dots = histCache.filter(d => d.nam === sel).sort((a, b) => (b.created || 0) - (a.created || 0));
+    if (sel === S.nam) dots.unshift(Object.assign(snapCur(), { now: true }));
+    const day = t => t ? new Date(t).toLocaleDateString('vi-VN') : '';
+    let h = dots.length ? '' : '<div class="card"><p class="help">Năm học này chưa có đợt chấm nào.</p></div>';
+    dots.forEach(d => {
+      const st = dotStats(d), [ni, nb] = imgOf(d);
+      h += `<div class="card dot${d.now ? ' now' : ''}"><h3>${esc(d.ten)} ${d.now ? '<span class="tagnow">Đang chấm</span>' : ''}<br><small>${esc(tplName(d.tpl))} · tạo ${day(d.created)}${d.now ? '' : ' · cất ' + day(d.saved)}</small></h3>
+        <div class="help">${d.R.length} bài · ${st.length} lớp · ảnh: ${ni ? ni + ' ảnh, ' + MB(nb) : 'không còn ảnh'}</div>
+        <div class="lsl">${st.map(([c, n, tb]) => `<span><b>${esc(c)}</b>: ${n} bài${tb != null ? ' · TB ' + fmt(tb) : ''}</span>`).join('') || '<span>chưa có bài</span>'}</div>
+        <div class="row">${d.now ? '<button class="big sec" data-go="tKq">📋 Xem kết quả</button>' : `<button class="big" data-ls="open" data-id="${d.id}">📂 Mở lại</button>`}
+        <button class="big sec" data-ls="xlsx" data-id="${d.id}">⬇ Excel điểm</button></div>
+        ${d.now ? '' : `<div class="row"><button class="big sec" data-ls="noimg" data-id="${d.id}" ${ni ? '' : 'disabled'}>🖼 Xoá ảnh, giữ điểm</button><button class="big sec" data-ls="del" data-id="${d.id}" style="color:#b91c1c">🗑 Xoá đợt</button></div>`}</div>`;
+    });
+    if (dots.some(d => !d.now)) h += `<button class="big sec" data-ls="noimgAll">🖼 Xoá ảnh mọi đợt cũ của năm ${sel} (giữ điểm)</button>`;
+    h += `<button class="big sec" data-ls="bak">💾 Sao lưu cả năm học ${sel}</button><p class="help">File sao lưu năm học gồm danh sách lớp, đáp án, điểm của mọi đợt trong năm (không kèm ảnh). Khôi phục ở mục Thiết lập → Dữ liệu; đợt đã có trên máy không bị ghi đè.</p>`;
+    $('#lsOut').innerHTML = h;
+  }
+  $('#lsNam').onchange = renderHistory;
+  function dotXlsx(d) {
+    const sheets = withDot(d, () => [...new Set(d.R.map(r => r.cls))].sort().map(cls => {
+      const list = d.R.filter(r => r.cls === cls).map(r => ({ r, s: score(r), e: eff(r) })).sort((a, b) => (a.e.stt ?? 999) - (b.e.stt ?? 999));
+      const nm = stt => ((d.classes[cls] || []).find(x => x.stt === stt) || {}).ten || '';
+      return { name: String(cls).slice(0, 31), rows: [['STT', 'Họ và tên', 'Lớp', 'Mã đề', 'Điểm']].concat(list.map(x => [x.e.stt ?? '', nm(x.e.stt), cls, x.e.ma ?? '', x.s.hasKey ? round2(x.s.diem) : ''])) };
+    }));
+    if (!sheets.length) return toast('Đợt này chưa có bài nào', 1);
+    download(xlsx(null, sheets), `Diem_${d.nam}_${d.ten}`.replace(/[^\p{L}\d]+/gu, '_') + '.xlsx');
+  }
+  $('#lsOut').addEventListener('click', async e => {
+    const b = e.target.closest('[data-ls]'); if (!b) return;
+    const act = b.dataset.ls, d = b.dataset.id === S.dotId ? snapCur() : histCache.find(x => x.id === b.dataset.id), sel = $('#lsNam').value;
+    if (act === 'xlsx') return dotXlsx(d);
+    if (act === 'open') {
+      if (!confirm(`Mở lại đợt "${d.ten}" (${d.nam}) để xem, sửa, xuất điểm hoặc chấm tiếp?` + (R.length ? `\nĐợt đang chấm "${S.ten}" sẽ được cất vào Lịch sử.` : ''))) return;
+      await archiveCur();
+      useNam(d.nam, false);
+      for (const c in d.classes) if (!S.classes[c]) S.classes[c] = d.classes[c];
+      Object.assign(S, { ten: d.ten, tpl: d.tpl, keysBy: d.keysBy || {}, ptsBy: d.ptsBy || {}, vang: d.vang || {}, dotId: d.id, dotCreated: d.created });
+      S.cur = S.classes[d.cur] ? d.cur : Object.keys(S.classes)[0] || ''; R = d.R;
+      await histDel(d.id); saveCfg(); saveRes(); renderSetup(); renderResults();
+      toast('Đã mở đợt "' + d.ten + '"'); $('nav button[data-tab=tKq]').click(); window.scrollTo(0, 0); return;
+    }
+    if (act === 'noimg' || act === 'noimgAll') {
+      const ds = act === 'noimg' ? [d] : histCache.filter(x => x.nam === sel);
+      if (!confirm(`Xoá ảnh bài làm của ${ds.length > 1 ? ds.length + ' đợt cũ năm ' + sel : 'đợt "' + d.ten + '"'}? Điểm vẫn giữ, nhưng không xem lại ảnh được nữa.`)) return;
+      await imgDel(ds.flatMap(x => x.R.map(r => r.id))); toast('Đã xoá ảnh, giữ điểm'); return renderHistory();
+    }
+    if (act === 'del') {
+      if (!confirm(`Xoá hẳn đợt "${d.ten}" (${d.R.length} bài, cả điểm và ảnh)? Không lấy lại được – nên Sao lưu năm học trước.`)) return;
+      await imgDel(d.R.map(r => r.id)); await histDel(d.id); toast('Đã xoá đợt'); return renderHistory();
+    }
+    if (act === 'bak') {
+      const dots = histCache.filter(x => x.nam === sel).concat(S.nam === sel && R.length ? [snapCur()] : []);
+      download(new Blob([JSON.stringify({ kind: 'nam', nam: sel, lop: S.nam === sel ? S.classes : (S.lopBy[sel] || {}), dots, at: Date.now() })], { type: 'application/json' }), 'sao_luu_nam_hoc_' + sel.replace(/[^\d]+/g, '_') + '.json');
+    }
+  });
+  async function restoreYear(d) {
+    const have = new Set((await histAll()).map(x => x.id)); let n = 0;
+    for (const x of d.dots || []) { if (x.id === S.dotId || have.has(x.id) || !Array.isArray(x.R) || !x.R.length) continue; await histPut(x); n++; }
+    const L = S.lopBy[d.nam] = S.lopBy[d.nam] || {}; for (const c in d.lop || {}) if (!L[c]) L[c] = d.lop[c];
+    if (d.nam === S.nam) S.classes = L;
+    saveCfg(); renderSetup(); toast(`Đã khôi phục năm học ${d.nam}: thêm ${n} đợt vào Lịch sử`);
+    $('nav button[data-tab=tLs]').click();
+  }
+
+  // ---- danh sách lớp từ file Excel ----
+  function parseClsRows(rows) {
+    const low = r => r.map(x => String(x || '').trim().toLowerCase());
+    let hi = -1, cS = -1, cHo = -1, cTen = -1;
+    for (let i = 0; i < Math.min(rows.length, 15) && hi < 0; i++) {
+      const l = low(rows[i]), ho = l.findIndex(x => /^h[oọ](\s|$)/.test(x)); if (ho < 0) continue;
+      hi = i; cHo = ho; cTen = l.findIndex((x, j) => j > ho && /^t[eê]n( riêng)?$/.test(x)); cS = l.findIndex(x => /^(stt|tt|số\s*tt|số thứ tự)$/.test(x));
+    }
+    const out = [];
+    rows.slice(hi + 1).forEach(r0 => {
+      const r = Array.from(r0, x => String(x == null ? '' : x).trim());
+      let stt = null, ten = '';
+      if (hi >= 0) { ten = (r[cHo] || '') + (cTen > 0 && r[cTen] ? ' ' + r[cTen] : ''); if (cS >= 0 && /^\d{1,3}$/.test(r[cS])) stt = +r[cS]; }
+      else { const k = r.findIndex(x => /^\d{1,3}$/.test(x)); const t = r.findIndex((x, j) => j > k && /\p{L}{2}/u.test(x)); if (t < 0) return; ten = r[t]; if (k >= 0 && k < t) stt = +r[k]; }
+      ten = ten.replace(/\s+/g, ' ').trim();
+      if (!/\p{L}/u.test(ten) || /^h[oọ]\s.*t[eê]n/i.test(ten)) return;
+      out.push({ stt: stt ?? out.length + 1, ten });
+    });
+    return out;
+  }
+  $('#btnLoadCls').onclick = () => $('#clsFile').click();
+  $('#clsFile').onchange = async e => {
+    const f = e.target.files[0]; e.target.value = ''; if (!f) return;
+    try {
+      const rows = /\.xlsx$/i.test(f.name) ? await readXlsx(await f.arrayBuffer()) : readCsv(await f.text());
+      const list = parseClsRows(rows); if (!list.length) throw new Error('không thấy học sinh nào');
+      $('#newList').value = list.map(x => x.stt + '\t' + x.ten).join('\n');
+      const m = f.name.match(/(^|[^\d])(1[0-2]|[6-9])\s*([A-Za-z]\d{0,2})/);
+      if (!$('#newCls').value.trim() && m) $('#newCls').value = (m[2] + m[3]).toUpperCase();
+      $('#clsMsg').innerHTML = `Đã đọc <b>${list.length}</b> học sinh từ file ${esc(f.name)}. Thầy cô kiểm tra tên lớp và danh sách bên dưới rồi bấm <b>Lưu lớp</b>.`;
+      $('#newCls').focus();
+    } catch (er) { $('#clsMsg').innerHTML = `<span class="bad">Không đọc được file ${esc(f.name)}: ${esc(er.message || er)}</span>`; }
+  };
+  $('#btnTplCls').onclick = () => download(xlsx(null, [{ name: 'Danh sach', rows: [['STT', 'Họ và tên'], [1, 'Nguyễn Văn An'], [2, 'Trần Thị Bình'], [3, 'Lê Hoàng Cường']] },
+    { name: 'Huong dan', rows: [['Mỗi dòng một học sinh: cột A số thứ tự (đúng số HS tô trên phiếu), cột B họ và tên.'], ['Đặt tên file theo lớp (vd 10A2.xlsx) để app tự điền tên lớp.'], ['File danh sách của trường có cột Họ đệm và Tên riêng cũng đọc được.']] }]), 'Mau_danh_sach_lop.xlsx');
 
   // ---------------- PHÂN TÍCH (kiểu Microsoft Forms) ----------------
   const ALL = '__all__';
@@ -1036,7 +1233,9 @@
     $$('.tab').forEach(t => t.classList.toggle('show', t.id === b.dataset.tab));
     if (b.dataset.tab !== 'tCham' && cam.on) cam.stop();
     renderSetup(); renderResults(); renderAnalysis();
+    if (b.dataset.tab === 'tLs') renderHistory();
   });
+  try { navigator.storage && navigator.storage.persist && navigator.storage.persist(); } catch (e) { }
   // ---------------- CÀI VÀO MÀN HÌNH CHÍNH (PWA) + CHIA SẺ ----------------
   const APP_URL = 'https://dulichphuquy.github.io/chamtracnghiem/';
   const UA = navigator.userAgent, isIOS = /iPhone|iPad|iPod/i.test(UA) || (navigator.platform === 'MacIntel' && navigator.maxTouchPoints > 1);
@@ -1117,5 +1316,5 @@
 
   renderSetup(); renderResults();
   if (!Object.keys(S.classes).length) { $('nav button[data-tab=tSet]').click(); }
-  window.__app = { renderAnalysis, questions, S: () => S, R: () => R, score, flags, readImage, makeRec, parseKeys, keysToText, parseLong, readXlsx, drawResult };
+  window.__app = { renderHistory, parseClsRows, histAll, renderAnalysis, questions, S: () => S, R: () => R, score, flags, readImage, makeRec, parseKeys, keysToText, parseLong, readXlsx, drawResult };
 })();
