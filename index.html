@@ -235,6 +235,7 @@
       <button class="big sec" id="btnTplPng">⬇ 1 phiếu (ảnh PNG) để tự chèn vào cuối đề</button>
       <a class="big sec dl" id="dlGuide" download>📘 Hướng dẫn chèn phiếu vào cuối đề (PDF)</a>
     </div>
+    <div class="help" id="bo25Help" style="display:none"><b>Phiếu của Bộ:</b> in nguyên tờ A4, đúng cỡ (Actual size / 100%), in màu hoặc photo đen trắng đều được – không thu nhỏ, không cắt mép (app tìm phiếu nhờ các vạch đen ở góc và mép phiếu). Học sinh <b>tô số thứ tự vào 6 cột Số báo danh</b>, căn phải (STT 23 → 000023 hoặc chỉ tô 2 cột cuối). Tô bằng bút chì đen hoặc bút mực xanh/đen, không dùng bút đỏ. Khi chụp: phiếu đặt phẳng, thấy đủ 4 góc tờ giấy.</div>
     <details class="sub" id="tplPngHelp"><summary>Cách chèn phiếu vào cuối đề trong Word (tóm tắt)</summary><ol class="help">
       <li><b>Đặt lề trang:</b> Layout → Margins → Custom Margins: <b>Trái 1,5 cm · Phải 1,5 cm · Dưới 1,5 cm</b> (trên tuỳ đề). Vùng chữ khi đó rộng 18 cm.</li>
       <li><b>Chèn ảnh:</b> đặt con trỏ ở cuối đề → Insert → Pictures → chọn file phiếu vừa tải.</li>
@@ -304,7 +305,7 @@
 <div id="instModal"><div class="im"><button class="imx" data-im="close" aria-label="Đóng">✕</button><div id="imBody"></div></div><div id="imArrow">⬇</div></div>
 <div id="cornerPick"><canvas id="cpCanvas"></canvas><div class="bar2"><span id="cpMsg"></span><button class="big sec" id="cpUndo" style="flex:0 0 80px">↶</button><button class="big sec" id="cpCancel" style="flex:0 0 80px">Huỷ</button></div></div>
 <div id="toast"></div>
-<script>window.APP_VER = {"version": "2.6.0", "date": "02/12/2026", "notes": ["Camera nhanh hơn: chỉ cần giữ yên 0,5 giây (chọn được 0,3–2 giây), dò phiếu 10 lần mỗi giây; chỉ chụp thêm khung khi có câu nghi ngờ.", "Bài sạch tự lưu ngay, điểm hiện nổi trên camera kèm số bài đã chấm – đổi tờ tiếp, không phải bấm Lưu.", "Khung 4 góc trên màn hình, báo \"Đã thấy n/4 góc\"; hiện tên mẫu phiếu và lớp đang chấm.", "Chọn nét tô của học sinh: mặc định / nhạt (bút chì) / rất nhạt.", "App không tìm thấy 4 ô vuông (giấy nhàu, góc bị che): chụp rồi chạm vào 4 góc – chạm lệch vẫn tự hút vào tâm ô.", "Giấy cong vênh: app tự căn lại từng nhóm ô trước khi đọc.", "Trùng số thứ tự: nút Thay bài cũ hoặc Sửa STT ngay trên màn hình bài.", "Thiết lập bước 2: tải phiếu in A4 (PDF, ghép 2–4 phiếu/tờ), mẫu đề Word có sẵn phiếu ở cuối, ảnh 1 phiếu và file hướng dẫn chèn phiếu vào cuối đề."]};</script>
+<script>window.APP_VER = {"version": "2.6.0", "date": "02/12/2026", "notes": ["Mẫu 6 – phiếu trả lời chuẩn của Bộ (thi TN THPT 2025): in nguyên mẫu, 40 TN + 8 Đ/S + 6 trả lời ngắn; học sinh tô số thứ tự vào ô Số báo danh. App tìm phiếu bằng các vạch đen ở mép, đọc được phiếu in hồng lẫn photo đen trắng.", "Camera nhanh hơn: chỉ cần giữ yên 0,5 giây (chọn được 0,3–2 giây), dò phiếu 10 lần mỗi giây; chỉ chụp thêm khung khi có câu nghi ngờ.", "Bài sạch tự lưu ngay, điểm hiện nổi trên camera kèm số bài đã chấm – đổi tờ tiếp, không phải bấm Lưu.", "Khung 4 góc trên màn hình, báo \"Đã thấy n/4 góc\"; hiện tên mẫu phiếu và lớp đang chấm.", "Chọn nét tô của học sinh: mặc định / nhạt (bút chì) / rất nhạt.", "App không tìm thấy 4 ô vuông (giấy nhàu, góc bị che): chụp rồi chạm vào 4 góc – chạm lệch vẫn tự hút vào tâm ô.", "Giấy cong vênh: app tự căn lại từng nhóm ô trước khi đọc.", "Trùng số thứ tự: nút Thay bài cũ hoặc Sửa STT ngay trên màn hình bài.", "Thiết lập bước 2: tải phiếu in A4 (PDF, ghép 2–4 phiếu/tờ), mẫu đề Word có sẵn phiếu ở cuối, ảnh 1 phiếu và file hướng dẫn chèn phiếu vào cuối đề."]};</script>
 <script>window.FB_CFG = {"apiKey": "AIzaSyB8pBfDivN8_-N2dc6qM7ILHuBWnb4uuAU", "authDomain": "cham-trac-nghiem-1d9ec.firebaseapp.com", "projectId": "cham-trac-nghiem-1d9ec", "storageBucket": "cham-trac-nghiem-1d9ec.firebasestorage.app", "messagingSenderId": "395939554139", "appId": "1:395939554139:web:0bc28530e2dde2bd7d707e"};</script>
 <script>
 /* Lõi nhận dạng phiếu trả lời 20 câu – không phụ thuộc thư viện.
@@ -730,16 +731,116 @@
       s += out - ring; k++; }
     return k ? s / k : -1e9;
   }
-  function alignGroup(img, H, bs) {
+  // Lệch chung của cả khối (phiếu Bộ khổ A4: giấy cong làm lệch dọc tới ~2 mm) – trả về khối đã dời
+  function alignBlock(img, H, bs, nx, ny) {
+    if (!bs.length) return { dx: 0, dy: 0 };
+    const st = bs[0].r * 0.125, base = ringFit(img, H, bs, 0, 0);
+    let best = { s: base, dx: 0, dy: 0 };
+    for (let i = -nx; i <= nx; i++) for (let j = -ny; j <= ny; j++) { if (!i && !j) continue; const sc = ringFit(img, H, bs, i * st, j * st); if (sc > best.s) best = { s: sc, dx: i * st, dy: j * st }; }
+    return best.s < base + Math.max(3, Math.abs(base) * 0.08) ? { dx: 0, dy: 0, s: base } : best;
+  }
+  const shift = (bs, o) => o.dx || o.dy ? bs.map(b => Object.assign({}, b, { x: b.x + o.dx, y: b.y + o.dy })) : bs;
+  function alignGroup(img, H, bs, nS) {
     if (!bs.length || !bs[0].r) return bs;
+    nS = nS || 4; // số bước tìm mỗi phía (bước = r/8)
     const r = bs[0].r, st = r * 0.125, base = ringFit(img, H, bs, 0, 0);
     let best = { s: base, dx: 0, dy: 0 };
-    for (let i = -4; i <= 4; i++) for (let j = -4; j <= 4; j++) { if (!i && !j) continue; const sc = ringFit(img, H, bs, i * st, j * st); if (sc > best.s) best = { s: sc, dx: i * st, dy: j * st }; }
+    // giấy cong lệch chủ yếu theo chiều dọc: chiều dọc tìm rộng hơn (nS bước)
+    for (let i = -4; i <= 4; i++) for (let j = -nS; j <= nS; j++) { if (!i && !j) continue; const sc = ringFit(img, H, bs, i * st, j * st); if (sc > best.s) best = { s: sc, dx: i * st, dy: j * st }; }
     if (best.s < base + Math.max(4, Math.abs(base) * 0.15)) return bs;
     return bs.map(b => Object.assign({}, b, { x: b.x + best.dx, y: b.y + best.dy }));
   }
+
+  // ---------------- PHIẾU CỦA BỘ: tìm phiếu bằng vạch đen ở mép ----------------
+  function lsqHomography(src, dst) { // bình phương nhỏ nhất, ≥ 4 cặp điểm
+    if (src.length === 4) return homography(src, dst);
+    const N = Array.from({ length: 8 }, () => new Array(8).fill(0)), v = new Array(8).fill(0);
+    const add = (row, b) => { for (let i = 0; i < 8; i++) { v[i] += row[i] * b; for (let j = 0; j < 8; j++) N[i][j] += row[i] * row[j]; } };
+    src.forEach(([x, y], i) => { const [u, w] = dst[i]; add([x, y, 1, 0, 0, 0, -u * x, -u * y], u); add([0, 0, 0, x, y, 1, -w * x, -w * y], w); });
+    const h = solve(N, v); return h ? h.concat([1]) : null;
+  }
+  // khối tối gần p (ảnh gốc) – tâm vạch đen; rr: bán kính vùng tìm (px)
+  function refineDash(img, p, rr) {
+    const x0 = Math.max(0, Math.round(p[0] - rr)), y0 = Math.max(0, Math.round(p[1] - rr)), x1 = Math.min(img.w - 1, Math.round(p[0] + rr)), y1 = Math.min(img.h - 1, Math.round(p[1] + rr));
+    if (x1 - x0 < 4 || y1 - y0 < 4) return null;
+    let lo = 255, hi = 0;
+    for (let y = y0; y <= y1; y++) for (let x = x0; x <= x1; x++) { const q = img.g[y * img.w + x]; if (q < lo) lo = q; if (q > hi) hi = q; }
+    if (hi - lo < 50) return null;
+    const th = lo + (hi - lo) * 0.45, w = x1 - x0 + 1, h = y1 - y0 + 1, b = new Uint8Array(w * h);
+    for (let y = 0; y < h; y++) for (let x = 0; x < w; x++) b[y * w + x] = img.g[(y + y0) * img.w + x + x0] < th ? 1 : 0;
+    let best = null;
+    for (const c of components(b, w, h, 4, w * h * 0.5)) { const d = Math.hypot(c.cx + x0 - p[0], c.cy + y0 - p[1]); if (d < rr * 0.8 && (!best || c.area / (1 + d / rr * 4) > best.s)) best = { s: c.area / (1 + d / rr * 4), p: [c.cx + x0, c.cy + y0] }; }
+    return best && best.p;
+  }
+  function dashScore(img, H, tp) { // vạch đen ở đúng chỗ: giữa vạch tối, trên/dưới vạch sáng
+    const P = (x, y) => { const [u, v] = apply(H, x, y); const xi = Math.round(u), yi = Math.round(v); return (xi < 0 || yi < 0 || xi >= img.w || yi >= img.h) ? -1 : img.g[yi * img.w + xi]; };
+    const { w, h } = tp.dash; let s = 0, n = 0;
+    for (const [x, y] of tp.timing) {
+      const a = [P(x - w * 0.3, y), P(x, y), P(x + w * 0.3, y)], o = [P(x, y - h * 1.6), P(x, y + h * 1.6)];
+      if (a.some(q => q < 0) || o.some(q => q < 0)) { s -= 30; n++; continue; }
+      s += Math.min(o[0], o[1]) - Math.max(...a); n++;
+    }
+    return s / n;
+  }
+  function findDashSheet(img, tp, opt) {
+    const ds = downscale(img, 1300), d = ds.img, w = d.w, h = d.h;
+    const b = adaptiveBinary(d, Math.max(15, (Math.min(w, h) / 10) | 1), 14);
+    const all = components(b, w, h, 5, w * h * 0.002);
+    let cands = all.filter(c => { const L = Math.max(c.bw, c.bh), S = Math.min(c.bw, c.bh), fill = c.area / (c.bw * c.bh); return S >= 2 && L / S > 1.6 && L / S < 5 && fill > 0.55; });
+    if (opt && opt.blobs) return cands;
+    if (cands.length < 4) return null;
+    // 4 vạch ngoài cùng theo 4 hướng chéo (mỗi hướng lấy 3 ứng viên) → thử mọi bộ và 4 chiều xoay, chấm điểm bằng cả 58 vạch
+    const dirs = [[1, 1], [-1, 1], [-1, -1], [1, -1]];
+    const ext = dirs.map(([a, c]) => cands.slice().sort((p, q) => (a * p.cx + c * p.cy) - (a * q.cx + c * q.cy)).slice(0, 6));
+    // chấm nhanh bằng 14 vạch, giữ 6 bộ tốt nhất rồi chấm kỹ bằng cả 58 vạch
+    const quick = { timing: tp.timing.filter((_, i) => i < 4 || i % 5 === 0), dash: tp.dash };
+    const top = [];
+    for (const p0 of ext[0]) for (const p1 of ext[1]) for (const p2 of ext[2]) for (const p3 of ext[3]) {
+      if (new Set([p0, p1, p2, p3]).size < 4) continue;
+      const quad = [p0, p1, p2, p3].map(c => [c.cx * ds.s + (ds.s - 1) / 2, c.cy * ds.s + (ds.s - 1) / 2]); // TL, TR, BR, BL trên ảnh
+      for (let r = 0; r < 4; r++) {
+        const pts = [0, 1, 2, 3].map(k => quad[(k + r) % 4]);
+        const H = homography(tp.corner.pts, pts); if (!H) continue;
+        const sc = dashScore(img, H, quick);
+        if (top.length < 6 || sc > top[top.length - 1].sc) { top.push({ sc, H, pts }); top.sort((a, b) => b.sc - a.sc); if (top.length > 6) top.pop(); }
+      }
+    }
+    let best = null;
+    for (const t of top) { const sc = dashScore(img, t.H, tp); if (!best || sc > best.sc) best = Object.assign(t, { sc }); }
+    // 4 vạch ngoài cùng thật sự (hạng 0) được ưu tiên nếu khớp khá: giấy cong làm hàng vạch dưới cong, bộ góc sai có thể khớp "đẹp" hơn
+    const q0 = [0, 1, 2, 3].map(k => [ext[k][0].cx * ds.s + (ds.s - 1) / 2, ext[k][0].cy * ds.s + (ds.s - 1) / 2]);
+    for (let r = 0; r < 4; r++) { const pts = [0, 1, 2, 3].map(k => q0[(k + r) % 4]), H = homography(tp.corner.pts, pts); if (!H) continue;
+      const sc = dashScore(img, H, tp); if (best && sc >= 25 && sc >= best.sc * 0.6 && (!best.r0 || sc > best.sc)) best = { sc, H, pts, r0: true }; }
+    if (!best || best.sc < 25) return null;
+    return best;
+  }
+  function processDash(img, tp, opt) {
+    let H, pts;
+    if (opt.pts) { pts = opt.pts; H = homography(tp.corner.pts, pts); if (!H) return { ok: false, reason: 'Không tính được phối cảnh' }; }
+    else { const f = findDashSheet(img, tp); if (!f) return { ok: false, reason: 'Không thấy đủ các vạch đen ở 4 góc và mép phiếu' }; H = f.H; pts = f.pts; }
+    // tinh chỉnh: tìm lại từng vạch đen quanh chỗ dự đoán rồi tính phối cảnh theo cả 58 vạch
+    const pxmm = Math.hypot(...[0, 1].map(i => apply(H, 100, 150)[i] - apply(H, 101, 150)[i]));
+    for (let it = 0; it < (typeof window !== 'undefined' && window.__noRefine ? 0 : 2); it++) {
+      const src = [], dst = [];
+      tp.timing.forEach((p, i) => { const e = apply(H, p[0], p[1]), q = refineDash(img, e, pxmm * (it ? 1.6 : 2.6));
+        if (!q || Math.hypot(q[0] - e[0], q[1] - e[1]) > pxmm * (it ? 0.8 : 1.5)) return;
+        // 4 vạch góc là điểm tựa duy nhất ở góc trái trên/dưới → nhân trọng số để vạch mép phải, mép dưới không kéo lệch
+        for (let k = i < 4 ? 6 : 1; k > 0; k--) { src.push(p); dst.push(q); } });
+      if (src.length < 12) break;
+      const H2 = lsqHomography(src, dst); if (!H2) break;
+      // bỏ vạch lệch xa (vết bẩn, chữ dính) rồi tính lại
+      const err = src.map((p, i) => { const q = apply(H2, p[0], p[1]); return Math.hypot(q[0] - dst[i][0], q[1] - dst[i][1]); });
+      const lim = Math.max(pxmm * 0.6, [...err].sort((a, b) => a - b)[Math.floor(err.length * 0.8)] * 2);
+      const keep = err.map(e => e <= lim);
+      const H3 = lsqHomography(src.filter((_, i) => keep[i]), dst.filter((_, i) => keep[i]));
+      if (H3) H = H3;
+    }
+    if (dashScore(img, H, tp) < 25) return { ok: false, reason: 'Vạch đen ở mép phiếu không khớp – kiểm tra lại mẫu phiếu đã chọn' };
+    return readT(img, tp, H, tp.corner.pts.map(p => apply(H, p[0], p[1])));
+  }
   function processT(img, tp, opt) {
     opt = opt || {};
+    if (tp.dash) return processDash(img, tp, opt);
     if (opt.pts) { // thầy cô tự chạm 4 góc khi app không tìm được
       const H = homography(tp.corner.pts, opt.pts); if (!H) return { ok: false, reason: 'Không tính được phối cảnh' };
       return readT(img, tp, H, opt.pts);
@@ -773,16 +874,37 @@
   }
   function readT(img, tp, H, pts) {
     const R = tp.legacy ? [1.3, 1.45] : [1.15, 1.27];
-    const D = b => sampleB(img, H, b, R), G = bs => (typeof window !== "undefined" && window.__noAlign ? bs : alignGroup(img, H, bs)).map(D);
-    const raw = { stt: tp.stt.map(G), ma: tp.legacy ? [G(tp.ma)] : tp.ma.map(G), lop: tp.lop.map(G), p1: tp.p1.map(G),
-      p2: tp.p2.map(q => G(q.flat()).reduce((a, v, i) => { (a[Math.floor(i / q[0].length)] = a[Math.floor(i / q[0].length)] || []).push(v); return a; }, [])), p3: tp.p3.map(q => q.map(G)) };
-    const all = [].concat(...raw.stt, ...raw.ma, ...raw.lop, ...raw.p1, ...raw.p2.flat(), ...raw.p3.flat()).sort((a, b) => a - b);
+    const imR = img.r ? { w: img.w, h: img.h, g: img.r } : img; // phiếu Bộ in màu hồng: đọc ô tô trên kênh đỏ (màu hồng gần như biến mất)
+    const D = b => sampleB(imR, H, b, R), G = bs => (typeof window !== "undefined" && window.__noAlign ? bs : alignGroup(img, H, bs, tp.align)).map(D);
+    // phiếu Bộ: ô số nằm sát đường kẻ ô (dễ kéo lệch khi căn) – vị trí đã chính xác nhờ 58 vạch nên đọc thẳng
+    const GN = tp.official ? bs => bs.map(D) : G;
+    const regroup = (q, vals) => vals.reduce((a, v, i) => { (a[Math.floor(i / q[0].length)] = a[Math.floor(i / q[0].length)] || []).push(v); return a; }, []);
+    let raw, fits = null;
+    if (tp.official && !(typeof window !== 'undefined' && window.__noAlign)) {
+      // phiếu Bộ (A4): căn cả khối trước (tìm rộng theo chiều dọc), rồi từng câu tinh chỉnh quanh chỗ đó
+      fits = []; const AB = bs => { const o = alignBlock(img, H, bs, 3, 12); fits.push(Math.round(o.s)); return o; }, F = (bs, o) => alignGroup(img, H, shift(bs, o)).map(D);
+      const p1 = []; for (let k = 0; k < tp.p1.length; k += 10) { const blk = tp.p1.slice(k, k + 10), o = AB(blk.flat()); blk.forEach(q => p1.push(F(q, o))); }
+      const p2 = []; for (let k = 0; k < tp.p2.length; k += 2) { const blk = tp.p2.slice(k, k + 2), o = AB(blk.flat(2)); blk.forEach(q => p2.push(regroup(q, F(q.flat(), o)))); }
+      // cột số: mỗi cột tô 1 ô → dời cột (dọc tới ±1,6 mm) sao cho ô đậm nhất nổi rõ nhất; cột trống không bị ảnh hưởng
+      const NC = col => { let best = null; for (let i = -1; i <= 1; i++) for (let j = -9; j <= 9; j++) {
+        const v = shift(col, { dx: i * 0.36, dy: j * 0.18 }).map(D), o = v.slice().sort((a, b) => b - a), g = o[0] - o[1] - Math.abs(j) * 0.3;
+        if (!best || g > best.g) best = { g, v }; } return best.v; };
+      raw = { sbd: tp.sbd.map(NC), stt: [], ma: tp.ma.map(NC), lop: [], p1, p2,
+        p3: tp.p3.map(q => { const o = AB(q.flat()); return q.map(c => F(c, o)); }) };
+    } else raw = { sbd: (tp.sbd || []).map(GN), stt: tp.stt.map(G), ma: tp.legacy ? [G(tp.ma)] : tp.ma.map(GN), lop: tp.lop.map(G), p1: tp.p1.map(G),
+      p2: tp.p2.map(q => regroup(q, G(q.flat()))), p3: tp.p3.map(q => q.map(G)) };
+    // vòng ô tròn không khớp ở một khối dù đã căn → giấy cong/nhăn quá, đọc tiếp dễ sai
+    if (fits && Math.min(...fits) < 8) return { ok: false, reason: 'Phiếu bị cong, nhăn hoặc ảnh mờ – vuốt phẳng phiếu rồi chụp lại' };
+    const all = [].concat(...raw.sbd, ...raw.stt, ...raw.ma, ...raw.lop, ...raw.p1, ...raw.p2.flat(), ...raw.p3.flat()).sort((a, b) => a - b);
     const blank = all[Math.floor(all.length * 0.35)], top = all.slice(-12);
     let full = top.reduce((s, v) => s + v, 0) / top.length; if (full - blank < 35) full = blank + 120;
     const C = ds2 => classify(ds2.map(v => (v - blank) / (full - blank)));
     // Số nhiều chữ số tô theo cột (STT, mã đề, mã lớp): cột trống bên trái coi là 0; cột trống xen giữa/bên phải → nghi ngờ
+    // cột số (SBD, STT, mã đề): mỗi cột tô đúng 1 ô → ô nhạt nhưng nổi hẳn so với 9 ô còn lại vẫn nhận (đánh dấu nhạt)
+    const CD = ds2 => { const c = C(ds2); if (c.state !== 'doubt') return c; const o = c.rs.map((v, i) => [v, i]).sort((a, b) => b[0] - a[0]);
+      return o[0][0] >= 0.3 && o[0][0] - o[1][0] >= 0.22 && o[1][0] < 0.3 ? Object.assign({}, c, { state: 'ok', pick: o[0][1], light: true }) : c; };
     const num = cols => {
-      const cs = cols.map(C), st = cs.map(c => c.state);
+      const cs = cols.map(CD), st = cs.map(c => c.state);
       if (st.every(s => s === 'blank')) return { val: null, state: 'blank', cols: cs };
       if (st.some(s => s === 'multi')) return { val: null, state: 'multi', cols: cs };
       if (st.some(s => s === 'doubt')) return { val: null, state: 'doubt', cols: cs };
@@ -790,16 +912,18 @@
       if (st.slice(first).some(s => s !== 'ok')) return { val: null, state: 'doubt', cols: cs };
       return { val: cs.reduce((v, c) => v * 10 + (c.state === 'ok' ? c.pick : 0), 0), state: 'ok', cols: cs };
     };
-    const S = num(raw.stt), Lp = num(raw.lop);
+    const S = num(raw.stt), Lp = num(raw.lop), SB = num(raw.sbd);
     let M;
     if (tp.legacy) { const m = C(raw.ma[0]); M = { val: m.state === 'ok' ? tp.fixedCodes[m.pick] : null, state: m.state, cols: [m] }; } // phiếu cũ: 4 ô mã in sẵn
     else M = num(raw.ma);
     let stt = S.val, sttState = S.state;
+    if (tp.sbd) { stt = SB.val; sttState = SB.state; } // phiếu Bộ: học sinh tô số thứ tự vào ô Số báo danh
     if (stt === 0) { stt = null; sttState = 'doubt'; }
     if (Lp.val === 0) { Lp.val = null; Lp.state = 'doubt'; }
     const p1 = raw.p1.map(C), p2 = raw.p2.map(q => q.map(C));
     const p3 = raw.p3.map((q, k) => { const cols = q.map(C); return Object.assign({ cols }, p3String(cols, tp.p3[k])); });
-    return { ok: true, H, pts, stt, sttState, sttRaw: S.cols, ma: M.val, maState: M.state, maRaw: M.cols,
+    const sbd = tp.sbd && SB.val != null ? String(SB.val).padStart(tp.sbd.length, '0') : null;
+    return { ok: true, H, pts, fit: fits, sbd, sbdState: SB.state, sbdRaw: SB.cols, stt, sttState, sttRaw: S.cols, ma: M.val, maState: M.state, maRaw: M.cols,
       lop: Lp.val, lopState: Lp.state, lopRaw: Lp.cols, p1, p2, p3 };
   }
   function warpT(img, H, tp, scale) {
@@ -812,7 +936,7 @@
     return { w, h, data: out };
   }
 
-  root.OMR = { setInk, T, toGray, process, processT, warpT, p3String, classify, readSheet, findMarkers, grade, bestKey, warp, homography, apply, LET };
+  root.OMR = { setInk, T, toGray, findDashSheet, process, processT, warpT, p3String, classify, readSheet, findMarkers, grade, bestKey, warp, homography, apply, LET };
 })(typeof window !== 'undefined' ? window : globalThis);
 
 </script>
@@ -1005,6 +1129,35 @@
     };
   }
 
+
+  // Mẫu 6: phiếu trả lời trắc nghiệm của Bộ (thi TN THPT từ 2025) – in nguyên mẫu, 1 phiếu/A4.
+  // Toạ độ (mm) đo trên file mẫu DuThaoPhieuTracNghiepTHPT2025_in_Mau.pdf (ảnh 4909×7009, 23,94 px/mm).
+  // Không có ô vuông góc: app tìm phiếu bằng các vạch đen (3,72 × 1,36 mm) ở 4 góc, cột vạch mép phải và hàng vạch mép dưới.
+  function bo25() {
+    const r = 1.45, B = (x, y, l) => ({ x, y, r, l });
+    const RX = 199.55, BY = 284.63, DW = 3.72, DH = 1.36;
+    const rightY = [32.83, 38.59, 44.36, 50.12, 55.89, 61.65, 67.41, 73.18, 78.94, 84.71, 101.83, 107.72, 112.48, 117.54, 122.55, 127.39, 132.45, 137.33, 142.43, 147.23, 152.16,
+      173.34, 178.39, 183.45, 188.33, 193.01, 219.87, 224.92, 229.98, 234.99, 239.92, 245.01, 249.61, 254.62, 259.67, 264.48, 269.36, 274.46].map(y => [RX, y + 0.68]);
+    const botX = [19.51, 27.73, 35.96, 44.11, 65.91, 74.14, 82.41, 90.55, 112.36, 120.58, 128.81, 137.17, 158.76, 166.99, 175.26, 183.36].map(x => [x + 1.86, BY]);
+    const TL = [5.70, 9.94], TR = [RX, 9.94], BR = [RX, BY], BL = [5.70, BY];
+    const dg = [0, 1, 2, 3, 4, 5, 6, 7, 8, 9], rowY = [33.51, 39.27, 45.03, 50.80, 56.56, 62.33, 68.08, 73.85, 79.61, 85.37];
+    const col = x => dg.map(d => B(x, rowY[d], String(d)));
+    const p1X = [[22.07, 30.30, 38.53, 46.68], [68.44, 76.67, 84.89, 93.04], [114.80, 123.03, 131.26, 139.40], [161.16, 169.39, 177.66, 185.78]];
+    const p1Y = [107.59, 112.52, 117.45, 122.38, 127.31, 132.26, 137.19, 142.14, 147.07, 151.99];
+    const p1 = []; p1X.forEach(xs => p1Y.forEach(y => p1.push(xs.map((x, j) => B(x, y, 'ABCD'[j])))));
+    const p2X = [[22.12, 29.97], [38.41, 46.76], [68.10, 75.96], [84.35, 92.70], [114.47, 122.32], [130.76, 139.07], [160.83, 168.68], [177.12, 185.47]];
+    const p2Y = [176.97, 181.92, 186.87, 191.80];
+    const p2 = p2X.map(([xd, xs]) => p2Y.map(y => [B(xd, y, 'Đ'), B(xs, y, 'S')]));
+    const p3X = [20.99, 50.60, 80.17, 109.79, 139.40, 168.97], p3dx = [0, 4.93, 9.86, 14.78];
+    const p3Y = [229.85, 234.78, 239.71, 244.64, 249.59, 254.51, 259.46, 264.39, 269.32, 274.25];
+    const p3 = p3X.map(x0 => p3dx.map((dx, j) => { const x = x0 + dx, c = [];
+      if (j === 0) c.push(B(x, 219.87, '−')); if (j === 1 || j === 2) c.push(B(x, 224.82, ','));
+      p3Y.forEach((y, d) => c.push(B(x, y, String(d)))); return c; }));
+    return { id: 'bo25', unit: 'mm', W: 205.04, H: 292.76, per: 1, official: true, dash: { w: DW, h: DH },
+      corner: { size: DW, pts: [TL, TR, BR, BL] }, timing: [TL, TR, BR, BL].concat(rightY, botX),
+      sbd: [151.18, 155.15, 159.16, 163.13, 167.14, 171.10].map(col), stt: [], ma: [182.34, 186.31, 190.34].map(col), lop: [], p1, p2, p3 };
+  }
+
   // 5 mẫu chính thức (thầy An chọn 01/12/2026) + phiếu cũ
   const LIST = [
     ['tn20_4', 'Mẫu 1 – 20 câu trắc nghiệm (4 phiếu/A4)'],
@@ -1012,12 +1165,13 @@
     ['p3_2', 'Mẫu 3 – 3 phần chuẩn 2025: 20 TN + 4 Đ/S + 6 TLN (2 phiếu/A4)'],
     ['tnds_3', 'Mẫu 4 – Trắc nghiệm (tối đa 24) + Đúng/Sai (tối đa 8) (3 phiếu/A4)'],
     ['tnl_2', 'Mẫu 5 – Trắc nghiệm (tối đa 24) + Trả lời ngắn (tối đa 8) (2 phiếu/A4)'],
+    ['bo25', 'Mẫu 6 – Phiếu chuẩn của Bộ (thi TN THPT 2025): 40 TN + 8 Đ/S + 6 TLN, SBD 6 số (1 phiếu/A4)'],
     ['tn20_cu', 'Phiếu 20 câu cũ (mẫu trong đề kiểm tra B10–B13)']
   ];
   // Các khổ khác vẫn dựng được bằng TPL.get(id) nhưng không hiện trong danh sách:
   const HIDDEN = ['tn20_2', 'tn40_4', 'tn40_2', 'p3_3', 'tnds_2', 'tnl_3'];
   const cache = {};
-  function get(id) { return cache[id] || (cache[id] = id === 'tn20_cu' ? legacy20() : build(id)); }
+  function get(id) { return cache[id] || (cache[id] = id === 'tn20_cu' ? legacy20() : id === 'bo25' ? bo25() : build(id)); }
 
   // ---------------- VẼ SVG ĐỂ IN ----------------
   // opt.fill = { ma: '101', lop: '02' }: in sẵn mã đề / mã lớp (ô tô đen + số trong ô vuông)
@@ -1327,7 +1481,7 @@
     // STT, mã đề: khoanh xanh dương ô đọc được
     const e = s.e;
     const digits = (cols, v) => { if (v == null) return; String(v).padStart(cols.length, '0').slice(-cols.length).split('').forEach((d, i) => { if (v >= Math.pow(10, cols.length - i - 1) || i === cols.length - 1) circle(cols[i][+d], '#2563eb', lw); }); };
-    digits(tp.stt, e.stt);
+    digits(tp.sbd || tp.stt, e.stt);
     if (isLeg(tp)) { const i = tp.fixedCodes.indexOf(e.ma); if (i >= 0) circle(tp.ma[i], '#2563eb', lw); }
     else if (e.ma != null) String(e.ma).padStart(3, '0').split('').forEach((d, i) => circle(tp.ma[i][+d], '#2563eb', lw));
     const label = fmt(s.diem) + ' điểm (' + s.rightTxt + ')';
@@ -1352,8 +1506,9 @@
     cv.width = w; cv.height = h;
     const ctx = cv.getContext('2d', { willReadFrequently: true });
     ctx.drawImage(source, 0, 0, w, h);
-    const img = OMR.toGray(ctx.getImageData(0, 0, w, h).data, w, h);
+    const px = ctx.getImageData(0, 0, w, h).data, img = OMR.toGray(px, w, h);
     const tp = TPL.get(tplId);
+    if (tp.official) { const r = new Uint8Array(w * h); for (let i = 0, j = 0; i < r.length; i++, j += 4) r[i] = px[j]; img.r = r; } // phiếu Bộ in hồng: đọc ô tô trên kênh đỏ
     if (isLeg(tp)) { // phiếu cũ: giữ nguyên bộ đọc vòng 1 (đã kiểm thử 189 ảnh)
       const r = pts ? OMR.readSheet(img, [pts]) : OMR.process(img);
       if (!r.ok) return { ok: false, reason: r.reason };
@@ -1365,6 +1520,7 @@
     const pk = a => a.light ? { pick: a.pick, state: a.state, light: 1 } : { pick: a.pick, state: a.state };
     const read = { stt: r.stt, ma: r.ma, lop: r.lop, p1: r.p1.map(pk), p2: r.p2.map(q => q.map(pk)),
       p3: r.p3.map(q => ({ state: q.state, str: q.str, cols: q.cols.map(pk) })) };
+    if (tp.sbd) { read.sbd = r.sbd; read.sbdState = r.sbdState; }
     return { ok: true, read, pts: r.pts, base: grayToImage(OMR.warpT(img, r.H, tp, scaleOf(tp))) };
   }
   function makeRec(read, cls, src, tplId) {
@@ -1403,7 +1559,7 @@
   function hits(tp) {
     if (hitCache[tp.id]) return hitCache[tp.id];
     const L = [];
-    tp.stt.forEach((col, c) => col.forEach((b, d) => L.push({ b, k: 'stt', c, d })));
+    (tp.sbd || tp.stt).forEach((col, c) => col.forEach((b, d) => L.push({ b, k: 'stt', c, d })));
     if (isLeg(tp)) tp.ma.forEach((b, i) => L.push({ b, k: 'maL', i }));
     else tp.ma.forEach((col, c) => col.forEach((b, d) => L.push({ b, k: 'ma', c, d })));
     tp.p1.forEach((q, i) => q.forEach((b, j) => L.push({ b, k: 'p1', i, j })));
@@ -1463,7 +1619,7 @@
     if (h.k === 'p1') { ov.p1 = ov.p1 || {}; const a = e.p1[h.i]; ov.p1[h.i] = a.state === 'ok' && a.pick === h.j ? -1 : h.j; }
     else if (h.k === 'p2') { ov.p2 = ov.p2 || {}; const a = e.p2[h.i][h.j]; ov.p2[h.i * 4 + h.j] = a.state === 'ok' && a.pick === h.v ? -1 : h.v; }
     else if (h.k === 'p3') { ov.p3 = ov.p3 || {}; const o = ov.p3[h.i] = ov.p3[h.i] || {}; const a = e.p3[h.i].cols[h.c]; o[h.c] = a.state === 'ok' && a.pick === h.d ? -1 : h.d; }
-    else if (h.k === 'stt') ov.stt = setDigit(e.stt, tp.stt.length, h.c, h.d);
+    else if (h.k === 'stt') ov.stt = setDigit(e.stt, (tp.sbd || tp.stt).length, h.c, h.d);
     else if (h.k === 'ma') { ov.ma = setDigit(e.ma, 3, h.c, h.d); ov.maOk = true; }
     else if (h.k === 'maL') { ov.ma = tp.fixedCodes[h.i]; ov.maOk = true; }
     afterEdit();
@@ -1572,12 +1728,13 @@
         const cv = this.small || (this.small = document.createElement('canvas')); cv.width = w; cv.height = h;
         const ctx = cv.getContext('2d', { willReadFrequently: true }); ctx.drawImage(v, 0, 0, w, h);
         const img = OMR.toGray(ctx.getImageData(0, 0, w, h).data, w, h);
-        const m = OMR.findMarkers(img, markerOpt(TPL.get(S.tpl)));
+        const tpc = TPL.get(S.tpl), fd = tpc.dash ? OMR.findDashSheet(img, tpc) : null; // phiếu Bộ: tìm bằng vạch đen ở mép
+        const m = tpc.dash ? (fd ? [fd.pts] : null) : OMR.findMarkers(img, markerOpt(tpc));
         const nSeen = m ? 4 : this.countCorners(img);
         this.drawOverlay(m ? m[0] : null, w, h, nSeen); this.seen = m ? Date.now() : this.seen; this.lastSmall = img;
         $('#btnShot').classList.toggle('ready', !!m);
         if (!m) { this.missing++; this.stable = 0; this.sharpMax = 0; if (this.missing >= 3) this.armed = true;
-          $('#camMsg').textContent = !this.armed ? 'Đổi tờ tiếp theo…' : nSeen ? `Đã thấy ${nSeen}/4 góc – ${nSeen < 3 ? 'nâng điện thoại lên cho thấy cả phiếu' : 'chỉnh nhẹ cho thấy góc còn lại'}` : 'Đưa phiếu vào khung – thấy đủ 4 ô vuông đen ở góc'; }
+          $('#camMsg').textContent = !this.armed ? 'Đổi tờ tiếp theo…' : nSeen ? `Đã thấy ${nSeen}/4 góc – ${nSeen < 3 ? 'nâng điện thoại lên cho thấy cả phiếu' : 'chỉnh nhẹ cho thấy góc còn lại'}` : (tpc.dash ? 'Đưa cả tờ phiếu vào khung – thấy đủ các vạch đen ở 4 góc' : 'Đưa phiếu vào khung – thấy đủ 4 ô vuông đen ở góc'); }
         else {
           const p = m[0];
           const mv = this.last ? Math.max(...p.map((q, i) => Math.hypot(q[0] - this.last[i][0], q[1] - this.last[i][1]))) : 99;
@@ -1601,6 +1758,7 @@
     },
     // đếm ô vuông đen ở 4 góc khung hình (khi chưa đủ 4 góc) để nhắc "Đã thấy n/4 góc"
     countCorners(img) {
+      if (TPL.get(S.tpl).dash) return 0;
       const bl = OMR.findMarkers(img, Object.assign({ blobs: true }, markerOpt(TPL.get(S.tpl)) || {})) || [];
       const big = bl.filter(c => c.area >= Math.pow(Math.min(img.w, img.h) * 0.018, 2));
       const q = new Set(big.map(c => (c.cx < img.w / 2 ? 0 : 1) + (c.cy < img.h / 2 ? 0 : 2)));
@@ -1698,8 +1856,9 @@
       const draw = () => { c.drawImage(frame, 0, 0); const r = Math.max(8, frame.width / 80); c.lineWidth = r / 3;
         pts.forEach((p, i) => { c.beginPath(); c.arc(p[0], p[1], r, 0, 7); c.fillStyle = 'rgba(34,197,94,.6)'; c.fill(); c.strokeStyle = '#22c55e'; c.stroke(); });
         if (pts.length > 1) { c.beginPath(); pts.forEach((p, i) => i ? c.lineTo(p[0], p[1]) : c.moveTo(p[0], p[1])); if (pts.length === 4) c.closePath(); c.strokeStyle = '#22c55e'; c.stroke(); }
-        $('#cpMsg').textContent = pts.length < 4 ? `Chạm vào tâm ô vuông đen góc ${names[pts.length]} (${pts.length + 1}/4)` : 'Đang đọc…'; };
+        $('#cpMsg').textContent = pts.length < 4 ? `Chạm vào ${TPL.get(S.tpl).dash ? 'vạch đen ở' : 'tâm ô vuông đen'} góc ${names[pts.length]} (${pts.length + 1}/4)` : 'Đang đọc…'; };
       // hút vào tâm ô vuông đen gần chỗ chạm (chạm lệch vài mm vẫn đúng)
+      const AR = TPL.get(S.tpl).dash ? 4.5 : 1.8; // phiếu Bộ: vạch đen dài ~2,7 lần bề ngang
       const snap = (x, y) => { try {
         const r = Math.round(Math.max(12, frame.width / 30)), x0 = Math.max(0, Math.round(x - r)), y0 = Math.max(0, Math.round(y - r)), ww = Math.min(cv.width - x0, 2 * r), hh = Math.min(cv.height - y0, 2 * r);
         c.drawImage(frame, 0, 0); const d = c.getImageData(x0, y0, ww, hh).data; let mn = 255, mx = 0; const g = new Uint8Array(ww * hh);
@@ -1712,7 +1871,7 @@
             for (const q of [k - 1, k + 1, k - ww, k + ww]) if (q >= 0 && q < g.length && !seen[q] && g[q] < th && Math.abs((q % ww) - kx) <= 1) { seen[q] = 1; st.push(q); } }
           // chỉ nhận khối đặc gần vuông, không chạm mép vùng tìm (loại nền bàn, viền giấy)
           const bw = b - a + 1, bh = u - t + 1;
-          if (n < 9 || a === 0 || t === 0 || b === ww - 1 || u === hh - 1 || n < bw * bh * 0.6 || bw > bh * 1.8 || bh > bw * 1.8) continue;
+          if (n < 9 || a === 0 || t === 0 || b === ww - 1 || u === hh - 1 || n < bw * bh * 0.6 || bw > bh * AR || bh > bw * AR) continue;
           const cx = sx / n + x0, cy = sy / n + y0, sc = n / (1 + Math.hypot(cx - x, cy - y) / r * 3);
           if (!best || sc > best.sc) best = { sc, p: [cx, cy] }; }
         return best ? best.p : [x, y]; } catch (e) { return [x, y]; } };
@@ -1887,7 +2046,12 @@
     // file tải về theo mẫu (tạo sẵn trong thư mục tai_ve/ bằng tai_ve.js + tai_ve.py)
     const leg = isLeg(tp); $('#tplFiles').style.display = leg ? 'none' : '';
     if (!leg) { $('#dlA4').href = 'tai_ve/phieu_' + tp.id + '_A4.pdf'; $('#dlPer').textContent = tp.per || 1;
-      $('#dlDoc').href = 'tai_ve/mau_de_' + tp.id + '.docx'; $('#dlGuide').href = 'tai_ve/Huong_dan_chen_phieu_vao_cuoi_de.pdf'; }
+      $('#dlDoc').href = 'tai_ve/mau_de_' + tp.id + '.docx'; $('#dlGuide').href = 'tai_ve/Huong_dan_chen_phieu_vao_cuoi_de.pdf';
+      // phiếu Bộ: in nguyên tờ A4 (không chèn vào cuối đề)
+      const of = !!tp.official; $('#dlDoc').style.display = of ? 'none' : ''; $('#btnTplPng').style.display = of ? 'none' : ''; $('#tplPngHelp').style.display = of ? 'none' : '';
+      $('#dlA4').firstChild.textContent = of ? '🖨 Phiếu chuẩn của Bộ (PDF) – in nguyên tờ A4, đúng cỡ 100% ' : '🖨 Phiếu in A4 (PDF) – ';
+      $('#dlA4').lastChild.textContent = of ? '' : ' phiếu/tờ, cắt phát cho học sinh'; $('#dlPer').style.display = of ? 'none' : '';
+      $('#bo25Help').style.display = of ? '' : 'none'; }
   }
   // ---------------- ĐÁP ÁN: nhập trực tiếp (mỗi mã một dòng), tải file, tải file mẫu ----------------
   // Lưu trong máy: p2 dùng 'Đ'/'S'; hiển thị và nhập/xuất dùng D = Đúng, S = Sai (theo thói quen của thầy).

@@ -258,7 +258,7 @@
     // STT, mã đề: khoanh xanh dương ô đọc được
     const e = s.e;
     const digits = (cols, v) => { if (v == null) return; String(v).padStart(cols.length, '0').slice(-cols.length).split('').forEach((d, i) => { if (v >= Math.pow(10, cols.length - i - 1) || i === cols.length - 1) circle(cols[i][+d], '#2563eb', lw); }); };
-    digits(tp.stt, e.stt);
+    digits(tp.sbd || tp.stt, e.stt);
     if (isLeg(tp)) { const i = tp.fixedCodes.indexOf(e.ma); if (i >= 0) circle(tp.ma[i], '#2563eb', lw); }
     else if (e.ma != null) String(e.ma).padStart(3, '0').split('').forEach((d, i) => circle(tp.ma[i][+d], '#2563eb', lw));
     const label = fmt(s.diem) + ' điểm (' + s.rightTxt + ')';
@@ -283,8 +283,9 @@
     cv.width = w; cv.height = h;
     const ctx = cv.getContext('2d', { willReadFrequently: true });
     ctx.drawImage(source, 0, 0, w, h);
-    const img = OMR.toGray(ctx.getImageData(0, 0, w, h).data, w, h);
+    const px = ctx.getImageData(0, 0, w, h).data, img = OMR.toGray(px, w, h);
     const tp = TPL.get(tplId);
+    if (tp.official) { const r = new Uint8Array(w * h); for (let i = 0, j = 0; i < r.length; i++, j += 4) r[i] = px[j]; img.r = r; } // phiếu Bộ in hồng: đọc ô tô trên kênh đỏ
     if (isLeg(tp)) { // phiếu cũ: giữ nguyên bộ đọc vòng 1 (đã kiểm thử 189 ảnh)
       const r = pts ? OMR.readSheet(img, [pts]) : OMR.process(img);
       if (!r.ok) return { ok: false, reason: r.reason };
@@ -296,6 +297,7 @@
     const pk = a => a.light ? { pick: a.pick, state: a.state, light: 1 } : { pick: a.pick, state: a.state };
     const read = { stt: r.stt, ma: r.ma, lop: r.lop, p1: r.p1.map(pk), p2: r.p2.map(q => q.map(pk)),
       p3: r.p3.map(q => ({ state: q.state, str: q.str, cols: q.cols.map(pk) })) };
+    if (tp.sbd) { read.sbd = r.sbd; read.sbdState = r.sbdState; }
     return { ok: true, read, pts: r.pts, base: grayToImage(OMR.warpT(img, r.H, tp, scaleOf(tp))) };
   }
   function makeRec(read, cls, src, tplId) {
@@ -334,7 +336,7 @@
   function hits(tp) {
     if (hitCache[tp.id]) return hitCache[tp.id];
     const L = [];
-    tp.stt.forEach((col, c) => col.forEach((b, d) => L.push({ b, k: 'stt', c, d })));
+    (tp.sbd || tp.stt).forEach((col, c) => col.forEach((b, d) => L.push({ b, k: 'stt', c, d })));
     if (isLeg(tp)) tp.ma.forEach((b, i) => L.push({ b, k: 'maL', i }));
     else tp.ma.forEach((col, c) => col.forEach((b, d) => L.push({ b, k: 'ma', c, d })));
     tp.p1.forEach((q, i) => q.forEach((b, j) => L.push({ b, k: 'p1', i, j })));
@@ -394,7 +396,7 @@
     if (h.k === 'p1') { ov.p1 = ov.p1 || {}; const a = e.p1[h.i]; ov.p1[h.i] = a.state === 'ok' && a.pick === h.j ? -1 : h.j; }
     else if (h.k === 'p2') { ov.p2 = ov.p2 || {}; const a = e.p2[h.i][h.j]; ov.p2[h.i * 4 + h.j] = a.state === 'ok' && a.pick === h.v ? -1 : h.v; }
     else if (h.k === 'p3') { ov.p3 = ov.p3 || {}; const o = ov.p3[h.i] = ov.p3[h.i] || {}; const a = e.p3[h.i].cols[h.c]; o[h.c] = a.state === 'ok' && a.pick === h.d ? -1 : h.d; }
-    else if (h.k === 'stt') ov.stt = setDigit(e.stt, tp.stt.length, h.c, h.d);
+    else if (h.k === 'stt') ov.stt = setDigit(e.stt, (tp.sbd || tp.stt).length, h.c, h.d);
     else if (h.k === 'ma') { ov.ma = setDigit(e.ma, 3, h.c, h.d); ov.maOk = true; }
     else if (h.k === 'maL') { ov.ma = tp.fixedCodes[h.i]; ov.maOk = true; }
     afterEdit();
@@ -503,12 +505,13 @@
         const cv = this.small || (this.small = document.createElement('canvas')); cv.width = w; cv.height = h;
         const ctx = cv.getContext('2d', { willReadFrequently: true }); ctx.drawImage(v, 0, 0, w, h);
         const img = OMR.toGray(ctx.getImageData(0, 0, w, h).data, w, h);
-        const m = OMR.findMarkers(img, markerOpt(TPL.get(S.tpl)));
+        const tpc = TPL.get(S.tpl), fd = tpc.dash ? OMR.findDashSheet(img, tpc) : null; // phiếu Bộ: tìm bằng vạch đen ở mép
+        const m = tpc.dash ? (fd ? [fd.pts] : null) : OMR.findMarkers(img, markerOpt(tpc));
         const nSeen = m ? 4 : this.countCorners(img);
         this.drawOverlay(m ? m[0] : null, w, h, nSeen); this.seen = m ? Date.now() : this.seen; this.lastSmall = img;
         $('#btnShot').classList.toggle('ready', !!m);
         if (!m) { this.missing++; this.stable = 0; this.sharpMax = 0; if (this.missing >= 3) this.armed = true;
-          $('#camMsg').textContent = !this.armed ? 'Đổi tờ tiếp theo…' : nSeen ? `Đã thấy ${nSeen}/4 góc – ${nSeen < 3 ? 'nâng điện thoại lên cho thấy cả phiếu' : 'chỉnh nhẹ cho thấy góc còn lại'}` : 'Đưa phiếu vào khung – thấy đủ 4 ô vuông đen ở góc'; }
+          $('#camMsg').textContent = !this.armed ? 'Đổi tờ tiếp theo…' : nSeen ? `Đã thấy ${nSeen}/4 góc – ${nSeen < 3 ? 'nâng điện thoại lên cho thấy cả phiếu' : 'chỉnh nhẹ cho thấy góc còn lại'}` : (tpc.dash ? 'Đưa cả tờ phiếu vào khung – thấy đủ các vạch đen ở 4 góc' : 'Đưa phiếu vào khung – thấy đủ 4 ô vuông đen ở góc'); }
         else {
           const p = m[0];
           const mv = this.last ? Math.max(...p.map((q, i) => Math.hypot(q[0] - this.last[i][0], q[1] - this.last[i][1]))) : 99;
@@ -532,6 +535,7 @@
     },
     // đếm ô vuông đen ở 4 góc khung hình (khi chưa đủ 4 góc) để nhắc "Đã thấy n/4 góc"
     countCorners(img) {
+      if (TPL.get(S.tpl).dash) return 0;
       const bl = OMR.findMarkers(img, Object.assign({ blobs: true }, markerOpt(TPL.get(S.tpl)) || {})) || [];
       const big = bl.filter(c => c.area >= Math.pow(Math.min(img.w, img.h) * 0.018, 2));
       const q = new Set(big.map(c => (c.cx < img.w / 2 ? 0 : 1) + (c.cy < img.h / 2 ? 0 : 2)));
@@ -629,8 +633,9 @@
       const draw = () => { c.drawImage(frame, 0, 0); const r = Math.max(8, frame.width / 80); c.lineWidth = r / 3;
         pts.forEach((p, i) => { c.beginPath(); c.arc(p[0], p[1], r, 0, 7); c.fillStyle = 'rgba(34,197,94,.6)'; c.fill(); c.strokeStyle = '#22c55e'; c.stroke(); });
         if (pts.length > 1) { c.beginPath(); pts.forEach((p, i) => i ? c.lineTo(p[0], p[1]) : c.moveTo(p[0], p[1])); if (pts.length === 4) c.closePath(); c.strokeStyle = '#22c55e'; c.stroke(); }
-        $('#cpMsg').textContent = pts.length < 4 ? `Chạm vào tâm ô vuông đen góc ${names[pts.length]} (${pts.length + 1}/4)` : 'Đang đọc…'; };
+        $('#cpMsg').textContent = pts.length < 4 ? `Chạm vào ${TPL.get(S.tpl).dash ? 'vạch đen ở' : 'tâm ô vuông đen'} góc ${names[pts.length]} (${pts.length + 1}/4)` : 'Đang đọc…'; };
       // hút vào tâm ô vuông đen gần chỗ chạm (chạm lệch vài mm vẫn đúng)
+      const AR = TPL.get(S.tpl).dash ? 4.5 : 1.8; // phiếu Bộ: vạch đen dài ~2,7 lần bề ngang
       const snap = (x, y) => { try {
         const r = Math.round(Math.max(12, frame.width / 30)), x0 = Math.max(0, Math.round(x - r)), y0 = Math.max(0, Math.round(y - r)), ww = Math.min(cv.width - x0, 2 * r), hh = Math.min(cv.height - y0, 2 * r);
         c.drawImage(frame, 0, 0); const d = c.getImageData(x0, y0, ww, hh).data; let mn = 255, mx = 0; const g = new Uint8Array(ww * hh);
@@ -643,7 +648,7 @@
             for (const q of [k - 1, k + 1, k - ww, k + ww]) if (q >= 0 && q < g.length && !seen[q] && g[q] < th && Math.abs((q % ww) - kx) <= 1) { seen[q] = 1; st.push(q); } }
           // chỉ nhận khối đặc gần vuông, không chạm mép vùng tìm (loại nền bàn, viền giấy)
           const bw = b - a + 1, bh = u - t + 1;
-          if (n < 9 || a === 0 || t === 0 || b === ww - 1 || u === hh - 1 || n < bw * bh * 0.6 || bw > bh * 1.8 || bh > bw * 1.8) continue;
+          if (n < 9 || a === 0 || t === 0 || b === ww - 1 || u === hh - 1 || n < bw * bh * 0.6 || bw > bh * AR || bh > bw * AR) continue;
           const cx = sx / n + x0, cy = sy / n + y0, sc = n / (1 + Math.hypot(cx - x, cy - y) / r * 3);
           if (!best || sc > best.sc) best = { sc, p: [cx, cy] }; }
         return best ? best.p : [x, y]; } catch (e) { return [x, y]; } };
@@ -818,7 +823,12 @@
     // file tải về theo mẫu (tạo sẵn trong thư mục tai_ve/ bằng tai_ve.js + tai_ve.py)
     const leg = isLeg(tp); $('#tplFiles').style.display = leg ? 'none' : '';
     if (!leg) { $('#dlA4').href = 'tai_ve/phieu_' + tp.id + '_A4.pdf'; $('#dlPer').textContent = tp.per || 1;
-      $('#dlDoc').href = 'tai_ve/mau_de_' + tp.id + '.docx'; $('#dlGuide').href = 'tai_ve/Huong_dan_chen_phieu_vao_cuoi_de.pdf'; }
+      $('#dlDoc').href = 'tai_ve/mau_de_' + tp.id + '.docx'; $('#dlGuide').href = 'tai_ve/Huong_dan_chen_phieu_vao_cuoi_de.pdf';
+      // phiếu Bộ: in nguyên tờ A4 (không chèn vào cuối đề)
+      const of = !!tp.official; $('#dlDoc').style.display = of ? 'none' : ''; $('#btnTplPng').style.display = of ? 'none' : ''; $('#tplPngHelp').style.display = of ? 'none' : '';
+      $('#dlA4').firstChild.textContent = of ? '🖨 Phiếu chuẩn của Bộ (PDF) – in nguyên tờ A4, đúng cỡ 100% ' : '🖨 Phiếu in A4 (PDF) – ';
+      $('#dlA4').lastChild.textContent = of ? '' : ' phiếu/tờ, cắt phát cho học sinh'; $('#dlPer').style.display = of ? 'none' : '';
+      $('#bo25Help').style.display = of ? '' : 'none'; }
   }
   // ---------------- ĐÁP ÁN: nhập trực tiếp (mỗi mã một dòng), tải file, tải file mẫu ----------------
   // Lưu trong máy: p2 dùng 'Đ'/'S'; hiển thị và nhập/xuất dùng D = Đúng, S = Sai (theo thói quen của thầy).

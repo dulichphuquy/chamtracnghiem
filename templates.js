@@ -186,6 +186,35 @@
     };
   }
 
+
+  // Mẫu 6: phiếu trả lời trắc nghiệm của Bộ (thi TN THPT từ 2025) – in nguyên mẫu, 1 phiếu/A4.
+  // Toạ độ (mm) đo trên file mẫu DuThaoPhieuTracNghiepTHPT2025_in_Mau.pdf (ảnh 4909×7009, 23,94 px/mm).
+  // Không có ô vuông góc: app tìm phiếu bằng các vạch đen (3,72 × 1,36 mm) ở 4 góc, cột vạch mép phải và hàng vạch mép dưới.
+  function bo25() {
+    const r = 1.45, B = (x, y, l) => ({ x, y, r, l });
+    const RX = 199.55, BY = 284.63, DW = 3.72, DH = 1.36;
+    const rightY = [32.83, 38.59, 44.36, 50.12, 55.89, 61.65, 67.41, 73.18, 78.94, 84.71, 101.83, 107.72, 112.48, 117.54, 122.55, 127.39, 132.45, 137.33, 142.43, 147.23, 152.16,
+      173.34, 178.39, 183.45, 188.33, 193.01, 219.87, 224.92, 229.98, 234.99, 239.92, 245.01, 249.61, 254.62, 259.67, 264.48, 269.36, 274.46].map(y => [RX, y + 0.68]);
+    const botX = [19.51, 27.73, 35.96, 44.11, 65.91, 74.14, 82.41, 90.55, 112.36, 120.58, 128.81, 137.17, 158.76, 166.99, 175.26, 183.36].map(x => [x + 1.86, BY]);
+    const TL = [5.70, 9.94], TR = [RX, 9.94], BR = [RX, BY], BL = [5.70, BY];
+    const dg = [0, 1, 2, 3, 4, 5, 6, 7, 8, 9], rowY = [33.51, 39.27, 45.03, 50.80, 56.56, 62.33, 68.08, 73.85, 79.61, 85.37];
+    const col = x => dg.map(d => B(x, rowY[d], String(d)));
+    const p1X = [[22.07, 30.30, 38.53, 46.68], [68.44, 76.67, 84.89, 93.04], [114.80, 123.03, 131.26, 139.40], [161.16, 169.39, 177.66, 185.78]];
+    const p1Y = [107.59, 112.52, 117.45, 122.38, 127.31, 132.26, 137.19, 142.14, 147.07, 151.99];
+    const p1 = []; p1X.forEach(xs => p1Y.forEach(y => p1.push(xs.map((x, j) => B(x, y, 'ABCD'[j])))));
+    const p2X = [[22.12, 29.97], [38.41, 46.76], [68.10, 75.96], [84.35, 92.70], [114.47, 122.32], [130.76, 139.07], [160.83, 168.68], [177.12, 185.47]];
+    const p2Y = [176.97, 181.92, 186.87, 191.80];
+    const p2 = p2X.map(([xd, xs]) => p2Y.map(y => [B(xd, y, 'Đ'), B(xs, y, 'S')]));
+    const p3X = [20.99, 50.60, 80.17, 109.79, 139.40, 168.97], p3dx = [0, 4.93, 9.86, 14.78];
+    const p3Y = [229.85, 234.78, 239.71, 244.64, 249.59, 254.51, 259.46, 264.39, 269.32, 274.25];
+    const p3 = p3X.map(x0 => p3dx.map((dx, j) => { const x = x0 + dx, c = [];
+      if (j === 0) c.push(B(x, 219.87, '−')); if (j === 1 || j === 2) c.push(B(x, 224.82, ','));
+      p3Y.forEach((y, d) => c.push(B(x, y, String(d)))); return c; }));
+    return { id: 'bo25', unit: 'mm', W: 205.04, H: 292.76, per: 1, official: true, dash: { w: DW, h: DH },
+      corner: { size: DW, pts: [TL, TR, BR, BL] }, timing: [TL, TR, BR, BL].concat(rightY, botX),
+      sbd: [151.18, 155.15, 159.16, 163.13, 167.14, 171.10].map(col), stt: [], ma: [182.34, 186.31, 190.34].map(col), lop: [], p1, p2, p3 };
+  }
+
   // 5 mẫu chính thức (thầy An chọn 01/12/2026) + phiếu cũ
   const LIST = [
     ['tn20_4', 'Mẫu 1 – 20 câu trắc nghiệm (4 phiếu/A4)'],
@@ -193,12 +222,13 @@
     ['p3_2', 'Mẫu 3 – 3 phần chuẩn 2025: 20 TN + 4 Đ/S + 6 TLN (2 phiếu/A4)'],
     ['tnds_3', 'Mẫu 4 – Trắc nghiệm (tối đa 24) + Đúng/Sai (tối đa 8) (3 phiếu/A4)'],
     ['tnl_2', 'Mẫu 5 – Trắc nghiệm (tối đa 24) + Trả lời ngắn (tối đa 8) (2 phiếu/A4)'],
+    ['bo25', 'Mẫu 6 – Phiếu chuẩn của Bộ (thi TN THPT 2025): 40 TN + 8 Đ/S + 6 TLN, SBD 6 số (1 phiếu/A4)'],
     ['tn20_cu', 'Phiếu 20 câu cũ (mẫu trong đề kiểm tra B10–B13)']
   ];
   // Các khổ khác vẫn dựng được bằng TPL.get(id) nhưng không hiện trong danh sách:
   const HIDDEN = ['tn20_2', 'tn40_4', 'tn40_2', 'p3_3', 'tnds_2', 'tnl_3'];
   const cache = {};
-  function get(id) { return cache[id] || (cache[id] = id === 'tn20_cu' ? legacy20() : build(id)); }
+  function get(id) { return cache[id] || (cache[id] = id === 'tn20_cu' ? legacy20() : id === 'bo25' ? bo25() : build(id)); }
 
   // ---------------- VẼ SVG ĐỂ IN ----------------
   // opt.fill = { ma: '101', lop: '02' }: in sẵn mã đề / mã lớp (ô tô đen + số trong ô vuông)

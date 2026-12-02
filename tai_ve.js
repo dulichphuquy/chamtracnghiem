@@ -7,7 +7,7 @@ const out = 'tai_ve'; fs.mkdirSync(out, { recursive: true });
 (async () => {
   const b = await chromium.launch(); const p = await b.newPage();
   for (const [id, name] of TPL.LIST) {
-    if (id === 'tn20_cu') continue; const t = TPL.get(id);
+    if (id === 'tn20_cu') continue; const t = TPL.get(id); if (t.official) continue; // phiếu Bộ: dùng nguyên file PDF của Bộ (tai_ve/phieu_bo25_A4.pdf)
     const svg = TPL.page(t, { footer: name.replace(/ \(.*\)$/, '') + ' · in đúng cỡ 100% (Actual size), cắt theo đường nét đứt' });
     await p.setContent(`<html><head><style>@page{size:A4;margin:0}html,body{margin:0}svg{display:block}</style></head><body>${svg}</body></html>`);
     await p.pdf({ path: `${out}/phieu_${id}_A4.pdf`, width: '210mm', height: '297mm', printBackground: true, margin: { top: 0, right: 0, bottom: 0, left: 0 } });

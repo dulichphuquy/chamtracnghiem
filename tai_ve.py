@@ -98,7 +98,13 @@ def guide(metas):
     B('Tô kín ô bằng bút chì 2B hoặc bút bi/bút mực đậm; sửa thì tẩy sạch. Ghi và tô đủ số thứ tự (STT), mã đề.')
     B('Không gấp, không viết vẽ lên 4 ô vuông đen và vùng ô tô.')
     B('Trong app chọn đúng mẫu phiếu đã in. Chụp phiếu đặt phẳng, đủ sáng, thấy cả 4 ô vuông đen.')
-    H('6. Các mẫu phiếu')
+    H('6. Mẫu 6 – Phiếu chuẩn của Bộ (thi TN THPT 2025)')
+    B('Tải file phieu_bo25_A4.pdf, in nguyên tờ A4, đúng cỡ 100%; in màu hoặc photo đen trắng đều được. Không thu nhỏ, không cắt mép giấy.')
+    B('App tìm phiếu nhờ các vạch đen ở 4 góc, mép phải và mép dưới – không viết, không dán đè lên các vạch này.')
+    B('Học sinh tô số thứ tự (STT trong danh sách lớp) vào 6 cột Số báo danh, căn phải: STT 23 → 000023 (hoặc chỉ tô 2 cột cuối). Mã đề tô đủ 3 cột.')
+    B('Tô bằng bút chì đen hoặc bút mực xanh/đen; không dùng bút đỏ (app đọc phiếu hồng trên kênh màu đỏ nên nét đỏ sẽ không thấy).')
+    B('Khi chụp: đặt phiếu phẳng trên bàn, thấy đủ 4 góc tờ giấy. Phiếu cong/nhăn nhiều app sẽ báo vuốt phẳng rồi chụp lại.')
+    H('7. Các mẫu phiếu')
     tb = d.add_table(rows=1, cols=3); tb.style = 'Table Grid'
     for c, t in zip(tb.rows[0].cells, ['Mẫu phiếu', 'Số phiếu/A4', 'Cỡ khi chèn Word']):
         c.text = ''; c.paragraphs[0].add_run(t).bold = True
