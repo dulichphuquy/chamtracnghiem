@@ -97,14 +97,22 @@
   .im .done { text-align:center; font-size:17px; color:#12a34a; font-weight:700; } .im .bigok { font-size:54px; text-align:center; line-height:1; }
   #imArrow { display:none; position:fixed; bottom:14px; left:50%; transform:translateX(-50%); font-size:44px; color:#fde047; text-shadow:0 2px 6px #000; animation:bob 1s infinite; z-index:61; }
   #instModal.ios #imArrow { display:block; } @keyframes bob { 50% { transform:translate(-50%, 10px); } }
-  .inst { background:#effaf7; border-bottom:1px solid #99d5c9; padding:10px 14px; font-size:14px; } .inst .row { margin-top:8px; }
+  .inst { background:#effaf7; border-bottom:1px solid #99d5c9; padding:10px 14px; font-size:14px; } .inst .row { margin-top:8px; } .inst.mem { background:#fff7e6; border-bottom-color:#f5c26b; }
   #instHelp ol { padding-left:20px; margin:6px 0; } #instHelp li { margin:4px 0; } .ico { display:inline-block; border:1px solid #94a3b8; border-radius:5px; padding:0 5px; font-weight:700; background:#fff; }
   .kpi { display:flex; flex-wrap:wrap; gap:6px; } .kpi div { flex:1 1 30%; background:#f1f7f5; border-radius:8px; padding:6px; text-align:center; font-size:12px; color:#475569; } .kpi b { display:block; font-size:20px; color:#0f3f3a; }
   h4 { margin:12px 0 4px; font-size:14px; }
   .dot { border-left:4px solid #94a3b8; } .dot.now { border-left-color:var(--pri); } .dot h3 small { font-weight:500; color:#64748b; font-size:13px; }
   .dot .row button { padding:10px 6px; font-size:14px; border-radius:10px; } .tagnow { background:var(--pri); color:#fff; font-size:11px; border-radius:8px; padding:2px 7px; vertical-align:middle; }
   .lsl { display:flex; flex-wrap:wrap; gap:4px; margin:6px 0; } .lsl span { background:#f1f7f5; border-radius:8px; padding:3px 8px; font-size:13px; }
-  #newDot .card { background:#f8fafc; margin-top:8px; }
+  details.card > summary { list-style:none; cursor:pointer; display:flex; align-items:center; gap:8px; font-weight:700; font-size:16px; }
+  details > summary::-webkit-details-marker { display:none; }
+  details.card > summary .tt { flex:1; } details.card.step.done { margin-top:0; font-weight:inherit; color:inherit; } details.card > summary .sum { font-size:13px; font-weight:500; color:#64748b; text-align:right; }
+  details.card > summary::after { content:'›'; display:inline-block; line-height:1; font-size:22px; color:#94a3b8; transform:rotate(90deg); transition:.2s; margin-left:4px; } details.card[open] > summary::after { transform:rotate(-90deg); }
+  details.card[open] > summary { margin-bottom:8px; }
+  .no { flex:0 0 26px; height:26px; border-radius:50%; background:#e2e8f0; color:#475569; display:inline-flex; align-items:center; justify-content:center; font-size:14px; }
+  .step.done .no { background:var(--grn); color:#fff; } .step.todo .sum { color:#b45309; font-weight:600; } .ok { color:var(--grn); }
+  details.sub { border:1px solid var(--line); border-radius:10px; padding:8px 10px; margin-top:10px; } details.sub > summary { cursor:pointer; font-weight:600; color:var(--pri); }
+  #btnGoCham { margin-bottom:12px; }
   .pho { display:flex; gap:3px; height:130px; align-items:flex-end; padding-bottom:18px; }
   .pc { flex:1; height:100%; position:relative; display:flex; flex-direction:column; justify-content:flex-end; } .pc > span { position:absolute; bottom:-18px; left:0; right:0; text-align:center; font-size:11px; color:#64748b; }
   .pbars { display:flex; align-items:flex-end; gap:1px; height:100%; } .pbars i { flex:1; min-height:1px; border-radius:2px 2px 0 0; position:relative; } .pbars em { position:absolute; top:-15px; left:0; right:0; text-align:center; font-size:10px; font-style:normal; color:#334155; }
@@ -124,12 +132,14 @@
 <div id="top"><header><img src="icons/icon-192.png" alt=""><div><h1>Chấm trắc nghiệm <span id="verTag"></span></h1><small id="curCls"></small></div></header>
 <div id="upd"><b id="updTitle"></b><ul id="updNotes"></ul><div class="row"><button id="updGo">⟳ Cập nhật ngay</button><button id="updLater">Để sau</button></div></div>
 <nav><button data-tab="tSet"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M12 15a3 3 0 1 0 0-6 3 3 0 0 0 0 6Z"/><path d="M19.4 15a1.7 1.7 0 0 0 .3 1.8l.1.1a2 2 0 1 1-2.8 2.8l-.1-.1a1.7 1.7 0 0 0-1.8-.3 1.7 1.7 0 0 0-1 1.5V21a2 2 0 1 1-4 0v-.1a1.7 1.7 0 0 0-1.1-1.5 1.7 1.7 0 0 0-1.8.3l-.1.1a2 2 0 1 1-2.8-2.8l.1-.1a1.7 1.7 0 0 0 .3-1.8 1.7 1.7 0 0 0-1.5-1H3a2 2 0 1 1 0-4h.1a1.7 1.7 0 0 0 1.5-1.1 1.7 1.7 0 0 0-.3-1.8l-.1-.1a2 2 0 1 1 2.8-2.8l.1.1a1.7 1.7 0 0 0 1.8.3H9a1.7 1.7 0 0 0 1-1.5V3a2 2 0 1 1 4 0v.1a1.7 1.7 0 0 0 1 1.5 1.7 1.7 0 0 0 1.8-.3l.1-.1a2 2 0 1 1 2.8 2.8l-.1.1a1.7 1.7 0 0 0-.3 1.8V9a1.7 1.7 0 0 0 1.5 1H21a2 2 0 1 1 0 4h-.1a1.7 1.7 0 0 0-1.5 1Z"/></svg><span>Thiết lập</span></button><button data-tab="tCham" class="act"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M3 7V5a2 2 0 0 1 2-2h2M17 3h2a2 2 0 0 1 2 2v2M21 17v2a2 2 0 0 1-2 2h-2M7 21H5a2 2 0 0 1-2-2v-2"/><path d="m8 12 3 3 5-6"/></svg><span>Chấm bài</span></button><button data-tab="tKq"><svg viewBox="0 0 24 24" aria-hidden="true"><rect x="4" y="3" width="16" height="18" rx="2"/><path d="M8 8h8M8 12h8M8 16h5"/></svg><span>Kết quả</span></button><button data-tab="tPt"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M3 3v18h18"/><path d="M7 16v-4M11 16V8M15 16v-6M19 16V5"/></svg><span>Phân tích</span></button><button data-tab="tLs"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M3 12a9 9 0 1 0 3-6.7L3 8"/><path d="M3 3v5h5"/><path d="M12 7v5l3 2"/></svg><span>Lịch sử</span></button></nav></div>
+<div class="inst mem" id="memBanner" style="display:none"><div id="memTxt"></div><div class="row"><button class="big" data-mem="del">Xoá ảnh đợt cũ</button><button class="big sec" data-mem="later" style="flex:0 0 90px">Để sau</button></div></div>
 <div class="inst" id="instBanner" style="display:none"><b>📲 Cài app vào màn hình chính</b> để mở nhanh như ứng dụng, chấm được cả khi không có mạng.
     <div class="row"><button class="big" data-inst="go">Cài đặt</button><button class="big sec" data-inst="later" style="flex:0 0 90px">Để sau</button></div></div>
 
 
 <section class="tab show" id="tCham">
   <div class="card">
+    <div class="row"><label>Lớp đang chấm <select id="chCls"></select></label></div>
     <p class="help" id="curTpl"></p>
     <button class="big" id="btnCam">📷 Bật camera chấm nhanh</button>
     <div id="camBox"><video id="video" playsinline muted autoplay></video><canvas id="overlay"></canvas><button id="btnTorch" style="display:none">🔦 Đèn</button><div id="camMsg">Đưa phiếu vào khung</div></div>
@@ -173,20 +183,16 @@
   <div id="lsOut"></div>
 </section>
 <section class="tab" id="tSet">
-  <div class="card"><h3>Năm học và đợt chấm</h3>
-    <div class="row"><label style="flex:0 0 42%">Năm học <select id="stNam"></select></label><label>Tên đợt chấm <input id="stTen"></label></div>
-    <button class="big sec" id="btnNewDot">➕ Tạo đợt chấm mới</button>
-    <div id="newDot"></div>
-    <p class="help">Tạo đợt mới thì đợt đang chấm tự chuyển vào <a href="#" data-go="tLs">Lịch sử</a> (giữ nguyên điểm, ảnh bài làm), xem lại hoặc mở chấm tiếp lúc nào cũng được. Danh sách lớp lưu theo từng năm học.</p>
-  </div>
-  <div class="card"><h3>Mẫu phiếu</h3>
-    <select id="stTpl"></select>
-    <p class="help">Mỗi mẫu có đáp án và cách tính điểm riêng. Đổi mẫu không mất đáp án của mẫu khác.</p>
-  </div>
-  <div class="card"><h3>Số câu và điểm</h3>
+  <p class="help" id="stepHint">Làm lần lượt 4 bước. Bước xong có dấu <b class="ok">✓</b>; bấm vào tiêu đề để mở hoặc đóng.</p>
+  <details class="card step" id="st1"><summary><b class="no">1</b><span class="tt">Đợt chấm</span><span class="sum" id="sum1"></span></summary>
+    <div class="row"><label style="flex:0 0 40%">Năm học <select id="stNam"></select></label><label>Tên đợt chấm <input id="stTen" placeholder="VD: KT 15 phút lần 2"></label></div>
+    <div id="dotNow" class="help"></div>
+  </details>
+  <details class="card step" id="st2"><summary><b class="no">2</b><span class="tt">Mẫu phiếu và điểm</span><span class="sum" id="sum2"></span></summary>
+    <label>Mẫu phiếu <select id="stTpl"></select></label>
     <div id="stPts"></div>
-  </div>
-  <div class="card"><h3>Đáp án theo mã đề</h3>
+  </details>
+  <details class="card step" id="st3"><summary><b class="no">3</b><span class="tt">Đáp án</span><span class="sum" id="sum3"></span></summary>
     <div class="row"><button class="big sec" id="btnLoadKeys">📂 Tải file đáp án</button><button class="big sec" id="btnTplKeys">⬇ Tải file mẫu</button></div>
     <input type="file" id="keyFile" accept=".xlsx,.csv,.txt" hidden>
     <div id="keyImport"></div>
@@ -196,37 +202,38 @@
       <textarea id="keysTxt" wrap="off" spellcheck="false" autocapitalize="characters" style="font-family:ui-monospace,Menlo,Consolas,monospace;min-height:150px"></textarea></label>
     <button class="big" id="btnSaveKeys">✔ Lưu đáp án</button>
     <div id="keysMsg" class="help"></div>
-    <div id="keysChk"></div>
-  </div>
-  <div class="card"><h3>Lớp đang chấm</h3>
-    <div class="row"><select id="stCls"></select><button class="big sec" id="btnDelCls" style="flex:0 0 90px">Xoá</button></div>
-    <div id="stList" class="help"></div>
-  </div>
-  <div class="card"><h3>Thêm lớp</h3>
+    <details class="sub" id="keysBox"><summary>Bảng kiểm tra đáp án (từng câu × mã đề, kèm điểm)</summary><div id="keysChk"></div></details>
+  </details>
+  <details class="card step" id="st4"><summary><b class="no">4</b><span class="tt">Lớp</span><span class="sum" id="sum4"></span></summary>
+    <div id="clsNow"><label>Lớp đang chấm</label>
+    <div class="row"><select id="stCls"></select><button class="big sec" id="btnDelCls" style="flex:0 0 90px">Xoá lớp</button></div>
+    <div id="stList" class="help"></div></div>
+    <details class="sub" id="addBox"><summary>➕ Thêm lớp</summary>
     <div class="row"><button class="big sec" id="btnLoadCls">📂 Tải file danh sách</button><button class="big sec" id="btnTplCls">⬇ Tải file mẫu</button></div>
     <input type="file" id="clsFile" accept=".xlsx,.csv,.txt" hidden>
     <p class="help" id="clsMsg">File Excel có cột STT và Họ và tên (cột Họ đệm + Tên riêng cũng được). Đọc xong app điền sẵn vào ô bên dưới để thầy cô xem lại rồi bấm Lưu lớp.</p>
     <label>Tên lớp <input id="newCls" placeholder="VD: 10A2"></label>
     <label>Danh sách học sinh <small>Dán từ Excel, mỗi dòng: STT &nbsp; Họ tên (hoặc chỉ họ tên theo đúng thứ tự)</small><textarea id="newList" placeholder="1	Nguyễn Văn An&#10;2	Trần Thị Bình"></textarea></label>
     <button class="big" id="btnAddCls">Lưu lớp</button>
-  </div>
-  <div class="card"><h3>Tuỳ chọn</h3>
+    </details>
+  </details>
+  <button class="big" id="btnGoCham" data-go="tCham">Bắt đầu chấm bài →</button>
+  <details class="card" id="stMore"><summary><span class="tt">⚙ Tuỳ chọn, cài app, sao lưu</span></summary>
+    <h4>Tuỳ chọn</h4>
     <label class="sw"><input type="checkbox" id="optStop"> Camera: dừng lại khi bài có lỗi để sửa ngay</label>
     <label class="sw"><input type="checkbox" id="optAuto"> Camera: tự lưu bài không có lỗi</label>
     <label class="sw"><input type="checkbox" id="optSound"> Âm báo và rung</label>
-  </div>
-  <div class="card"><h3>Cài đặt và chia sẻ app</h3>
+    <h4>Cài đặt và chia sẻ app</h4>
     <button class="big" data-inst="go">📲 Cài app vào màn hình chính</button>
     <button class="big sec" id="btnShare">🔗 Chia sẻ app cho đồng nghiệp</button>
     <div id="instHelp" class="help"></div>
-  </div>
-  <div class="card"><h3>Dữ liệu</h3>
+    <h4>Dữ liệu</h4>
     <button class="big sec" id="btnBackup">💾 Sao lưu đợt đang chấm (đáp án, lớp, điểm)</button>
     <button class="big sec" onclick="document.getElementById('restoreIn').click()">📂 Khôi phục từ file sao lưu</button><input type="file" id="restoreIn" accept=".json" hidden>
     <button class="big sec" id="btnReset" style="color:#b91c1c">🗑 Xoá kết quả đợt đang chấm</button>
     <p class="help">Dữ liệu chỉ lưu trên điện thoại này, không gửi lên mạng.</p>
     <p class="help" id="verInfo"></p><button class="big sec" id="btnCheckUpd">⟳ Kiểm tra bản cập nhật</button>
-  </div>
+  </details>
 </section>
 
 <div id="rv"><div class="panel">
