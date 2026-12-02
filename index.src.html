@@ -113,6 +113,11 @@
   .step.done .no { background:var(--grn); color:#fff; } .step.todo .sum { color:#b45309; font-weight:600; } .ok { color:var(--grn); }
   details.sub { border:1px solid var(--line); border-radius:10px; padding:8px 10px; margin-top:10px; } details.sub > summary { cursor:pointer; font-weight:600; color:var(--pri); }
   #btnGoCham { margin-bottom:12px; }
+  .lst { max-height:46vh; overflow:auto; border:1px solid var(--line); border-radius:8px; margin:6px 0; } .lst table td { padding:5px 8px; } .lst td:first-child { width:44px; text-align:right; color:#64748b; }
+  .ed { display:flex; gap:4px; align-items:center; padding:4px 6px; border-bottom:1px solid #eef2f1; } .ed.new { background:#effaf7; } .ed.chg .es { border-color:#f59e0b; background:#fffbeb; }
+  .ed .es { flex:0 0 52px; padding:7px 4px; text-align:center; } .ed .en { flex:1; min-width:0; padding:7px 8px; }
+  .ed button { flex:0 0 34px; height:34px; border:1px solid var(--line); background:#f8fafc; border-radius:8px; font-size:13px; padding:0; color:#0f3f3a; } .ed button.x { color:#b91c1c; }
+  .edh { display:flex; gap:4px; padding:4px 6px; font-size:12px; color:#64748b; } .edh span:first-child { flex:0 0 52px; text-align:center; }
   .pho { display:flex; gap:3px; height:130px; align-items:flex-end; padding-bottom:18px; }
   .pc { flex:1; height:100%; position:relative; display:flex; flex-direction:column; justify-content:flex-end; } .pc > span { position:absolute; bottom:-18px; left:0; right:0; text-align:center; font-size:11px; color:#64748b; }
   .pbars { display:flex; align-items:flex-end; gap:1px; height:100%; } .pbars i { flex:1; min-height:1px; border-radius:2px 2px 0 0; position:relative; } .pbars em { position:absolute; top:-15px; left:0; right:0; text-align:center; font-size:10px; font-style:normal; color:#334155; }
@@ -206,15 +211,17 @@
   </details>
   <details class="card step" id="st4"><summary><b class="no">4</b><span class="tt">Lớp</span><span class="sum" id="sum4"></span></summary>
     <div id="clsNow"><label>Lớp đang chấm</label>
-    <div class="row"><select id="stCls"></select><button class="big sec" id="btnDelCls" style="flex:0 0 90px">Xoá lớp</button></div>
-    <div id="stList" class="help"></div></div>
+    <div class="row"><select id="stCls"></select><button class="big sec" id="btnEditCls" style="flex:0 0 110px">✏ Sửa lớp</button></div>
+    <div id="stList" class="help"></div>
+    <div id="clsView"></div><div id="clsEdit"></div></div>
     <details class="sub" id="addBox"><summary>➕ Thêm lớp</summary>
+    <div id="copyBox"></div>
     <div class="row"><button class="big sec" id="btnLoadCls">📂 Tải file danh sách</button><button class="big sec" id="btnTplCls">⬇ Tải file mẫu</button></div>
     <input type="file" id="clsFile" accept=".xlsx,.csv,.txt" hidden>
     <p class="help" id="clsMsg">File Excel có cột STT và Họ và tên (cột Họ đệm + Tên riêng cũng được). Đọc xong app điền sẵn vào ô bên dưới để thầy cô xem lại rồi bấm Lưu lớp.</p>
     <label>Tên lớp <input id="newCls" placeholder="VD: 10A2"></label>
     <label>Danh sách học sinh <small>Dán từ Excel, mỗi dòng: STT &nbsp; Họ tên (hoặc chỉ họ tên theo đúng thứ tự)</small><textarea id="newList" placeholder="1	Nguyễn Văn An&#10;2	Trần Thị Bình"></textarea></label>
-    <button class="big" id="btnAddCls">Lưu lớp</button>
+    <div id="addPrev"></div><button class="big" id="btnAddCls">Lưu lớp</button>
     </details>
   </details>
   <button class="big" id="btnGoCham" data-go="tCham">Bắt đầu chấm bài →</button>
