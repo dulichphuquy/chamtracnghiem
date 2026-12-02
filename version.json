@@ -1,9 +1,10 @@
 {
-  "version": "2.3.3",
+  "version": "2.4.0",
   "date": "02/12/2026",
   "notes": [
-    "Sửa lỗi mất danh sách lớp khi app đang mở ở 2 cửa sổ/tab (vd app trên máy tính và một tab trình duyệt): cửa sổ cũ không còn ghi đè dữ liệu mới.",
-    "Các cửa sổ tự đồng bộ khi một cửa sổ vừa lưu.",
-    "Thêm bản sao an toàn danh sách lớp: lớp bị ghi đè mất sẽ tự lấy lại khi mở app."
+    "Đồng bộ máy tính ↔ điện thoại: bấm Đăng nhập ở góc trên bên phải (Google hoặc email). Lớp, đáp án, điểm, lịch sử các đợt tự đồng bộ giữa các máy cùng tài khoản.",
+    "Dữ liệu được mã hoá ngay trên máy bằng mật khẩu đồng bộ trước khi gửi lên mạng; người quản lý app cũng không đọc được. Cất kỹ mã khôi phục để dùng khi quên mật khẩu đồng bộ.",
+    "Ảnh bài làm không gửi lên mạng, chỉ lưu ở máy đã chấm. Không đăng nhập thì app vẫn dùng bình thường như trước.",
+    "Sửa lỗi mất danh sách lớp khi app đang mở ở 2 cửa sổ/tab."
   ]
 }

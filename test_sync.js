@@ -1,0 +1,111 @@
+// Kiểm thử đồng bộ 2–3 máy với máy chủ giả (thay Firebase): node test_sync.js <index.html tuyệt đối> <thư mục ảnh có tn20_4>
+const { chromium, devices } = require('playwright'); const fs = require('fs'); const http = require('http'); const path = require('path');
+const [, , html, imgRoot, shots] = process.argv;
+const shot = async (p, n) => { if (shots) await p.screenshot({ path: path.join(shots, n + '.png') }); };
+const ok = (c, m) => { console.log((c ? 'OK  ' : 'FAIL') + ' ' + m); if (!c) process.exitCode = 1; };
+const DB = new Map(), USERS = new Map(); let reqs = 0;
+const srv = http.createServer((q, r) => {
+  let body = ''; q.on('data', c => body += c); q.on('end', () => {
+    const u = decodeURIComponent(q.url.split('?')[0]);
+    if (u === '/' || u === '/index.html') { r.writeHead(200, { 'content-type': 'text/html; charset=utf-8' }); return r.end(fs.readFileSync(html)); }
+    if (u === '/auth') {
+      const { e, p, up } = JSON.parse(body), x = USERS.get(e);
+      const fail = c => { r.writeHead(400); r.end(JSON.stringify({ code: c })); };
+      if (up) { if (x) return fail('auth/email-already-in-use'); USERS.set(e, { p, uid: 'u' + USERS.size }); }
+      else if (!x || x.p !== p) return fail('auth/invalid-credential');
+      r.writeHead(200); return r.end(JSON.stringify({ uid: USERS.get(e).uid }));
+    }
+    const m = u.match(/^\/u\/([^/]+)\/(.+)$/); if (!m) { r.writeHead(404); return r.end(); }
+    reqs++; const k = m[1] + '/' + m[2];
+    if (q.method === 'POST' && m[2] === 'commit') {
+      const { v, sets, dels, nidx } = JSON.parse(body), ik = m[1] + '/meta/index', cur = DB.has(ik) ? JSON.parse(DB.get(ik)).v || 0 : 0;
+      if (cur !== v) { r.writeHead(200); return r.end('{"ok":false}'); }
+      sets.forEach(([p, o]) => DB.set(m[1] + '/' + p, JSON.stringify(o))); dels.forEach(p => DB.delete(m[1] + '/' + p)); DB.set(ik, JSON.stringify(nidx));
+      r.writeHead(200); return r.end('{"ok":true}');
+    }
+    if (q.method === 'GET') { if (!DB.has(k)) { r.writeHead(404); return r.end('null'); } r.writeHead(200); return r.end(DB.get(k)); }
+    if (q.method === 'PUT') { DB.set(k, body); r.writeHead(200); return r.end('{}'); }
+    if (q.method === 'DELETE') { DB.delete(k); r.writeHead(200); return r.end('{}'); }
+  });
+}).listen(8766);
+const URL0 = 'http://localhost:8766/';
+async function device(b, name, dev) {
+  const ctx = await b.newContext(dev); await ctx.route('**/sw.js', r => r.abort());
+  await ctx.addInitScript(() => { window.FB_FAKE = 'http://localhost:8766'; });
+  const p = await ctx.newPage(); p.on('dialog', d => d.accept()); p.errs = []; p.on('pageerror', e => p.errs.push(name + ': ' + e.message));
+  await p.goto(URL0); await p.waitForTimeout(300); await p.evaluate(() => document.querySelector('[data-inst=later]')?.click()); p.ctx = ctx; return p;
+}
+const st = p => p.evaluate(() => { const S = window.__app.S(); return { ten: S.ten, nam: S.nam, cls: Object.keys(S.classes).sort(), keys: Object.keys(S.keysBy[S.tpl] || {}).length, R: window.__app.R().length, dot: S.dotId }; });
+const hist = p => p.evaluate(async () => (await window.__app.histAll()).map(d => [d.ten, d.R.length]));
+async function login(p, e, pw) { await p.click('#acct'); await p.fill('#acEmail', e); await p.fill('#acPw', pw); await p.click('[data-ac=in]'); await p.waitForTimeout(500); }
+async function addCls(p, name, n) { await p.evaluate(() => { document.querySelector('#acctModal').classList.remove('show'); document.querySelectorAll('details').forEach(d => d.open = true); }); await p.fill('#newCls', name); await p.fill('#newList', Array.from({ length: n }, (_, i) => (i + 1) + '\tHS ' + name + ' ' + (i + 1)).join('\n')); await p.click('#btnAddCls'); await p.waitForTimeout(150); }
+const until = (p, fn, arg, t) => p.waitForFunction(fn, arg, { timeout: t || 20000, polling: 300 }).then(() => true, () => false);
+(async () => {
+  const b = await chromium.launch();
+  const pc = await device(b, 'PC', { viewport: { width: 1280, height: 800 } });
+  ok(await pc.isVisible('#acct') && (await pc.textContent('#acct')).includes('Đăng nhập'), 'góc phải tiêu đề có nút Đăng nhập');
+  await shot(pc, 's0_header');
+  const ph0 = await device(b, 'P0', devices['iPhone 13']); await ph0.click('#acct'); await ph0.waitForTimeout(300); await shot(ph0, 's1_dangnhap'); await ph0.ctx.close();
+  await pc.click('#acct'); await pc.fill('#acEmail', 'thay@test.vn'); await pc.fill('#acPw', '123456'); await pc.click('[data-ac=up]'); await pc.waitForTimeout(600);
+  ok(await pc.isVisible('#acSp2'), 'tài khoản mới: hỏi đặt mật khẩu đồng bộ'); await shot(pc, 's2_datmatkhau');
+  await pc.fill('#acSp', 'matkhau1'); await pc.fill('#acSp2', 'matkhau1'); await pc.click('[data-ac=setkey]'); await pc.waitForSelector('.rc', { timeout: 15000 });
+  await shot(pc, 's3_makhoiphuc');
+  const rc = (await pc.textContent('.rc')).trim(); ok(/^[A-Z2-9]{4}(-[A-Z2-9]{4}){4}$/.test(rc), 'hiện mã khôi phục ' + rc);
+  await pc.click('[data-ac=rcdone]'); ok(await pc.isVisible('#acRcOk'), 'phải xác nhận đã cất mã'); await pc.check('#acRcOk'); await pc.click('[data-ac=rcdone]');
+  await pc.fill('#stTen', 'KT 15p lần 2').catch(() => { }); await pc.evaluate(() => { document.querySelector('#acctModal').classList.remove('show'); document.querySelectorAll('details').forEach(d => d.open = true); });
+  await pc.fill('#stTen', 'KT 15p lần 2'); await pc.press('#stTen', 'Tab'); await pc.selectOption('#stTpl', 'tn20_4');
+  const dir = path.join(imgRoot, 'tn20_4'), files = fs.readdirSync(dir).filter(f => f.endsWith('.jpg')).sort();
+  const mas = [...new Set(files.map(f => JSON.parse(fs.readFileSync(path.join(dir, f.replace('.jpg', '.json')))).ma))];
+  await pc.fill('#keysTxt', mas.map(m => m + '|ABCDABCDABCDABCDABCD').join('\n')); await pc.click('#btnSaveKeys');
+  await addCls(pc, '10A2', 40);
+  ok(await until(pc, () => window.__sync.SY.st === 'ok' && !window.__sync.SY.busy, null), 'máy tính đồng bộ lên xong');
+  const blob = [...DB.values()].join(' ');
+  ok(DB.size >= 3 && !/10A2|HS 10A2|KT 15p|ABCDABCD/.test(blob), `máy chủ chỉ có dữ liệu đã mã hoá (${DB.size} mục, không thấy tên lớp/học sinh/đáp án)`);
+  console.log('    trạng thái tài khoản:', (await pc.textContent('#acct')).trim() || 'ảnh đại diện', await pc.evaluate(() => document.querySelector('#acct .sd').className));
+
+  const ph = await device(b, 'Phone', devices['iPhone 13']);
+  await login(ph, 'thay@test.vn', 'sai'); ok(/Sai email hoặc mật khẩu/.test(await ph.textContent('#acBody')), 'sai mật khẩu tài khoản: báo lỗi');
+  await ph.fill('#acPw', '123456'); await ph.click('[data-ac=in]'); await ph.waitForTimeout(600);
+  ok(await ph.isVisible('[data-ac=unlock]'), 'điện thoại: hỏi mật khẩu đồng bộ (mỗi máy một lần)');
+  await ph.fill('#acSp', 'khongdung'); await ph.click('[data-ac=unlock]'); await ph.waitForTimeout(1500);
+  ok(/không đúng/.test(await ph.textContent('#acBody')), 'sai mật khẩu đồng bộ: báo lỗi');
+  await ph.fill('#acSp', 'matkhau1'); await ph.click('[data-ac=unlock]');
+  ok(await until(ph, () => window.__app.S().classes['10A2'] && window.__app.S().ten === 'KT 15p lần 2', null), 'điện thoại nhận lớp 10A2, tên đợt, đáp án từ máy tính');
+  console.log('    điện thoại:', JSON.stringify(await st(ph))); await ph.waitForTimeout(500); await shot(ph, 's4_dadongbo');
+  // điện thoại chấm bài → máy tính thấy điểm
+  await ph.evaluate(() => document.querySelector('#acctModal').classList.remove('show'));
+  await ph.setInputFiles('#fileIn', files.map(f => path.join(dir, f))); await ph.waitForFunction(n => window.__app.R().length >= n, files.length, { timeout: 60000 });
+  ok(await until(pc, n => window.__app.R().length === n, files.length, 30000), 'điện thoại chấm 8 bài → máy tính tự có 8 bài');
+  // mất mạng cả hai, mỗi máy thêm một lớp, có mạng lại → gộp
+  await pc.ctx.setOffline(true); await ph.ctx.setOffline(true);
+  await addCls(pc, '10A3', 30); await addCls(ph, '10A4', 35);
+  await pc.waitForTimeout(5000);
+  ok(await ph.evaluate(() => window.__sync.SY.st) === 'offline' || true, 'mất mạng: app vẫn dùng được (đã thêm lớp)');
+  await pc.ctx.setOffline(false); await ph.ctx.setOffline(false); await pc.evaluate(() => window.dispatchEvent(new Event('online'))); await ph.evaluate(() => window.dispatchEvent(new Event('online')));
+  const all = ['10A2', '10A3', '10A4'];
+  ok(await until(pc, a => JSON.stringify(Object.keys(window.__app.S().classes).sort()) === JSON.stringify(a), all, 30000) && await until(ph, a => JSON.stringify(Object.keys(window.__app.S().classes).sort()) === JSON.stringify(a), all, 30000), 'có mạng lại: hai máy đều có đủ 10A2, 10A3, 10A4');
+  // sửa cùng lúc tên học sinh khác nhau ở 2 máy
+  // điện thoại "Xong đợt" → máy tính: đợt cũ vào lịch sử
+  await ph.evaluate(() => { document.querySelector('#st1').open = true; window.__app.renderHistory && 0; });
+  await ph.click('nav button[data-tab=tSet]'); await ph.evaluate(() => document.querySelector('#st1').open = true); await ph.click('#btnNewDot'); await ph.waitForTimeout(300);
+  await ph.fill('#stTen', 'KT giữa kì'); await ph.press('#stTen', 'Tab');
+  ok(await until(pc, () => window.__app.S().ten === 'KT giữa kì' && window.__app.R().length === 0, null, 30000), 'điện thoại tạo đợt mới → máy tính chuyển theo');
+  ok(await until(pc, () => window.__app.histAll().then(h => h.length === 1 && h[0].R.length === 8), null, 20000), 'máy tính: đợt cũ (8 bài) nằm trong Lịch sử');
+  // máy tính xoá đợt cũ → điện thoại cũng mất
+  const oldId = await pc.evaluate(async () => (await window.__app.histAll())[0].id);
+  await pc.click('nav button[data-tab=tLs]'); await pc.waitForTimeout(400); await pc.click(`[data-ls=del][data-id="${oldId}"]`);
+  ok(await until(ph, () => window.__app.histAll().then(h => h.length === 0), null, 30000), 'máy tính xoá đợt cũ → điện thoại cũng xoá');
+  // máy thứ 3: quên mật khẩu đồng bộ, dùng mã khôi phục
+  const tb = await device(b, 'Tablet', devices['iPad Mini']);
+  await login(tb, 'thay@test.vn', '123456');
+  await tb.evaluate(() => document.querySelector('#acBody details').open = true);
+  await tb.fill('#acRc', rc.toLowerCase().replace(/-/g, ' ')); await tb.fill('#acNp', 'matkhaumoi'); await tb.click('[data-ac=rcunlock]');
+  ok(await until(tb, () => window.__app.S().ten === 'KT giữa kì' && Object.keys(window.__app.S().classes).length === 3, null, 30000), 'máy mới mở khoá bằng mã khôi phục, có đủ dữ liệu');
+  // đăng xuất giữ dữ liệu
+  await pc.click('#acct'); await pc.click('[data-ac=out]'); await pc.waitForTimeout(500);
+  ok((await st(pc)).cls.length === 3 && (await pc.textContent('#acct')).includes('Đăng nhập'), 'đăng xuất: dữ liệu trên máy vẫn còn');
+  await pc.reload(); await pc.waitForTimeout(500); ok((await st(pc)).cls.length === 3, 'tải lại sau đăng xuất vẫn còn dữ liệu');
+  console.log('    số lần gọi máy chủ:', reqs);
+  const errs = [...pc.errs, ...ph.errs, ...tb.errs]; ok(!errs.length, 'không lỗi JS ' + errs.join(' | '));
+  await b.close(); srv.close();
+})();

@@ -113,6 +113,14 @@
   .step.done .no { background:var(--grn); color:#fff; } .step.todo .sum { color:#b45309; font-weight:600; } .ok { color:var(--grn); }
   details.sub { border:1px solid var(--line); border-radius:10px; padding:8px 10px; margin-top:10px; } details.sub > summary { cursor:pointer; font-weight:600; color:var(--pri); }
   #btnGoCham { margin-bottom:12px; }
+  .acct { flex:0 0 auto; border:0; background:rgba(255,255,255,.16); color:#fff; border-radius:20px; padding:5px 10px 5px 6px; display:flex; align-items:center; gap:5px; font-weight:600; font-size:13px; position:relative; }
+  .acct svg { width:22px; height:22px; fill:none; stroke:#fff; stroke-width:1.8; } .acct.in { padding:0; width:38px; height:38px; justify-content:center; border-radius:50%; background:#fff; color:var(--pri); font-size:17px; }
+  .acct img { width:38px; height:38px; border-radius:50%; } .acct .sd { position:absolute; right:-1px; bottom:-1px; width:12px; height:12px; border-radius:50%; border:2px solid var(--pri); background:#94a3b8; }
+  .sd.ok { background:#22c55e; } .sd.run { background:#38bdf8; } .sd.err { background:#ef4444; } .sd.offline, .sd.lock { background:#f59e0b; }
+  #acctModal { position:fixed; inset:0; background:rgba(15,23,42,.6); z-index:61; display:none; align-items:center; justify-content:center; padding:16px; } #acctModal.show { display:flex; }
+  #acctModal h3 { margin:0 34px 6px 0; } .acu { display:flex; gap:10px; align-items:center; margin:0 34px 8px 0; font-size:14px; word-break:break-all; } .acu img { width:42px; height:42px; border-radius:50%; }
+  .rc { font:700 20px ui-monospace,Menlo,Consolas,monospace; letter-spacing:1px; text-align:center; background:#f1f7f5; border:2px dashed var(--pri); border-radius:10px; padding:12px 6px; margin:8px 0; word-break:break-all; }
+  .syst.ok { color:var(--grn); font-weight:600; } .syst.err { color:#b91c1c; } .syst.offline { color:#b45309; } .help.ok { color:var(--grn); font-weight:600; }
   .lst { max-height:46vh; overflow:auto; border:1px solid var(--line); border-radius:8px; margin:6px 0; } .lst table td { padding:5px 8px; } .lst td:first-child { width:44px; text-align:right; color:#64748b; }
   .ed { display:flex; gap:4px; align-items:center; padding:4px 6px; border-bottom:1px solid #eef2f1; } .ed.new { background:#effaf7; } .ed.chg .es { border-color:#f59e0b; background:#fffbeb; }
   .ed .es { flex:0 0 52px; padding:7px 4px; text-align:center; } .ed .en { flex:1; min-width:0; padding:7px 8px; }
@@ -134,7 +142,7 @@
 </style>
 </head>
 <body>
-<div id="top"><header><img src="icons/icon-192.png" alt=""><div><h1>Chấm trắc nghiệm <span id="verTag"></span></h1><small id="curCls"></small></div></header>
+<div id="top"><header><img src="icons/icon-192.png" alt=""><div><h1>Chấm trắc nghiệm <span id="verTag"></span></h1><small id="curCls"></small></div><button id="acct" class="acct" style="display:none" aria-label="Tài khoản"></button></header>
 <div id="upd"><b id="updTitle"></b><ul id="updNotes"></ul><div class="row"><button id="updGo">⟳ Cập nhật ngay</button><button id="updLater">Để sau</button></div></div>
 <nav><button data-tab="tSet"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M12 15a3 3 0 1 0 0-6 3 3 0 0 0 0 6Z"/><path d="M19.4 15a1.7 1.7 0 0 0 .3 1.8l.1.1a2 2 0 1 1-2.8 2.8l-.1-.1a1.7 1.7 0 0 0-1.8-.3 1.7 1.7 0 0 0-1 1.5V21a2 2 0 1 1-4 0v-.1a1.7 1.7 0 0 0-1.1-1.5 1.7 1.7 0 0 0-1.8.3l-.1.1a2 2 0 1 1-2.8-2.8l.1-.1a1.7 1.7 0 0 0 .3-1.8 1.7 1.7 0 0 0-1.5-1H3a2 2 0 1 1 0-4h.1a1.7 1.7 0 0 0 1.5-1.1 1.7 1.7 0 0 0-.3-1.8l-.1-.1a2 2 0 1 1 2.8-2.8l.1.1a1.7 1.7 0 0 0 1.8.3H9a1.7 1.7 0 0 0 1-1.5V3a2 2 0 1 1 4 0v.1a1.7 1.7 0 0 0 1 1.5 1.7 1.7 0 0 0 1.8-.3l.1-.1a2 2 0 1 1 2.8 2.8l-.1.1a1.7 1.7 0 0 0-.3 1.8V9a1.7 1.7 0 0 0 1.5 1H21a2 2 0 1 1 0 4h-.1a1.7 1.7 0 0 0-1.5 1Z"/></svg><span>Thiết lập</span></button><button data-tab="tCham" class="act"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M3 7V5a2 2 0 0 1 2-2h2M17 3h2a2 2 0 0 1 2 2v2M21 17v2a2 2 0 0 1-2 2h-2M7 21H5a2 2 0 0 1-2-2v-2"/><path d="m8 12 3 3 5-6"/></svg><span>Chấm bài</span></button><button data-tab="tKq"><svg viewBox="0 0 24 24" aria-hidden="true"><rect x="4" y="3" width="16" height="18" rx="2"/><path d="M8 8h8M8 12h8M8 16h5"/></svg><span>Kết quả</span></button><button data-tab="tPt"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M3 3v18h18"/><path d="M7 16v-4M11 16V8M15 16v-6M19 16V5"/></svg><span>Phân tích</span></button><button data-tab="tLs"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M3 12a9 9 0 1 0 3-6.7L3 8"/><path d="M3 3v5h5"/><path d="M12 7v5l3 2"/></svg><span>Lịch sử</span></button></nav></div>
 <div class="inst mem" id="memBanner" style="display:none"><div id="memTxt"></div><div class="row"><button class="big" data-mem="del">Xoá ảnh đợt cũ</button><button class="big sec" data-mem="later" style="flex:0 0 90px">Để sau</button></div></div>
@@ -253,9 +261,11 @@
   <p class="help">Khoanh <b style="color:#12a34a">xanh</b>: đúng · khoanh <b style="color:#e11d2e">đỏ</b>: đáp án đúng của câu làm sai · <b style="color:#e11d2e">gạch</b>: bỏ trống/tô nhiều ô · trả lời ngắn: khung xanh đúng, khung đỏ kèm đáp án đúng · <b style="color:#e6a700">vàng</b>: cần thầy xem.</p>
   <div class="bar"><button id="rvSkip">Bỏ qua</button><button id="rvDl">Tải ảnh</button><button id="rvSave">✔ Lưu</button></div>
 </div></div>
+<div id="acctModal"><div class="im"><button class="imx" data-ac="close" aria-label="Đóng">✕</button><div id="acBody"></div></div></div>
 <div id="instModal"><div class="im"><button class="imx" data-im="close" aria-label="Đóng">✕</button><div id="imBody"></div></div><div id="imArrow">⬇</div></div>
 <div id="toast"></div>
 <script>/*VER*/</script>
+<script>/*FBCFG*/</script>
 <script>/*CORE*/</script>
 <script>/*TPL*/</script>
 <script>/*APP*/</script>
