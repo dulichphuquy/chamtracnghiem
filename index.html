@@ -97,14 +97,22 @@
   .im .done { text-align:center; font-size:17px; color:#12a34a; font-weight:700; } .im .bigok { font-size:54px; text-align:center; line-height:1; }
   #imArrow { display:none; position:fixed; bottom:14px; left:50%; transform:translateX(-50%); font-size:44px; color:#fde047; text-shadow:0 2px 6px #000; animation:bob 1s infinite; z-index:61; }
   #instModal.ios #imArrow { display:block; } @keyframes bob { 50% { transform:translate(-50%, 10px); } }
-  .inst { background:#effaf7; border-bottom:1px solid #99d5c9; padding:10px 14px; font-size:14px; } .inst .row { margin-top:8px; }
+  .inst { background:#effaf7; border-bottom:1px solid #99d5c9; padding:10px 14px; font-size:14px; } .inst .row { margin-top:8px; } .inst.mem { background:#fff7e6; border-bottom-color:#f5c26b; }
   #instHelp ol { padding-left:20px; margin:6px 0; } #instHelp li { margin:4px 0; } .ico { display:inline-block; border:1px solid #94a3b8; border-radius:5px; padding:0 5px; font-weight:700; background:#fff; }
   .kpi { display:flex; flex-wrap:wrap; gap:6px; } .kpi div { flex:1 1 30%; background:#f1f7f5; border-radius:8px; padding:6px; text-align:center; font-size:12px; color:#475569; } .kpi b { display:block; font-size:20px; color:#0f3f3a; }
   h4 { margin:12px 0 4px; font-size:14px; }
   .dot { border-left:4px solid #94a3b8; } .dot.now { border-left-color:var(--pri); } .dot h3 small { font-weight:500; color:#64748b; font-size:13px; }
   .dot .row button { padding:10px 6px; font-size:14px; border-radius:10px; } .tagnow { background:var(--pri); color:#fff; font-size:11px; border-radius:8px; padding:2px 7px; vertical-align:middle; }
   .lsl { display:flex; flex-wrap:wrap; gap:4px; margin:6px 0; } .lsl span { background:#f1f7f5; border-radius:8px; padding:3px 8px; font-size:13px; }
-  #newDot .card { background:#f8fafc; margin-top:8px; }
+  details.card > summary { list-style:none; cursor:pointer; display:flex; align-items:center; gap:8px; font-weight:700; font-size:16px; }
+  details > summary::-webkit-details-marker { display:none; }
+  details.card > summary .tt { flex:1; } details.card.step.done { margin-top:0; font-weight:inherit; color:inherit; } details.card > summary .sum { font-size:13px; font-weight:500; color:#64748b; text-align:right; }
+  details.card > summary::after { content:'›'; display:inline-block; line-height:1; font-size:22px; color:#94a3b8; transform:rotate(90deg); transition:.2s; margin-left:4px; } details.card[open] > summary::after { transform:rotate(-90deg); }
+  details.card[open] > summary { margin-bottom:8px; }
+  .no { flex:0 0 26px; height:26px; border-radius:50%; background:#e2e8f0; color:#475569; display:inline-flex; align-items:center; justify-content:center; font-size:14px; }
+  .step.done .no { background:var(--grn); color:#fff; } .step.todo .sum { color:#b45309; font-weight:600; } .ok { color:var(--grn); }
+  details.sub { border:1px solid var(--line); border-radius:10px; padding:8px 10px; margin-top:10px; } details.sub > summary { cursor:pointer; font-weight:600; color:var(--pri); }
+  #btnGoCham { margin-bottom:12px; }
   .pho { display:flex; gap:3px; height:130px; align-items:flex-end; padding-bottom:18px; }
   .pc { flex:1; height:100%; position:relative; display:flex; flex-direction:column; justify-content:flex-end; } .pc > span { position:absolute; bottom:-18px; left:0; right:0; text-align:center; font-size:11px; color:#64748b; }
   .pbars { display:flex; align-items:flex-end; gap:1px; height:100%; } .pbars i { flex:1; min-height:1px; border-radius:2px 2px 0 0; position:relative; } .pbars em { position:absolute; top:-15px; left:0; right:0; text-align:center; font-size:10px; font-style:normal; color:#334155; }
@@ -124,12 +132,14 @@
 <div id="top"><header><img src="icons/icon-192.png" alt=""><div><h1>Chấm trắc nghiệm <span id="verTag"></span></h1><small id="curCls"></small></div></header>
 <div id="upd"><b id="updTitle"></b><ul id="updNotes"></ul><div class="row"><button id="updGo">⟳ Cập nhật ngay</button><button id="updLater">Để sau</button></div></div>
 <nav><button data-tab="tSet"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M12 15a3 3 0 1 0 0-6 3 3 0 0 0 0 6Z"/><path d="M19.4 15a1.7 1.7 0 0 0 .3 1.8l.1.1a2 2 0 1 1-2.8 2.8l-.1-.1a1.7 1.7 0 0 0-1.8-.3 1.7 1.7 0 0 0-1 1.5V21a2 2 0 1 1-4 0v-.1a1.7 1.7 0 0 0-1.1-1.5 1.7 1.7 0 0 0-1.8.3l-.1.1a2 2 0 1 1-2.8-2.8l.1-.1a1.7 1.7 0 0 0 .3-1.8 1.7 1.7 0 0 0-1.5-1H3a2 2 0 1 1 0-4h.1a1.7 1.7 0 0 0 1.5-1.1 1.7 1.7 0 0 0-.3-1.8l-.1-.1a2 2 0 1 1 2.8-2.8l.1.1a1.7 1.7 0 0 0 1.8.3H9a1.7 1.7 0 0 0 1-1.5V3a2 2 0 1 1 4 0v.1a1.7 1.7 0 0 0 1 1.5 1.7 1.7 0 0 0 1.8-.3l.1-.1a2 2 0 1 1 2.8 2.8l-.1.1a1.7 1.7 0 0 0-.3 1.8V9a1.7 1.7 0 0 0 1.5 1H21a2 2 0 1 1 0 4h-.1a1.7 1.7 0 0 0-1.5 1Z"/></svg><span>Thiết lập</span></button><button data-tab="tCham" class="act"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M3 7V5a2 2 0 0 1 2-2h2M17 3h2a2 2 0 0 1 2 2v2M21 17v2a2 2 0 0 1-2 2h-2M7 21H5a2 2 0 0 1-2-2v-2"/><path d="m8 12 3 3 5-6"/></svg><span>Chấm bài</span></button><button data-tab="tKq"><svg viewBox="0 0 24 24" aria-hidden="true"><rect x="4" y="3" width="16" height="18" rx="2"/><path d="M8 8h8M8 12h8M8 16h5"/></svg><span>Kết quả</span></button><button data-tab="tPt"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M3 3v18h18"/><path d="M7 16v-4M11 16V8M15 16v-6M19 16V5"/></svg><span>Phân tích</span></button><button data-tab="tLs"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M3 12a9 9 0 1 0 3-6.7L3 8"/><path d="M3 3v5h5"/><path d="M12 7v5l3 2"/></svg><span>Lịch sử</span></button></nav></div>
+<div class="inst mem" id="memBanner" style="display:none"><div id="memTxt"></div><div class="row"><button class="big" data-mem="del">Xoá ảnh đợt cũ</button><button class="big sec" data-mem="later" style="flex:0 0 90px">Để sau</button></div></div>
 <div class="inst" id="instBanner" style="display:none"><b>📲 Cài app vào màn hình chính</b> để mở nhanh như ứng dụng, chấm được cả khi không có mạng.
     <div class="row"><button class="big" data-inst="go">Cài đặt</button><button class="big sec" data-inst="later" style="flex:0 0 90px">Để sau</button></div></div>
 
 
 <section class="tab show" id="tCham">
   <div class="card">
+    <div class="row"><label>Lớp đang chấm <select id="chCls"></select></label></div>
     <p class="help" id="curTpl"></p>
     <button class="big" id="btnCam">📷 Bật camera chấm nhanh</button>
     <div id="camBox"><video id="video" playsinline muted autoplay></video><canvas id="overlay"></canvas><button id="btnTorch" style="display:none">🔦 Đèn</button><div id="camMsg">Đưa phiếu vào khung</div></div>
@@ -173,20 +183,16 @@
   <div id="lsOut"></div>
 </section>
 <section class="tab" id="tSet">
-  <div class="card"><h3>Năm học và đợt chấm</h3>
-    <div class="row"><label style="flex:0 0 42%">Năm học <select id="stNam"></select></label><label>Tên đợt chấm <input id="stTen"></label></div>
-    <button class="big sec" id="btnNewDot">➕ Tạo đợt chấm mới</button>
-    <div id="newDot"></div>
-    <p class="help">Tạo đợt mới thì đợt đang chấm tự chuyển vào <a href="#" data-go="tLs">Lịch sử</a> (giữ nguyên điểm, ảnh bài làm), xem lại hoặc mở chấm tiếp lúc nào cũng được. Danh sách lớp lưu theo từng năm học.</p>
-  </div>
-  <div class="card"><h3>Mẫu phiếu</h3>
-    <select id="stTpl"></select>
-    <p class="help">Mỗi mẫu có đáp án và cách tính điểm riêng. Đổi mẫu không mất đáp án của mẫu khác.</p>
-  </div>
-  <div class="card"><h3>Số câu và điểm</h3>
+  <p class="help" id="stepHint">Làm lần lượt 4 bước. Bước xong có dấu <b class="ok">✓</b>; bấm vào tiêu đề để mở hoặc đóng.</p>
+  <details class="card step" id="st1"><summary><b class="no">1</b><span class="tt">Đợt chấm</span><span class="sum" id="sum1"></span></summary>
+    <div class="row"><label style="flex:0 0 40%">Năm học <select id="stNam"></select></label><label>Tên đợt chấm <input id="stTen" placeholder="VD: KT 15 phút lần 2"></label></div>
+    <div id="dotNow" class="help"></div>
+  </details>
+  <details class="card step" id="st2"><summary><b class="no">2</b><span class="tt">Mẫu phiếu và điểm</span><span class="sum" id="sum2"></span></summary>
+    <label>Mẫu phiếu <select id="stTpl"></select></label>
     <div id="stPts"></div>
-  </div>
-  <div class="card"><h3>Đáp án theo mã đề</h3>
+  </details>
+  <details class="card step" id="st3"><summary><b class="no">3</b><span class="tt">Đáp án</span><span class="sum" id="sum3"></span></summary>
     <div class="row"><button class="big sec" id="btnLoadKeys">📂 Tải file đáp án</button><button class="big sec" id="btnTplKeys">⬇ Tải file mẫu</button></div>
     <input type="file" id="keyFile" accept=".xlsx,.csv,.txt" hidden>
     <div id="keyImport"></div>
@@ -196,37 +202,38 @@
       <textarea id="keysTxt" wrap="off" spellcheck="false" autocapitalize="characters" style="font-family:ui-monospace,Menlo,Consolas,monospace;min-height:150px"></textarea></label>
     <button class="big" id="btnSaveKeys">✔ Lưu đáp án</button>
     <div id="keysMsg" class="help"></div>
-    <div id="keysChk"></div>
-  </div>
-  <div class="card"><h3>Lớp đang chấm</h3>
-    <div class="row"><select id="stCls"></select><button class="big sec" id="btnDelCls" style="flex:0 0 90px">Xoá</button></div>
-    <div id="stList" class="help"></div>
-  </div>
-  <div class="card"><h3>Thêm lớp</h3>
+    <details class="sub" id="keysBox"><summary>Bảng kiểm tra đáp án (từng câu × mã đề, kèm điểm)</summary><div id="keysChk"></div></details>
+  </details>
+  <details class="card step" id="st4"><summary><b class="no">4</b><span class="tt">Lớp</span><span class="sum" id="sum4"></span></summary>
+    <div id="clsNow"><label>Lớp đang chấm</label>
+    <div class="row"><select id="stCls"></select><button class="big sec" id="btnDelCls" style="flex:0 0 90px">Xoá lớp</button></div>
+    <div id="stList" class="help"></div></div>
+    <details class="sub" id="addBox"><summary>➕ Thêm lớp</summary>
     <div class="row"><button class="big sec" id="btnLoadCls">📂 Tải file danh sách</button><button class="big sec" id="btnTplCls">⬇ Tải file mẫu</button></div>
     <input type="file" id="clsFile" accept=".xlsx,.csv,.txt" hidden>
     <p class="help" id="clsMsg">File Excel có cột STT và Họ và tên (cột Họ đệm + Tên riêng cũng được). Đọc xong app điền sẵn vào ô bên dưới để thầy cô xem lại rồi bấm Lưu lớp.</p>
     <label>Tên lớp <input id="newCls" placeholder="VD: 10A2"></label>
     <label>Danh sách học sinh <small>Dán từ Excel, mỗi dòng: STT &nbsp; Họ tên (hoặc chỉ họ tên theo đúng thứ tự)</small><textarea id="newList" placeholder="1	Nguyễn Văn An&#10;2	Trần Thị Bình"></textarea></label>
     <button class="big" id="btnAddCls">Lưu lớp</button>
-  </div>
-  <div class="card"><h3>Tuỳ chọn</h3>
+    </details>
+  </details>
+  <button class="big" id="btnGoCham" data-go="tCham">Bắt đầu chấm bài →</button>
+  <details class="card" id="stMore"><summary><span class="tt">⚙ Tuỳ chọn, cài app, sao lưu</span></summary>
+    <h4>Tuỳ chọn</h4>
     <label class="sw"><input type="checkbox" id="optStop"> Camera: dừng lại khi bài có lỗi để sửa ngay</label>
     <label class="sw"><input type="checkbox" id="optAuto"> Camera: tự lưu bài không có lỗi</label>
     <label class="sw"><input type="checkbox" id="optSound"> Âm báo và rung</label>
-  </div>
-  <div class="card"><h3>Cài đặt và chia sẻ app</h3>
+    <h4>Cài đặt và chia sẻ app</h4>
     <button class="big" data-inst="go">📲 Cài app vào màn hình chính</button>
     <button class="big sec" id="btnShare">🔗 Chia sẻ app cho đồng nghiệp</button>
     <div id="instHelp" class="help"></div>
-  </div>
-  <div class="card"><h3>Dữ liệu</h3>
+    <h4>Dữ liệu</h4>
     <button class="big sec" id="btnBackup">💾 Sao lưu đợt đang chấm (đáp án, lớp, điểm)</button>
     <button class="big sec" onclick="document.getElementById('restoreIn').click()">📂 Khôi phục từ file sao lưu</button><input type="file" id="restoreIn" accept=".json" hidden>
     <button class="big sec" id="btnReset" style="color:#b91c1c">🗑 Xoá kết quả đợt đang chấm</button>
     <p class="help">Dữ liệu chỉ lưu trên điện thoại này, không gửi lên mạng.</p>
     <p class="help" id="verInfo"></p><button class="big sec" id="btnCheckUpd">⟳ Kiểm tra bản cập nhật</button>
-  </div>
+  </details>
 </section>
 
 <div id="rv"><div class="panel">
@@ -241,7 +248,7 @@
 </div></div>
 <div id="instModal"><div class="im"><button class="imx" data-im="close" aria-label="Đóng">✕</button><div id="imBody"></div></div><div id="imArrow">⬇</div></div>
 <div id="toast"></div>
-<script>window.APP_VER = {"version": "2.3.0", "date": "02/12/2026", "notes": ["Thêm năm học và nút Tạo đợt chấm mới: đợt cũ tự vào Lịch sử, giữ điểm và ảnh.", "Trang Lịch sử (nút thứ 5): chọn năm học, xem các đợt, điểm TB từng lớp, mở lại đợt cũ, xuất Excel điểm.", "Xoá ảnh đợt cũ giữ điểm, xem dung lượng đang dùng; sao lưu cả năm học.", "Danh sách lớp lưu theo năm học; tải danh sách lớp từ file Excel và file mẫu."]};</script>
+<script>window.APP_VER = {"version": "2.3.1", "date": "02/12/2026", "notes": ["Thiết lập gọn thành 4 bước (Đợt chấm · Mẫu phiếu và điểm · Đáp án · Lớp), bước xong có dấu ✓, bấm để mở/đóng.", "Đợt chấm chỉ còn một chỗ: gõ tên, chọn năm học; chấm xong bấm \"Xong đợt này – chấm đợt mới\".", "Chọn lớp ngay trong Chấm bài.", "Ảnh bài làm quá 300 MB thì app nhắc, thầy cô tự quyết định xoá ảnh đợt cũ (giữ điểm) hoặc để sau. Cập nhật bản mới không làm mất dữ liệu."]};</script>
 <script>
 /* Lõi nhận dạng phiếu trả lời 20 câu – không phụ thuộc thư viện.
    Ảnh vào: {w, h, g: Uint8Array (xám 0..255)} */
@@ -976,8 +983,7 @@
 
   // ---------------- DỮ LIỆU ----------------
   const DEF = {
-    ten: 'Kiểm tra Vật lí 10 – Bài 10, 12, 13', tpl: LEG,
-    keysBy: { tn20_cu: { 101: { p1: 'CAAACBACDDDBBADBBCDC' }, 102: { p1: 'ADDDABDDCBBCACCCBBAA' }, 103: { p1: 'ADBBCCCABBADCDAACBDD' }, 104: { p1: 'BACCDDCDBBBDCAABACAD' } } },
+    ten: '', tpl: 'tn20_4', keysBy: {},
     ptsBy: {}, classes: {}, cur: '', stopOnWarn: true, autoSave: true, sound: true
   };
   let S = load('omr_cfg', DEF);
@@ -1010,6 +1016,7 @@
 
   const keysOf = tpl => S.keysBy[tpl] || (S.keysBy[tpl] = {});
   const ptsOf = tpl => Object.assign({ d1: 0.25, d2: 1, d2mode: 'bo', d3: 0.25, c1: null, c2: null, c3: null }, PTS0[tpl] || {}, S.ptsBy[tpl] || {});
+  const shortTpl = id => tplName(id).replace(/^Mẫu \d+\s*[–-]\s*/, '').split(' (')[0];
   const tplName = id => (TPL.LIST.find(x => x[0] === id) || [id, id])[1];
   const isLeg = tp => tp.id === LEG;
   const pad3 = m => String(m).padStart(3, '0');
@@ -1314,8 +1321,8 @@
     return { ratio: L / Sh, rel: tp.corner.size / L, maxAreaRatio: 2.2 };
   }
   function ready() {
-    if (!S.cur) { toast('Chọn lớp trước khi chấm (mục Thiết lập)', 1); return false; }
-    if (!Object.keys(keysOf(S.tpl)).length) { toast('Chưa có đáp án cho mẫu phiếu này (mục Thiết lập)', 1); return false; }
+    if (!S.cur) { toast('Chưa có lớp – thêm lớp ở Thiết lập, bước 4', 1); openStep('st4'); return false; }
+    if (!Object.keys(keysOf(S.tpl)).length) { toast('Chưa có đáp án cho mẫu phiếu này – nhập ở Thiết lập, bước 3', 1); openStep('st3'); return false; }
     return true;
   }
   const cam = {
@@ -1413,6 +1420,7 @@
   // ---------------- KẾT QUẢ ----------------
   let filter = '';
   function renderResults() {
+    try { renderSteps(); } catch (e) { }
     const cls = $('#rsCls').value || S.cur;
     const list = R.filter(r => r.cls === cls);
     const sc = list.map(r => ({ r, s: score(r), f: flags(r) }));
@@ -1537,9 +1545,10 @@
       `<label>Cách tính Đ/S <select data-pt="d2mode"><option value="bo" ${P.d2mode === 'bo' ? 'selected' : ''}>Theo Bộ: đúng 1 ý 10% · 2 ý 25% · 3 ý 50% · 4 ý 100%</option><option value="deu" ${P.d2mode === 'deu' ? 'selected' : ''}>Chia đều cho 4 ý</option></select></label>`;
     if (cap.n3) h += `<div class="row"><label>Trả lời ngắn – số câu <small>tối đa ${cap.n3}</small>${num('c3', P.c3, cap.n3)}</label><label>Điểm mỗi câu <small>&nbsp;</small>${sel('d3', P.d3)}</label></div>`;
     const k0 = Object.values(keysOf(S.tpl))[0], set = P.c1 != null || P.c2 != null || P.c3 != null;
-    if (set) h += `<p class="help">Tổng điểm tối đa: <b>${fmt((P.c1 || 0) * P.d1 + (cap.n2 ? (P.c2 || 0) * P.d2 : 0) + (cap.n3 ? (P.c3 || 0) * P.d3 : 0))}</b></p>`;
+    renderPts.max = null;
+    if (set) h += `<p class="help">Tổng điểm tối đa: <b>${fmt(renderPts.max = (P.c1 || 0) * P.d1 + (cap.n2 ? (P.c2 || 0) * P.d2 : 0) + (cap.n3 ? (P.c3 || 0) * P.d3 : 0))}</b></p>`;
     else if (k0) { const g = grade({ p1: tp.p1.map(() => ({ state: 'blank', pick: -1 })), p2: tp.p2.map(() => [0, 1, 2, 3].map(() => ({ state: 'blank', pick: -1 }))), p3: tp.p3.map(() => ({ state: 'blank', str: '' })) }, k0, P);
-      h += `<p class="help">Tổng điểm tối đa theo đáp án đã nhập: <b>${fmt(g.max)}</b></p>`; }
+      h += `<p class="help">Tổng điểm tối đa theo đáp án đã nhập: <b>${fmt(renderPts.max = g.max)}</b></p>`; }
     $('#stPts').innerHTML = h;
   }
   // ---------------- ĐÁP ÁN: nhập trực tiếp (mỗi mã một dòng), tải file, tải file mẫu ----------------
@@ -1635,7 +1644,8 @@
     $('#keysGuide').innerHTML = keysGuide(tp);
     $('#keysTxt').placeholder = keysGuide.ph = '101|…\n102|…';
     if (document.activeElement !== $('#keysTxt')) $('#keysTxt').value = keysToText(S.tpl);
-    $('#keysChk').innerHTML = chkTable(checkKeys(keysOf(S.tpl), tp), tp, keysOf(S.tpl)) + (Object.keys(keysOf(S.tpl)).length ? '<button class="big sec" id="btnKeysXlsx">⬇ Tải bảng kiểm tra đáp án (Excel)</button>' : '');
+    const ck = checkKeys(keysOf(S.tpl), tp); renderKeys.err = ck.filter(r => r.err.length).length; if (renderKeys.err) $('#keysBox').open = true;
+    $('#keysChk').innerHTML = chkTable(ck, tp, keysOf(S.tpl)) + (Object.keys(keysOf(S.tpl)).length ? '<button class="big sec" id="btnKeysXlsx">⬇ Tải bảng kiểm tra đáp án (Excel)</button>' : '');
   }
   function renderSetup() {
     $('#stTpl').innerHTML = TPL.LIST.map(([id, nm]) => `<option value="${id}" ${id === S.tpl ? 'selected' : ''}>${esc(nm)}</option>`).join('');
@@ -1645,8 +1655,12 @@
     const cls = Object.keys(S.classes);
     $('#stCls').innerHTML = cls.map(c => `<option ${c === S.cur ? 'selected' : ''}>${esc(c)}</option>`).join('') || '<option value="">(chưa có lớp)</option>';
     $('#rsCls').innerHTML = cls.map(c => `<option ${c === S.cur ? 'selected' : ''}>${esc(c)}</option>`).join('');
-    $('#curCls').textContent = S.nam + ' · ' + (S.cur ? 'Lớp ' + S.cur + ' (' + students(S.cur).length + ' HS)' : 'Chưa chọn lớp') + ' · ' + tplName(S.tpl).split(/ [–(]/)[0];
-    $('#curTpl').innerHTML = 'Mẫu phiếu đang chấm: <b>' + esc(tplName(S.tpl)) + '</b> · ' + Object.keys(keysOf(S.tpl)).length + ' mã đề · <a href="#" id="goSet">đổi</a>';
+    $('#chCls').innerHTML = cls.map(c => `<option ${c === S.cur ? 'selected' : ''}>${esc(c)}</option>`).join('') + `<option value="__add">${cls.length ? '➕ Thêm lớp mới…' : '(chưa có lớp) – bấm để thêm'}</option>`;
+    if (!cls.length) $('#chCls').value = '__add';
+    renderSteps();
+    $('#clsNow').style.display = cls.length ? '' : 'none'; if (!cls.length) $('#addBox').open = true;
+    $('#curCls').textContent = S.nam + ' · ' + (S.cur ? 'Lớp ' + S.cur + ' (' + students(S.cur).length + ' HS)' : 'Chưa chọn lớp') + ' · ' + shortTpl(S.tpl);
+    $('#curTpl').innerHTML = 'Đợt: <b>' + esc(S.ten || '(chưa đặt tên)') + '</b> · Mẫu phiếu: <b>' + esc(tplName(S.tpl)) + '</b> · ' + Object.keys(keysOf(S.tpl)).length + ' mã đề · <a href="#" id="goSet">đổi</a>';
     const st = students($('#stCls').value);
     const dupNames = st.map(x => x.ten.toLowerCase()).filter((n, i, a) => a.indexOf(n) !== i);
     $('#stList').innerHTML = st.length ? `${st.length} học sinh` + (dupNames.length ? ` · <span class="bad">trùng tên: ${esc([...new Set(dupNames)].join(', '))} (phân biệt bằng STT)</span>` : '') : '';
@@ -1654,7 +1668,7 @@
   }
   $('#curTpl').addEventListener('click', e => { if (e.target.id === 'goSet') { e.preventDefault(); $('nav button[data-tab=tSet]').click(); } });
   $('#stTpl').onchange = e => { S.tpl = e.target.value; saveCfg(); renderSetup(); renderResults(); };
-  $('#stTen').onchange = e => { S.ten = e.target.value; saveCfg(); };
+  $('#stTen').onchange = e => { S.ten = e.target.value.trim(); saveCfg(); renderSetup(); };
   $('#stPts').addEventListener('change', e => {
     const s = e.target.closest('[data-pt]'); if (!s) return;
     const P = S.ptsBy[S.tpl] = Object.assign({}, S.ptsBy[S.tpl] || {});
@@ -1910,7 +1924,7 @@
     for (let k = y - 2; k <= y + 1; k++) set.add(k + '–' + (k + 1));
     return [...set].filter(Boolean).sort().reverse();
   }
-  const snapCur = () => ({ id: S.dotId, nam: S.nam, ten: S.ten, tpl: S.tpl, keysBy: S.keysBy, ptsBy: S.ptsBy, vang: S.vang || {}, cur: S.cur, classes: S.classes, R, created: S.dotCreated, saved: Date.now() });
+  const snapCur = () => ({ id: S.dotId, nam: S.nam, ten: S.ten || ('Đợt ' + new Date(S.dotCreated).toLocaleDateString('vi-VN')), tpl: S.tpl, keysBy: S.keysBy, ptsBy: S.ptsBy, vang: S.vang || {}, cur: S.cur, classes: S.classes, R, created: S.dotCreated, saved: Date.now() });
   async function archiveCur() { if (!R.length) return false; await histPut(snapCur()); return true; }
   function useNam(nam, carry) { // đổi năm học đang chấm; lớp đi theo năm học
     if (nam === S.nam) return;
@@ -1921,31 +1935,61 @@
   }
   $('#stNam').onchange = e => {
     const nam = e.target.value, has = S.lopBy[nam] && Object.keys(S.lopBy[nam]).length;
-    useNam(nam, true); saveCfg(); renderSetup(); renderResults();
+    useNam(nam, R.length > 0); saveCfg(); renderSetup(); renderResults();
     toast('Đợt đang chấm thuộc năm học ' + nam + (has ? ' · dùng ' + Object.keys(S.classes).length + ' lớp đã có của năm này' : ''));
   };
-  $('#btnNewDot').onclick = () => {
-    if ($('#newDot').innerHTML) { $('#newDot').innerHTML = ''; return; }
-    $('#newDot').innerHTML = `<div class="card"><h3>Đợt chấm mới</h3>
-      <label>Năm học <select id="ndNam">${namList().map(n => `<option ${n === S.nam ? 'selected' : ''}>${n}</option>`).join('')}</select></label>
-      <label>Tên đợt chấm <input id="ndTen" placeholder="VD: Kiểm tra giữa kì I – Vật lí 10"></label>
-      <label class="sw"><input type="checkbox" id="ndKeep"> Giữ đáp án của đợt đang chấm (thường là không – đề mới có đáp án mới)</label>
-      <p class="help">${R.length ? `Đợt "<b>${esc(S.ten)}</b>" (${R.length} bài) sẽ chuyển vào Lịch sử, giữ nguyên điểm và ảnh.` : 'Đợt đang chấm chưa có bài nào nên không cần cất vào Lịch sử.'} Mẫu phiếu, số câu, điểm mỗi câu và danh sách lớp của năm học được giữ.</p>
-      <div class="row"><button class="big" id="ndGo">Tạo đợt</button><button class="big sec" id="ndCancel" style="flex:0 0 90px">Huỷ</button></div></div>`;
-    $('#ndTen').focus();
-  };
-  $('#newDot').addEventListener('click', async e => {
-    if (e.target.id === 'ndCancel') { $('#newDot').innerHTML = ''; return; }
-    if (e.target.id !== 'ndGo') return;
-    const ten = $('#ndTen').value.trim(), nam = $('#ndNam').value, keep = $('#ndKeep').checked;
-    if (!ten) { toast('Nhập tên đợt chấm', 1); $('#ndTen').focus(); return; }
-    const old = S.ten, moved = await archiveCur();
-    useNam(nam, false);
-    S.ten = ten; S.dotId = newId(); S.dotCreated = Date.now(); S.vang = {}; R = [];
-    if (!keep) S.keysBy = {};
-    saveCfg(); saveRes(); $('#newDot').innerHTML = ''; renderSetup(); renderResults();
-    toast('Đã tạo đợt "' + ten + '"' + (moved ? ' · đợt "' + old + '" đã vào Lịch sử' : '') + (Object.keys(S.classes).length ? '' : ' · năm học mới: thêm danh sách lớp'));
+  // đợt chấm: một luồng duy nhất – sửa tên/năm ngay tại chỗ; có bài rồi thì có nút "Xong đợt này – chấm đợt mới"
+  const dayVN = t => new Date(t).toLocaleDateString('vi-VN');
+  function renderSteps() {
+    const nK = Object.keys(keysOf(S.tpl)).length, nC = Object.keys(S.classes).length, mx = renderPts.max;
+    const st = [
+      ['st1', !!S.ten, S.ten ? S.nam + ' · ' + R.length + ' bài' : 'chưa đặt tên đợt'],
+      ['st2', true, shortTpl(S.tpl) + (mx != null ? ' · ' + fmt(mx) + ' điểm' : '')],
+      ['st3', nK > 0 && !renderKeys.err, nK ? nK + ' mã đề' + (renderKeys.err ? ' · ' + renderKeys.err + ' mã lỗi' : '') : 'chưa có đáp án'],
+      ['st4', nC > 0, nC ? nC + ' lớp · đang chấm ' + S.cur : 'chưa có lớp']];
+    st.forEach(([id, ok, t]) => { const d = $('#' + id); d.classList.toggle('done', ok); d.classList.toggle('todo', !ok); $('#sum' + id.slice(2)).textContent = (ok ? '✓ ' : '') + t; d.querySelector('.no').textContent = ok ? '✓' : id.slice(2); });
+    const all = st.every(x => x[1]);
+    $('#btnGoCham').style.display = all ? '' : 'none';
+    $('#stepHint').style.display = all ? 'none' : '';
+    $('#dotNow').innerHTML = R.length
+      ? `Đợt này đã chấm <b>${R.length}</b> bài (từ ${dayVN(S.dotCreated)}). Chấm xong đợt này thì bấm nút dưới: đợt được cất vào <a href="#" data-go="tLs">Lịch sử</a> (giữ điểm, ảnh), app xoá đáp án cũ để thầy cô nhập đề mới; mẫu phiếu, điểm, lớp giữ nguyên.<button class="big sec" id="btnNewDot">✅ Xong đợt này – chấm đợt mới</button>`
+      : 'Đợt mới, chưa có bài nào: chỉ cần gõ tên đợt (và chọn năm học nếu khác). Chấm xong đợt, quay lại đây bấm "Xong đợt này" để cất vào Lịch sử.';
+    return all;
+  }
+  function openStep(id) { $('nav button[data-tab=tSet]').click(); ['st1', 'st2', 'st3', 'st4'].forEach(x => $('#' + x).open = x === id); setTimeout(() => $('#' + id).scrollIntoView({ block: 'start' }), 50); }
+  function autoOpen() { // mở bước đầu tiên chưa xong; xong hết thì đóng gọn
+    const first = ['st1', 'st3', 'st4'].find(id => $('#' + id).classList.contains('todo'));
+    ['st1', 'st2', 'st3', 'st4'].forEach(x => $('#' + x).open = x === first);
+  }
+  $('#dotNow').addEventListener('click', async e => {
+    if (e.target.id !== 'btnNewDot') return;
+    if (!confirm(`Cất đợt "${S.ten}" (${R.length} bài) vào Lịch sử và bắt đầu đợt mới?`)) return;
+    const old = S.ten; await archiveCur();
+    S.ten = ''; S.dotId = newId(); S.dotCreated = Date.now(); S.vang = {}; R = []; S.keysBy = {};
+    saveCfg(); saveRes(); renderSetup(); renderResults();
+    $('#st1').open = true; $('#st3').open = true; $('#stTen').focus(); checkStorage();
+    toast('Đợt "' + old + '" đã vào Lịch sử. Gõ tên đợt mới và nhập đáp án.');
   });
+  // nhắc khi ảnh bài làm chiếm nhiều dung lượng – không bao giờ tự xoá, GV quyết định
+  const MEM_LIMIT = 300 * 1048576;
+  async function checkStorage(limit) {
+    const H = await histAll(), sizes = await imgSizes();
+    let tot = 0, old = 0, nOld = 0; sizes.forEach(z => tot += z);
+    H.forEach(d => { let has = 0; d.R.forEach(r => { const z = sizes.get(r.id); if (z) { old += z; has = 1; } }); nOld += has; });
+    const show = tot > (limit || MEM_LIMIT) && old > 0 && Date.now() > (S.memSnooze || 0);
+    $('#memBanner').style.display = show ? '' : 'none';
+    if (show) $('#memTxt').innerHTML = `<b>🗂 Ảnh bài làm đang chiếm ${MB(tot)}</b> trên máy, trong đó ${MB(old)} là ảnh của ${nOld} đợt cũ trong <a href="#" data-go="tLs">Lịch sử</a>. Xoá ảnh đợt cũ cho máy nhẹ hơn? Điểm vẫn giữ nguyên, chỉ không xem lại ảnh được.`;
+    return { tot, old, show };
+  }
+  $('#memBanner').addEventListener('click', async e => {
+    const b = e.target.closest('[data-mem]'); if (!b) return;
+    if (b.dataset.mem === 'later') { S.memSnooze = Date.now() + 30 * 864e5; saveCfg(); $('#memBanner').style.display = 'none'; toast('30 ngày nữa app sẽ nhắc lại'); return; }
+    if (!confirm('Xoá ảnh bài làm của mọi đợt cũ trong Lịch sử? Điểm vẫn giữ. Ảnh của đợt đang chấm không bị xoá.')) return;
+    const H = await histAll(); await imgDel(H.flatMap(d => d.R.map(r => r.id))); $('#memBanner').style.display = 'none'; toast('Đã xoá ảnh các đợt cũ, giữ điểm');
+    if ($('#tLs').classList.contains('show')) renderHistory();
+  });
+  setTimeout(() => checkStorage(), 1500);
+  $('#chCls').onchange = e => { if (e.target.value === '__add') { openStep('st4'); $('#addBox').open = true; $('#newCls').focus(); renderSetup(); return; } S.cur = e.target.value; saveCfg(); renderSetup(); renderResults(); };
   document.addEventListener('click', e => { const a = e.target.closest('[data-go]'); if (!a) return; e.preventDefault(); $(`nav button[data-tab=${a.dataset.go}]`).click(); window.scrollTo(0, 0); });
 
   const MB = b => (b / 1048576).toLocaleString('vi-VN', { maximumFractionDigits: 1 }) + ' MB';
@@ -1968,7 +2012,7 @@
     const sizes = await imgSizes(), imgOf = d => d.R.reduce((a, r) => { const z = sizes.get(r.id); return z ? [a[0] + 1, a[1] + z] : a; }, [0, 0]);
     let tot = 0; sizes.forEach(z => tot += z);
     let est = ''; try { const e = navigator.storage && navigator.storage.estimate && await navigator.storage.estimate(); if (e && e.usage) est = ` · app đang dùng tổng cộng khoảng ${MB(e.usage)}`; } catch (e) { }
-    $('#lsMem').innerHTML = `Ảnh bài làm đang lưu: <b>${sizes.size}</b> ảnh, <b>${MB(tot)}</b>${est}. Điểm và đáp án rất nhẹ; muốn máy nhẹ hơn thì xoá ảnh các đợt cũ (vẫn giữ điểm).`;
+    $('#lsMem').innerHTML = `Ảnh bài làm đang lưu: <b>${sizes.size}</b> ảnh, <b>${MB(tot)}</b>${est}. Điểm và đáp án rất nhẹ; muốn máy nhẹ hơn thì xoá ảnh các đợt cũ (vẫn giữ điểm). App không tự xoá gì; khi ảnh vượt 300 MB app sẽ nhắc để thầy cô quyết định.`;
     const dots = histCache.filter(d => d.nam === sel).sort((a, b) => (b.created || 0) - (a.created || 0));
     if (sel === S.nam) dots.unshift(Object.assign(snapCur(), { now: true }));
     const day = t => t ? new Date(t).toLocaleDateString('vi-VN') : '';
@@ -1983,7 +2027,7 @@
         ${d.now ? '' : `<div class="row"><button class="big sec" data-ls="noimg" data-id="${d.id}" ${ni ? '' : 'disabled'}>🖼 Xoá ảnh, giữ điểm</button><button class="big sec" data-ls="del" data-id="${d.id}" style="color:#b91c1c">🗑 Xoá đợt</button></div>`}</div>`;
     });
     if (dots.some(d => !d.now)) h += `<button class="big sec" data-ls="noimgAll">🖼 Xoá ảnh mọi đợt cũ của năm ${sel} (giữ điểm)</button>`;
-    h += `<button class="big sec" data-ls="bak">💾 Sao lưu cả năm học ${sel}</button><p class="help">File sao lưu năm học gồm danh sách lớp, đáp án, điểm của mọi đợt trong năm (không kèm ảnh). Khôi phục ở mục Thiết lập → Dữ liệu; đợt đã có trên máy không bị ghi đè.</p>`;
+    h += `<button class="big sec" data-ls="bak">💾 Sao lưu cả năm học ${sel}</button><p class="help">File sao lưu năm học gồm danh sách lớp, đáp án, điểm của mọi đợt trong năm (không kèm ảnh). Khôi phục ở Thiết lập → ⚙ Tuỳ chọn, cài app, sao lưu; đợt đã có trên máy không bị ghi đè.</p>`;
     $('#lsOut').innerHTML = h;
   }
   $('#lsNam').onchange = renderHistory;
@@ -2199,6 +2243,7 @@
     if (b.dataset.tab !== 'tCham' && cam.on) cam.stop();
     renderSetup(); renderResults(); renderAnalysis();
     if (b.dataset.tab === 'tLs') renderHistory();
+    if (b.dataset.tab === 'tSet' && b.classList.contains('act')) autoOpen();
   });
   try { navigator.storage && navigator.storage.persist && navigator.storage.persist(); } catch (e) { }
   // ---------------- CÀI VÀO MÀN HÌNH CHÍNH (PWA) + CHIA SẺ ----------------
@@ -2280,8 +2325,8 @@
   setTimeout(() => checkUpdate(), 1500);
 
   renderSetup(); renderResults();
-  if (!Object.keys(S.classes).length) { $('nav button[data-tab=tSet]').click(); }
-  window.__app = { renderHistory, parseClsRows, histAll, renderAnalysis, questions, S: () => S, R: () => R, score, flags, readImage, makeRec, parseKeys, keysToText, parseLong, readXlsx, drawResult };
+  if (!renderSteps()) { $('nav button[data-tab=tSet]').click(); }
+  window.__app = { checkStorage, renderHistory, parseClsRows, histAll, renderAnalysis, questions, S: () => S, R: () => R, score, flags, readImage, makeRec, parseKeys, keysToText, parseLong, readXlsx, drawResult };
 })();
 
 </script>

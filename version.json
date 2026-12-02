@@ -1,10 +1,10 @@
 {
-  "version": "2.3.0",
+  "version": "2.3.1",
   "date": "02/12/2026",
   "notes": [
-    "Thêm năm học và nút Tạo đợt chấm mới: đợt cũ tự vào Lịch sử, giữ điểm và ảnh.",
-    "Trang Lịch sử (nút thứ 5): chọn năm học, xem các đợt, điểm TB từng lớp, mở lại đợt cũ, xuất Excel điểm.",
-    "Xoá ảnh đợt cũ giữ điểm, xem dung lượng đang dùng; sao lưu cả năm học.",
-    "Danh sách lớp lưu theo năm học; tải danh sách lớp từ file Excel và file mẫu."
+    "Thiết lập gọn thành 4 bước (Đợt chấm · Mẫu phiếu và điểm · Đáp án · Lớp), bước xong có dấu ✓, bấm để mở/đóng.",
+    "Đợt chấm chỉ còn một chỗ: gõ tên, chọn năm học; chấm xong bấm \"Xong đợt này – chấm đợt mới\".",
+    "Chọn lớp ngay trong Chấm bài.",
+    "Ảnh bài làm quá 300 MB thì app nhắc, thầy cô tự quyết định xoá ảnh đợt cũ (giữ điểm) hoặc để sau. Cập nhật bản mới không làm mất dữ liệu."
   ]
 }
