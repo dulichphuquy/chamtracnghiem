@@ -1,7 +1,11 @@
 {
-  "version": "2.4.0",
+  "version": "2.4.1",
   "date": "02/12/2026",
   "notes": [
+    "Thêm nút 👁 hiện/ẩn mật khẩu ở các ô mật khẩu.",
+    "Mở khoá đồng bộ xong app báo rõ đồng bộ thành công hay chưa, và máy đang có bao nhiêu lớp, bài, đợt.",
+    "Khung tài khoản có danh sách các máy đang đồng bộ (điện thoại, máy tính…) và lần đồng bộ cuối của từng máy.",
+    "Dòng dưới tên app trên điện thoại tách 2 dòng gọn: năm học · lớp, và mẫu phiếu.",
     "Đồng bộ máy tính ↔ điện thoại: bấm Đăng nhập ở góc trên bên phải (Google hoặc email). Lớp, đáp án, điểm, lịch sử các đợt tự đồng bộ giữa các máy cùng tài khoản.",
     "Dữ liệu được mã hoá ngay trên máy bằng mật khẩu đồng bộ trước khi gửi lên mạng; người quản lý app cũng không đọc được. Cất kỹ mã khôi phục để dùng khi quên mật khẩu đồng bộ.",
     "Ảnh bài làm không gửi lên mạng, chỉ lưu ở máy đã chấm. Không đăng nhập thì app vẫn dùng bình thường như trước.",

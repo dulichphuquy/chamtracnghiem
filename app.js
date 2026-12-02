@@ -722,7 +722,10 @@
     if (!cls.length) $('#chCls').value = '__add';
     renderSteps();
     $('#clsNow').style.display = cls.length ? '' : 'none'; if (!cls.length) $('#addBox').open = true;
-    $('#curCls').textContent = S.nam + ' · ' + (S.cur ? 'Lớp ' + S.cur + ' (' + students(S.cur).length + ' HS)' : 'Chưa chọn lớp') + ' · ' + shortTpl(S.tpl);
+    // dòng 1: năm học · lớp; dòng 2: mẫu phiếu (tách riêng để điện thoại không ngắt giữa chừng)
+    const l1 = document.createElement('span'), l2 = document.createElement('span');
+    l1.textContent = S.nam + ' · ' + (S.cur ? 'Lớp ' + S.cur + ' (' + students(S.cur).length + ' HS)' : 'Chưa chọn lớp'); l2.textContent = shortTpl(S.tpl);
+    $('#curCls').replaceChildren(l1, l2);
     $('#curTpl').innerHTML = 'Đợt: <b>' + esc(S.ten || '(chưa đặt tên)') + '</b> · Mẫu phiếu: <b>' + esc(tplName(S.tpl)) + '</b> · ' + Object.keys(keysOf(S.tpl)).length + ' mã đề · <a href="#" id="goSet">đổi</a>';
     const st = students($('#stCls').value);
     const dupNames = st.map(x => x.ten.toLowerCase()).filter((n, i, a) => a.indexOf(n) !== i);

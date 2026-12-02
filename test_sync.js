@@ -71,6 +71,10 @@ const until = (p, fn, arg, t) => p.waitForFunction(fn, arg, { timeout: t || 2000
   ok(/không đúng/.test(await ph.textContent('#acBody')), 'sai mật khẩu đồng bộ: báo lỗi');
   await ph.fill('#acSp', 'matkhau1'); await ph.click('[data-ac=unlock]');
   ok(await until(ph, () => window.__app.S().classes['10A2'] && window.__app.S().ten === 'KT 15p lần 2', null), 'điện thoại nhận lớp 10A2, tên đợt, đáp án từ máy tính');
+  ok(await until(ph, () => /Đồng bộ thành công/.test(document.querySelector('#acBody').textContent), null) && /1 lớp/.test(await ph.textContent('#acBody')), 'mở khoá xong: báo đồng bộ thành công và máy có gì');
+  ok(await until(ph, () => document.querySelectorAll('#acBody .devs .dv').length === 2, null) && /máy này/.test(await ph.textContent('#acBody .devs')) && /Máy tính|Máy Linux|Máy Mac/.test(await ph.textContent('#acBody .devs')) && /iPhone/.test(await ph.textContent('#acBody .devs')), 'danh sách máy đang đồng bộ: điện thoại + máy tính');
+  ok(!/iPhone|Máy tính/.test([...DB.values()].join(' ')), 'tên máy cũng được mã hoá trên máy chủ');
+  console.log('    ' + (await ph.textContent('#acBody .devs')).replace(/\s+/g, ' ').trim());
   console.log('    điện thoại:', JSON.stringify(await st(ph))); await ph.waitForTimeout(500); await shot(ph, 's4_dadongbo');
   // điện thoại chấm bài → máy tính thấy điểm
   await ph.evaluate(() => document.querySelector('#acctModal').classList.remove('show'));
