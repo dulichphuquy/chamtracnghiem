@@ -162,11 +162,11 @@
     let r1 = 0, r2 = 0, r3 = 0, s2 = 0, units = 0;
     const i1 = e.p1.map((a, i) => {
       const k = i < n1 ? LET.indexOf(K.p1[i]) : -1, c = k >= 0 && a.state === 'ok' && a.pick === k; if (c) r1++;
-      return { pick: a.pick, state: a.state, key: k, correct: c, fixed: a.fixed };
+      return { pick: a.pick, state: a.state, key: k, correct: c, fixed: a.fixed, light: a.light };
     });
     const i2 = e.p2.map((q, i) => {
       let k4 = 0;
-      const it = q.map((a, j) => { const k = i < nq ? DS.indexOf(K.p2[i * 4 + j]) : -1, c = k >= 0 && a.state === 'ok' && a.pick === k; if (c) k4++; return { pick: a.pick, state: a.state, key: k, correct: c, fixed: a.fixed }; });
+      const it = q.map((a, j) => { const k = i < nq ? DS.indexOf(K.p2[i * 4 + j]) : -1, c = k >= 0 && a.state === 'ok' && a.pick === k; if (c) k4++; return { pick: a.pick, state: a.state, key: k, correct: c, fixed: a.fixed, light: a.light }; });
       if (i < nq) { r2 += k4; s2 += (P.d2mode === 'deu' ? k4 / 4 : BO[k4]) * P.d2; }
       return { items: it, right: k4, has: i < nq };
     });
@@ -186,8 +186,11 @@
     let maGoiY = null;
     if (!(rec.ov && rec.ov.maOk)) {
       let best = null;
-      for (const m in keys) { const x = grade(e, keys[m], P); const tot = x.n1 + x.nq * 4 + x.n3; if (!best || x.units > best.c) best = { m: +m, c: x.units, tot }; }
+      let sec = 0;
+      for (const m in keys) { const x = grade(e, keys[m], P); const tot = x.n1 + x.nq * 4 + x.n3; if (!best || x.units > best.c) { if (best) sec = Math.max(sec, best.c); best = { m: +m, c: x.units, tot }; } else sec = Math.max(sec, x.units); }
       if (best && best.m !== e.ma && best.c >= Math.max(8, best.tot * 0.6) && best.c >= g.units + Math.max(4, best.tot * 0.2)) maGoiY = best.m;
+      // không đọc được mã đề: gợi ý mã khớp nhất nếu vượt hẳn các mã khác
+      else if (best && e.ma == null && best.c >= Math.max(4, best.tot * 0.3) && best.c >= sec + 3) maGoiY = best.m;
     }
     const txt = [g.n1 ? 'I ' + g.r1 + '/' + g.n1 : '', g.nq ? 'II ' + fmt(g.d2) + 'đ' : '', g.n3 ? 'III ' + g.r3 + '/' + g.n3 : ''].filter(Boolean);
     return Object.assign(g, { e, hasKey: !!K, maGoiY, rightTxt: (g.nq || g.n3) ? txt.join(' · ') : g.r1 + '/' + g.n1 });
@@ -197,15 +200,16 @@
     if (e.stt == null) f.push(['stt', 'Không đọc được STT']);
     else if (!nameOf(rec.cls, e.stt)) f.push(['stt', 'STT ' + e.stt + ' không có trong danh sách lớp']);
     else if (R.some(o => o.id !== rec.id && o.cls === rec.cls && eff(o).stt === e.stt)) f.push(['dup', 'Trùng STT ' + e.stt + ' với bài khác']);
-    if (e.ma == null) f.push(['ma', 'Không đọc được mã đề']);
+    if (e.ma == null && !s.maGoiY) f.push(['ma', 'Không đọc được mã đề']);
     else if (!s.hasKey) f.push(['ma', 'Mã đề ' + pad3(e.ma) + ' chưa có đáp án']);
-    if (s.maGoiY) f.push(['maNham', 'Có thể tô nhầm mã đề (khớp mã ' + pad3(s.maGoiY) + ' tốt hơn)']);
-    const dq = [], mq = [];
-    s.i1.forEach((x, i) => { if (i >= s.n1 && s.hasKey) return; if (x.state === 'doubt') dq.push(i + 1); if (x.state === 'multi') mq.push(i + 1); });
-    s.i2.forEach((q, i) => { if (!q.has && s.hasKey) return; q.items.forEach((x, j) => { const l = 'II.' + (i + 1) + 'abcd'[j]; if (x.state === 'doubt') dq.push(l); if (x.state === 'multi') mq.push(l); }); });
+    if (s.maGoiY) f.push(['maNham', e.ma == null ? 'Không đọc được mã đề – bài làm khớp nhất với mã ' + pad3(s.maGoiY) : 'Có thể tô nhầm mã đề (khớp mã ' + pad3(s.maGoiY) + ' tốt hơn)']);
+    const dq = [], mq = [], lq = [];
+    s.i1.forEach((x, i) => { if (i >= s.n1 && s.hasKey) return; if (x.state === 'doubt') dq.push(i + 1); if (x.state === 'multi') mq.push(i + 1); if (x.light && !x.fixed) lq.push(i + 1); });
+    s.i2.forEach((q, i) => { if (!q.has && s.hasKey) return; q.items.forEach((x, j) => { const l = 'II.' + (i + 1) + 'abcd'[j]; if (x.state === 'doubt') dq.push(l); if (x.state === 'multi') mq.push(l); if (x.light && !x.fixed) lq.push(l); }); });
     s.i3.forEach((x, i) => { if (i >= s.n3 && s.hasKey) return; const l = 'III.' + (i + 1); if (x.state === 'doubt') dq.push(l); if (x.state === 'multi' || x.state === 'invalid') mq.push(l); });
     if (dq.length) f.push(['doubt', 'Câu nghi ngờ (tô mờ/tẩy): ' + dq.join(', ')]);
     if (mq.length && !(rec.ov && rec.ov.multiOk)) f.push(['multi', 'Tô nhiều ô / tô sai dạng: câu ' + mq.join(', ')]);
+    if (lq.length) f.push(['light', 'Tô nhạt, máy đã nhận (khung vàng nhạt – thầy cô liếc lại): câu ' + lq.join(', ')]);
     return f;
   }
   const BLOCK = ['stt', 'dup', 'ma', 'maNham', 'doubt'];
@@ -225,8 +229,15 @@
     const strike = bs => { const a = bs[0], b = bs[bs.length - 1], r = R0(a);
       const dx = b.x - a.x, dy = b.y - a.y, L = Math.hypot(dx, dy) || 1, ux = dx / L, uy = dy / L;
       c.beginPath(); c.moveTo(a.x * k - ux * r * 1.1 - uy * r * 0.6, a.y * k - uy * r * 1.1 + ux * r * 0.6); c.lineTo(b.x * k + ux * r * 1.1 + uy * r * 0.6, b.y * k + uy * r * 1.1 - ux * r * 0.6); c.strokeStyle = '#e11d2e'; c.lineWidth = lw; c.stroke(); };
+    const dot = (b, col) => { c.beginPath(); c.arc(b.x * k, b.y * k, R0(b) * 0.38, 0, 7); c.fillStyle = col; c.fill(); };
+    const pen = bs => { const xs = bs.map(b => b.x * k), ys = bs.map(b => b.y * k), r = R0(bs[0]), vert = Math.max(...ys) - Math.min(...ys) > Math.max(...xs) - Math.min(...xs);
+      c.font = 'bold ' + Math.round(r * 1.5) + 'px sans-serif'; c.textAlign = 'center'; c.fillStyle = '#2563eb';
+      if (vert) c.fillText('✎', (Math.min(...xs) + Math.max(...xs)) / 2, Math.min(...ys) - r * 1.15); else c.fillText('✎', Math.min(...xs) - r * 1.7, (Math.min(...ys) + Math.max(...ys)) / 2 + r * 0.5); };
+    const lightBox = bs => { const [x, y, w, h] = boxOf(bs); c.setLineDash([lw * 3, lw * 2]); c.strokeStyle = '#e6a700'; c.lineWidth = lw; c.strokeRect(x, y, w, h); c.setLineDash([]); };
     const mark = (bs, it) => { // một câu (một nhóm ô loại trừ nhau)
-      if (it.state === 'doubt') { yellow(bs); if (it.key >= 0) circle(bs[it.key], '#e6a700', lw); return; }
+      if (it.fixed) pen(bs);
+      if (it.state === 'doubt') { yellow(bs); if (it.key >= 0) circle(bs[it.key], '#e11d2e'); if (it.pick >= 0) dot(bs[it.pick], '#e6a700'); return; }
+      if (it.light && !it.fixed) lightBox(bs);
       if (it.key < 0) return;
       if (it.correct) circle(bs[it.key], '#12a34a');
       else if (it.state === 'ok') circle(bs[it.key], '#e11d2e');
@@ -276,12 +287,12 @@
     if (isLeg(tp)) { // phiếu cũ: giữ nguyên bộ đọc vòng 1 (đã kiểm thử 189 ảnh)
       const r = OMR.process(img);
       if (!r.ok) return { ok: false, reason: r.reason };
-      const read = { stt: r.stt, ma: r.ma, lop: null, p1: r.ans.map(a => ({ pick: a.pick, state: a.state })), p2: [], p3: [] };
+      const read = { stt: r.stt, ma: r.ma, lop: null, p1: r.ans.map(a => a.light ? { pick: a.pick, state: a.state, light: 1 } : { pick: a.pick, state: a.state }), p2: [], p3: [] };
       return { ok: true, read, base: grayToImage(OMR.warp(img, r.H, 0.5)) };
     }
     const r = OMR.processT(img, tp);
     if (!r.ok) return { ok: false, reason: r.reason };
-    const pk = a => ({ pick: a.pick, state: a.state });
+    const pk = a => a.light ? { pick: a.pick, state: a.state, light: 1 } : { pick: a.pick, state: a.state };
     const read = { stt: r.stt, ma: r.ma, lop: r.lop, p1: r.p1.map(pk), p2: r.p2.map(q => q.map(pk)),
       p3: r.p3.map(q => ({ state: q.state, str: q.str, cols: q.cols.map(pk) })) };
     return { ok: true, read, base: grayToImage(OMR.warpT(img, r.H, tp, scaleOf(tp))) };
@@ -294,7 +305,7 @@
   let cur = null; // {rec, base, isNew}
   function openReview(rec, base, isNew) {
     cur = { rec, base, isNew };
-    $('#rv').classList.add('show');
+    $('#rv').classList.add('show'); zReset();
     renderReview();
   }
   function renderReview() {
@@ -307,9 +318,9 @@
     const opts = students(rec.cls).map(x => `<option value="${x.stt}" ${x.stt === s.e.stt ? 'selected' : ''}>${x.stt}. ${esc(x.ten)}</option>`).join('');
     $('#rvStt').innerHTML = '<option value="">– chọn học sinh –</option>' + opts;
     $('#rvMa').innerHTML = '<option value="">–</option>' + Object.keys(keysOf(rec.tpl)).map(m => `<option value="${m}" ${+m === s.e.ma ? 'selected' : ''}>${pad3(m)}</option>`).join('');
-    $('#rvFlags').innerHTML = f.length ? f.map(([k, t]) => `<div class="flag ${BLOCK.includes(k) ? 'blk' : ''}">⚠ ${esc(t)}${k === 'maNham' ? ` <button data-act="doiMa" data-ma="${s.maGoiY}">Đổi sang ${pad3(s.maGoiY)}</button> <button data-act="giuMa">Giữ</button>` : ''}${k === 'multi' ? ' <button data-act="multiOk">Đã xem</button>' : ''}</div>`).join('') : '<div class="okmsg">✔ Không có lỗi</div>';
-    $('#rvHint').style.display = f.some(x => x[0] === 'doubt' || x[0] === 'multi') ? '' : 'none';
-    $('#rvSkip').textContent = cur.isNew ? 'Bỏ qua' : 'Xoá bài';
+    $('#rvFlags').innerHTML = f.length ? f.map(([k, t]) => `<div class="flag ${BLOCK.includes(k) ? 'blk' : ''}">⚠ ${esc(t)}${k === 'maNham' ? ` <button data-act="doiMa" data-ma="${s.maGoiY}">${s.e.ma == null ? 'Dùng mã' : 'Đổi sang'} ${pad3(s.maGoiY)}</button>${s.e.ma == null ? '' : ' <button data-act="giuMa">Giữ</button>'}` : ''}${k === 'multi' ? ' <button data-act="multiOk">Đã xem</button>' : ''}</div>`).join('') : '<div class="okmsg">✔ Không có lỗi</div>';
+    $('#rvHint').style.display = f.some(x => ['doubt', 'multi', 'light'].includes(x[0])) ? '' : 'none';
+    $('#rvSkip').textContent = cur.isNew ? 'Bỏ qua' : 'Xoá bài'; $('#rvRetake').style.display = cur.isNew && cur.fromCam ? '' : 'none';
     clearTimeout(cur.auto); $('#rvAuto').textContent = '';
     if (cur.isNew && cur.fromCam && S.autoSave && !f.some(x => BLOCK.includes(x[0]))) {
       let n = 2; const tick = () => { if (!cur || !cur.isNew) return; if (n <= 0) return doSave(); $('#rvAuto').textContent = 'Tự lưu sau ' + n + ' giây – chạm ảnh để sửa'; n--; cur.auto = setTimeout(tick, 1000); };
@@ -331,8 +342,48 @@
     return (hitCache[tp.id] = L);
   }
   const setDigit = (v, n, c, d) => { const s = String(v ?? 0).padStart(n, '0').slice(-n).split(''); s[c] = String(d); return parseInt(s.join(''), 10) || null; };
+  // ---- phóng to ảnh bài: 2 ngón / nút ＋－ / chạm đúp; kéo 1 ngón khi đang phóng ----
+  const ZM = { s: 1, x: 0, y: 0, pts: new Map(), start: null, moved: false, lastTap: 0 };
+  function zApply() {
+    const box = $('#rvZoom'), cv = $('#rvCanvas'), W = box.clientWidth, H = cv.offsetHeight;
+    ZM.s = Math.min(6, Math.max(1, ZM.s)); ZM.x = Math.min(0, Math.max(W - W * ZM.s, ZM.x)); ZM.y = Math.min(0, Math.max(H - H * ZM.s, ZM.y));
+    if (ZM.s === 1) { ZM.x = ZM.y = 0; }
+    cv.style.transform = ZM.s === 1 ? '' : `translate(${ZM.x}px,${ZM.y}px) scale(${ZM.s})`; box.classList.toggle('zoomed', ZM.s > 1);
+  }
+  function zTo(s, cx, cy) { // phóng quanh điểm (cx, cy) trong khung
+    const k = s / ZM.s; ZM.x = cx - (cx - ZM.x) * k; ZM.y = cy - (cy - ZM.y) * k; ZM.s = s; zApply();
+  }
+  function zReset() { ZM.s = 1; ZM.x = ZM.y = 0; zApply(); }
+  const zBox = $('#rvZoom');
+  zBox.querySelector('.zb').addEventListener('click', ev => {
+    const b = ev.target.closest('button'); if (!b) return; ev.stopPropagation(); stopAuto();
+    const W = zBox.clientWidth, H = $('#rvCanvas').offsetHeight;
+    if (b.dataset.z === 'fit') return zReset();
+    zTo(b.dataset.z === 'in' ? ZM.s * 1.6 : ZM.s / 1.6, W / 2, H / 2);
+  });
+  const rel = ev => { const r = zBox.getBoundingClientRect(); return [ev.clientX - r.left, ev.clientY - r.top]; };
+  zBox.addEventListener('pointerdown', ev => {
+    if (ev.target.closest('.zb')) return;
+    ZM.pts.set(ev.pointerId, rel(ev)); ZM.moved = false;
+    if (ZM.pts.size === 2) { const [a, b] = [...ZM.pts.values()]; ZM.start = { d: Math.hypot(a[0] - b[0], a[1] - b[1]), s: ZM.s, m: [(a[0] + b[0]) / 2, (a[1] + b[1]) / 2], x: ZM.x, y: ZM.y }; stopAuto(); }
+    else ZM.start = { p: rel(ev), x: ZM.x, y: ZM.y };
+  });
+  zBox.addEventListener('pointermove', ev => {
+    if (!ZM.pts.has(ev.pointerId) || !ZM.start) return; ZM.pts.set(ev.pointerId, rel(ev));
+    if (ZM.pts.size >= 2 && ZM.start.d) {
+      const [a, b] = [...ZM.pts.values()], d = Math.hypot(a[0] - b[0], a[1] - b[1]), m = [(a[0] + b[0]) / 2, (a[1] + b[1]) / 2];
+      const s = Math.min(6, Math.max(1, ZM.start.s * d / ZM.start.d)), k = s / ZM.start.s;
+      ZM.s = s; ZM.x = m[0] - (ZM.start.m[0] - ZM.start.x) * k; ZM.y = m[1] - (ZM.start.m[1] - ZM.start.y) * k; ZM.moved = true; zApply();
+    } else if (ZM.s > 1 && ZM.start.p) {
+      const p = rel(ev), dx = p[0] - ZM.start.p[0], dy = p[1] - ZM.start.p[1];
+      if (Math.hypot(dx, dy) > 6) { ZM.moved = true; ZM.x = ZM.start.x + dx; ZM.y = ZM.start.y + dy; zApply(); }
+    }
+  });
+  const zUp = ev => { ZM.pts.delete(ev.pointerId); if (ZM.pts.size === 1) { const p = [...ZM.pts.values()][0]; ZM.start = { p, x: ZM.x, y: ZM.y }; } else if (!ZM.pts.size) ZM.start = null; };
+  zBox.addEventListener('pointerup', zUp); zBox.addEventListener('pointercancel', zUp);
+  zBox.addEventListener('dblclick', ev => { ev.preventDefault(); const [x, y] = rel(ev); ZM.s > 1 ? zReset() : zTo(2.5, x, y); });
   $('#rvCanvas').addEventListener('click', ev => {
-    if (!cur) return; stopAuto();
+    if (!cur || ZM.moved) { ZM.moved = false; return; } stopAuto();
     const rec = cur.rec, tp = TPL.get(rec.tpl), cv = $('#rvCanvas'), bb = cv.getBoundingClientRect();
     const tx = (ev.clientX - bb.left) / bb.width * tp.W, ty = (ev.clientY - bb.top) / bb.height * tp.H;
     let h = null, hd = 1e9;
@@ -373,6 +424,7 @@
   }
   function closeReview() { stopAuto(); $('#rv').classList.remove('show'); const wasCam = cur && cur.fromCam; cur = null; if (wasCam) cam.armedAfterSave(); }
   $('#rvSave').onclick = doSave;
+  $('#rvRetake').onclick = () => { if (!cur) return; stopAuto(); $('#rv').classList.remove('show'); cur = null; cam.rearm(); $('#camMsg').textContent = 'Chụp lại: giữ phiếu trong khung…'; };
   $('#rvSkip').onclick = () => { if (cur && !cur.isNew && confirm('Xoá bài này khỏi kết quả?')) { R = R.filter(x => x.id !== cur.rec.id); saveRes(); renderResults(); } closeReview(); };
   $('#rvDl').onclick = () => { const a = document.createElement('a'); a.download = fileName(cur.rec) + '.jpg'; a.href = $('#rvCanvas').toDataURL('image/jpeg', .85); a.click(); };
   function fileName(rec) { const s = score(rec); const nm = nameOf(rec.cls, s.e.stt) || 'chua-ro'; return (rec.cls || '') + '_' + String(s.e.stt ?? 0).padStart(2, '0') + '_' + nm.replace(/\s+/g, '_'); }
@@ -388,44 +440,83 @@
     if (!Object.keys(keysOf(S.tpl)).length) { toast('Chưa có đáp án cho mẫu phiếu này – nhập ở Thiết lập, bước 3', 1); openStep('st3'); return false; }
     return true;
   }
+  // độ nét: phương sai Laplace trên vùng phiếu (ảnh xám nhỏ)
+  function sharpness(img, p) {
+    const xs = p.map(q => q[0]), ys = p.map(q => q[1]);
+    const x0 = Math.max(1, Math.floor(Math.min(...xs))), x1 = Math.min(img.w - 2, Math.ceil(Math.max(...xs))), y0 = Math.max(1, Math.floor(Math.min(...ys))), y1 = Math.min(img.h - 2, Math.ceil(Math.max(...ys)));
+    let s = 0, s2 = 0, n = 0; const g = img.g, w = img.w;
+    for (let y = y0; y <= y1; y += 2) for (let x = x0; x <= x1; x += 2) { const i = y * w + x, l = 4 * g[i] - g[i - 1] - g[i + 1] - g[i - w] - g[i + w]; s += l; s2 += l * l; n++; }
+    return n ? s2 / n - (s / n) * (s / n) : 0;
+  }
+  // nhắc căn phiếu: xa, nghiêng, tối, loá
+  function frameHint(img, p) {
+    const d = (a, b) => Math.hypot(a[0] - b[0], a[1] - b[1]);
+    const area = Math.abs(p.reduce((a, q, i) => { const r = p[(i + 1) % 4]; return a + q[0] * r[1] - r[0] * q[1]; }, 0)) / 2 / (img.w * img.h);
+    const tilt = Math.max(d(p[0], p[1]) / d(p[3], p[2]), d(p[3], p[2]) / d(p[0], p[1]), d(p[0], p[3]) / d(p[1], p[2]), d(p[1], p[2]) / d(p[0], p[3]));
+    const xs = p.map(q => q[0]), ys = p.map(q => q[1]); let sum = 0, hot = 0, n = 0;
+    for (let y = Math.max(0, Math.floor(Math.min(...ys))); y < Math.min(img.h, Math.max(...ys)); y += 3) for (let x = Math.max(0, Math.floor(Math.min(...xs))); x < Math.min(img.w, Math.max(...xs)); x += 3) { const v = img.g[y * img.w + x]; sum += v; if (v >= 250) hot++; n++; }
+    const mean = n ? sum / n : 128;
+    if (tilt > 1.3) return { msg: 'Phiếu đang nghiêng – để điện thoại song song mặt giấy', block: true };
+    if (mean < 75) return { msg: 'Thiếu sáng – bật đèn phòng, ra chỗ sáng' + ($('#btnTorch').style.display ? '' : ' hoặc bấm 🔦'), block: true };
+    if (hot / n > 0.04) return { msg: 'Có chỗ loá sáng trên phiếu – nghiêng nhẹ điện thoại', block: false };
+    if (area < 0.22) return { msg: 'Đưa điện thoại lại gần phiếu hơn', block: false };
+    return null;
+  }
   const cam = {
-    on: false, stream: null, stable: 0, last: null, armed: true, missing: 0, busy: false,
+    on: false, stream: null, stable: 0, last: null, armed: true, missing: 0, busy: false, sharpMax: 0, seen: 0,
     async start() {
       if (!ready()) return;
-      try {
-        this.stream = await navigator.mediaDevices.getUserMedia({ audio: false, video: { facingMode: { ideal: 'environment' }, width: { ideal: 1920 }, height: { ideal: 1080 } } });
-      } catch (e) { toast('Không mở được camera: ' + e.name + '. Hãy mở app qua địa chỉ https và cho phép camera.', 1); return; }
+      try { // xin độ phân giải cao nhất máy cho phép (ảnh nét → ô bút chì nhạt vẫn đọc được)
+        this.stream = await navigator.mediaDevices.getUserMedia({ audio: false, video: { facingMode: { ideal: 'environment' }, width: { ideal: 3840 }, height: { ideal: 2160 } } });
+      } catch (e) {
+        try { this.stream = await navigator.mediaDevices.getUserMedia({ audio: false, video: { facingMode: { ideal: 'environment' }, width: { ideal: 1920 }, height: { ideal: 1080 } } }); }
+        catch (e2) { toast('Không mở được camera: ' + e2.name + '. Hãy mở app qua địa chỉ https và cho phép camera.', 1); return; }
+      }
       const v = $('#video'); v.srcObject = this.stream; await v.play().catch(() => { });
-      this.on = true; $('#camBox').classList.add('on'); $('#btnCam').textContent = '■ Tắt camera';
+      this.on = true; $('#camBox').classList.add('on'); $('#btnCam').textContent = '■ Tắt camera'; this.paintMode();
       try { this.wake = await navigator.wakeLock.request('screen'); } catch (e) { }
       const tr = this.stream.getVideoTracks()[0];
-      try { const cap = tr.getCapabilities ? tr.getCapabilities() : {}; $('#btnTorch').style.display = cap.torch ? '' : 'none'; } catch (e) { }
+      try { const cap = tr.getCapabilities ? tr.getCapabilities() : {}; $('#btnTorch').style.display = cap.torch ? '' : 'none';
+        if (cap.focusMode && cap.focusMode.includes('continuous')) tr.applyConstraints({ advanced: [{ focusMode: 'continuous' }] }).catch(() => { }); } catch (e) { }
+      try { this.ic = window.ImageCapture ? new ImageCapture(tr) : null; } catch (e) { this.ic = null; }
       this.loop();
     },
     stop() {
-      this.on = false; if (this.stream) this.stream.getTracks().forEach(t => t.stop()); this.stream = null;
+      this.on = false; if (this.stream) this.stream.getTracks().forEach(t => t.stop()); this.stream = null; this.torch = false;
       $('#camBox').classList.remove('on'); $('#btnCam').textContent = '📷 Bật camera chấm nhanh';
       try { this.wake && this.wake.release(); } catch (e) { }
     },
-    armedAfterSave() { this.armed = false; this.missing = 0; this.stable = 0; },
+    paintMode() { const m = S.camMode || 'auto'; $('#camBox').classList.toggle('manual', m === 'manual'); $$('#camMode button').forEach(b => b.classList.toggle('on', b.dataset.cm === m)); },
+    armedAfterSave() { this.armed = false; this.missing = 0; this.stable = 0; this.sharpMax = 0; },
+    rearm() { this.armed = true; this.missing = 0; this.stable = 0; this.sharpMax = 0; this.last = null; },
     loop() {
       if (!this.on) return;
-      const v = $('#video');
+      const v = $('#video'), manual = (S.camMode || 'auto') === 'manual';
       if (!cur && !this.busy && v.videoWidth) {
         const w = 640, h = Math.round(v.videoHeight / v.videoWidth * 640);
         const cv = this.small || (this.small = document.createElement('canvas')); cv.width = w; cv.height = h;
         const ctx = cv.getContext('2d', { willReadFrequently: true }); ctx.drawImage(v, 0, 0, w, h);
         const img = OMR.toGray(ctx.getImageData(0, 0, w, h).data, w, h);
         const m = OMR.findMarkers(img, markerOpt(TPL.get(S.tpl)));
-        this.drawOverlay(m ? m[0] : null, w, h);
-        if (!m) { this.missing++; this.stable = 0; if (this.missing >= 2) this.armed = true; $('#camMsg').textContent = this.armed ? 'Đưa phiếu vào giữa khung – thấy đủ 4 ô vuông đen' : 'Đổi tờ tiếp theo…'; }
+        this.drawOverlay(m ? m[0] : null, w, h); this.seen = m ? Date.now() : this.seen;
+        $('#btnShot').classList.toggle('ready', !!m);
+        if (!m) { this.missing++; this.stable = 0; this.sharpMax = 0; if (this.missing >= 2) this.armed = true; $('#camMsg').textContent = this.armed ? 'Đưa phiếu vào giữa khung – thấy đủ 4 ô vuông đen' : 'Đổi tờ tiếp theo…'; }
         else {
           const p = m[0];
           const mv = this.last ? Math.max(...p.map((q, i) => Math.hypot(q[0] - this.last[i][0], q[1] - this.last[i][1]))) : 99;
           this.last = p; this.missing = 0;
-          this.stable = mv < w * 0.015 ? this.stable + 1 : 0;
-          $('#camMsg').textContent = !this.armed ? 'Đã chấm tờ này – đổi tờ tiếp theo' : this.stable >= 2 ? 'Đang chấm…' : 'Giữ yên…';
-          if (this.armed && this.stable >= 2) this.capture();
+          this.stable = mv < w * 0.012 ? this.stable + 1 : 0;
+          const sh = sharpness(img, p); if (this.stable <= 1) this.sharpMax = sh; else this.sharpMax = Math.max(this.sharpMax, sh);
+          const hint = frameHint(img, p);
+          if (manual) $('#camMsg').textContent = hint ? hint.msg : 'Khung xanh: bấm nút tròn để chụp';
+          else if (!this.armed) $('#camMsg').textContent = 'Đã chấm tờ này – đổi tờ tiếp theo';
+          else if (hint && (hint.block || this.stable < 5)) $('#camMsg').textContent = hint.msg;
+          else {
+            // tự chụp: đứng yên ≥ 5 khung (~0,8 giây) và đang nét gần bằng khung nét nhất vừa thấy
+            const sharpOk = sh >= this.sharpMax * 0.85;
+            $('#camMsg').textContent = this.stable >= 5 && sharpOk ? 'Đang chấm…' : 'Giữ yên…';
+            if (this.stable >= 5 && sharpOk) this.capture();
+          }
         }
       }
       setTimeout(() => this.loop(), 160);
@@ -434,28 +525,64 @@
       const o = $('#overlay');
       o.width = w; o.height = h; const c = o.getContext('2d'); c.clearRect(0, 0, w, h);
       if (!p) return;
-      c.strokeStyle = this.armed ? '#22c55e' : '#94a3b8'; c.lineWidth = 3; c.beginPath();
+      c.strokeStyle = this.armed || (S.camMode === 'manual') ? '#22c55e' : '#94a3b8'; c.lineWidth = 3; c.beginPath();
       p.forEach((q, i) => i ? c.lineTo(q[0], q[1]) : c.moveTo(q[0], q[1])); c.closePath(); c.stroke();
     },
-    capture() {
-      this.busy = true;
-      const v = $('#video');
-      setTimeout(() => {
-        const res = readImage(v, v.videoWidth, v.videoHeight, S.tpl);
-        this.busy = false;
+    // lấy 1 khung hình độ phân giải đầy đủ (Android: ảnh chụp thật; máy khác: khung video)
+    async grab() {
+      if (this.ic && this.ic.grabFrame && !/iPhone|iPad|Macintosh/.test(navigator.userAgent)) { try { const bm = await this.ic.grabFrame(); return bm; } catch (e) { } }
+      const v = $('#video'), c = document.createElement('canvas'); c.width = v.videoWidth; c.height = v.videoHeight; c.getContext('2d').drawImage(v, 0, 0); return c;
+    },
+    async capture() {
+      if (this.busy) return; this.busy = true; $('#camMsg').textContent = 'Đang chấm…';
+      try {
+        // 3 khung liền nhau → đọc khung nét nhất; câu còn nghi ngờ thì đọc lại ở 2 khung kia
+        const frames = [];
+        for (let i = 0; i < 3; i++) { frames.push(await this.grab()); if (i < 2) await new Promise(r => setTimeout(r, 90)); }
+        const size = f => { const w = f.width, h = f.height, k = Math.min(1, 2600 / Math.max(w, h)); return [Math.round(w * k), Math.round(h * k)]; };
+        const rate = f => { const c = document.createElement('canvas'), w = 640, h = Math.round(f.height / f.width * 640); c.width = w; c.height = h; const x = c.getContext('2d', { willReadFrequently: true }); x.drawImage(f, 0, 0, w, h);
+          const g = OMR.toGray(x.getImageData(0, 0, w, h).data, w, h); return sharpness(g, [[w * .1, h * .1], [w * .9, h * .1], [w * .9, h * .9], [w * .1, h * .9]]); };
+        const order = frames.map((f, i) => [rate(f), i]).sort((a, b) => b[0] - a[0]).map(x => x[1]);
+        const main = frames[order[0]], [w, h] = size(main);
+        const res = readImage(main, w, h, S.tpl);
         if (!res.ok) { this.stable = 0; $('#camMsg').textContent = res.reason; return; }
+        const bad = q => q.state === 'doubt' || q.state === 'multi';
+        if (res.read.p1.some(bad) || (res.read.p2 || []).flat().some(bad) || res.read.stt == null || res.read.ma == null) {
+          const others = order.slice(1).map(i => { const [w2, h2] = size(frames[i]); const r = readImage(frames[i], w2, h2, S.tpl); return r.ok ? r.read : null; }).filter(Boolean);
+          if (others.length === 2) {
+            const agree = (get, set) => { const a = get(others[0]), b = get(others[1]); if (a && b && a.state === 'ok' && b.state === 'ok' && a.pick === b.pick) set(a); };
+            res.read.p1.forEach((q, i) => { if (bad(q)) agree(r => r.p1[i], a => { res.read.p1[i] = { pick: a.pick, state: 'ok', light: 1 }; }); });
+            (res.read.p2 || []).forEach((q, i) => q.forEach((it, j) => { if (bad(it)) agree(r => r.p2[i] && r.p2[i][j], a => { res.read.p2[i][j] = { pick: a.pick, state: 'ok', light: 1 }; }); }));
+            if (res.read.stt == null && others[0].stt != null && others[0].stt === others[1].stt) res.read.stt = others[0].stt;
+            if (res.read.ma == null && others[0].ma != null && others[0].ma === others[1].ma) res.read.ma = others[0].ma;
+          }
+        }
         const rec = makeRec(res.read, S.cur, 'camera', S.tpl);
         const f = flags(rec);
         const block = f.some(x => BLOCK.includes(x[0]));
-        beep(!block);
+        beep(!block); if (block) try { navigator.vibrate && navigator.vibrate([120, 80, 120]); } catch (e) { }
         if (block && !S.stopOnWarn) {
           canvasToBlob(res.base, .8).then(b => idbPut(rec.id, b)).then(() => { persist(rec); toast('Đã lưu kèm cảnh báo – xem lại ở Rà soát lỗi', 1); });
           this.armedAfterSave(); return;
         }
         openReview(rec, res.base, true); cur.fromCam = true; renderReview();
-      }, 30);
+      } finally { this.busy = false; }
     }
   };
+  // tải 1 phiếu (PNG 300 dpi, cắt sát 4 ô góc + lề trắng 5 mm) để chèn vào cuối đề
+  $('#btnTplPng').onclick = async () => {
+    const tp = TPL.get(S.tpl); if (isLeg(tp)) return toast('Mẫu phiếu cũ không có file để tải – chọn một trong 5 mẫu mới', 1);
+    const c = tp.corner, h2 = c.size / 2, m = 5, x0 = Math.max(0, c.pts[0][0] - h2 - m), y0 = Math.max(0, c.pts[0][1] - h2 - m), x1 = Math.min(tp.W, c.pts[2][0] + h2 + m), y1 = Math.min(tp.H, c.pts[2][1] + h2 + m);
+    const svg = TPL.svg(tp, {}).replace(/viewBox="[^"]*" width="[^"]*" height="[^"]*"/, `viewBox="${x0} ${y0} ${x1 - x0} ${y1 - y0}" width="${x1 - x0}mm" height="${y1 - y0}mm"`);
+    const px = 300 / 25.4, img = new Image(); img.src = 'data:image/svg+xml;charset=utf-8,' + encodeURIComponent(svg);
+    await new Promise((r, j) => { img.onload = r; img.onerror = j; }).catch(() => { });
+    const cv = document.createElement('canvas'); cv.width = Math.round((x1 - x0) * px); cv.height = Math.round((y1 - y0) * px);
+    const ctx = cv.getContext('2d'); ctx.fillStyle = '#fff'; ctx.fillRect(0, 0, cv.width, cv.height); ctx.drawImage(img, 0, 0, cv.width, cv.height);
+    const a = document.createElement('a'); a.download = 'phieu_' + tp.id + '_1phieu.png'; a.href = cv.toDataURL('image/png'); a.click();
+    toast('Đã tải phiếu – chèn vào Word, đặt Width 18 cm (giữ tỉ lệ). Xem hướng dẫn bên dưới.');
+  };
+  $('#camMode').addEventListener('click', e => { const b = e.target.closest('button'); if (!b) return; S.camMode = b.dataset.cm; saveCfg(); cam.paintMode(); cam.rearm(); });
+  $('#btnShot').onclick = () => { if (cam.busy || cur) return; if (Date.now() - cam.seen > 700) { $('#camMsg').textContent = 'Chưa thấy đủ 4 ô vuông đen – đưa cả phiếu vào khung'; beep(false); return; } cam.capture(); };
   $('#btnCam').onclick = () => cam.on ? cam.stop() : cam.start();
   $('#btnTorch').onclick = async () => { try { const tr = cam.stream.getVideoTracks()[0]; cam.torch = !cam.torch; await tr.applyConstraints({ advanced: [{ torch: cam.torch }] }); } catch (e) { toast('Máy không hỗ trợ đèn', 1); } };
 
