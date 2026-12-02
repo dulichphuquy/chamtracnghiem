@@ -113,6 +113,14 @@
   .step.done .no { background:var(--grn); color:#fff; } .step.todo .sum { color:#b45309; font-weight:600; } .ok { color:var(--grn); }
   details.sub { border:1px solid var(--line); border-radius:10px; padding:8px 10px; margin-top:10px; } details.sub > summary { cursor:pointer; font-weight:600; color:var(--pri); }
   #btnGoCham { margin-bottom:12px; }
+  .acct { flex:0 0 auto; border:0; background:rgba(255,255,255,.16); color:#fff; border-radius:20px; padding:5px 10px 5px 6px; display:flex; align-items:center; gap:5px; font-weight:600; font-size:13px; position:relative; }
+  .acct svg { width:22px; height:22px; fill:none; stroke:#fff; stroke-width:1.8; } .acct.in { padding:0; width:38px; height:38px; justify-content:center; border-radius:50%; background:#fff; color:var(--pri); font-size:17px; }
+  .acct img { width:38px; height:38px; border-radius:50%; } .acct .sd { position:absolute; right:-1px; bottom:-1px; width:12px; height:12px; border-radius:50%; border:2px solid var(--pri); background:#94a3b8; }
+  .sd.ok { background:#22c55e; } .sd.run { background:#38bdf8; } .sd.err { background:#ef4444; } .sd.offline, .sd.lock { background:#f59e0b; }
+  #acctModal { position:fixed; inset:0; background:rgba(15,23,42,.6); z-index:61; display:none; align-items:center; justify-content:center; padding:16px; } #acctModal.show { display:flex; }
+  #acctModal h3 { margin:0 34px 6px 0; } .acu { display:flex; gap:10px; align-items:center; margin:0 34px 8px 0; font-size:14px; word-break:break-all; } .acu img { width:42px; height:42px; border-radius:50%; }
+  .rc { font:700 20px ui-monospace,Menlo,Consolas,monospace; letter-spacing:1px; text-align:center; background:#f1f7f5; border:2px dashed var(--pri); border-radius:10px; padding:12px 6px; margin:8px 0; word-break:break-all; }
+  .syst.ok { color:var(--grn); font-weight:600; } .syst.err { color:#b91c1c; } .syst.offline { color:#b45309; } .help.ok { color:var(--grn); font-weight:600; }
   .lst { max-height:46vh; overflow:auto; border:1px solid var(--line); border-radius:8px; margin:6px 0; } .lst table td { padding:5px 8px; } .lst td:first-child { width:44px; text-align:right; color:#64748b; }
   .ed { display:flex; gap:4px; align-items:center; padding:4px 6px; border-bottom:1px solid #eef2f1; } .ed.new { background:#effaf7; } .ed.chg .es { border-color:#f59e0b; background:#fffbeb; }
   .ed .es { flex:0 0 52px; padding:7px 4px; text-align:center; } .ed .en { flex:1; min-width:0; padding:7px 8px; }
@@ -134,7 +142,7 @@
 </style>
 </head>
 <body>
-<div id="top"><header><img src="icons/icon-192.png" alt=""><div><h1>Chấm trắc nghiệm <span id="verTag"></span></h1><small id="curCls"></small></div></header>
+<div id="top"><header><img src="icons/icon-192.png" alt=""><div><h1>Chấm trắc nghiệm <span id="verTag"></span></h1><small id="curCls"></small></div><button id="acct" class="acct" style="display:none" aria-label="Tài khoản"></button></header>
 <div id="upd"><b id="updTitle"></b><ul id="updNotes"></ul><div class="row"><button id="updGo">⟳ Cập nhật ngay</button><button id="updLater">Để sau</button></div></div>
 <nav><button data-tab="tSet"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M12 15a3 3 0 1 0 0-6 3 3 0 0 0 0 6Z"/><path d="M19.4 15a1.7 1.7 0 0 0 .3 1.8l.1.1a2 2 0 1 1-2.8 2.8l-.1-.1a1.7 1.7 0 0 0-1.8-.3 1.7 1.7 0 0 0-1 1.5V21a2 2 0 1 1-4 0v-.1a1.7 1.7 0 0 0-1.1-1.5 1.7 1.7 0 0 0-1.8.3l-.1.1a2 2 0 1 1-2.8-2.8l.1-.1a1.7 1.7 0 0 0 .3-1.8 1.7 1.7 0 0 0-1.5-1H3a2 2 0 1 1 0-4h.1a1.7 1.7 0 0 0 1.5-1.1 1.7 1.7 0 0 0-.3-1.8l-.1-.1a2 2 0 1 1 2.8-2.8l.1.1a1.7 1.7 0 0 0 1.8.3H9a1.7 1.7 0 0 0 1-1.5V3a2 2 0 1 1 4 0v.1a1.7 1.7 0 0 0 1 1.5 1.7 1.7 0 0 0 1.8-.3l.1-.1a2 2 0 1 1 2.8 2.8l-.1.1a1.7 1.7 0 0 0-.3 1.8V9a1.7 1.7 0 0 0 1.5 1H21a2 2 0 1 1 0 4h-.1a1.7 1.7 0 0 0-1.5 1Z"/></svg><span>Thiết lập</span></button><button data-tab="tCham" class="act"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M3 7V5a2 2 0 0 1 2-2h2M17 3h2a2 2 0 0 1 2 2v2M21 17v2a2 2 0 0 1-2 2h-2M7 21H5a2 2 0 0 1-2-2v-2"/><path d="m8 12 3 3 5-6"/></svg><span>Chấm bài</span></button><button data-tab="tKq"><svg viewBox="0 0 24 24" aria-hidden="true"><rect x="4" y="3" width="16" height="18" rx="2"/><path d="M8 8h8M8 12h8M8 16h5"/></svg><span>Kết quả</span></button><button data-tab="tPt"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M3 3v18h18"/><path d="M7 16v-4M11 16V8M15 16v-6M19 16V5"/></svg><span>Phân tích</span></button><button data-tab="tLs"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M3 12a9 9 0 1 0 3-6.7L3 8"/><path d="M3 3v5h5"/><path d="M12 7v5l3 2"/></svg><span>Lịch sử</span></button></nav></div>
 <div class="inst mem" id="memBanner" style="display:none"><div id="memTxt"></div><div class="row"><button class="big" data-mem="del">Xoá ảnh đợt cũ</button><button class="big sec" data-mem="later" style="flex:0 0 90px">Để sau</button></div></div>
@@ -253,9 +261,11 @@
   <p class="help">Khoanh <b style="color:#12a34a">xanh</b>: đúng · khoanh <b style="color:#e11d2e">đỏ</b>: đáp án đúng của câu làm sai · <b style="color:#e11d2e">gạch</b>: bỏ trống/tô nhiều ô · trả lời ngắn: khung xanh đúng, khung đỏ kèm đáp án đúng · <b style="color:#e6a700">vàng</b>: cần thầy xem.</p>
   <div class="bar"><button id="rvSkip">Bỏ qua</button><button id="rvDl">Tải ảnh</button><button id="rvSave">✔ Lưu</button></div>
 </div></div>
+<div id="acctModal"><div class="im"><button class="imx" data-ac="close" aria-label="Đóng">✕</button><div id="acBody"></div></div></div>
 <div id="instModal"><div class="im"><button class="imx" data-im="close" aria-label="Đóng">✕</button><div id="imBody"></div></div><div id="imArrow">⬇</div></div>
 <div id="toast"></div>
-<script>window.APP_VER = {"version": "2.3.3", "date": "02/12/2026", "notes": ["Sửa lỗi mất danh sách lớp khi app đang mở ở 2 cửa sổ/tab (vd app trên máy tính và một tab trình duyệt): cửa sổ cũ không còn ghi đè dữ liệu mới.", "Các cửa sổ tự đồng bộ khi một cửa sổ vừa lưu.", "Thêm bản sao an toàn danh sách lớp: lớp bị ghi đè mất sẽ tự lấy lại khi mở app."]};</script>
+<script>window.APP_VER = {"version": "2.4.0", "date": "02/12/2026", "notes": ["Đồng bộ máy tính ↔ điện thoại: bấm Đăng nhập ở góc trên bên phải (Google hoặc email). Lớp, đáp án, điểm, lịch sử các đợt tự đồng bộ giữa các máy cùng tài khoản.", "Dữ liệu được mã hoá ngay trên máy bằng mật khẩu đồng bộ trước khi gửi lên mạng; người quản lý app cũng không đọc được. Cất kỹ mã khôi phục để dùng khi quên mật khẩu đồng bộ.", "Ảnh bài làm không gửi lên mạng, chỉ lưu ở máy đã chấm. Không đăng nhập thì app vẫn dùng bình thường như trước.", "Sửa lỗi mất danh sách lớp khi app đang mở ở 2 cửa sổ/tab."]};</script>
+<script>window.FB_CFG = {"apiKey": "AIzaSyB8pBfDivN8_-N2dc6qM7ILHuBWnb4uuAU", "authDomain": "cham-trac-nghiem-1d9ec.firebaseapp.com", "projectId": "cham-trac-nghiem-1d9ec", "storageBucket": "cham-trac-nghiem-1d9ec.firebasestorage.app", "messagingSenderId": "395939554139", "appId": "1:395939554139:web:0bc28530e2dde2bd7d707e"};</script>
 <script>
 /* Lõi nhận dạng phiếu trả lời 20 câu – không phụ thuộc thư viện.
    Ảnh vào: {w, h, g: Uint8Array (xám 0..255)} */
@@ -1015,7 +1025,7 @@
         for (const t in K) for (const m in K[t]) if (!(KB[t] && KB[t][m]) && !(S.keysBy[t] && S.keysBy[t][m]) && S.dotId === st.dotId) (S.keysBy[t] = S.keysBy[t] || {})[m] = K[t][m];
       }
       const o = Object.assign({}, S); delete o.classes; const txt = JSON.stringify(o);
-      localStorage.setItem('omr_cfg', txt); baseCfg = txt;
+      localStorage.setItem('omr_cfg', txt); if (txt !== baseCfg) setTimeout(syncHook, 0); baseCfg = txt;
       localStorage.setItem('omr_lop_safe', JSON.stringify(S.lopBy));
     } catch (e) { }
   }
@@ -1029,7 +1039,7 @@
         const st = parse(cur) || [], had = new Set((parse(baseRes) || []).map(r => r.id)), mine = new Set(R.map(r => r.id)), cfg = parse(localStorage.getItem('omr_cfg')) || {};
         if (cfg.dotId === S.dotId) st.forEach(r => { if (!had.has(r.id) && !mine.has(r.id)) R.push(r); }); // bài cửa sổ khác vừa chấm cùng đợt
       }
-      const txt = JSON.stringify(R); localStorage.setItem('omr_res', txt); baseRes = txt;
+      const txt = JSON.stringify(R); localStorage.setItem('omr_res', txt); if (txt !== baseRes) setTimeout(syncHook, 0); baseRes = txt;
     } catch (e) { toast('Bộ nhớ trình duyệt đầy – hãy xuất Excel và sao lưu', 1); }
   }
   function migrate() {
@@ -1066,8 +1076,8 @@
   let db = null;
   const dbReady = new Promise(res => {
     try {
-      const rq = indexedDB.open('omr_img', 2);
-      rq.onupgradeneeded = () => { const d = rq.result; if (!d.objectStoreNames.contains('img')) d.createObjectStore('img'); if (!d.objectStoreNames.contains('hist')) d.createObjectStore('hist'); };
+      const rq = indexedDB.open('omr_img', 3);
+      rq.onupgradeneeded = () => { const d = rq.result; ['img', 'hist', 'kv'].forEach(n => { if (!d.objectStoreNames.contains(n)) d.createObjectStore(n); }); };
       rq.onsuccess = () => { db = rq.result; res(); };
       rq.onerror = () => res();
     } catch (e) { res(); }
@@ -1077,8 +1087,9 @@
   // lịch sử các đợt (IndexedDB 'hist'), xoá ảnh theo danh sách
   function idb(store, mode, fn) { return dbReady.then(() => new Promise(r => { if (!db) return r(null); let out = null; try { const tx = db.transaction(store, mode), q = fn(tx.objectStore(store)); if (q) q.onsuccess = () => out = q.result; tx.oncomplete = () => r(out); tx.onerror = tx.onabort = () => r(null); } catch (e) { r(null); } })); }
   const histAll = () => idb('hist', 'readonly', st => st.getAll()).then(a => a || []);
-  const histPut = d => idb('hist', 'readwrite', st => st.put(JSON.parse(JSON.stringify(d)), d.id));
-  const histDel = id => idb('hist', 'readwrite', st => st.delete(id));
+  const syncHook = () => { if (window.__syncSoon) window.__syncSoon(); };
+  const histPut = d => idb('hist', 'readwrite', st => st.put(JSON.parse(JSON.stringify(d)), d.id)).then(x => (syncHook(), x));
+  const histDel = id => idb('hist', 'readwrite', st => st.delete(id)).then(x => (syncHook(), x));
   const imgDel = ids => idb('img', 'readwrite', st => { ids.forEach(id => st.delete(id)); });
   function imgSizes() { return dbReady.then(() => new Promise(r => { const m = new Map(); if (!db) return r(m); try { const q = db.transaction('img').objectStore('img').openCursor(); q.onsuccess = () => { const c = q.result; if (!c) return r(m); m.set(c.key, (c.value && c.value.size) || 0); c.continue(); }; q.onerror = () => r(m); } catch (e) { r(m); } })); }
   function idbClear() { return dbReady.then(() => new Promise(r => { if (!db) return r(); const tx = db.transaction('img', 'readwrite'); tx.objectStore('img').clear(); tx.oncomplete = r; })); }
@@ -2486,6 +2497,272 @@
   document.addEventListener('visibilitychange', () => { if (!document.hidden) syncFromStore(); });
   window.addEventListener('focus', syncFromStore);
   if (!renderSteps()) { $('nav button[data-tab=tSet]').click(); }
+  // ================= TÀI KHOẢN VÀ ĐỒNG BỘ (Firebase, mã hoá trên máy) =================
+  // Dữ liệu được mã hoá AES-GCM ngay trên máy bằng "khoá dữ liệu" ngẫu nhiên; khoá này được khoá lại bằng
+  // mật khẩu đồng bộ (và mã khôi phục) của giáo viên. Máy chủ (kể cả chủ dự án) chỉ thấy chuỗi đã mã hoá.
+  // Trên máy chủ: users/{uid}/meta/key (khoá đã bọc), meta/index (thời điểm sửa từng phần), data/cfg (năm học,
+  // lớp theo năm, đợt đang chấm), dots/{id} (mỗi đợt chấm: đáp án, điểm, bài chấm – không gồm ảnh).
+  const FB_CFG = window.FB_CFG || null;
+  const SY = { be: null, user: null, dk: null, busy: false, again: false, last: 0, st: 'off', err: '', unwatch: null, timer: 0, idx: null,
+    dev: (() => { let d = localStorage.getItem('omr_dev'); if (!d) { d = 'm' + Math.random().toString(36).slice(2, 10); localStorage.setItem('omr_dev', d); } return d; })() };
+  const kvGet = k => idb('kv', 'readonly', st => st.get(k)), kvSet = (k, v) => idb('kv', 'readwrite', st => st.put(v, k)), kvDel = k => idb('kv', 'readwrite', st => st.delete(k));
+
+  // ---- mã hoá ----
+  const te = new TextEncoder(), td = new TextDecoder();
+  const b64 = u8 => { let s = ''; for (let i = 0; i < u8.length; i += 0x8000) s += String.fromCharCode.apply(null, u8.subarray(i, i + 0x8000)); return btoa(s); };
+  const ub64 = s => Uint8Array.from(atob(s), c => c.charCodeAt(0));
+  const rnd = n => crypto.getRandomValues(new Uint8Array(n));
+  const normRc = s => String(s || '').toUpperCase().replace(/[^A-Z2-9]/g, '');
+  function recCode() { const A = 'ABCDEFGHJKLMNPQRSTUVWXYZ23456789', r = rnd(20); return Array.from(r, x => A[x % 32]).join('').match(/.{4}/g).join('-'); }
+  async function kek(secret, salt) {
+    const base = await crypto.subtle.importKey('raw', te.encode(String(secret).normalize('NFC')), 'PBKDF2', false, ['deriveKey']);
+    return crypto.subtle.deriveKey({ name: 'PBKDF2', salt, iterations: 200000, hash: 'SHA-256' }, base, { name: 'AES-GCM', length: 256 }, false, ['encrypt', 'decrypt']);
+  }
+  async function aesEnc(key, u8) { const iv = rnd(12); return b64(iv) + '.' + b64(new Uint8Array(await crypto.subtle.encrypt({ name: 'AES-GCM', iv }, key, u8))); }
+  async function aesDec(key, s) { const [iv, c] = s.split('.'); return new Uint8Array(await crypto.subtle.decrypt({ name: 'AES-GCM', iv: ub64(iv) }, key, ub64(c))); }
+  async function gz(u8, on) { const st = new Blob([u8]).stream().pipeThrough(on ? new CompressionStream('gzip') : new DecompressionStream('gzip')); return new Uint8Array(await new Response(st).arrayBuffer()); }
+  async function encObj(o) { const u = te.encode(JSON.stringify(o)); return window.CompressionStream ? 'g1:' + await aesEnc(SY.dk, await gz(u, 1)) : 'p1:' + await aesEnc(SY.dk, u); }
+  async function decObj(s) { const u = await aesDec(SY.dk, s.slice(3)); return JSON.parse(td.decode(s.startsWith('g1:') ? await gz(u, 0) : u)); }
+  async function useRaw(raw) { SY.dk = await crypto.subtle.importKey('raw', raw, 'AES-GCM', false, ['encrypt', 'decrypt']); await kvSet('dk_' + SY.user.uid, SY.dk); }
+  async function keyCreate(pw) {
+    const raw = rnd(32), salt = rnd(16), rc = recCode();
+    await SY.be.set('meta/key', { v: 1, salt: b64(salt), wP: await aesEnc(await kek(pw, salt), raw), wR: await aesEnc(await kek(normRc(rc), salt), raw), t: Date.now() });
+    await useRaw(raw); return rc;
+  }
+  async function keyRaw(secret, isRec) { const m = await SY.be.get('meta/key'); return { m, raw: await aesDec(await kek(isRec ? normRc(secret) : secret, ub64(m.salt)), isRec ? m.wR : m.wP) }; }
+  async function keyUnlock(secret, isRec) { const { raw } = await keyRaw(secret, isRec); await useRaw(raw); }
+  async function keyChange(secret, isRec, npw) { const { m, raw } = await keyRaw(secret, isRec); m.wP = await aesEnc(await kek(npw, ub64(m.salt)), raw); m.t = Date.now(); await SY.be.set('meta/key', m); await useRaw(raw); }
+
+  // ---- máy chủ: Firebase thật, hoặc máy chủ giả khi kiểm thử (window.FB_FAKE) ----
+  async function fbBackend() {
+    const U = new URL('vendor/firebase/', location.href).href;
+    const [A, AU, F] = await Promise.all([import(U + 'firebase-app.js'), import(U + 'firebase-auth.js'), import(U + 'firebase-firestore.js')]);
+    const app = A.initializeApp(FB_CFG), auth = AU.getAuth(app), db = F.getFirestore(app);
+    auth.languageCode = 'vi';
+    try { await AU.setPersistence(auth, AU.indexedDBLocalPersistence); } catch (e) { }
+    const ref = p => F.doc(db, 'users', auth.currentUser.uid, ...p.split('/'));
+    return {
+      onAuth: cb => AU.onAuthStateChanged(auth, u => cb(u ? { uid: u.uid, email: u.email, name: u.displayName, photo: u.photoURL } : null)),
+      google: async () => { const pv = new AU.GoogleAuthProvider(); pv.setCustomParameters({ prompt: 'select_account' }); try { await AU.signInWithPopup(auth, pv); } catch (e) { if (/popup-blocked|operation-not-supported|web-storage/.test(e.code || '')) return AU.signInWithRedirect(auth, pv); throw e; } },
+      emailIn: (e, p) => AU.signInWithEmailAndPassword(auth, e, p), emailUp: (e, p) => AU.createUserWithEmailAndPassword(auth, e, p),
+      reset: e => AU.sendPasswordResetEmail(auth, e), out: () => AU.signOut(auth),
+      get: async p => { const s = await F.getDoc(ref(p)); return s.exists() ? s.data() : null; },
+      set: (p, o) => F.setDoc(ref(p), o), del: p => F.deleteDoc(ref(p)),
+      // ghi cả gói một lần; nếu máy khác vừa ghi trước (số phiên bản đã đổi) thì không ghi gì, trả false
+      commit: (v, sets, dels, nidx) => F.runTransaction(db, async tx => {
+        const s = await tx.get(ref('meta/index')); if ((s.exists() ? s.data().v || 0 : 0) !== v) return false;
+        sets.forEach(([p, o]) => tx.set(ref(p), o)); dels.forEach(p => tx.delete(ref(p))); tx.set(ref('meta/index'), nidx); return true;
+      }),
+      watch: (p, cb) => F.onSnapshot(ref(p), s => cb(s.exists() ? s.data() : null), () => { })
+    };
+  }
+  function fakeBackend(url) { // máy chủ giả để kiểm thử: REST + tài khoản giả
+    let cb = null, user = JSON.parse(localStorage.getItem('fake_user') || 'null');
+    const set = u => { user = u; localStorage.setItem('fake_user', JSON.stringify(u)); cb && cb(u); };
+    const go = (m, p, b) => fetch(url + '/u/' + encodeURIComponent(user.uid) + '/' + p, { method: m, body: b ? JSON.stringify(b) : undefined }).then(r => { if (!r.ok && r.status !== 404) throw new Error('net'); return r.status === 404 ? null : r.json(); });
+    const login = async (e, p, up) => { const r = await fetch(url + '/auth', { method: 'POST', body: JSON.stringify({ e, p, up }) }); const j = await r.json(); if (!r.ok) throw Object.assign(new Error(j.code), { code: j.code }); set({ uid: j.uid, email: e }); };
+    return {
+      onAuth: f => { cb = f; setTimeout(() => f(user), 0); return () => { }; },
+      google: () => login('google@test', 'x', 1), emailIn: (e, p) => login(e, p, 0), emailUp: (e, p) => login(e, p, 1), reset: async () => { }, out: async () => set(null),
+      get: p => go('GET', p), set: (p, o) => go('PUT', p, o), del: p => go('DELETE', p),
+      commit: (v, sets, dels, nidx) => go('POST', 'commit', { v, sets, dels, nidx }).then(r => r.ok),
+      watch: (p, f) => { let last = ''; const t = setInterval(async () => { try { const v = await go('GET', p); const s = JSON.stringify(v); if (s !== last) { last = s; f(v); } } catch (e) { } }, 400); return () => clearInterval(t); }
+    };
+  }
+
+  // ---- gộp 3 chiều: base = lần đồng bộ trước, l = máy này, r = máy chủ ----
+  const sj = v => JSON.stringify(v, (k, x) => x && typeof x === 'object' && !Array.isArray(x) ? Object.keys(x).sort().reduce((o, kk) => (o[kk] = x[kk], o), {}) : x);
+  const eq = (a, b) => sj(a) === sj(b);
+  const isO = v => v && typeof v === 'object' && !Array.isArray(v);
+  function m3(b, l, r, pr) {
+    if (eq(l, r)) return l; if (eq(l, b)) return r; if (eq(r, b)) return l;
+    if (isO(l) && isO(r)) { const o = {}; new Set([...Object.keys(l), ...Object.keys(r)]).forEach(k => { const v = m3(isO(b) ? b[k] : undefined, l[k], r[k], pr); if (v !== undefined) o[k] = v; }); return o; }
+    if (l === undefined) return r; if (r === undefined) return l;
+    return pr ? r : l; // sửa cùng một chỗ ở cả hai máy: giữ bản của máy đang dùng (lần đầu nối tài khoản: theo tài khoản)
+  }
+  function mRecs(b, l, r) { // bài chấm: theo id từng bài
+    const B = new Map((b || []).map(x => [x.id, x])), L = new Map(l.map(x => [x.id, x])), Rm = new Map(r.map(x => [x.id, x])), out = [];
+    [...new Set([...L.keys(), ...Rm.keys()])].forEach(id => { const v = m3(B.get(id), L.get(id), Rm.get(id)); if (v) out.push(v); });
+    return out;
+  }
+  function mDot(b, l, r) {
+    if (!l && !r) return null;
+    if (!l) return b && eq(r, b) ? null : r;                     // máy này đã xoá (máy chủ không sửa) / đợt mới từ máy khác
+    if (!r) return b && eq(l, b) ? null : l;                     // máy khác đã xoá / đợt mới của máy này
+    const nb = b ? Object.assign({}, b, { R: undefined }) : undefined;
+    const o = m3(nb, Object.assign({}, l, { R: undefined }), Object.assign({}, r, { R: undefined }));
+    o.R = mRecs(b && b.R, l.R || [], r.R || []); 
+    return o;
+  }
+
+  // ---- dữ liệu của máy này dưới dạng đồng bộ ----
+  const curDot = () => ({ id: S.dotId, nam: S.nam, ten: S.ten, tpl: S.tpl, keysBy: S.keysBy, ptsBy: S.ptsBy, vang: S.vang || {}, created: S.dotCreated, R });
+  const clean = o => JSON.parse(JSON.stringify(o));
+  async function localView() {
+    const dots = {}; (await histAll()).forEach(d => { dots[d.id] = clean(d); });
+    dots[S.dotId] = clean(curDot());
+    return { cfg: clean({ nam: S.nam, dotId: S.dotId, lopBy: S.lopBy }), dots };
+  }
+  function syncSoon(ms) { if (!SY.dk) return; clearTimeout(SY.timer); SY.timer = setTimeout(syncNow, ms == null ? 4000 : ms); }
+  async function syncNow() {
+    if (!SY.dk || !SY.user) return;
+    if (SY.busy) { SY.again = true; return; }
+    SY.busy = true; SY.again = false; setSt('run');
+    try {
+      const uid = SY.user.uid, base = (await kvGet('base_' + uid)) || { cfg: undefined, dots: {}, idx: {} };
+      const idx = (await SY.be.get('meta/index')) || { cfg: 0, dots: {} };
+      // tải về phần máy chủ có thay đổi so với lần trước
+      const remote = { cfg: base.cfg, dots: Object.assign({}, base.dots) };
+      if (idx.cfg && idx.cfg !== base.idx.cfg) { const c = await SY.be.get('data/cfg'); if (c) remote.cfg = await decObj(c.d); }
+      for (const id in base.dots) if (!(id in idx.dots)) delete remote.dots[id];
+      for (const id in idx.dots) if (idx.dots[id] !== (base.idx.dots || {})[id] || !(id in base.dots)) { const d = await SY.be.get('dots/' + id); if (d) remote.dots[id] = await decObj(d.d); else delete remote.dots[id]; }
+      if (!idx.cfg) remote.cfg = undefined;
+      const local = await localView();
+      const first = !base.cfg && !!remote.cfg; // máy này lần đầu nối vào tài khoản đã có dữ liệu
+      if (first) { const c = local.dots[local.cfg.dotId]; if (c && !(c.R || []).length && !Object.values(c.keysBy || {}).some(k => Object.keys(k).length)) delete local.dots[local.cfg.dotId]; }
+      // gộp
+      const cfg = remote.cfg ? m3(base.cfg, local.cfg, remote.cfg, first) : local.cfg;
+      const dots = {};
+      new Set([...Object.keys(local.dots), ...Object.keys(remote.dots)]).forEach(id => { const v = mDot(base.dots[id], local.dots[id], remote.dots[id]); if (v) dots[id] = v; });
+      if (!dots[cfg.dotId]) cfg.dotId = local.cfg.dotId in dots ? local.cfg.dotId : (Object.keys(dots)[0] || local.cfg.dotId);
+      if (!dots[cfg.dotId]) dots[cfg.dotId] = local.dots[local.cfg.dotId];
+      // áp vào máy này (nếu khác)
+      if (first && !local.dots[local.cfg.dotId]) local.dots[local.cfg.dotId] = clean(curDot());
+      const changedLocal = !eq(cfg, local.cfg) || Object.keys(dots).some(id => !eq(dots[id], local.dots[id])) || Object.keys(local.dots).some(id => !dots[id]);
+      if (changedLocal) await applyLocal(cfg, dots, local);
+      // đẩy lên phần khác máy chủ
+      const now = Date.now(), v0 = idx.v || 0, nidx = { cfg: idx.cfg || 0, dots: Object.assign({}, idx.dots), dev: SY.dev, t: now, v: v0 + 1 };
+      const sets = [], dels = [];
+      if (!remote.cfg || !eq(cfg, remote.cfg)) { sets.push(['data/cfg', { d: await encObj(cfg), t: now }]); nidx.cfg = now; }
+      for (const id in dots) if (!remote.dots[id] || !eq(dots[id], remote.dots[id])) { sets.push(['dots/' + id, { d: await encObj(dots[id]), t: now }]); nidx.dots[id] = now; }
+      for (const id in remote.dots) if (!dots[id]) { dels.push('dots/' + id); delete nidx.dots[id]; }
+      const pushed = sets.length + dels.length > 0;
+      // máy khác ghi chen vào giữa chừng → không ghi đè, giữ nguyên mốc cũ và gộp lại lượt sau
+      if (pushed && !(await SY.be.commit(v0, sets, dels, nidx))) { SY.again = true; SY.st = 'run'; return; }
+      await kvSet('base_' + uid, { cfg, dots, idx: pushed ? nidx : idx });
+      SY.last = Date.now(); SY.err = ''; setSt('ok');
+    } catch (e) {
+      SY.err = navigator.onLine ? (e && (e.code || e.message)) || 'lỗi' : 'offline'; setSt(navigator.onLine ? 'err' : 'offline');
+      if (/OperationError/.test(e && e.name)) { SY.err = 'khoá'; }
+    } finally {
+      SY.busy = false; if (SY.again) syncSoon(300);
+    }
+  }
+  async function applyLocal(cfg, dots, local) {
+    SY.applying = true;
+    try {
+      const keep = { stopOnWarn: S.stopOnWarn, autoSave: S.autoSave, sound: S.sound, memSnooze: S.memSnooze, cur: S.cur };
+      const cur = dots[cfg.dotId];
+      S.lopBy = cfg.lopBy || {}; S.nam = cfg.nam; S.classes = S.lopBy[S.nam] || (S.lopBy[S.nam] = {});
+      Object.assign(S, { dotId: cur.id, ten: cur.ten, tpl: cur.tpl, keysBy: cur.keysBy || {}, ptsBy: cur.ptsBy || {}, vang: cur.vang || {}, dotCreated: cur.created }, keep);
+      if (!S.classes[S.cur]) S.cur = Object.keys(S.classes)[0] || '';
+      R = cur.R || [];
+      for (const id in dots) if (id !== cfg.dotId && !eq(dots[id], local.dots[id])) { const d = dots[id]; if (!d.classes) d.classes = clean(S.lopBy[d.nam] || {}); await histPut(d); }
+      for (const id in local.dots) if (!dots[id]) { await histDel(id); await imgDel((local.dots[id].R || []).map(r => r.id)); }
+      if (dots[local.cfg.dotId] && local.cfg.dotId !== cfg.dotId) { /* đợt đang chấm của máy này đã thành đợt cũ: đã cất ở trên */ }
+      saveCfg(); saveRes();
+      ED = null; renderSetup(); renderResults();
+      if ($('#tPt').classList.contains('show')) renderAnalysis();
+      if ($('#tLs').classList.contains('show')) renderHistory();
+    } finally { SY.applying = false; }
+  }
+
+  // ---- giao diện tài khoản (góc phải tiêu đề) ----
+  function setSt(s) { SY.st = s; paintAcct(); if ($('#acctModal').classList.contains('show')) renderAcct(); }
+  function paintAcct() {
+    const b = $('#acct'); if (!b) return;
+    b.style.display = FB_CFG || window.FB_FAKE ? '' : 'none';
+    const u = SY.user, ch = u ? ((u.name || u.email || '?').trim()[0] || '?').toUpperCase() : '';
+    b.innerHTML = u ? (u.photo ? `<img src="${esc(u.photo)}" alt="" referrerpolicy="no-referrer">` : `<b>${esc(ch)}</b>`) + `<i class="sd ${SY.dk ? SY.st : 'lock'}"></i>` : '<svg viewBox="0 0 24 24" aria-hidden="true"><circle cx="12" cy="8" r="4"/><path d="M4 21c1.5-4 4.5-6 8-6s6.5 2 8 6"/></svg><span>Đăng nhập</span>';
+    b.classList.toggle('in', !!u);
+  }
+  const tm = t => t ? new Date(t).toLocaleTimeString('vi-VN', { hour: '2-digit', minute: '2-digit' }) + ' ' + new Date(t).toLocaleDateString('vi-VN') : '';
+  const AUTH_ERR = { 'auth/invalid-credential': 'Sai email hoặc mật khẩu', 'auth/wrong-password': 'Sai mật khẩu', 'auth/user-not-found': 'Chưa có tài khoản với email này – bấm Tạo tài khoản', 'auth/email-already-in-use': 'Email này đã có tài khoản – bấm Đăng nhập', 'auth/weak-password': 'Mật khẩu cần ít nhất 6 ký tự', 'auth/invalid-email': 'Email không hợp lệ', 'auth/popup-closed-by-user': 'Đã đóng cửa sổ đăng nhập', 'auth/network-request-failed': 'Không có mạng', 'auth/too-many-requests': 'Thử quá nhiều lần, đợi một lát rồi thử lại', 'auth/unauthorized-domain': 'Tên miền app chưa được thêm vào Firebase (Authorized domains)' };
+  const aerr = e => AUTH_ERR[e && e.code] || (e && (e.code || e.message)) || 'Lỗi';
+  let acctView = '';
+  function renderAcct(msg) {
+    const u = SY.user; let h = '';
+    if (!u) {
+      h = `<h3>Đăng nhập để đồng bộ</h3><p class="help">Đăng nhập cùng một tài khoản trên điện thoại và máy tính: lớp, đáp án, điểm, lịch sử tự đồng bộ giữa các máy. Không đăng nhập app vẫn dùng bình thường trên từng máy.</p>
+        <button class="big" data-ac="google">Đăng nhập bằng Google</button>
+        <p class="help" style="text-align:center;margin:8px 0">hoặc bằng email</p>
+        <label>Email <input id="acEmail" type="email" autocomplete="username" inputmode="email" value="${esc(SY.email || '')}"></label>
+        <label>Mật khẩu tài khoản <input id="acPw" type="password" autocomplete="current-password"></label>
+        <div class="row"><button class="big" data-ac="in">Đăng nhập</button><button class="big sec" data-ac="up">Tạo tài khoản</button></div>
+        <a href="#" data-ac="reset">Quên mật khẩu?</a>`;
+    } else if (!SY.dk && acctView === 'rc') {
+      h = `<h3>Mã khôi phục của thầy cô</h3><p class="help"><b>Cất mã này thật kỹ</b> (chụp màn hình gửi vào Zalo của mình, hoặc tải file). Quên mật khẩu đồng bộ thì dùng mã này để mở dữ liệu trên máy mới. Mất cả hai thì dữ liệu trên mạng không mở được – không ai lấy lại được, kể cả người quản lý app.</p>
+        <div class="rc">${esc(SY.rc)}</div><button class="big sec" data-ac="rcdl">⬇ Tải file mã khôi phục</button>
+        <label class="sw"><input type="checkbox" id="acRcOk"> Tôi đã cất mã khôi phục</label><button class="big" data-ac="rcdone">Bắt đầu đồng bộ</button>`;
+    } else if (!SY.dk) {
+      h = `<div class="acu">${esc(u.email || '')}</div>` + (SY.hasKey ? `<h3>Mở khoá dữ liệu đồng bộ</h3><p class="help">Nhập <b>mật khẩu đồng bộ</b> thầy cô đã đặt ở máy đầu tiên (mỗi máy chỉ nhập một lần).</p>
+        <label>Mật khẩu đồng bộ <input id="acSp" type="password" autocomplete="off"></label><button class="big" data-ac="unlock">Mở khoá</button>
+        <details class="sub"><summary>Quên mật khẩu đồng bộ? Dùng mã khôi phục</summary><label>Mã khôi phục <input id="acRc" placeholder="XXXX-XXXX-XXXX-XXXX-XXXX" autocapitalize="characters"></label><label>Mật khẩu đồng bộ mới <input id="acNp" type="password"></label><button class="big sec" data-ac="rcunlock">Mở khoá và đặt mật khẩu mới</button></details>`
+        : `<h3>Đặt mật khẩu đồng bộ</h3><p class="help">Dữ liệu được <b>mã hoá ngay trên máy</b> bằng mật khẩu này trước khi gửi lên mạng – người quản lý app cũng không đọc được. Dùng mật khẩu khác mật khẩu tài khoản, ít nhất 6 ký tự; các máy khác sẽ nhập mật khẩu này một lần.</p>
+        <label>Mật khẩu đồng bộ <input id="acSp" type="password" autocomplete="new-password"></label><label>Nhập lại <input id="acSp2" type="password" autocomplete="new-password"></label><button class="big" data-ac="setkey">Đặt mật khẩu và đồng bộ</button>`) +
+        '<button class="big sec" data-ac="out">Đăng xuất</button>';
+    } else {
+      const S2 = { run: '⟳ Đang đồng bộ…', ok: '✓ Đã đồng bộ lúc ' + tm(SY.last), err: '⚠ Chưa đồng bộ được: ' + esc(SY.err), offline: '○ Đang mất mạng – app vẫn dùng bình thường, có mạng sẽ tự đồng bộ', off: '' }[SY.st] || '';
+      h = `<div class="acu">${u.photo ? `<img src="${esc(u.photo)}" alt="" referrerpolicy="no-referrer">` : ''}<div><b>${esc(u.name || '')}</b><br>${esc(u.email || '')}</div></div>
+        <p class="help syst ${SY.st}">${S2}</p><p class="help">Lớp, đáp án, điểm, lịch sử các đợt tự đồng bộ giữa các máy đăng nhập tài khoản này. Ảnh bài làm chỉ lưu ở máy đã chấm.</p>
+        <button class="big" data-ac="sync">⟳ Đồng bộ ngay</button>
+        <details class="sub"><summary>Đổi mật khẩu đồng bộ</summary><label>Mật khẩu đồng bộ hiện tại <input id="acSp" type="password"></label><label>Mật khẩu mới <input id="acNp" type="password"></label><button class="big sec" data-ac="chpw">Đổi mật khẩu</button></details>
+        <button class="big sec" data-ac="out">Đăng xuất</button><p class="help">Đăng xuất vẫn giữ dữ liệu trên máy này.</p>`;
+    }
+    // giữ chữ đang gõ và mục đang mở khi khung tự vẽ lại (đăng nhập xong, trạng thái đồng bộ đổi…)
+    const keep = msg && !msg[1] ? {} : Object.fromEntries([...$('#acBody').querySelectorAll('input[id]')].map(i => [i.id, i.type === 'checkbox' ? i.checked : i.value]));
+    const opened = [...$('#acBody').querySelectorAll('details[open] summary')].map(x => x.textContent);
+    $('#acBody').innerHTML = (msg ? `<p class="help ${msg[1] ? 'bad' : 'ok'}">${esc(msg[0])}</p>` : '') + h;
+    for (const [k, val] of Object.entries(keep)) { const i = $('#' + k); if (!i) continue; if (i.type === 'checkbox') i.checked = val; else if (val) i.value = val; }
+    $('#acBody').querySelectorAll('details').forEach(d => { if (opened.includes(d.querySelector('summary').textContent)) d.open = true; });
+  }
+  async function openAcct() { $('#acctModal').classList.add('show'); renderAcct(); if (!SY.be) { try { await initSync(); } catch (e) { renderAcct(['Không tải được dịch vụ đăng nhập – kiểm tra mạng rồi thử lại', 1]); } } }
+  $('#acct').onclick = openAcct;
+  $('#acctModal').addEventListener('click', async e => {
+    if (e.target.id === 'acctModal' || e.target.closest('[data-ac=close]')) { $('#acctModal').classList.remove('show'); return; }
+    const b = e.target.closest('[data-ac]'); if (!b) return; e.preventDefault();
+    const a = b.dataset.ac, v = id => ($('#' + id) || {}).value || '';
+    if ($('#acEmail')) SY.email = $('#acEmail').value.trim();
+    const busy = t => { b.disabled = true; b.dataset.t = b.textContent; b.textContent = t; };
+    try {
+      if (!SY.be) await initSync();
+      if (a === 'google') { busy('Đang mở Google…'); await SY.be.google(); }
+      if (a === 'in' || a === 'up') { if (!v('acEmail') || !v('acPw')) return renderAcct(['Nhập email và mật khẩu', 1]); busy('Đang xử lý…'); await (a === 'in' ? SY.be.emailIn(v('acEmail').trim(), v('acPw')) : SY.be.emailUp(v('acEmail').trim(), v('acPw'))); }
+      if (a === 'reset') { if (!v('acEmail')) return renderAcct(['Nhập email ở ô Email rồi bấm lại "Quên mật khẩu?"', 1]); await SY.be.reset(v('acEmail').trim()); return renderAcct(['Đã gửi thư đặt lại mật khẩu tới ' + v('acEmail') + ' (xem cả hộp thư rác).']); }
+      if (a === 'setkey') { if (await SY.be.get('meta/key')) { SY.hasKey = true; return renderAcct(['Tài khoản này đã có mật khẩu đồng bộ (đặt ở máy khác) – nhập mật khẩu đó để mở khoá', 1]); } if (v('acSp').length < 6) return renderAcct(['Mật khẩu đồng bộ cần ít nhất 6 ký tự', 1]); if (v('acSp') !== v('acSp2')) return renderAcct(['Hai lần nhập không khớp', 1]); busy('Đang mã hoá…'); SY.rc = await keyCreate(v('acSp')); SY.pendingDk = SY.dk; SY.dk = null; acctView = 'rc'; return renderAcct(); }
+      if (a === 'rcdl') return download(new Blob(['MÃ KHÔI PHỤC – App Chấm trắc nghiệm\nTài khoản: ' + (SY.user.email || '') + '\nMã: ' + SY.rc + '\n\nDùng khi quên mật khẩu đồng bộ. Cất kỹ, không gửi cho người khác.\n'], { type: 'text/plain' }), 'ma_khoi_phuc_cham_tn.txt');
+      if (a === 'rcdone') { if (!$('#acRcOk').checked) return renderAcct(['Đánh dấu "Tôi đã cất mã khôi phục" trước đã', 1]); SY.dk = SY.pendingDk; SY.rc = ''; acctView = ''; startSync(); return renderAcct(); }
+      if (a === 'unlock') { busy('Đang mở khoá…'); try { await keyUnlock(v('acSp'), false); } catch (er) { return renderAcct(['Mật khẩu đồng bộ không đúng', 1]); } startSync(); return renderAcct(['Đã mở khoá. Đang đồng bộ dữ liệu về máy này…']); }
+      if (a === 'rcunlock') { if (v('acNp').length < 6) return renderAcct(['Mật khẩu đồng bộ mới cần ít nhất 6 ký tự', 1]); busy('Đang mở khoá…'); try { await keyChange(v('acRc'), true, v('acNp')); } catch (er) { return renderAcct(['Mã khôi phục không đúng', 1]); } startSync(); return renderAcct(['Đã mở khoá và đặt mật khẩu đồng bộ mới.']); }
+      if (a === 'chpw') { if (v('acNp').length < 6) return renderAcct(['Mật khẩu mới cần ít nhất 6 ký tự', 1]); busy('Đang đổi…'); try { await keyChange(v('acSp'), false, v('acNp')); } catch (er) { return renderAcct(['Mật khẩu đồng bộ hiện tại không đúng', 1]); } return renderAcct(['Đã đổi mật khẩu đồng bộ. Các máy đã mở khoá không cần nhập lại.']); }
+      if (a === 'sync') { await syncNow(); return; }
+      if (a === 'out') { if (!confirm('Đăng xuất? Dữ liệu trên máy này vẫn giữ nguyên, chỉ ngừng đồng bộ.')) return; stopSync(); await kvDel('dk_' + SY.user.uid); await kvDel('base_' + SY.user.uid); acctView = ''; await SY.be.out(); return; }
+    } catch (er) { renderAcct([aerr(er), 1]); }
+  });
+  async function initSync() {
+    if (SY.be) return;
+    SY.be = window.FB_FAKE ? fakeBackend(window.FB_FAKE) : await fbBackend();
+    SY.be.onAuth(async u => {
+      SY.user = u; SY.dk = null; stopSync();
+      if (u) localStorage.setItem('omr_sync_on', '1'); else localStorage.removeItem('omr_sync_on');
+      if (u) { SY.dk = (await kvGet('dk_' + u.uid)) || null; try { SY.hasKey = !!(await SY.be.get('meta/key')); } catch (e) { SY.hasKey = true; } if (SY.dk) startSync(); else if ($('#acctModal').classList.contains('show') === false) openAcct(); }
+      paintAcct(); if ($('#acctModal').classList.contains('show')) renderAcct();
+    });
+  }
+  function startSync() {
+    stopSync();
+    SY.unwatch = SY.be.watch('meta/index', ix => { if (ix && ix.dev !== SY.dev) syncSoon(200); });
+    syncSoon(50);
+  }
+  function stopSync() { if (SY.unwatch) { SY.unwatch(); SY.unwatch = null; } clearTimeout(SY.timer); }
+  window.__syncSoon = () => { if (!SY.applying) syncSoon(); };
+  window.addEventListener('online', () => syncSoon(200)); window.addEventListener('offline', () => setSt('offline'));
+  document.addEventListener('visibilitychange', () => { if (!document.hidden) syncSoon(300); });
+  paintAcct();
+  // đã từng đăng nhập trên máy này → tự nạp dịch vụ và đồng bộ khi mở app
+  if ((FB_CFG || window.FB_FAKE) && localStorage.getItem('omr_sync_on')) initSync().catch(() => setSt('offline'));
+  window.__sync = { SY, syncNow, m3, mDot };
+
   window.__app = { checkStorage, renderHistory, parseClsRows, histAll, renderAnalysis, questions, S: () => S, R: () => R, score, flags, readImage, makeRec, parseKeys, keysToText, parseLong, readXlsx, drawResult };
 })();
 

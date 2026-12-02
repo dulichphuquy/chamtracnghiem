@@ -36,7 +36,7 @@
         for (const t in K) for (const m in K[t]) if (!(KB[t] && KB[t][m]) && !(S.keysBy[t] && S.keysBy[t][m]) && S.dotId === st.dotId) (S.keysBy[t] = S.keysBy[t] || {})[m] = K[t][m];
       }
       const o = Object.assign({}, S); delete o.classes; const txt = JSON.stringify(o);
-      localStorage.setItem('omr_cfg', txt); baseCfg = txt;
+      localStorage.setItem('omr_cfg', txt); if (txt !== baseCfg) setTimeout(syncHook, 0); baseCfg = txt;
       localStorage.setItem('omr_lop_safe', JSON.stringify(S.lopBy));
     } catch (e) { }
   }
@@ -50,7 +50,7 @@
         const st = parse(cur) || [], had = new Set((parse(baseRes) || []).map(r => r.id)), mine = new Set(R.map(r => r.id)), cfg = parse(localStorage.getItem('omr_cfg')) || {};
         if (cfg.dotId === S.dotId) st.forEach(r => { if (!had.has(r.id) && !mine.has(r.id)) R.push(r); }); // bài cửa sổ khác vừa chấm cùng đợt
       }
-      const txt = JSON.stringify(R); localStorage.setItem('omr_res', txt); baseRes = txt;
+      const txt = JSON.stringify(R); localStorage.setItem('omr_res', txt); if (txt !== baseRes) setTimeout(syncHook, 0); baseRes = txt;
     } catch (e) { toast('Bộ nhớ trình duyệt đầy – hãy xuất Excel và sao lưu', 1); }
   }
   function migrate() {
@@ -87,8 +87,8 @@
   let db = null;
   const dbReady = new Promise(res => {
     try {
-      const rq = indexedDB.open('omr_img', 2);
-      rq.onupgradeneeded = () => { const d = rq.result; if (!d.objectStoreNames.contains('img')) d.createObjectStore('img'); if (!d.objectStoreNames.contains('hist')) d.createObjectStore('hist'); };
+      const rq = indexedDB.open('omr_img', 3);
+      rq.onupgradeneeded = () => { const d = rq.result; ['img', 'hist', 'kv'].forEach(n => { if (!d.objectStoreNames.contains(n)) d.createObjectStore(n); }); };
       rq.onsuccess = () => { db = rq.result; res(); };
       rq.onerror = () => res();
     } catch (e) { res(); }
@@ -98,8 +98,9 @@
   // lịch sử các đợt (IndexedDB 'hist'), xoá ảnh theo danh sách
   function idb(store, mode, fn) { return dbReady.then(() => new Promise(r => { if (!db) return r(null); let out = null; try { const tx = db.transaction(store, mode), q = fn(tx.objectStore(store)); if (q) q.onsuccess = () => out = q.result; tx.oncomplete = () => r(out); tx.onerror = tx.onabort = () => r(null); } catch (e) { r(null); } })); }
   const histAll = () => idb('hist', 'readonly', st => st.getAll()).then(a => a || []);
-  const histPut = d => idb('hist', 'readwrite', st => st.put(JSON.parse(JSON.stringify(d)), d.id));
-  const histDel = id => idb('hist', 'readwrite', st => st.delete(id));
+  const syncHook = () => { if (window.__syncSoon) window.__syncSoon(); };
+  const histPut = d => idb('hist', 'readwrite', st => st.put(JSON.parse(JSON.stringify(d)), d.id)).then(x => (syncHook(), x));
+  const histDel = id => idb('hist', 'readwrite', st => st.delete(id)).then(x => (syncHook(), x));
   const imgDel = ids => idb('img', 'readwrite', st => { ids.forEach(id => st.delete(id)); });
   function imgSizes() { return dbReady.then(() => new Promise(r => { const m = new Map(); if (!db) return r(m); try { const q = db.transaction('img').objectStore('img').openCursor(); q.onsuccess = () => { const c = q.result; if (!c) return r(m); m.set(c.key, (c.value && c.value.size) || 0); c.continue(); }; q.onerror = () => r(m); } catch (e) { r(m); } })); }
   function idbClear() { return dbReady.then(() => new Promise(r => { if (!db) return r(); const tx = db.transaction('img', 'readwrite'); tx.objectStore('img').clear(); tx.oncomplete = r; })); }
@@ -1507,5 +1508,6 @@
   document.addEventListener('visibilitychange', () => { if (!document.hidden) syncFromStore(); });
   window.addEventListener('focus', syncFromStore);
   if (!renderSteps()) { $('nav button[data-tab=tSet]').click(); }
+/*SYNC*/
   window.__app = { checkStorage, renderHistory, parseClsRows, histAll, renderAnalysis, questions, S: () => S, R: () => R, score, flags, readImage, makeRec, parseKeys, keysToText, parseLong, readXlsx, drawResult };
 })();
