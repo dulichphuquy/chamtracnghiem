@@ -1,9 +1,10 @@
 {
-  "version": "2.2.2",
+  "version": "2.3.0",
   "date": "02/12/2026",
   "notes": [
-    "Khung app cố định: không lướt qua lại được nữa, chỉ cuộn lên xuống.",
-    "Tiêu đề và thanh nút (Thiết lập · Chấm bài · Kết quả · Phân tích) luôn nằm trên cùng, chỉ phần nội dung cuộn.",
-    "Sửa thanh nút bị đè lên giờ/pin khi mở app từ màn hình chính."
+    "Thêm năm học và nút Tạo đợt chấm mới: đợt cũ tự vào Lịch sử, giữ điểm và ảnh.",
+    "Trang Lịch sử (nút thứ 5): chọn năm học, xem các đợt, điểm TB từng lớp, mở lại đợt cũ, xuất Excel điểm.",
+    "Xoá ảnh đợt cũ giữ điểm, xem dung lượng đang dùng; sao lưu cả năm học.",
+    "Danh sách lớp lưu theo năm học; tải danh sách lớp từ file Excel và file mẫu."
   ]
 }
