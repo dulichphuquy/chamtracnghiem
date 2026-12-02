@@ -141,13 +141,36 @@
       // máy khác ghi chen vào giữa chừng → không ghi đè, giữ nguyên mốc cũ và gộp lại lượt sau
       if (pushed && !(await SY.be.commit(v0, sets, dels, nidx))) { SY.again = true; SY.st = 'run'; return; }
       await kvSet('base_' + uid, { cfg, dots, idx: pushed ? nidx : idx });
-      SY.last = Date.now(); SY.err = ''; setSt('ok');
+      SY.last = Date.now(); SY.err = '';
+      await devTouch();
+      if (SY.announce) {
+        SY.announce = false; const nh = (await window.__app.histAll()).length, nl = Object.keys(S.classes || {}).length;
+        SY.flash = [`✓ Đồng bộ thành công. Máy này đang có: ${nl} lớp (năm học ${S.nam || ''}), đợt "${S.ten || 'chưa đặt tên'}" với ${R.length} bài đã chấm, ${nh} đợt trong Lịch sử.`, 0];
+      }
+      setSt('ok');
     } catch (e) {
       SY.err = navigator.onLine ? (e && (e.code || e.message)) || 'lỗi' : 'offline'; setSt(navigator.onLine ? 'err' : 'offline');
       if (/OperationError/.test(e && e.name)) { SY.err = 'khoá'; }
+      if (SY.announce) { SY.announce = false; SY.flash = ['⚠ Mở khoá được nhưng CHƯA đồng bộ được (' + SY.err + '). App sẽ tự thử lại khi có mạng; thầy cô cũng có thể bấm "Đồng bộ ngay".', 1]; renderAcct(); }
     } finally {
       SY.busy = false; if (SY.again) syncSoon(300);
     }
+  }
+  // danh sách các máy đã đồng bộ (mã hoá như dữ liệu khác), mỗi máy cập nhật dòng của mình tối đa 30 phút/lần
+  function devName() {
+    const u = navigator.userAgent, os = /iPad|Macintosh.*Mobile|Macintosh.*Touch/.test(u) && navigator.maxTouchPoints > 1 ? 'iPad' : /iPhone/.test(u) ? 'iPhone' : /Android/.test(u) ? 'Điện thoại Android' : /Windows/.test(u) ? 'Máy tính Windows' : /Mac OS/.test(u) ? 'Máy Mac' : /CrOS/.test(u) ? 'Chromebook' : /Linux/.test(u) ? 'Máy Linux' : 'Thiết bị';
+    const br = /Zalo/i.test(u) ? 'Zalo' : /Edg\//.test(u) ? 'Edge' : /CriOS|Chrome\//.test(u) ? 'Chrome' : /FxiOS|Firefox/.test(u) ? 'Firefox' : /Safari/.test(u) ? 'Safari' : '';
+    const app = matchMedia('(display-mode: standalone)').matches || navigator.standalone ? 'app đã cài' : br;
+    return os + (app ? ' · ' + app : '');
+  }
+  async function devTouch(force) {
+    if (!force && !SY.announce && Date.now() - (SY.devsT || 0) < 30 * 60e3) return;
+    try {
+      const d = await SY.be.get('meta/devs'), list = d ? await decObj(d.d) : {}, now = Date.now();
+      list[SY.dev] = { n: devName(), t: now, f: (list[SY.dev] || {}).f || now };
+      for (const k in list) if (now - list[k].t > 180 * 864e5) delete list[k];
+      await SY.be.set('meta/devs', { d: await encObj(list), t: now }); SY.devs = list; SY.devsT = now;
+    } catch (e) { }
   }
   async function applyLocal(cfg, dots, local) {
     SY.applying = true;
@@ -207,12 +230,14 @@
       h = `<div class="acu">${u.photo ? `<img src="${esc(u.photo)}" alt="" referrerpolicy="no-referrer">` : ''}<div><b>${esc(u.name || '')}</b><br>${esc(u.email || '')}</div></div>
         <p class="help syst ${SY.st}">${S2}</p><p class="help">Lớp, đáp án, điểm, lịch sử các đợt tự đồng bộ giữa các máy đăng nhập tài khoản này. Ảnh bài làm chỉ lưu ở máy đã chấm.</p>
         <button class="big" data-ac="sync">⟳ Đồng bộ ngay</button>
+        ${SY.devs ? `<div class="devs"><b>Các máy đang đồng bộ tài khoản này</b>${Object.entries(SY.devs).sort((a, b) => b[1].t - a[1].t).map(([k, x]) => `<div class="dv${k === SY.dev ? ' me' : ''}"><span>${k === SY.dev ? '📍 ' : ''}${esc(x.n)}${k === SY.dev ? ' <i>(máy này)</i>' : ''}</span><small>lần cuối ${tm(x.t)}</small></div>`).join('')}<p class="help">Thấy máy lạ? Đổi mật khẩu tài khoản và mật khẩu đồng bộ ngay.</p></div>` : ''}
         <details class="sub"><summary>Đổi mật khẩu đồng bộ</summary><label>Mật khẩu đồng bộ hiện tại <input id="acSp" type="password"></label><label>Mật khẩu mới <input id="acNp" type="password"></label><button class="big sec" data-ac="chpw">Đổi mật khẩu</button></details>
         <button class="big sec" data-ac="out">Đăng xuất</button><p class="help">Đăng xuất vẫn giữ dữ liệu trên máy này.</p>`;
     }
     // giữ chữ đang gõ và mục đang mở khi khung tự vẽ lại (đăng nhập xong, trạng thái đồng bộ đổi…)
     const keep = msg && !msg[1] ? {} : Object.fromEntries([...$('#acBody').querySelectorAll('input[id]')].map(i => [i.id, i.type === 'checkbox' ? i.checked : i.value]));
     const opened = [...$('#acBody').querySelectorAll('details[open] summary')].map(x => x.textContent);
+    if (!msg && u && SY.flash) msg = SY.flash;
     $('#acBody').innerHTML = (msg ? `<p class="help ${msg[1] ? 'bad' : 'ok'}">${esc(msg[0])}</p>` : '') + h;
     for (const [k, val] of Object.entries(keep)) { const i = $('#' + k); if (!i) continue; if (i.type === 'checkbox') i.checked = val; else if (val) i.value = val; }
     $('#acBody').querySelectorAll('details').forEach(d => { if (opened.includes(d.querySelector('summary').textContent)) d.open = true; });
@@ -220,7 +245,7 @@
     $('#acBody').querySelectorAll('input[type=password]').forEach(i => { const w = document.createElement('span'); w.className = 'pww'; i.replaceWith(w); w.append(i); const e = document.createElement('button'); e.type = 'button'; e.className = 'eye'; e.setAttribute('aria-label', 'Hiện mật khẩu'); e.textContent = '👁'; w.append(e); });
   }
   document.addEventListener('click', ev => { const e = ev.target.closest && ev.target.closest('#acBody .eye'); if (!e) return; const i = e.previousElementSibling, show = i.type === 'password'; i.type = show ? 'text' : 'password'; e.classList.toggle('on', show); e.setAttribute('aria-label', show ? 'Ẩn mật khẩu' : 'Hiện mật khẩu'); i.focus(); });
-  async function openAcct() { $('#acctModal').classList.add('show'); renderAcct(); if (!SY.be) { try { await initSync(); } catch (e) { renderAcct(['Không tải được dịch vụ đăng nhập – kiểm tra mạng rồi thử lại', 1]); } } }
+  async function openAcct() { if (!SY.announce) SY.flash = null; $('#acctModal').classList.add('show'); renderAcct(); if (!SY.be) { try { await initSync(); } catch (e) { renderAcct(['Không tải được dịch vụ đăng nhập – kiểm tra mạng rồi thử lại', 1]); } } }
   $('#acct').onclick = openAcct;
   $('#acctModal').addEventListener('click', async e => {
     if (e.target.id === 'acctModal' || e.target.closest('[data-ac=close]')) { $('#acctModal').classList.remove('show'); return; }
@@ -235,11 +260,11 @@
       if (a === 'reset') { if (!v('acEmail')) return renderAcct(['Nhập email ở ô Email rồi bấm lại "Quên mật khẩu?"', 1]); await SY.be.reset(v('acEmail').trim()); return renderAcct(['Đã gửi thư đặt lại mật khẩu tới ' + v('acEmail') + ' (xem cả hộp thư rác).']); }
       if (a === 'setkey') { if (await SY.be.get('meta/key')) { SY.hasKey = true; return renderAcct(['Tài khoản này đã có mật khẩu đồng bộ (đặt ở máy khác) – nhập mật khẩu đó để mở khoá', 1]); } if (v('acSp').length < 6) return renderAcct(['Mật khẩu đồng bộ cần ít nhất 6 ký tự', 1]); if (v('acSp') !== v('acSp2')) return renderAcct(['Hai lần nhập không khớp', 1]); busy('Đang mã hoá…'); SY.rc = await keyCreate(v('acSp')); SY.pendingDk = SY.dk; SY.dk = null; acctView = 'rc'; return renderAcct(); }
       if (a === 'rcdl') return download(new Blob(['MÃ KHÔI PHỤC – App Chấm trắc nghiệm\nTài khoản: ' + (SY.user.email || '') + '\nMã: ' + SY.rc + '\n\nDùng khi quên mật khẩu đồng bộ. Cất kỹ, không gửi cho người khác.\n'], { type: 'text/plain' }), 'ma_khoi_phuc_cham_tn.txt');
-      if (a === 'rcdone') { if (!$('#acRcOk').checked) return renderAcct(['Đánh dấu "Tôi đã cất mã khôi phục" trước đã', 1]); SY.dk = SY.pendingDk; SY.rc = ''; acctView = ''; startSync(); return renderAcct(); }
-      if (a === 'unlock') { busy('Đang mở khoá…'); try { await keyUnlock(v('acSp'), false); } catch (er) { return renderAcct(['Mật khẩu đồng bộ không đúng', 1]); } startSync(); return renderAcct(['Đã mở khoá. Đang đồng bộ dữ liệu về máy này…']); }
-      if (a === 'rcunlock') { if (v('acNp').length < 6) return renderAcct(['Mật khẩu đồng bộ mới cần ít nhất 6 ký tự', 1]); busy('Đang mở khoá…'); try { await keyChange(v('acRc'), true, v('acNp')); } catch (er) { return renderAcct(['Mã khôi phục không đúng', 1]); } startSync(); return renderAcct(['Đã mở khoá và đặt mật khẩu đồng bộ mới.']); }
+      if (a === 'rcdone') { if (!$('#acRcOk').checked) return renderAcct(['Đánh dấu "Tôi đã cất mã khôi phục" trước đã', 1]); SY.dk = SY.pendingDk; SY.rc = ''; acctView = ''; SY.announce = true; SY.flash = null; startSync(); return renderAcct(); }
+      if (a === 'unlock') { busy('Đang mở khoá…'); try { await keyUnlock(v('acSp'), false); } catch (er) { return renderAcct(['Mật khẩu đồng bộ không đúng', 1]); } SY.announce = true; SY.flash = ['Đã mở khoá. Đang đồng bộ dữ liệu về máy này…', 0]; startSync(); return renderAcct(); }
+      if (a === 'rcunlock') { if (v('acNp').length < 6) return renderAcct(['Mật khẩu đồng bộ mới cần ít nhất 6 ký tự', 1]); busy('Đang mở khoá…'); try { await keyChange(v('acRc'), true, v('acNp')); } catch (er) { return renderAcct(['Mã khôi phục không đúng', 1]); } SY.announce = true; SY.flash = ['Đã mở khoá và đặt mật khẩu đồng bộ mới. Đang đồng bộ…', 0]; startSync(); return renderAcct(); }
       if (a === 'chpw') { if (v('acNp').length < 6) return renderAcct(['Mật khẩu mới cần ít nhất 6 ký tự', 1]); busy('Đang đổi…'); try { await keyChange(v('acSp'), false, v('acNp')); } catch (er) { return renderAcct(['Mật khẩu đồng bộ hiện tại không đúng', 1]); } return renderAcct(['Đã đổi mật khẩu đồng bộ. Các máy đã mở khoá không cần nhập lại.']); }
-      if (a === 'sync') { await syncNow(); return; }
+      if (a === 'sync') { SY.devsT = 0; SY.flash = null; await syncNow(); return; }
       if (a === 'out') { if (!confirm('Đăng xuất? Dữ liệu trên máy này vẫn giữ nguyên, chỉ ngừng đồng bộ.')) return; stopSync(); await kvDel('dk_' + SY.user.uid); await kvDel('base_' + SY.user.uid); acctView = ''; await SY.be.out(); return; }
     } catch (er) { renderAcct([aerr(er), 1]); }
   });
