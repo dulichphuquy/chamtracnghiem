@@ -216,7 +216,10 @@
     $('#acBody').innerHTML = (msg ? `<p class="help ${msg[1] ? 'bad' : 'ok'}">${esc(msg[0])}</p>` : '') + h;
     for (const [k, val] of Object.entries(keep)) { const i = $('#' + k); if (!i) continue; if (i.type === 'checkbox') i.checked = val; else if (val) i.value = val; }
     $('#acBody').querySelectorAll('details').forEach(d => { if (opened.includes(d.querySelector('summary').textContent)) d.open = true; });
+    // nút 👁 hiện/ẩn chữ ở mọi ô mật khẩu
+    $('#acBody').querySelectorAll('input[type=password]').forEach(i => { const w = document.createElement('span'); w.className = 'pww'; i.replaceWith(w); w.append(i); const e = document.createElement('button'); e.type = 'button'; e.className = 'eye'; e.setAttribute('aria-label', 'Hiện mật khẩu'); e.textContent = '👁'; w.append(e); });
   }
+  document.addEventListener('click', ev => { const e = ev.target.closest && ev.target.closest('#acBody .eye'); if (!e) return; const i = e.previousElementSibling, show = i.type === 'password'; i.type = show ? 'text' : 'password'; e.classList.toggle('on', show); e.setAttribute('aria-label', show ? 'Ẩn mật khẩu' : 'Hiện mật khẩu'); i.focus(); });
   async function openAcct() { $('#acctModal').classList.add('show'); renderAcct(); if (!SY.be) { try { await initSync(); } catch (e) { renderAcct(['Không tải được dịch vụ đăng nhập – kiểm tra mạng rồi thử lại', 1]); } } }
   $('#acct').onclick = openAcct;
   $('#acctModal').addEventListener('click', async e => {

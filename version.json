@@ -1,7 +1,8 @@
 {
-  "version": "2.4.0",
+  "version": "2.4.1",
   "date": "02/12/2026",
   "notes": [
+    "Thêm nút 👁 hiện/ẩn mật khẩu ở các ô mật khẩu khi đăng nhập, đặt và nhập mật khẩu đồng bộ.",
     "Đồng bộ máy tính ↔ điện thoại: bấm Đăng nhập ở góc trên bên phải (Google hoặc email). Lớp, đáp án, điểm, lịch sử các đợt tự đồng bộ giữa các máy cùng tài khoản.",
     "Dữ liệu được mã hoá ngay trên máy bằng mật khẩu đồng bộ trước khi gửi lên mạng; người quản lý app cũng không đọc được. Cất kỹ mã khôi phục để dùng khi quên mật khẩu đồng bộ.",
     "Ảnh bài làm không gửi lên mạng, chỉ lưu ở máy đã chấm. Không đăng nhập thì app vẫn dùng bình thường như trước.",
