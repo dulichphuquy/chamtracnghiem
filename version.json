@@ -1,10 +1,9 @@
 {
-  "version": "2.2.0",
+  "version": "2.2.1",
   "date": "02/12/2026",
   "notes": [
-    "Cài app vào màn hình chính (iPhone và Android): nút Cài đặt và hướng dẫn từng bước.",
-    "Mở và chấm được khi không có mạng sau lần mở đầu tiên.",
-    "Nút Chia sẻ app cho đồng nghiệp (gửi link qua Zalo).",
-    "Biểu tượng app mới."
+    "Nút Cài đặt mở khung hướng dẫn ngay tại chỗ (không chuyển sang Thiết lập).",
+    "Cài xong có thông báo: thoát trình duyệt và mở app Chấm TN từ màn hình chính.",
+    "iPhone: mũi tên chỉ nút Chia sẻ của Safari."
   ]
 }

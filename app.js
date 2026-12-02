@@ -1044,14 +1044,28 @@
   const standalone = () => window.matchMedia('(display-mode: standalone)').matches || navigator.standalone === true;
   let deferredPrompt = null;
   window.addEventListener('beforeinstallprompt', e => { e.preventDefault(); deferredPrompt = e; showInstBanner(); });
-  window.addEventListener('appinstalled', () => { deferredPrompt = null; $('#instBanner').style.display = 'none'; toast('Đã cài app vào màn hình chính'); });
+  window.addEventListener('appinstalled', () => { deferredPrompt = null; $('#instBanner').style.display = 'none'; showModal(doneMsg('Android')); });
+  const doneMsg = os => `<div class="bigok">✅</div><h3 style="text-align:center">Đã cài vào màn hình chính</h3>
+    <p class="done">Biểu tượng “Chấm TN” đã có trên màn hình chính.</p>
+    <ol><li>Thoát ${os === 'iOS' ? 'Safari' : 'trình duyệt'} (vuốt lên hoặc bấm nút Home).</li><li>Mở biểu tượng <b>Chấm TN</b> <img src="icons/icon-192.png" alt="" style="width:26px;height:26px;border-radius:6px;vertical-align:middle"> trên màn hình chính.</li><li>Từ nay dùng app từ biểu tượng này – chạy được cả khi không có mạng.</li></ol>
+    <button class="big" data-im="close">Đã hiểu</button>`;
   function instGuide() {
-    if (standalone()) return '<p class="okmsg">✔ Thầy đang mở app từ màn hình chính.</p>';
-    if (inApp) return '<p><b>Thầy đang mở trong Zalo/Facebook.</b> Trình duyệt trong Zalo không cài app được:</p><ol><li>Bấm nút <span class="ico">⋯</span> hoặc <span class="ico">⋮</span> ở góc trên.</li><li>Chọn <b>Mở bằng trình duyệt</b> (' + (isIOS ? 'Safari' : 'Chrome') + ').</li><li>Trong trình duyệt, bấm lại nút <b>Cài app vào màn hình chính</b>.</li></ol>';
-    if (isIOS) return (iosNotSafari ? '<p class="bad">Trên iPhone, chỉ <b>Safari</b> thêm được vào màn hình chính – thầy mở link bằng Safari.</p>' : '') +
-      '<p><b>iPhone / iPad (Safari):</b></p><ol><li>Bấm nút <b>Chia sẻ</b> <span class="ico">⬆︎</span> (ô vuông có mũi tên lên, ở thanh dưới hoặc trên cùng).</li><li>Kéo xuống, chọn <b>Thêm vào MH chính</b> (Add to Home Screen).</li><li>Bấm <b>Thêm</b>. Biểu tượng “Chấm TN” hiện trên màn hình chính.</li></ol>';
-    return '<p><b>Android (Chrome):</b></p><ol><li>Bấm nút <span class="ico">⋮</span> ở góc trên bên phải.</li><li>Chọn <b>Cài đặt ứng dụng</b> hoặc <b>Thêm vào màn hình chính</b>.</li><li>Bấm <b>Cài đặt</b>. Biểu tượng “Chấm TN” hiện trên màn hình chính.</li></ol>';
+    if (standalone()) return '<div class="bigok">✅</div><p class="done">Thầy đang mở app từ màn hình chính rồi.</p><button class="big" data-im="close">Đóng</button>';
+    if (inApp) return '<h3>Mở bằng trình duyệt trước</h3><p>Trong Zalo/Facebook không cài app được:</p><ol><li>Bấm nút <span class="ico">⋯</span> hoặc <span class="ico">⋮</span> ở góc trên.</li><li>Chọn <b>Mở bằng trình duyệt</b> (' + (isIOS ? 'Safari' : 'Chrome') + ').</li><li>Trong trình duyệt, bấm lại nút <b>Cài đặt</b>.</li></ol><button class="big sec" data-im="copy">Chép link app</button>';
+    if (isIOS) return (iosNotSafari ? '<p class="bad"><b>Trên iPhone chỉ Safari thêm được vào màn hình chính.</b> Thầy bấm “Chép link app”, mở Safari, dán link rồi làm theo các bước dưới.</p><button class="big sec" data-im="copy">Chép link app</button>' : '') +
+      '<h3>Thêm vào màn hình chính (iPhone)</h3><p class="help">Apple không cho trang web tự cài, thầy bấm 3 lần như sau:</p><ol>' +
+      '<li>Bấm nút <b>Chia sẻ</b> <span class="ico">⬆︎</span> của Safari ở <b>thanh dưới cùng</b> (mũi tên vàng chỉ xuống). Nếu không thấy, bấm <span class="ico">⋯</span> rồi chọn <b>Chia sẻ</b>.</li>' +
+      '<li>Kéo xuống, chọn <b>Thêm vào MH chính</b> <span class="ico">⊞</span>.</li><li>Bấm <b>Thêm</b> ở góc trên bên phải.</li></ol>' +
+      '<button class="big" data-im="iosdone">✔ Tôi đã thêm xong</button>';
+    return '<h3>Cài app (Android)</h3><ol><li>Bấm nút <span class="ico">⋮</span> ở góc trên bên phải Chrome.</li><li>Chọn <b>Cài đặt ứng dụng</b> hoặc <b>Thêm vào màn hình chính</b>.</li><li>Bấm <b>Cài đặt</b>.</li></ol><button class="big" data-im="iosdone">✔ Tôi đã cài xong</button>';
   }
+  function showModal(html, ios) { $('#imBody').innerHTML = html; $('#instModal').classList.add('show'); $('#instModal').classList.toggle('ios', !!ios); }
+  $('#instModal').addEventListener('click', async e => {
+    const b = e.target.closest('[data-im]'); if (!b) { if (e.target.id === 'instModal') $('#instModal').classList.remove('show'); return; }
+    if (b.dataset.im === 'close') $('#instModal').classList.remove('show');
+    if (b.dataset.im === 'iosdone') { $('#instBanner').style.display = 'none'; try { localStorage.setItem('inst_later', Date.now() + 365 * 864e5); } catch (er) { } showModal(doneMsg(isIOS ? 'iOS' : 'Android')); }
+    if (b.dataset.im === 'copy') { try { await navigator.clipboard.writeText(APP_URL); toast('Đã chép link app'); } catch (er) { prompt('Chép link app:', APP_URL); } }
+  });
   function showInstBanner() {
     let later = 0; try { later = +localStorage.getItem('inst_later') || 0; } catch (e) { }
     $('#instBanner').style.display = !standalone() && Date.now() - later > 3 * 864e5 && (deferredPrompt || isIOS || inApp) ? '' : 'none';
@@ -1059,15 +1073,20 @@
   document.addEventListener('click', async e => {
     const b = e.target.closest('[data-inst]'); if (!b) return;
     if (b.dataset.inst === 'later') { try { localStorage.setItem('inst_later', Date.now()); } catch (er) { } $('#instBanner').style.display = 'none'; return; }
-    if (deferredPrompt) { deferredPrompt.prompt(); const r = await deferredPrompt.userChoice.catch(() => ({})); if (r.outcome === 'accepted') $('#instBanner').style.display = 'none'; deferredPrompt = null; return; }
-    $('nav button[data-tab=tSet]').click(); $('#instHelp').innerHTML = instGuide(); $('#instHelp').scrollIntoView({ behavior: 'smooth', block: 'center' });
+    if (deferredPrompt) { // Android Chrome: hộp cài đặt của hệ thống; cài xong sự kiện appinstalled hiện thông báo
+      deferredPrompt.prompt(); const r = await deferredPrompt.userChoice.catch(() => ({})); deferredPrompt = null;
+      if (r.outcome === 'accepted') { $('#instBanner').style.display = 'none'; showModal(doneMsg('Android')); }
+      return;
+    }
+    showModal(instGuide(), isIOS && !inApp && !iosNotSafari && !standalone());
   });
   $('#btnShare').onclick = async () => {
     const data = { title: 'Chấm trắc nghiệm bỏ túi', text: 'App chấm phiếu trắc nghiệm bằng camera điện thoại, không cần mạng:', url: APP_URL };
     try { if (navigator.share) { await navigator.share(data); return; } } catch (e) { if (e.name === 'AbortError') return; }
     try { await navigator.clipboard.writeText(APP_URL); toast('Đã chép link app – dán vào Zalo để gửi'); } catch (e) { prompt('Chép link app:', APP_URL); }
   };
-  $('#instHelp').innerHTML = standalone() ? instGuide() : '';
+  $('#instHelp').innerHTML = standalone() ? '<p class="okmsg">✔ Đang dùng app từ màn hình chính.</p>' : '';
+  if (standalone()) { try { if (!localStorage.getItem('inst_ok')) { localStorage.setItem('inst_ok', 1); setTimeout(() => toast('✔ Đã mở app từ màn hình chính – lần sau mở bằng biểu tượng Chấm TN'), 800); } } catch (e) { } }
   showInstBanner();
   if ('serviceWorker' in navigator && /^https?:$/.test(location.protocol)) navigator.serviceWorker.register('sw.js').catch(() => { });
 

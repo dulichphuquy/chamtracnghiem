@@ -88,6 +88,13 @@
   nav button { font-size:12.5px; display:flex; flex-direction:column; align-items:center; gap:2px; padding:7px 2px 6px; }
   nav svg { width:22px; height:22px; fill:none; stroke:currentColor; stroke-width:1.9; stroke-linecap:round; stroke-linejoin:round; }
   header { display:flex; align-items:center; gap:10px; } header img { width:36px; height:36px; border-radius:9px; } header > div { flex:1; }
+  #instModal { position:fixed; inset:0; background:rgba(15,23,42,.6); z-index:60; display:none; align-items:center; justify-content:center; padding:16px; }
+  #instModal.show { display:flex; } .im { background:#fff; border-radius:16px; padding:18px 16px 14px; max-width:420px; width:100%; position:relative; max-height:88vh; overflow:auto; }
+  .im h3 { padding-right:34px; margin:0 0 8px; font-size:19px; color:#0f3f3a; } .im ol { padding-left:22px; margin:8px 0; } .im li { margin:9px 0; font-size:16px; line-height:1.45; }
+  .im .ico { font-size:15px; } .imx { position:absolute; top:8px; right:8px; border:0; background:#f1f5f9; border-radius:50%; width:34px; height:34px; font-size:16px; }
+  .im .done { text-align:center; font-size:17px; color:#12a34a; font-weight:700; } .im .bigok { font-size:54px; text-align:center; line-height:1; }
+  #imArrow { display:none; position:fixed; bottom:14px; left:50%; transform:translateX(-50%); font-size:44px; color:#fde047; text-shadow:0 2px 6px #000; animation:bob 1s infinite; z-index:61; }
+  #instModal.ios #imArrow { display:block; } @keyframes bob { 50% { transform:translate(-50%, 10px); } }
   .inst { background:#effaf7; border-bottom:1px solid #99d5c9; padding:10px 14px; font-size:14px; } .inst .row { margin-top:8px; }
   #instHelp ol { padding-left:20px; margin:6px 0; } #instHelp li { margin:4px 0; } .ico { display:inline-block; border:1px solid #94a3b8; border-radius:5px; padding:0 5px; font-weight:700; background:#fff; }
   .kpi { display:flex; flex-wrap:wrap; gap:6px; } .kpi div { flex:1 1 30%; background:#f1f7f5; border-radius:8px; padding:6px; text-align:center; font-size:12px; color:#475569; } .kpi b { display:block; font-size:20px; color:#0f3f3a; }
@@ -210,6 +217,7 @@
   <p class="help">Khoanh <b style="color:#12a34a">xanh</b>: đúng · khoanh <b style="color:#e11d2e">đỏ</b>: đáp án đúng của câu làm sai · <b style="color:#e11d2e">gạch</b>: bỏ trống/tô nhiều ô · trả lời ngắn: khung xanh đúng, khung đỏ kèm đáp án đúng · <b style="color:#e6a700">vàng</b>: cần thầy xem.</p>
   <div class="bar"><button id="rvSkip">Bỏ qua</button><button id="rvDl">Tải ảnh</button><button id="rvSave">✔ Lưu</button></div>
 </div></div>
+<div id="instModal"><div class="im"><button class="imx" data-im="close" aria-label="Đóng">✕</button><div id="imBody"></div></div><div id="imArrow">⬇</div></div>
 <div id="toast"></div>
 <script>/*VER*/</script>
 <script>/*CORE*/</script>
