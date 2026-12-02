@@ -1,10 +1,11 @@
 {
-  "version": "2.3.1",
+  "version": "2.3.2",
   "date": "02/12/2026",
   "notes": [
-    "Thiết lập gọn thành 4 bước (Đợt chấm · Mẫu phiếu và điểm · Đáp án · Lớp), bước xong có dấu ✓, bấm để mở/đóng.",
-    "Đợt chấm chỉ còn một chỗ: gõ tên, chọn năm học; chấm xong bấm \"Xong đợt này – chấm đợt mới\".",
-    "Chọn lớp ngay trong Chấm bài.",
-    "Ảnh bài làm quá 300 MB thì app nhắc, thầy cô tự quyết định xoá ảnh đợt cũ (giữ điểm) hoặc để sau. Cập nhật bản mới không làm mất dữ liệu."
+    "Xem danh sách lớp ngay dưới Lớp đang chấm.",
+    "✏ Sửa lớp kiểu Excel: chèn học sinh vào dòng trên/dưới, xoá, sửa STT, họ tên, tên lớp; STT tự đánh lại.",
+    "Bài đã chấm tự cập nhật STT theo danh sách mới để tên không bị lệch.",
+    "Thêm lớp: nút ghi rõ số HS, hỏi khi trùng tên lớp, lưu xong hiện danh sách để kiểm tra.",
+    "Chép lớp từ năm học khác để dùng lại danh sách cũ."
   ]
 }

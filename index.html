@@ -113,6 +113,11 @@
   .step.done .no { background:var(--grn); color:#fff; } .step.todo .sum { color:#b45309; font-weight:600; } .ok { color:var(--grn); }
   details.sub { border:1px solid var(--line); border-radius:10px; padding:8px 10px; margin-top:10px; } details.sub > summary { cursor:pointer; font-weight:600; color:var(--pri); }
   #btnGoCham { margin-bottom:12px; }
+  .lst { max-height:46vh; overflow:auto; border:1px solid var(--line); border-radius:8px; margin:6px 0; } .lst table td { padding:5px 8px; } .lst td:first-child { width:44px; text-align:right; color:#64748b; }
+  .ed { display:flex; gap:4px; align-items:center; padding:4px 6px; border-bottom:1px solid #eef2f1; } .ed.new { background:#effaf7; } .ed.chg .es { border-color:#f59e0b; background:#fffbeb; }
+  .ed .es { flex:0 0 52px; padding:7px 4px; text-align:center; } .ed .en { flex:1; min-width:0; padding:7px 8px; }
+  .ed button { flex:0 0 34px; height:34px; border:1px solid var(--line); background:#f8fafc; border-radius:8px; font-size:13px; padding:0; color:#0f3f3a; } .ed button.x { color:#b91c1c; }
+  .edh { display:flex; gap:4px; padding:4px 6px; font-size:12px; color:#64748b; } .edh span:first-child { flex:0 0 52px; text-align:center; }
   .pho { display:flex; gap:3px; height:130px; align-items:flex-end; padding-bottom:18px; }
   .pc { flex:1; height:100%; position:relative; display:flex; flex-direction:column; justify-content:flex-end; } .pc > span { position:absolute; bottom:-18px; left:0; right:0; text-align:center; font-size:11px; color:#64748b; }
   .pbars { display:flex; align-items:flex-end; gap:1px; height:100%; } .pbars i { flex:1; min-height:1px; border-radius:2px 2px 0 0; position:relative; } .pbars em { position:absolute; top:-15px; left:0; right:0; text-align:center; font-size:10px; font-style:normal; color:#334155; }
@@ -206,15 +211,17 @@
   </details>
   <details class="card step" id="st4"><summary><b class="no">4</b><span class="tt">Lớp</span><span class="sum" id="sum4"></span></summary>
     <div id="clsNow"><label>Lớp đang chấm</label>
-    <div class="row"><select id="stCls"></select><button class="big sec" id="btnDelCls" style="flex:0 0 90px">Xoá lớp</button></div>
-    <div id="stList" class="help"></div></div>
+    <div class="row"><select id="stCls"></select><button class="big sec" id="btnEditCls" style="flex:0 0 110px">✏ Sửa lớp</button></div>
+    <div id="stList" class="help"></div>
+    <div id="clsView"></div><div id="clsEdit"></div></div>
     <details class="sub" id="addBox"><summary>➕ Thêm lớp</summary>
+    <div id="copyBox"></div>
     <div class="row"><button class="big sec" id="btnLoadCls">📂 Tải file danh sách</button><button class="big sec" id="btnTplCls">⬇ Tải file mẫu</button></div>
     <input type="file" id="clsFile" accept=".xlsx,.csv,.txt" hidden>
     <p class="help" id="clsMsg">File Excel có cột STT và Họ và tên (cột Họ đệm + Tên riêng cũng được). Đọc xong app điền sẵn vào ô bên dưới để thầy cô xem lại rồi bấm Lưu lớp.</p>
     <label>Tên lớp <input id="newCls" placeholder="VD: 10A2"></label>
     <label>Danh sách học sinh <small>Dán từ Excel, mỗi dòng: STT &nbsp; Họ tên (hoặc chỉ họ tên theo đúng thứ tự)</small><textarea id="newList" placeholder="1	Nguyễn Văn An&#10;2	Trần Thị Bình"></textarea></label>
-    <button class="big" id="btnAddCls">Lưu lớp</button>
+    <div id="addPrev"></div><button class="big" id="btnAddCls">Lưu lớp</button>
     </details>
   </details>
   <button class="big" id="btnGoCham" data-go="tCham">Bắt đầu chấm bài →</button>
@@ -248,7 +255,7 @@
 </div></div>
 <div id="instModal"><div class="im"><button class="imx" data-im="close" aria-label="Đóng">✕</button><div id="imBody"></div></div><div id="imArrow">⬇</div></div>
 <div id="toast"></div>
-<script>window.APP_VER = {"version": "2.3.1", "date": "02/12/2026", "notes": ["Thiết lập gọn thành 4 bước (Đợt chấm · Mẫu phiếu và điểm · Đáp án · Lớp), bước xong có dấu ✓, bấm để mở/đóng.", "Đợt chấm chỉ còn một chỗ: gõ tên, chọn năm học; chấm xong bấm \"Xong đợt này – chấm đợt mới\".", "Chọn lớp ngay trong Chấm bài.", "Ảnh bài làm quá 300 MB thì app nhắc, thầy cô tự quyết định xoá ảnh đợt cũ (giữ điểm) hoặc để sau. Cập nhật bản mới không làm mất dữ liệu."]};</script>
+<script>window.APP_VER = {"version": "2.3.2", "date": "02/12/2026", "notes": ["Xem danh sách lớp ngay dưới Lớp đang chấm.", "✏ Sửa lớp kiểu Excel: chèn học sinh vào dòng trên/dưới, xoá, sửa STT, họ tên, tên lớp; STT tự đánh lại.", "Bài đã chấm tự cập nhật STT theo danh sách mới để tên không bị lệch.", "Thêm lớp: nút ghi rõ số HS, hỏi khi trùng tên lớp, lưu xong hiện danh sách để kiểm tra.", "Chép lớp từ năm học khác để dùng lại danh sách cũ."]};</script>
 <script>
 /* Lõi nhận dạng phiếu trả lời 20 câu – không phụ thuộc thư viện.
    Ảnh vào: {w, h, g: Uint8Array (xám 0..255)} */
@@ -1663,6 +1670,7 @@
     $('#curTpl').innerHTML = 'Đợt: <b>' + esc(S.ten || '(chưa đặt tên)') + '</b> · Mẫu phiếu: <b>' + esc(tplName(S.tpl)) + '</b> · ' + Object.keys(keysOf(S.tpl)).length + ' mã đề · <a href="#" id="goSet">đổi</a>';
     const st = students($('#stCls').value);
     const dupNames = st.map(x => x.ten.toLowerCase()).filter((n, i, a) => a.indexOf(n) !== i);
+    renderClsView(); renderCopy();
     $('#stList').innerHTML = st.length ? `${st.length} học sinh` + (dupNames.length ? ` · <span class="bad">trùng tên: ${esc([...new Set(dupNames)].join(', '))} (phân biệt bằng STT)</span>` : '') : '';
     $('#optStop').checked = S.stopOnWarn; $('#optAuto').checked = S.autoSave; $('#optSound').checked = S.sound;
   }
@@ -1885,15 +1893,123 @@
       [`Phiếu này chứa tối đa: ${cap.n1} câu trắc nghiệm` + (cap.n2 ? `, ${cap.n2} câu Đúng/Sai` : '') + (cap.n3 ? `, ${cap.n3} câu trả lời ngắn` : '') + '.']];
     download(xlsx(null, [{ name: 'Dap an', rows }, { name: 'Huong dan', rows: guide }]), 'Mau_nhap_dap_an_' + S.tpl + '.xlsx');
   };
+  // ---- thêm lớp: xem trước số HS, hỏi ghi đè, lưu xong gập lại ----
+  const CLS_MSG = 'File Excel có cột STT và Họ và tên (cột Họ đệm + Tên riêng cũng được). Đọc xong app điền sẵn vào ô bên dưới để thầy cô xem lại rồi bấm Lưu lớp.';
+  function addPreview() {
+    const name = $('#newCls').value.trim(), list = parseList($('#newList').value), seen = {}, dup = [];
+    list.forEach(x => { if (seen[x.stt]) dup.push(x.stt); seen[x.stt] = 1; });
+    $('#btnAddCls').textContent = list.length ? `Lưu lớp ${name || '…'} (${list.length} HS)` : 'Lưu lớp';
+    $('#addPrev').innerHTML = dup.length ? `<p class="help bad">STT bị trùng: ${[...new Set(dup)].join(', ')} – sửa lại trước khi lưu.</p>` : (name && S.classes[name] ? `<p class="help bad">Đã có lớp ${esc(name)} (${S.classes[name].length} HS) – lưu sẽ hỏi ghi đè.</p>` : '');
+    return { name, list, dup };
+  }
+  $('#newCls').addEventListener('input', addPreview); $('#newList').addEventListener('input', addPreview);
   $('#btnAddCls').onclick = () => {
-    const name = $('#newCls').value.trim(); const txt = $('#newList').value;
-    if (!name) return toast('Nhập tên lớp', 1);
-    const list = parseList(txt); if (!list.length) return toast('Dán danh sách học sinh (mỗi dòng: STT  Họ tên)', 1);
-    S.classes[name] = list; S.cur = name; saveCfg(); $('#newCls').value = ''; $('#newList').value = '';
-    renderSetup(); renderResults(); toast('Đã lưu lớp ' + name + ' – ' + list.length + ' HS');
+    const { name, list, dup } = addPreview();
+    if (!name) { toast('Nhập tên lớp', 1); $('#newCls').focus(); return; }
+    if (!list.length) return toast('Dán danh sách học sinh (mỗi dòng: STT  Họ tên) hoặc tải file', 1);
+    if (dup.length) return toast('STT bị trùng – sửa lại trước khi lưu', 1);
+    if (S.classes[name] && !confirm(`Đã có lớp ${name} (${S.classes[name].length} HS). Ghi đè bằng danh sách mới (${list.length} HS)?`)) return;
+    S.classes[name] = list; S.cur = name; saveCfg(); $('#newCls').value = ''; $('#newList').value = ''; $('#clsMsg').textContent = CLS_MSG; addPreview();
+    $('#addBox').open = false; ED = null;
+    renderSetup(); renderResults(); toast('Đã lưu lớp ' + name + ' – ' + list.length + ' HS. Danh sách hiện bên dưới để kiểm tra.');
   };
-  $('#stCls').onchange = e => { S.cur = e.target.value; saveCfg(); renderSetup(); renderResults(); };
-  $('#btnDelCls').onclick = () => { const c = $('#stCls').value; if (!c || !confirm('Xoá danh sách lớp ' + c + '?')) return; delete S.classes[c]; S.cur = Object.keys(S.classes)[0] || ''; saveCfg(); renderSetup(); };
+  $('#stCls').onchange = e => { S.cur = e.target.value; ED = null; saveCfg(); renderSetup(); renderResults(); };
+
+  // ---- xem và sửa danh sách lớp (kiểu Excel: chèn dòng trên/dưới, xoá, sửa STT, tên HS, tên lớp) ----
+  let ED = null;
+  function renderClsView() {
+    const c = $('#stCls').value, st = students(c);
+    $('#btnEditCls').style.display = c ? '' : 'none';
+    $('#clsView').innerHTML = !ED && st.length ? '<div class="lst"><table>' + st.map(x => `<tr><td>${x.stt}</td><td>${esc(x.ten)}</td></tr>`).join('') + '</table></div>' : '';
+    renderEd();
+  }
+  const renum = () => ED.rows.forEach((r, k) => r.stt = k + 1);
+  function renderEd() {
+    if (!ED) { $('#clsEdit').innerHTML = ''; return; }
+    const cnt = {}; ED.rows.forEach(r => cnt[r.stt] = (cnt[r.stt] || 0) + 1);
+    $('#clsEdit').innerHTML = `<div class="card" style="background:#f8fafc;margin-top:8px"><h3>Sửa lớp ${esc(ED.cls)}</h3>
+      <label>Tên lớp <input id="edName" value="${esc(ED.name)}"></label>
+      <label class="sw"><input type="checkbox" id="edAuto" ${ED.auto ? 'checked' : ''}> Tự đánh lại STT khi chèn hoặc xoá dòng</label>
+      <p class="help">Chạm ô để sửa. <b>＋↑ / ＋↓</b>: chèn học sinh vào dòng trên / dưới · <b>✕</b>: xoá. STT là số báo danh học sinh tô trên phiếu; ô STT đổi so với trước có viền vàng.</p>
+      <div class="edh"><span>STT</span><span>Họ và tên</span></div>
+      <div class="lst">${ED.rows.map((r, i) => `<div class="ed${r.old == null ? ' new' : ''}${r.old != null && r.old !== r.stt ? ' chg' : ''}" data-i="${i}"><input class="es" type="number" inputmode="numeric" min="1" max="999" value="${r.stt}" data-f="stt"${cnt[r.stt] > 1 ? ' style="border-color:#e11d2e"' : ''}><input class="en" value="${esc(r.ten)}" data-f="ten" placeholder="Họ và tên"><button data-e="up" title="Chèn dòng trên">＋↑</button><button data-e="dn" title="Chèn dòng dưới">＋↓</button><button class="x" data-e="del" title="Xoá học sinh">✕</button></div>`).join('') || '<p class="help" style="padding:8px">Danh sách trống.</p>'}</div>
+      <div class="help">${ED.rows.length} học sinh</div>
+      <div class="row"><button class="big sec" data-e="renum">Đánh lại STT 1, 2, 3…</button><button class="big sec" data-e="add">➕ Thêm vào cuối</button></div>
+      <div class="row"><button class="big" data-e="save">✔ Lưu thay đổi</button><button class="big sec" data-e="cancel" style="flex:0 0 90px">Huỷ</button></div>
+      <button class="big sec" data-e="delcls" style="color:#b91c1c">🗑 Xoá lớp này</button></div>`;
+  }
+  $('#btnEditCls').onclick = () => {
+    const c = $('#stCls').value; if (!c) return;
+    if (ED) { ED = null; return renderClsView(); }
+    ED = { cls: c, name: c, auto: true, rows: students(c).map(x => ({ stt: x.stt, ten: x.ten, old: x.stt })) };
+    renderClsView(); $('#clsEdit').scrollIntoView({ block: 'start' });
+  };
+  $('#clsEdit').addEventListener('input', e => {
+    if (e.target.id === 'edName') { ED.name = e.target.value; return; }
+    const row = e.target.closest('.ed'); if (!row) return; const r = ED.rows[+row.dataset.i];
+    if (e.target.dataset.f === 'ten') r.ten = e.target.value;
+    if (e.target.dataset.f === 'stt') { r.stt = e.target.value === '' ? null : +e.target.value; row.classList.toggle('chg', r.old != null && r.old !== r.stt); }
+  });
+  $('#clsEdit').addEventListener('change', e => { if (e.target.id === 'edAuto') ED.auto = e.target.checked; if (e.target.dataset.f === 'stt') renderEd(); });
+  $('#clsEdit').addEventListener('click', e => {
+    const b = e.target.closest('[data-e]'); if (!b) return;
+    const act = b.dataset.e, row = b.closest('.ed'), i = row ? +row.dataset.i : -1;
+    let focus = -1;
+    if (act === 'up' || act === 'dn') {
+      const at = act === 'up' ? i : i + 1, nb = act === 'up' ? ED.rows[i] : ED.rows[i];
+      ED.rows.splice(at, 0, { stt: ED.auto ? 0 : (nb.stt || 0) + (act === 'up' ? 0 : 1), ten: '', old: null }); if (ED.auto) renum(); focus = at;
+    }
+    if (act === 'add') { ED.rows.push({ stt: ED.rows.reduce((m, r) => Math.max(m, r.stt || 0), 0) + 1, ten: '', old: null }); focus = ED.rows.length - 1; }
+    if (act === 'del') { const r = ED.rows[i]; if (r.ten.trim() && !confirm(`Xoá học sinh ${r.stt}. ${r.ten}?`)) return; ED.rows.splice(i, 1); if (ED.auto) renum(); }
+    if (act === 'renum') renum();
+    if (act === 'cancel') { ED = null; return renderClsView(); }
+    if (act === 'delcls') {
+      const n = R.filter(r => r.cls === ED.cls).length;
+      if (!confirm(`Xoá lớp ${ED.cls} (${students(ED.cls).length} HS)?` + (n ? ` Đợt đang chấm có ${n} bài của lớp này – bài vẫn giữ nhưng không còn tên học sinh.` : ''))) return;
+      delete S.classes[ED.cls]; S.cur = Object.keys(S.classes)[0] || ''; ED = null; saveCfg(); renderSetup(); renderResults(); return toast('Đã xoá lớp');
+    }
+    if (act === 'save') return saveEd();
+    renderEd();
+    if (focus >= 0) { const el = $$('#clsEdit .ed')[focus]; el.scrollIntoView({ block: 'nearest' }); el.querySelector('.en').focus(); }
+  });
+  function saveEd() {
+    const name = (ED.name || '').trim(), rows = ED.rows.filter(r => r.ten.trim());
+    if (!name) return toast('Nhập tên lớp', 1);
+    if (name !== ED.cls && S.classes[name]) return toast('Đã có lớp tên ' + name, 1);
+    const bad = rows.filter(r => !Number.isInteger(r.stt) || r.stt < 1 || r.stt > 999); if (bad.length) return toast('STT không hợp lệ ở học sinh: ' + bad.map(r => r.ten).join(', '), 1);
+    const seen = {}, dup = []; rows.forEach(r => { if (seen[r.stt]) dup.push(r.stt); seen[r.stt] = 1; }); if (dup.length) return toast('STT bị trùng: ' + [...new Set(dup)].join(', '), 1);
+    // bài đã chấm của lớp: STT cũ → STT mới để tên khớp; học sinh bị xoá → bài còn lại nhưng không có tên
+    const mp = new Map(); rows.forEach(r => { if (r.old != null && r.old !== r.stt) mp.set(r.old, r.stt); });
+    const keep = new Set(rows.filter(r => r.old != null).map(r => r.old)), gone = new Set(students(ED.cls).map(x => x.stt).filter(x => !keep.has(x)));
+    const recs = R.filter(r => r.cls === ED.cls), nMove = recs.filter(r => mp.has(eff(r).stt)).length, nGone = recs.filter(r => gone.has(eff(r).stt)).length;
+    if ((nMove || nGone) && !confirm((nMove ? `Đợt đang chấm có ${nMove} bài của học sinh bị đổi STT: app sẽ cập nhật STT của các bài này theo danh sách mới để tên vẫn khớp. ` : '') + (nGone ? `${nGone} bài thuộc học sinh bị xoá sẽ hiện "không có trong danh sách". ` : '') + 'Lưu thay đổi?')) return;
+    recs.forEach(r => { const s0 = eff(r).stt; if (mp.has(s0)) { r.ov = r.ov || {}; r.ov.stt = mp.get(s0); } });
+    S.vang = S.vang || {}; if (S.vang[ED.cls]) S.vang[ED.cls] = S.vang[ED.cls].filter(x => !gone.has(x)).map(x => mp.has(x) ? mp.get(x) : x);
+    const list = rows.map(r => ({ stt: r.stt, ten: r.ten.trim().replace(/\s+/g, ' ') })).sort((a, b) => a.stt - b.stt);
+    if (name !== ED.cls) { delete S.classes[ED.cls]; recs.forEach(r => r.cls = name); if (S.vang[ED.cls]) { S.vang[name] = S.vang[ED.cls]; delete S.vang[ED.cls]; } }
+    S.classes[name] = list; if (S.cur === ED.cls || !S.cur) S.cur = name;
+    ED = null; saveCfg(); saveRes(); renderSetup(); renderResults();
+    toast(`Đã lưu lớp ${name} – ${list.length} HS` + (nMove ? ` · cập nhật STT ${nMove} bài đã chấm` : ''));
+  }
+
+  // ---- chép lớp từ năm học khác ----
+  function renderCopy() {
+    const src = []; for (const y in S.lopBy) if (y !== S.nam) for (const c in S.lopBy[y]) src.push([y, c, S.lopBy[y][c].length]);
+    src.sort((a, b) => b[0].localeCompare(a[0]) || a[1].localeCompare(b[1]));
+    $('#copyBox').innerHTML = src.length ? `<div class="sub" style="border:1px dashed #99d5c9;border-radius:10px;padding:8px 10px;margin:8px 0"><b>📋 Chép lớp từ năm học khác</b>
+      <p class="help">Dùng lại danh sách cũ cho lớp mới, rồi bấm ✏ Sửa lớp để thêm/bớt vài em.</p>
+      <select id="cpSrc">${src.map(([y, c, n]) => `<option value="${esc(y)}|${esc(c)}">${esc(y)} · ${esc(c)} (${n} HS)</option>`).join('')}</select>
+      <div class="row" style="margin-top:6px"><input id="cpName" placeholder="Tên lớp năm nay, VD: 11A2"><button class="big sec" id="cpGo" style="flex:0 0 100px">📋 Chép</button></div></div>` : '';
+  }
+  $('#copyBox').addEventListener('click', e => {
+    if (e.target.id !== 'cpGo') return;
+    const [y, c] = $('#cpSrc').value.split('|'), name = $('#cpName').value.trim() || c;
+    if (S.classes[name] && !confirm(`Năm ${S.nam} đã có lớp ${name}. Ghi đè?`)) return;
+    S.classes[name] = JSON.parse(JSON.stringify(S.lopBy[y][c])); S.cur = name; saveCfg();
+    $('#addBox').open = false; ED = null; renderSetup(); renderResults();
+    ED = { cls: name, name, auto: true, rows: students(name).map(x => ({ stt: x.stt, ten: x.ten, old: x.stt })) }; renderClsView();
+    toast(`Đã chép ${c} (${y}) thành lớp ${name}. Sửa thêm/bớt học sinh bên dưới rồi bấm Lưu thay đổi.`);
+  });
   $('#optStop').onchange = e => { S.stopOnWarn = e.target.checked; saveCfg(); };
   $('#optAuto').onchange = e => { S.autoSave = e.target.checked; saveCfg(); };
   $('#optSound').onchange = e => { S.sound = e.target.checked; saveCfg(); };
@@ -2106,7 +2222,7 @@
       $('#newList').value = list.map(x => x.stt + '\t' + x.ten).join('\n');
       const m = f.name.match(/(^|[^\d])(1[0-2]|[6-9])\s*([A-Za-z]\d{0,2})/);
       if (!$('#newCls').value.trim() && m) $('#newCls').value = (m[2] + m[3]).toUpperCase();
-      $('#clsMsg').innerHTML = `Đã đọc <b>${list.length}</b> học sinh từ file ${esc(f.name)}. Thầy cô kiểm tra tên lớp và danh sách bên dưới rồi bấm <b>Lưu lớp</b>.`;
+      $('#clsMsg').innerHTML = `Đã đọc <b>${list.length}</b> học sinh từ file ${esc(f.name)}. Thầy cô kiểm tra tên lớp và danh sách bên dưới rồi bấm <b>Lưu lớp</b>.`; addPreview();
       $('#newCls').focus();
     } catch (er) { $('#clsMsg').innerHTML = `<span class="bad">Không đọc được file ${esc(f.name)}: ${esc(er.message || er)}</span>`; }
   };
