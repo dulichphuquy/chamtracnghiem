@@ -253,6 +253,7 @@
       else if (filled.length === 0 && amb.length === 0) { state = 'blank'; pick = -1; }
       else if (filled.length >= 2 && amb.length === 0) { state = 'multi'; pick = -2; }
       else { state = 'doubt'; pick = filled.length === 1 ? filled[0] : (amb.length === 1 && filled.length === 0 ? amb[0] : -1); }
+      const lt = lightPick(rs, state); if (lt >= 0) return { rs, state: 'ok', pick: lt, light: true };
       return { rs, state, pick };
     }
     const ans = qd.map(classify);
@@ -355,6 +356,12 @@
     }
     return s / tp.marks.pts.length;
   }
+  // Ô tô nhạt (bút chì mỏng, ảnh tối): một ô đậm vượt hẳn mọi ô còn lại trong câu → nhận ô đó, đánh dấu "nhạt" để thầy cô liếc lại
+  function lightPick(rs, state) {
+    if (state !== 'doubt' || rs.length < 2) return -1;
+    const o = rs.map((v, i) => [v, i]).sort((a, b) => b[0] - a[0]);
+    return o[0][0] >= 0.42 && o[0][0] - o[1][0] >= 0.28 ? o[0][1] : -1;
+  }
   function classify(rs) {
     const filled = [], amb = [];
     rs.forEach((x, i) => { if (x >= 0.55) filled.push(i); else if (x >= 0.25) amb.push(i); });
@@ -364,6 +371,7 @@
     else if (filled.length === 0 && amb.length === 0) { state = 'blank'; pick = -1; }
     else if (filled.length >= 2 && amb.length === 0) { state = 'multi'; pick = -2; }
     else { state = 'doubt'; pick = filled.length === 1 ? filled[0] : (amb.length === 1 && filled.length === 0 ? amb[0] : -1); }
+    const lt = lightPick(rs, state); if (lt >= 0) return { rs: rs.map(v => Math.round(v * 100) / 100), state: 'ok', pick: lt, light: true };
     return { rs: rs.map(v => Math.round(v * 100) / 100), state, pick };
   }
   function p3String(cols, colsTpl) {

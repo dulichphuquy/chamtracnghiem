@@ -41,13 +41,23 @@
   #video { width:100%; display:block; }
   #overlay { position:absolute; inset:0; width:100%; height:100%; pointer-events:none; }
   #camMsg { position:absolute; left:0; right:0; bottom:0; padding:10px; background:rgba(0,0,0,.55); color:#fff; text-align:center; font-weight:600; }
+  #camMode { position:absolute; top:8px; left:8px; display:flex; background:rgba(0,0,0,.5); border-radius:20px; padding:3px; }
+  #camMode button { border:0; background:none; color:#fff; padding:6px 10px; border-radius:16px; font-size:13px; font-weight:600; }
+  #camMode button.on { background:#fff; color:#0f172a; }
+  #btnShot { position:absolute; left:50%; bottom:52px; transform:translateX(-50%); width:70px; height:70px; border-radius:50%; border:5px solid #fff; background:rgba(255,255,255,.35); display:none; }
+  #btnShot.ready { background:#22c55e; }
+  #camBox.manual #btnShot { display:block; }
   #btnTorch { position:absolute; top:8px; right:8px; background:rgba(0,0,0,.5); color:#fff; border:0; border-radius:20px; padding:8px 12px; }
   #rv { position:fixed; inset:0; background:rgba(15,23,42,.6); z-index:20; display:none; overflow:auto; }
   #rv.show { display:block; }
   #rv .panel { background:#fff; max-width:900px; margin:0 auto; min-height:100%; padding:10px 12px 90px; }
   #rvName { font-size:22px; font-weight:800; } #rvName small { font-size:13px; color:#64748b; font-weight:500; }
   #rvScore b { font-size:34px; color:var(--red); }
-  #rvCanvas { width:100%; border:1px solid var(--line); border-radius:8px; touch-action:manipulation; }
+  #rvZoom { position:relative; overflow:hidden; border:1px solid var(--line); border-radius:8px; touch-action:pan-y; }
+  #rvZoom.zoomed { touch-action:none; }
+  #rvCanvas { width:100%; display:block; transform-origin:0 0; touch-action:inherit; }
+  #rvZoom .zb { position:absolute; right:6px; bottom:6px; display:flex; gap:6px; }
+  #rvZoom .zb button { width:40px; height:40px; border-radius:50%; border:0; background:rgba(15,23,42,.65); color:#fff; font-size:20px; font-weight:700; padding:0; cursor:pointer; }
   .flag { background:#fff7e6; border-left:4px solid var(--yel); padding:7px 9px; margin:5px 0; border-radius:6px; font-size:14px; }
   .flag.blk { background:#fdecee; border-color:var(--red); }
   .flag button { border:1px solid #cbd5d1; background:#fff; border-radius:6px; padding:3px 8px; margin-left:4px; }
@@ -157,9 +167,9 @@
     <div class="row"><label>Lớp đang chấm <select id="chCls"></select></label></div>
     <p class="help" id="curTpl"></p>
     <button class="big" id="btnCam">📷 Bật camera chấm nhanh</button>
-    <div id="camBox"><video id="video" playsinline muted autoplay></video><canvas id="overlay"></canvas><button id="btnTorch" style="display:none">🔦 Đèn</button><div id="camMsg">Đưa phiếu vào khung</div></div>
+    <div id="camBox"><video id="video" playsinline muted autoplay></video><canvas id="overlay"></canvas><button id="btnTorch" style="display:none">🔦 Đèn</button><div id="camMode"><button data-cm="auto">Tự chụp</button><button data-cm="manual">Bấm nút chụp</button></div><button id="btnShot" aria-label="Chụp"></button><div id="camMsg">Đưa phiếu vào khung</div></div>
     <ul class="help">
-      <li>Đặt phiếu trên mặt phẳng, đủ sáng. Đưa điện thoại sao cho thấy <b>đủ 4 ô vuông đen</b> – app tự chụp và chấm.</li>
+      <li>Đặt phiếu trên mặt phẳng, đủ sáng. Đưa điện thoại sao cho thấy <b>đủ 4 ô vuông đen</b>. Chế độ <b>Tự chụp</b>: giữ yên khoảng 1 giây, app tự chụp khi ảnh đủ nét. Chế độ <b>Bấm nút chụp</b>: khung xanh hiện thì bấm nút tròn.</li>
       <li>Tờ A4 chưa cắt rời: đưa <b>phiếu cần chấm vào giữa màn hình</b>.</li>
       <li>Bài không lỗi: tự lưu sau 2 giây. Bài có lỗi (STT, mã đề, ô tô mờ): app dừng để thầy <b>chạm vào ô trên ảnh</b> sửa rồi bấm Lưu.</li>
       <li>Lưu xong, <b>đổi tờ khác</b> vào khung để chấm tiếp.</li>
@@ -206,6 +216,15 @@
   <details class="card step" id="st2"><summary><b class="no">2</b><span class="tt">Mẫu phiếu và điểm</span><span class="sum" id="sum2"></span></summary>
     <label>Mẫu phiếu <select id="stTpl"></select></label>
     <div id="stPts"></div>
+    <button class="big sec" id="btnTplPng">⬇ Tải 1 phiếu (ảnh PNG) để chèn vào cuối đề</button>
+    <details class="sub" id="tplPngHelp"><summary>Cách chèn phiếu vào cuối đề trong Word</summary><ol class="help">
+      <li><b>Đặt lề trang:</b> Layout → Margins → Custom Margins: <b>Trái 1,5 cm · Phải 1,5 cm · Dưới 1,5 cm</b> (trên tuỳ đề). Vùng chữ khi đó rộng 18 cm.</li>
+      <li><b>Chèn ảnh:</b> đặt con trỏ ở cuối đề → Insert → Pictures → chọn file phiếu vừa tải.</li>
+      <li><b>Chỉnh cỡ:</b> bấm vào ảnh → Picture Format → Size: tích <b>Lock aspect ratio</b> (giữ tỉ lệ), đặt <b>Width = 18 cm</b>. Không kéo lệch, không cắt (Crop) ảnh. Tối thiểu 17 cm.</li>
+      <li><b>Kiểu đặt ảnh:</b> Wrap Text → <b>In Line with Text</b>; ảnh đứng một dòng riêng, không có chữ đè lên hay sát 4 ô vuông đen.</li>
+      <li><b>Trọn một trang:</b> nếu phiếu bị đẩy sang trang sau hoặc bị cắt, chèn ngắt trang (Ctrl + Enter) trước ảnh.</li>
+      <li><b>In:</b> chọn in đúng cỡ (Actual size / 100%), không bật chế độ tiết kiệm mực. Trong app chọn đúng mẫu phiếu này khi chấm.</li>
+    </ol></details>
   </details>
   <details class="card step" id="st3"><summary><b class="no">3</b><span class="tt">Đáp án</span><span class="sum" id="sum3"></span></summary>
     <div class="row"><button class="big sec" id="btnLoadKeys">📂 Tải file đáp án</button><button class="big sec" id="btnTplKeys">⬇ Tải file mẫu</button></div>
@@ -255,13 +274,13 @@
 
 <div id="rv"><div class="panel">
   <div id="rvName"></div><div id="rvScore"></div>
-  <canvas id="rvCanvas"></canvas>
-  <div id="rvHint">Chạm vào ô học sinh định tô để sửa (cả STT, mã đề, Đ/S, trả lời ngắn); chạm lại lần nữa để bỏ chọn.</div>
+  <div id="rvZoom"><canvas id="rvCanvas"></canvas><div class="zb"><button data-z="in" aria-label="Phóng to">＋</button><button data-z="out" aria-label="Thu nhỏ">－</button><button data-z="fit" aria-label="Vừa khung">⤢</button></div></div>
+  <div id="rvHint">Câu <b>gạch đỏ</b> / <b>khung vàng</b>: chạm vào ô học sinh đã tô để chấm lại – máy bỏ ô đọc sai, câu sửa tay có dấu ✎; chạm lại lần nữa để bỏ chọn. Phóng to bằng 2 ngón hoặc nút ＋ để chạm cho chính xác.</div>
   <div id="rvFlags"></div>
   <div class="row"><label>Học sinh <select id="rvStt"></select></label><label style="flex:0 0 110px">Mã đề <select id="rvMa"></select></label></div>
   <div id="rvAuto"></div>
   <p class="help">Khoanh <b style="color:#12a34a">xanh</b>: đúng · khoanh <b style="color:#e11d2e">đỏ</b>: đáp án đúng của câu làm sai · <b style="color:#e11d2e">gạch</b>: bỏ trống/tô nhiều ô · trả lời ngắn: khung xanh đúng, khung đỏ kèm đáp án đúng · <b style="color:#e6a700">vàng</b>: cần thầy xem.</p>
-  <div class="bar"><button id="rvSkip">Bỏ qua</button><button id="rvDl">Tải ảnh</button><button id="rvSave">✔ Lưu</button></div>
+  <div class="bar"><button id="rvSkip">Bỏ qua</button><button id="rvRetake" style="display:none">📷 Chụp lại</button><button id="rvDl">Tải ảnh</button><button id="rvSave">✔ Lưu</button></div>
 </div></div>
 <div id="acctModal"><div class="im"><button class="imx" data-ac="close" aria-label="Đóng">✕</button><div id="acBody"></div></div></div>
 <div id="instModal"><div class="im"><button class="imx" data-im="close" aria-label="Đóng">✕</button><div id="imBody"></div></div><div id="imArrow">⬇</div></div>
