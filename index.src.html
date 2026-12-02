@@ -17,7 +17,7 @@
   * { box-sizing:border-box; }
   body { margin:0; font-family: system-ui, -apple-system, "Segoe UI", Roboto, Arial, sans-serif; background:var(--bg); color:#1f2937; font-size:16px; }
   header { background:var(--pri); color:#fff; padding:10px 14px calc(10px); padding-top:max(10px, env(safe-area-inset-top)); }
-  header h1 { margin:0; font-size:18px; } header small { opacity:.85; }
+  header h1 { margin:0; font-size:18px; white-space:nowrap; } header small { opacity:.85; } @media (max-width:370px) { .acct:not(.in) span { display:none; } header h1 { font-size:16px; } } #curCls span { display:block; white-space:nowrap; overflow:hidden; text-overflow:ellipsis; } header > div { min-width:0; }
   #top { position:sticky; top:0; z-index:10; }
   html { overflow-x:hidden; overscroll-behavior-x:none; } body { max-width:100%; overflow-x:clip; }
   nav { display:flex; background:#fff; border-bottom:1px solid var(--line); }

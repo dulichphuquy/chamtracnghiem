@@ -17,7 +17,7 @@
   * { box-sizing:border-box; }
   body { margin:0; font-family: system-ui, -apple-system, "Segoe UI", Roboto, Arial, sans-serif; background:var(--bg); color:#1f2937; font-size:16px; }
   header { background:var(--pri); color:#fff; padding:10px 14px calc(10px); padding-top:max(10px, env(safe-area-inset-top)); }
-  header h1 { margin:0; font-size:18px; } header small { opacity:.85; }
+  header h1 { margin:0; font-size:18px; white-space:nowrap; } header small { opacity:.85; } @media (max-width:370px) { .acct:not(.in) span { display:none; } header h1 { font-size:16px; } } #curCls span { display:block; white-space:nowrap; overflow:hidden; text-overflow:ellipsis; } header > div { min-width:0; }
   #top { position:sticky; top:0; z-index:10; }
   html { overflow-x:hidden; overscroll-behavior-x:none; } body { max-width:100%; overflow-x:clip; }
   nav { display:flex; background:#fff; border-bottom:1px solid var(--line); }
@@ -266,7 +266,7 @@
 <div id="acctModal"><div class="im"><button class="imx" data-ac="close" aria-label="Đóng">✕</button><div id="acBody"></div></div></div>
 <div id="instModal"><div class="im"><button class="imx" data-im="close" aria-label="Đóng">✕</button><div id="imBody"></div></div><div id="imArrow">⬇</div></div>
 <div id="toast"></div>
-<script>window.APP_VER = {"version": "2.4.1", "date": "02/12/2026", "notes": ["Thêm nút 👁 hiện/ẩn mật khẩu ở các ô mật khẩu.", "Mở khoá đồng bộ xong app báo rõ đồng bộ thành công hay chưa, và máy đang có bao nhiêu lớp, bài, đợt.", "Khung tài khoản có danh sách các máy đang đồng bộ (điện thoại, máy tính…) và lần đồng bộ cuối của từng máy.", "Đồng bộ máy tính ↔ điện thoại: bấm Đăng nhập ở góc trên bên phải (Google hoặc email). Lớp, đáp án, điểm, lịch sử các đợt tự đồng bộ giữa các máy cùng tài khoản.", "Dữ liệu được mã hoá ngay trên máy bằng mật khẩu đồng bộ trước khi gửi lên mạng; người quản lý app cũng không đọc được. Cất kỹ mã khôi phục để dùng khi quên mật khẩu đồng bộ.", "Ảnh bài làm không gửi lên mạng, chỉ lưu ở máy đã chấm. Không đăng nhập thì app vẫn dùng bình thường như trước.", "Sửa lỗi mất danh sách lớp khi app đang mở ở 2 cửa sổ/tab."]};</script>
+<script>window.APP_VER = {"version": "2.4.1", "date": "02/12/2026", "notes": ["Thêm nút 👁 hiện/ẩn mật khẩu ở các ô mật khẩu.", "Mở khoá đồng bộ xong app báo rõ đồng bộ thành công hay chưa, và máy đang có bao nhiêu lớp, bài, đợt.", "Khung tài khoản có danh sách các máy đang đồng bộ (điện thoại, máy tính…) và lần đồng bộ cuối của từng máy.", "Dòng dưới tên app trên điện thoại tách 2 dòng gọn: năm học · lớp, và mẫu phiếu.", "Đồng bộ máy tính ↔ điện thoại: bấm Đăng nhập ở góc trên bên phải (Google hoặc email). Lớp, đáp án, điểm, lịch sử các đợt tự đồng bộ giữa các máy cùng tài khoản.", "Dữ liệu được mã hoá ngay trên máy bằng mật khẩu đồng bộ trước khi gửi lên mạng; người quản lý app cũng không đọc được. Cất kỹ mã khôi phục để dùng khi quên mật khẩu đồng bộ.", "Ảnh bài làm không gửi lên mạng, chỉ lưu ở máy đã chấm. Không đăng nhập thì app vẫn dùng bình thường như trước.", "Sửa lỗi mất danh sách lớp khi app đang mở ở 2 cửa sổ/tab."]};</script>
 <script>window.FB_CFG = {"apiKey": "AIzaSyB8pBfDivN8_-N2dc6qM7ILHuBWnb4uuAU", "authDomain": "cham-trac-nghiem-1d9ec.firebaseapp.com", "projectId": "cham-trac-nghiem-1d9ec", "storageBucket": "cham-trac-nghiem-1d9ec.firebasestorage.app", "messagingSenderId": "395939554139", "appId": "1:395939554139:web:0bc28530e2dde2bd7d707e"};</script>
 <script>
 /* Lõi nhận dạng phiếu trả lời 20 câu – không phụ thuộc thư viện.
@@ -1713,7 +1713,10 @@
     if (!cls.length) $('#chCls').value = '__add';
     renderSteps();
     $('#clsNow').style.display = cls.length ? '' : 'none'; if (!cls.length) $('#addBox').open = true;
-    $('#curCls').textContent = S.nam + ' · ' + (S.cur ? 'Lớp ' + S.cur + ' (' + students(S.cur).length + ' HS)' : 'Chưa chọn lớp') + ' · ' + shortTpl(S.tpl);
+    // dòng 1: năm học · lớp; dòng 2: mẫu phiếu (tách riêng để điện thoại không ngắt giữa chừng)
+    const l1 = document.createElement('span'), l2 = document.createElement('span');
+    l1.textContent = S.nam + ' · ' + (S.cur ? 'Lớp ' + S.cur + ' (' + students(S.cur).length + ' HS)' : 'Chưa chọn lớp'); l2.textContent = shortTpl(S.tpl);
+    $('#curCls').replaceChildren(l1, l2);
     $('#curTpl').innerHTML = 'Đợt: <b>' + esc(S.ten || '(chưa đặt tên)') + '</b> · Mẫu phiếu: <b>' + esc(tplName(S.tpl)) + '</b> · ' + Object.keys(keysOf(S.tpl)).length + ' mã đề · <a href="#" id="goSet">đổi</a>';
     const st = students($('#stCls').value);
     const dupNames = st.map(x => x.ten.toLowerCase()).filter((n, i, a) => a.indexOf(n) !== i);
