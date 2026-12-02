@@ -1,11 +1,9 @@
 {
-  "version": "2.3.2",
+  "version": "2.3.3",
   "date": "02/12/2026",
   "notes": [
-    "Xem danh sách lớp ngay dưới Lớp đang chấm.",
-    "✏ Sửa lớp kiểu Excel: chèn học sinh vào dòng trên/dưới, xoá, sửa STT, họ tên, tên lớp; STT tự đánh lại.",
-    "Bài đã chấm tự cập nhật STT theo danh sách mới để tên không bị lệch.",
-    "Thêm lớp: nút ghi rõ số HS, hỏi khi trùng tên lớp, lưu xong hiện danh sách để kiểm tra.",
-    "Chép lớp từ năm học khác để dùng lại danh sách cũ."
+    "Sửa lỗi mất danh sách lớp khi app đang mở ở 2 cửa sổ/tab (vd app trên máy tính và một tab trình duyệt): cửa sổ cũ không còn ghi đè dữ liệu mới.",
+    "Các cửa sổ tự đồng bộ khi một cửa sổ vừa lưu.",
+    "Thêm bản sao an toàn danh sách lớp: lớp bị ghi đè mất sẽ tự lấy lại khi mở app."
   ]
 }

@@ -17,11 +17,42 @@
   let S = load('omr_cfg', DEF);
   let R = load('omr_res', []);
   function load(k, d) { try { const v = JSON.parse(localStorage.getItem(k)); return v ? (Array.isArray(d) ? v : Object.assign(JSON.parse(JSON.stringify(d)), v)) : JSON.parse(JSON.stringify(d)); } catch (e) { return JSON.parse(JSON.stringify(d)); } }
-  function saveCfg() { try { const o = Object.assign({}, S); delete o.classes; localStorage.setItem('omr_cfg', JSON.stringify(o)); } catch (e) { } }
+  // Ghi an toàn khi mở app ở nhiều cửa sổ/tab: trước khi ghi, đọc lại bản đang lưu; lớp/bài do cửa sổ khác thêm
+  // (không có trong bản gốc mà cửa sổ này đọc lần trước) được giữ lại, không bị ghi đè mất.
+  let baseCfg = localStorage.getItem('omr_cfg'), baseRes = localStorage.getItem('omr_res');
+  const parse = t => { try { return JSON.parse(t); } catch (e) { return null; } };
+  function saveCfg() {
+    try {
+      const cur = localStorage.getItem('omr_cfg');
+      if (cur && cur !== baseCfg) {
+        const st = parse(cur) || {}, bs = parse(baseCfg) || {}, L = st.lopBy || {}, B = bs.lopBy || {};
+        for (const y in L) for (const c in L[y]) {
+          const mine = S.lopBy[y] && S.lopBy[y][c], base = B[y] && B[y][c];
+          if (!mine && !base) (S.lopBy[y] = S.lopBy[y] || {})[c] = L[y][c];                 // lớp mới từ cửa sổ khác
+          else if (mine && base && JSON.stringify(mine) === JSON.stringify(base) && JSON.stringify(L[y][c]) !== JSON.stringify(base)) S.lopBy[y][c] = L[y][c]; // cửa sổ khác sửa, cửa sổ này không sửa
+        }
+        if (!st.classes && S.lopBy[S.nam]) S.classes = S.lopBy[S.nam];
+        const K = st.keysBy || {}, KB = bs.keysBy || {};
+        for (const t in K) for (const m in K[t]) if (!(KB[t] && KB[t][m]) && !(S.keysBy[t] && S.keysBy[t][m]) && S.dotId === st.dotId) (S.keysBy[t] = S.keysBy[t] || {})[m] = K[t][m];
+      }
+      const o = Object.assign({}, S); delete o.classes; const txt = JSON.stringify(o);
+      localStorage.setItem('omr_cfg', txt); baseCfg = txt;
+      localStorage.setItem('omr_lop_safe', JSON.stringify(S.lopBy));
+    } catch (e) { }
+  }
   // năm học: từ tháng 8 tính sang năm học mới
   const namNow = () => { const d = new Date(), y = d.getFullYear(); return d.getMonth() >= 7 ? y + '–' + (y + 1) : (y - 1) + '–' + y; };
   const newId = () => 'd' + Date.now().toString(36) + Math.random().toString(36).slice(2, 6);
-  function saveRes() { try { localStorage.setItem('omr_res', JSON.stringify(R)); } catch (e) { toast('Bộ nhớ trình duyệt đầy – hãy xuất Excel và sao lưu', 1); } }
+  function saveRes() {
+    try {
+      const cur = localStorage.getItem('omr_res');
+      if (cur && cur !== baseRes && (parse(cur) || [])) {
+        const st = parse(cur) || [], had = new Set((parse(baseRes) || []).map(r => r.id)), mine = new Set(R.map(r => r.id)), cfg = parse(localStorage.getItem('omr_cfg')) || {};
+        if (cfg.dotId === S.dotId) st.forEach(r => { if (!had.has(r.id) && !mine.has(r.id)) R.push(r); }); // bài cửa sổ khác vừa chấm cùng đợt
+      }
+      const txt = JSON.stringify(R); localStorage.setItem('omr_res', txt); baseRes = txt;
+    } catch (e) { toast('Bộ nhớ trình duyệt đầy – hãy xuất Excel và sao lưu', 1); }
+  }
   function migrate() {
     if (!S || Array.isArray(S) || typeof S !== 'object') S = JSON.parse(JSON.stringify(DEF));
     if (!Array.isArray(R)) R = [];
@@ -31,7 +62,10 @@
     S.keysBy = S.keysBy || {}; S.ptsBy = S.ptsBy || {};
     // danh sách lớp lưu theo năm học: S.classes trỏ tới S.lopBy[năm học đang chấm]
     S.nam = S.nam || namNow(); S.lopBy = S.lopBy || {};
-    if (S.lopBy[S.nam]) S.classes = S.lopBy[S.nam]; else S.lopBy[S.nam] = S.classes = S.classes || {};
+    // lưới an toàn: bản sao danh sách lớp ở khoá riêng; lớp nào chỉ còn trong bản sao (bị cửa sổ cũ ghi đè mất) thì lấy lại
+    const safe = parse(localStorage.getItem('omr_lop_safe')) || {};
+    for (const y in safe) for (const c in safe[y]) if (!(S.lopBy[y] && S.lopBy[y][c]) && !(y === S.nam && S.classes && S.classes[c])) (S.lopBy[y] = S.lopBy[y] || {})[c] = safe[y][c];
+    if (S.lopBy[S.nam]) { if (S.classes && S.classes !== S.lopBy[S.nam]) for (const c in S.classes) if (!S.lopBy[S.nam][c]) S.lopBy[S.nam][c] = S.classes[c]; S.classes = S.lopBy[S.nam]; } else S.lopBy[S.nam] = S.classes = S.classes || {};
     S.dotId = S.dotId || newId(); S.dotCreated = S.dotCreated || Date.now(); S.vang = S.vang || {};
     if (!TPL.LIST.some(x => x[0] === S.tpl)) S.tpl = LEG;
     R.forEach(r => {
@@ -1462,6 +1496,16 @@
   setTimeout(() => checkUpdate(), 1500);
 
   renderSetup(); renderResults();
+  // đồng bộ khi cửa sổ/tab khác của app vừa lưu: đọc lại để không giữ bản cũ trong bộ nhớ
+  function syncFromStore() {
+    const c = localStorage.getItem('omr_cfg'), r = localStorage.getItem('omr_res'); let ch = false;
+    if (c && c !== baseCfg) { S = Object.assign(JSON.parse(JSON.stringify(DEF)), parse(c) || {}); delete S.classes; S.classes = undefined; migrate(); baseCfg = c; ch = true; }
+    if (r && r !== baseRes) { R = parse(r) || []; migrate(); baseRes = r; ch = true; }
+    if (ch) { ED = null; renderSetup(); renderResults(); if ($('#tPt').classList.contains('show')) renderAnalysis(); if ($('#tLs').classList.contains('show')) renderHistory(); }
+  }
+  window.addEventListener('storage', e => { if (e.key === 'omr_cfg' || e.key === 'omr_res' || e.key === null) syncFromStore(); });
+  document.addEventListener('visibilitychange', () => { if (!document.hidden) syncFromStore(); });
+  window.addEventListener('focus', syncFromStore);
   if (!renderSteps()) { $('nav button[data-tab=tSet]').click(); }
   window.__app = { checkStorage, renderHistory, parseClsRows, histAll, renderAnalysis, questions, S: () => S, R: () => R, score, flags, readImage, makeRec, parseKeys, keysToText, parseLong, readXlsx, drawResult };
 })();
