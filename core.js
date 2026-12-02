@@ -134,6 +134,7 @@
       const ar = c.bw / c.bh, fill = c.area / (c.bw * c.bh);
       return ar > 0.5 && ar < 2 && fill > 0.62;
     });
+    if (opt.blobs) return comps; // chỉ đếm ô vuông đen (hướng dẫn ngắm)
     if (comps.length < 4) return null;
     comps.sort((a, b2) => b2.area - a.area);
     comps = comps.slice(0, 26);
@@ -246,7 +247,7 @@
     function classify(ds) {
       const rs = ds.map(r);
       const filled = [], amb = [];
-      rs.forEach((x, i) => { if (x >= 0.55) filled.push(i); else if (x >= 0.25) amb.push(i); });
+      rs.forEach((x, i) => { if (x >= INK.full) filled.push(i); else if (x >= INK.amb) amb.push(i); });
       let state, pick;
       const ghostOk = filled.length === 1 && amb.every(i => rs[i] < 0.4 && rs[filled[0]] - rs[i] > 0.4); // 1 ô tô rõ + vết tẩy mờ
       if (filled.length === 1 && (amb.length === 0 || ghostOk)) { state = 'ok'; pick = filled[0]; }
@@ -356,15 +357,19 @@
     }
     return s / tp.marks.pts.length;
   }
+  // Mức nhận ô tô theo lựa chọn của thầy cô: mặc định / nhạt (bút chì) / rất nhạt
+  const INKS = { normal: { full: 0.55, amb: 0.25, light: 0.42, gap: 0.28 }, light: { full: 0.47, amb: 0.22, light: 0.34, gap: 0.24 }, vlight: { full: 0.4, amb: 0.18, light: 0.28, gap: 0.2 } };
+  let INK = INKS.normal;
+  function setInk(k) { INK = INKS[k] || INKS.normal; }
   // Ô tô nhạt (bút chì mỏng, ảnh tối): một ô đậm vượt hẳn mọi ô còn lại trong câu → nhận ô đó, đánh dấu "nhạt" để thầy cô liếc lại
   function lightPick(rs, state) {
     if (state !== 'doubt' || rs.length < 2) return -1;
     const o = rs.map((v, i) => [v, i]).sort((a, b) => b[0] - a[0]);
-    return o[0][0] >= 0.42 && o[0][0] - o[1][0] >= 0.28 ? o[0][1] : -1;
+    return o[0][0] >= INK.light && o[0][0] - o[1][0] >= INK.gap ? o[0][1] : -1;
   }
   function classify(rs) {
     const filled = [], amb = [];
-    rs.forEach((x, i) => { if (x >= 0.55) filled.push(i); else if (x >= 0.25) amb.push(i); });
+    rs.forEach((x, i) => { if (x >= INK.full) filled.push(i); else if (x >= INK.amb) amb.push(i); });
     let state, pick;
     const ghostOk = filled.length === 1 && amb.every(i => rs[i] < 0.4 && rs[filled[0]] - rs[i] > 0.4);
     if (filled.length === 1 && (amb.length === 0 || ghostOk)) { state = 'ok'; pick = filled[0]; }
@@ -405,7 +410,31 @@
       s += (out - ring) / k / Math.max(out / k, 30) * 100; n++; }
     return s / n;
   }
-  function processT(img, tp) {
+  // Căn lại từng nhóm ô (1 câu / 1 cột số) theo vòng tròn in sẵn: bù giấy cong, ảnh méo nhẹ.
+  // Thử dịch nhóm trong ±0,5 bán kính, lấy vị trí vòng tròn in khớp nhất; không rõ hơn hẳn thì giữ nguyên.
+  function ringFit(img, H, bs, dx, dy) {
+    let s = 0, k = 0;
+    for (const b of bs) for (let a = 0; a < 16; a++) { const an = a / 16 * Math.PI * 2, c = Math.cos(an), sn = Math.sin(an);
+      const [u, v] = apply(H, b.x + dx + c * b.r, b.y + dy + sn * b.r), [u2, v2] = apply(H, b.x + dx + c * b.r * 1.45, b.y + dy + sn * b.r * 1.45), [u3, v3] = apply(H, b.x + dx + c * b.r * 0.62, b.y + dy + sn * b.r * 0.62);
+      const P = (x, y) => { const xi = Math.round(x), yi = Math.round(y); return (xi < 0 || yi < 0 || xi >= img.w || yi >= img.h) ? -1 : img.g[yi * img.w + xi]; };
+      const ring = P(u, v), out = P(u2, v2), inn = P(u3, v3); if (ring < 0 || out < 0) continue;
+      s += out - ring; k++; }
+    return k ? s / k : -1e9;
+  }
+  function alignGroup(img, H, bs) {
+    if (!bs.length || !bs[0].r) return bs;
+    const r = bs[0].r, st = r * 0.125, base = ringFit(img, H, bs, 0, 0);
+    let best = { s: base, dx: 0, dy: 0 };
+    for (let i = -4; i <= 4; i++) for (let j = -4; j <= 4; j++) { if (!i && !j) continue; const sc = ringFit(img, H, bs, i * st, j * st); if (sc > best.s) best = { s: sc, dx: i * st, dy: j * st }; }
+    if (best.s < base + Math.max(4, Math.abs(base) * 0.15)) return bs;
+    return bs.map(b => Object.assign({}, b, { x: b.x + best.dx, y: b.y + best.dy }));
+  }
+  function processT(img, tp, opt) {
+    opt = opt || {};
+    if (opt.pts) { // thầy cô tự chạm 4 góc khi app không tìm được
+      const H = homography(tp.corner.pts, opt.pts); if (!H) return { ok: false, reason: 'Không tính được phối cảnh' };
+      return readT(img, tp, H, opt.pts);
+    }
     const ds = downscale(img, 900), g = tplGeom(tp);
     const m = findMarkers(ds.img, { ratio: g.ratio, rel: g.rel, all4: true, maxAreaRatio: tp.legacy ? 3 : 2.2, multi: tp.marks ? 40 : 0 });
     if (!m) return { ok: false, reason: 'Không tìm thấy đủ 4 ô vuông định vị' };
@@ -431,10 +460,13 @@
     if (tp.marks && !best) return { ok: false, reason: 'Không thấy 2 ô đánh dấu chiều – có thể sai mẫu phiếu' };
     if (!best) return { ok: false, reason: 'Không tính được phối cảnh' };
     if (tp.marks && best.sc < 25) return { ok: false, reason: 'Không thấy 2 ô đánh dấu chiều – có thể sai mẫu phiếu' };
-    const H = best.H, R = tp.legacy ? [1.3, 1.45] : [1.15, 1.27];
-    const D = b => sampleB(img, H, b, R);
-    const raw = { stt: tp.stt.map(r => r.map(D)), ma: tp.legacy ? [tp.ma.map(D)] : tp.ma.map(r => r.map(D)), lop: tp.lop.map(r => r.map(D)), p1: tp.p1.map(q => q.map(D)),
-      p2: tp.p2.map(q => q.map(it => it.map(D))), p3: tp.p3.map(q => q.map(col => col.map(D))) };
+    return readT(img, tp, best.H, best.pts);
+  }
+  function readT(img, tp, H, pts) {
+    const R = tp.legacy ? [1.3, 1.45] : [1.15, 1.27];
+    const D = b => sampleB(img, H, b, R), G = bs => (typeof window !== "undefined" && window.__noAlign ? bs : alignGroup(img, H, bs)).map(D);
+    const raw = { stt: tp.stt.map(G), ma: tp.legacy ? [G(tp.ma)] : tp.ma.map(G), lop: tp.lop.map(G), p1: tp.p1.map(G),
+      p2: tp.p2.map(q => G(q.flat()).reduce((a, v, i) => { (a[Math.floor(i / q[0].length)] = a[Math.floor(i / q[0].length)] || []).push(v); return a; }, [])), p3: tp.p3.map(q => q.map(G)) };
     const all = [].concat(...raw.stt, ...raw.ma, ...raw.lop, ...raw.p1, ...raw.p2.flat(), ...raw.p3.flat()).sort((a, b) => a - b);
     const blank = all[Math.floor(all.length * 0.35)], top = all.slice(-12);
     let full = top.reduce((s, v) => s + v, 0) / top.length; if (full - blank < 35) full = blank + 120;
@@ -458,7 +490,7 @@
     if (Lp.val === 0) { Lp.val = null; Lp.state = 'doubt'; }
     const p1 = raw.p1.map(C), p2 = raw.p2.map(q => q.map(C));
     const p3 = raw.p3.map((q, k) => { const cols = q.map(C); return Object.assign({ cols }, p3String(cols, tp.p3[k])); });
-    return { ok: true, H, pts: best.pts, stt, sttState, sttRaw: S.cols, ma: M.val, maState: M.state, maRaw: M.cols,
+    return { ok: true, H, pts, stt, sttState, sttRaw: S.cols, ma: M.val, maState: M.state, maRaw: M.cols,
       lop: Lp.val, lopState: Lp.state, lopRaw: Lp.cols, p1, p2, p3 };
   }
   function warpT(img, H, tp, scale) {
@@ -471,5 +503,5 @@
     return { w, h, data: out };
   }
 
-  root.OMR = { T, toGray, process, processT, warpT, p3String, classify, readSheet, findMarkers, grade, bestKey, warp, homography, apply, LET };
+  root.OMR = { setInk, T, toGray, process, processT, warpT, p3String, classify, readSheet, findMarkers, grade, bestKey, warp, homography, apply, LET };
 })(typeof window !== 'undefined' ? window : globalThis);
