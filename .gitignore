@@ -1,6 +1,11 @@
-node_modules/
-tpl/
-test_*/
-test2_*/
+
+# Bản dựng và ảnh kiểm thử
 *.gray
 __pycache__/
+dist/
+imgset/
+node_modules/
+package*.json
+test2_*/
+test_*/
+tpl/
