@@ -4,7 +4,7 @@
  "notes": [
   "So các ô trong cùng một câu: ô đậm hơn hẳn (lệch từ 40%) thì nhận, ô kia có vết tẩy thì ghi chú để liếc lại; hai ô đậm gần bằng nhau (lệch dưới 25%) là tô 2 đáp án; ở giữa thì app hỏi.",
   "Câu chưa chắc: khoanh vòng xanh dương nét đứt vào ô học sinh tô mà máy thấy, cạnh vòng đỏ đáp án đúng; có chú thích màu ngay dưới ảnh.",
-  "Camera nhanh hơn: chỉ xử lý vùng có phiếu, đọc ở luồng nền nên khung hình không khựng; tờ rõ ràng chốt sau 1 lần đọc, câu chưa chắc mới đọc lại thêm khung và lấy kết quả trùng nhau. Mẫu 6 đọc nhanh gấp khoảng 2,5 lần.",
+  "Camera nhanh hơn: chỉ xử lý vùng có phiếu, đọc ở luồng nền nên khung hình không khựng; tờ rõ ràng chốt sau 1 lần đọc, câu chưa chắc mới đọc lại thêm khung và lấy kết quả trùng nhau. Mỗi lần đọc Mẫu 6 nhanh gần gấp đôi.",
   "Khung ngắm 4 góc trên màn hình: góc phiếu vào đúng khung thì chuyển xanh.",
   "Mã lớp (5 mẫu trên lớp): gán mã cho từng lớp ở Thiết lập bước 4 (VD 02 = 10A2). Phiếu tô mã lớp khác lớp đang chấm thì báo đỏ, có nút chuyển bài sang đúng lớp; bỏ trống mã lớp thì tính vào lớp đang chọn.",
   "Kì thi chung cả khối (Mẫu 6): dán hoặc tải danh sách trường xuất theo phòng thi (STT, SBD, Họ và tên, Lớp, Phòng) thành một mục như \"Khối 10 – Cuối kì 1\". App đọc SBD trên phiếu để biết học sinh, lớp, phòng; báo SBD không có trong danh sách và bài lẫn phòng khi chấm theo túi phòng.",
