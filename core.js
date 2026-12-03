@@ -588,7 +588,13 @@
     const all = [].concat(...raw.sbd, ...raw.stt, ...raw.ma, ...raw.lop, ...raw.p1, ...raw.p2.flat(), ...raw.p3.flat()).sort((a, b) => a - b);
     const blank = all[Math.floor(all.length * 0.35)], top = all.slice(-12);
     let full = top.reduce((s, v) => s + v, 0) / top.length; if (full - blank < 35) full = blank + 120;
-    const C = ds2 => classify(ds2.map(v => (v - blank) / (full - blank)));
+    // Mức "tô kín" lấy theo chính nét tô của học sinh: nếu các ô đậm nhất là ô in sẵn đen đặc (mã đề/mã lớp in sẵn)
+    // hay bút mực đậm hơn hẳn bút chì, ô bút chì xám sẽ bị coi là nhạt/trống → nâng thang theo độ đậm điển hình của câu trả lời
+    const nv = v => (v - blank) / (full - blank), grp = [...raw.p1, ...raw.p2.flat(), ...raw.p3.flat()];
+    const mx = grp.map(g => Math.max(...g.map(nv))).filter(m => m > 0.25).sort((a, b) => a - b);
+    let fac = 1;
+    if (mx.length >= Math.max(3, grp.length * 0.3)) { const ref = mx[Math.floor(mx.length * 0.75)]; if (ref < 1) fac = Math.min(2, 1 / ref); }
+    const C = ds2 => classify(ds2.map(v => nv(v) * fac));
     // Số nhiều chữ số tô theo cột (STT, mã đề, mã lớp): cột trống bên trái coi là 0; cột trống xen giữa/bên phải → nghi ngờ
     // cột số (SBD, STT, mã đề): mỗi cột tô đúng 1 ô → ô nhạt nhưng nổi hẳn so với 9 ô còn lại vẫn nhận (đánh dấu nhạt)
     const CD = ds2 => { const c = C(ds2); if (c.state !== 'doubt') return c; const o = c.rs.map((v, i) => [v, i]).sort((a, b) => b[0] - a[0]);

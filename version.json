@@ -1,7 +1,8 @@
 {
- "version": "2.6.0",
- "date": "02/12/2026",
+ "version": "2.6.1",
+ "date": "03/12/2026",
  "notes": [
+  "Sửa lỗi ô tô bút chì xám bị đọc thành nhạt/trống khi phiếu có mã đề, mã lớp in sẵn màu đen: app lấy mức \"tô kín\" theo chính nét tô của học sinh.",
   "Mẫu 6 – phiếu trả lời chuẩn của Bộ (thi TN THPT 2025): in nguyên mẫu, 40 TN + 8 Đ/S + 6 trả lời ngắn; học sinh tô số thứ tự vào ô Số báo danh. App tìm phiếu bằng các vạch đen ở mép, đọc được phiếu in hồng lẫn photo đen trắng.",
   "Camera chấm như quét mã QR: thấy phiếu là đọc liên tục, 2 lần đọc liền nhau khớp hệt nhau thì chốt ngay (không phải giữ yên chờ); chạm vào màn hình để lấy nét; phiếu nhỏ trong khung thì tự phóng to nhẹ; tối thì nút 🔦 Đèn nhấp nháy gợi ý bật.",
   "Bài sạch tự lưu ngay, điểm hiện nổi trên camera kèm số bài đã chấm – đổi tờ tiếp, không phải bấm Lưu.",
