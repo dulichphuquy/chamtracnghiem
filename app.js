@@ -280,28 +280,65 @@
   function blobToImg(b) { return new Promise(r => { const i = new Image(); i.onload = () => r(i); i.onerror = () => r(null); i.src = URL.createObjectURL(b); }); }
 
   // ---------------- XỬ LÝ ẢNH -> BẢN GHI ----------------
-  function readImage(source, w, h, tplId, pts) {
-    OMR.setInk(S.ink || 'normal');
+  // crop (tuỳ chọn): {x,y,w,h} trên ảnh nguồn – chỉ xử lý vùng có phiếu (camera: nhanh gấp 2–3 lần)
+  function readPixels(source, w, h, crop) {
     const cv = readImage.cv || (readImage.cv = document.createElement('canvas'));
-    cv.width = w; cv.height = h;
+    const k = crop ? w / (source.videoWidth || source.width) : 1, cw = crop ? Math.max(8, Math.round(crop.w * k)) : w, ch = crop ? Math.max(8, Math.round(crop.h * k)) : h;
+    cv.width = cw; cv.height = ch;
     const ctx = cv.getContext('2d', { willReadFrequently: true });
-    ctx.drawImage(source, 0, 0, w, h);
-    const px = ctx.getImageData(0, 0, w, h).data, img = OMR.toGray(px, w, h);
-    const tp = TPL.get(tplId);
+    if (crop) ctx.drawImage(source, crop.x, crop.y, crop.w, crop.h, 0, 0, cw, ch); else ctx.drawImage(source, 0, 0, w, h);
+    return { px: ctx.getImageData(0, 0, cw, ch).data, w: cw, h: ch };
+  }
+  // phần tính toán thuần (chạy được cả trong Worker): điểm ảnh → kết quả đọc + ảnh nắn
+  function analyze(px, w, h, tplId, pts, ink) {
+    OMR.setInk(ink || 'normal');
+    const img = OMR.toGray(px, w, h), tp = TPL.get(tplId);
     if (tp.official) { const r = new Uint8Array(w * h); for (let i = 0, j = 0; i < r.length; i++, j += 4) r[i] = px[j]; img.r = r; } // phiếu Bộ in hồng: đọc ô tô trên kênh đỏ
-    if (isLeg(tp)) { // phiếu cũ: giữ nguyên bộ đọc vòng 1 (đã kiểm thử 189 ảnh)
+    if (tp.id === 'tn20_cu') { // phiếu cũ: giữ nguyên bộ đọc vòng 1 (đã kiểm thử 189 ảnh)
       const r = pts ? OMR.readSheet(img, [pts]) : OMR.process(img);
       if (!r.ok) return { ok: false, reason: r.reason };
       const read = { stt: r.stt, ma: r.ma, lop: null, p1: r.ans.map(a => a.light ? { pick: a.pick, state: a.state, light: 1 } : { pick: a.pick, state: a.state }), p2: [], p3: [] };
-      return { ok: true, read, base: grayToImage(OMR.warp(img, r.H, 0.5)) };
+      return { ok: true, read, warp: OMR.warp(img, r.H, 0.5) };
     }
     const r = OMR.processT(img, tp, pts ? { pts } : undefined);
     if (!r.ok) return { ok: false, reason: r.reason };
     const pk = a => Object.assign({ pick: a.pick, state: a.state }, a.light ? { light: 1 } : null, a.pick2 ? { pick2: a.pick2 } : null, a.erased ? { er: 1 } : null);
-    const read = { stt: r.stt, ma: r.ma, lop: r.lop, p1: r.p1.map(pk), p2: r.p2.map(q => q.map(pk)),
+    const read = { stt: r.stt, ma: r.ma, lop: r.lop, lopState: r.lopState, p1: r.p1.map(pk), p2: r.p2.map(q => q.map(pk)),
       p3: r.p3.map(q => ({ state: q.state, str: q.str, cols: q.cols.map(pk) })) };
     if (tp.sbd) { read.sbd = r.sbd; read.sbdState = r.sbdState; }
-    return { ok: true, read, pts: r.pts, base: grayToImage(OMR.warpT(img, r.H, tp, scaleOf(tp))) };
+    return { ok: true, read, pts: r.pts, warp: OMR.warpT(img, r.H, tp, tp.unit === 'px' ? 0.5 : 6) };
+  }
+  function readImage(source, w, h, tplId, pts, crop) {
+    const P = readPixels(source, w, h, crop), res = analyze(P.px, P.w, P.h, tplId, pts, S.ink);
+    if (res.ok) { res.base = grayToImage(res.warp); delete res.warp; }
+    return res;
+  }
+  // Đọc ảnh ở luồng nền (Worker) để khung camera không bị khựng; máy không hỗ trợ thì đọc ngay tại chỗ
+  const omrWorker = {
+    w: null, seq: 0, wait: new Map(), dead: false,
+    get() {
+      if (this.w || this.dead) return this.w;
+      try {
+        const src = ['sCore', 'sTpl'].map(id => (document.getElementById(id) || {}).textContent || '').join('\n');
+        if (!/root\.OMR/.test(src)) { this.dead = true; return null; }
+        const code = src + '\nconst analyze = ' + analyze.toString() + ';\nonmessage = e => { const d = e.data; let r; try { r = analyze(new Uint8ClampedArray(d.buf), d.w, d.h, d.tpl, d.pts, d.ink); } catch (err) { r = { ok: false, reason: String(err), err: 1 }; } postMessage({ id: d.id, r }, r && r.warp ? [r.warp.data.buffer] : []); };';
+        this.w = new Worker(URL.createObjectURL(new Blob([code], { type: 'text/javascript' })));
+        this.w.onmessage = e => { const f = this.wait.get(e.data.id); if (f) { this.wait.delete(e.data.id); f(e.data.r); } };
+        this.w.onerror = () => { this.dead = true; this.w = null; this.wait.forEach(f => f(null)); this.wait.clear(); };
+      } catch (e) { this.dead = true; this.w = null; }
+      return this.w;
+    },
+    run(P, tplId, pts) {
+      const w = this.get(); if (!w) return Promise.resolve(null);
+      const id = ++this.seq; return new Promise(res => { this.wait.set(id, res); w.postMessage({ id, buf: P.px.buffer, w: P.w, h: P.h, tpl: tplId, pts, ink: S.ink }, [P.px.buffer]); setTimeout(() => { if (this.wait.has(id)) { this.wait.delete(id); res(null); } }, 8000); });
+    }
+  };
+  async function readImageAsync(source, w, h, tplId, crop) {
+    const P = readPixels(source, w, h, crop);
+    let res = window.__noWorker ? null : await omrWorker.run({ px: new Uint8ClampedArray(P.px), w: P.w, h: P.h }, tplId);
+    if (!res || res.err) res = analyze(P.px, P.w, P.h, tplId, undefined, S.ink);
+    if (res.ok) { res.base = grayToImage(res.warp); delete res.warp; }
+    return res;
   }
   function makeRec(read, cls, src, tplId) {
     return { id: Date.now().toString(36) + Math.random().toString(36).slice(2, 6), cls, src, tpl: tplId, t: Date.now(), ov: {}, read };
@@ -526,14 +563,14 @@
           // như quét QR: không bắt giữ yên lâu – thấy phiếu đứng yên 1 nhịp là đọc, 2 lần đọc liền nhau khớp hệt nhau thì chốt
           const need = Math.max(1, Math.round((S.hold || 200) / 100) - 1);
           const sh = sharpness(img, p); if (this.stable <= 1) this.sharpMax = sh; else this.sharpMax = Math.max(this.sharpMax, sh);
-          const hint = frameHint(img, p);
+          const hint = frameHint(img, p) || (this.inFrame < 4 && this.stable < need ? { msg: 'Đưa 4 góc phiếu vào đúng 4 khung ngắm', block: false } : null);
           if (manual) $('#camMsg').textContent = hint ? hint.msg : 'Khung xanh: bấm nút tròn để chụp';
           else if (!this.armed) $('#camMsg').textContent = 'Đã chấm tờ này – đổi tờ tiếp theo';
           else if (hint && (hint.block || this.stable < need)) $('#camMsg').textContent = hint.msg;
           else {
             // tự chụp: đứng yên đủ thời gian đã chọn và đang nét gần bằng khung nét nhất vừa thấy
             const sharpOk = sh >= this.sharpMax * 0.85;
-            $('#camMsg').textContent = this.stable >= need && sharpOk ? (this.prev ? 'Đang đọc lại để chắc chắn…' : 'Đang chấm…') : 'Giữ yên…';
+            $('#camMsg').textContent = this.stable >= need && sharpOk ? 'Đang chấm…' : 'Giữ yên…';
             if (this.stable >= need && sharpOk) this.capture(true);
           }
         }
@@ -569,19 +606,28 @@
     },
     // đếm ô vuông đen ở 4 góc khung hình (khi chưa đủ 4 góc) để nhắc "Đã thấy n/4 góc"
     countCorners(img) {
-      if (TPL.get(S.tpl).dash) return 0;
+      this.quads = null; if (TPL.get(S.tpl).dash) return 0;
       const bl = OMR.findMarkers(img, Object.assign({ blobs: true }, markerOpt(TPL.get(S.tpl)) || {})) || [];
       const big = bl.filter(c => c.area >= Math.pow(Math.min(img.w, img.h) * 0.018, 2));
-      const q = new Set(big.map(c => (c.cx < img.w / 2 ? 0 : 1) + (c.cy < img.h / 2 ? 0 : 2)));
+      const q = new Set(big.map(c => (c.cx < img.w / 2 ? 0 : 1) + (c.cy < img.h / 2 ? 0 : 2))); this.quads = q;
       return Math.min(3, q.size);
     },
     drawOverlay(p, w, h, nSeen) {
       const o = $('#overlay');
       o.width = w; o.height = h; const c = o.getContext('2d'); c.clearRect(0, 0, w, h);
-      // 4 khung góc cố định: đỏ khi chưa đủ, xanh khi đã thấy đủ 4 góc
+      // khung ngắm 4 góc cố định (đúng tỉ lệ mẫu đang chọn): góc phiếu vào đúng ô ngắm → ô đó chuyển xanh; thấy góc nhưng lệch → vàng; chưa thấy → trắng
       const tp = TPL.get(S.tpl), ar = tp.W / tp.H, mw = w * 0.9, bw = Math.min(mw, h * 0.9 * ar), bh = bw / ar, x0 = (w - bw) / 2, y0 = (h - bh) / 2, L = Math.min(bw, bh) * 0.16;
-      c.strokeStyle = p ? '#22c55e' : '#ef4444'; c.lineWidth = 5; c.lineCap = 'round';
-      [[x0, y0, 1, 1], [x0 + bw, y0, -1, 1], [x0 + bw, y0 + bh, -1, -1], [x0, y0 + bh, 1, -1]].forEach(([x, y, sx, sy]) => { c.beginPath(); c.moveTo(x + sx * L, y); c.lineTo(x, y); c.lineTo(x, y + sy * L); c.stroke(); });
+      const sc = bw / tp.W, cp = tp.corner ? tp.corner.pts : [[0, 0], [tp.W, 0], [tp.W, tp.H], [0, tp.H]], sg = [[1, 1], [-1, 1], [-1, -1], [1, -1]];
+      const G = cp.map((q, i) => [x0 + q[0] * sc, y0 + q[1] * sc, sg[i][0], sg[i][1]]), tol = Math.min(bw, bh) * 0.15;
+      let inFrame = 0;
+      G.forEach(([x, y, sx, sy], i) => {
+        let col = 'rgba(255,255,255,.9)';
+        if (p) { const d = Math.min(...p.map(q => Math.hypot(q[0] - x, q[1] - y))); col = d <= tol ? '#22c55e' : '#facc15'; if (d <= tol) inFrame++; }
+        else if (this.quads && this.quads.has(i === 0 ? 0 : i === 1 ? 1 : i === 2 ? 3 : 2)) col = '#22c55e';
+        c.strokeStyle = 'rgba(0,0,0,.45)'; c.lineWidth = 9; c.lineCap = 'round'; c.beginPath(); c.moveTo(x + sx * L, y); c.lineTo(x, y); c.lineTo(x, y + sy * L); c.stroke();
+        c.strokeStyle = col; c.lineWidth = 5; c.beginPath(); c.moveTo(x + sx * L, y); c.lineTo(x, y); c.lineTo(x, y + sy * L); c.stroke();
+      });
+      this.inFrame = inFrame;
       if (!p) return;
       c.strokeStyle = this.armed || (S.camMode === 'manual') ? '#22c55e' : '#94a3b8'; c.lineWidth = 3; c.beginPath();
       p.forEach((q, i) => i ? c.lineTo(q[0], q[1]) : c.moveTo(q[0], q[1])); c.closePath(); c.stroke();
@@ -604,35 +650,52 @@
       if (!res.ok) { toast('Vẫn không đọc được: ' + res.reason, 1); this.rearm(); return; }
       const rec = makeRec(res.read, S.cur, 'camera', S.tpl); openReview(rec, res.base, true); cur.fromCam = true; renderReview();
     },
+    // vùng phiếu trên khung hình lớn, suy từ 4 góc thấy ở khung xem trước (+ lề 10%) – chỉ xử lý vùng này cho nhanh
+    cropOf(f) {
+      const p = this.last, sm = this.small; if (!p || !sm || !sm.width) return null;
+      const fw = f.videoWidth || f.width, fh = f.videoHeight || f.height;
+      if (Math.abs(fw / fh - sm.width / sm.height) > 0.02) return null;
+      const sx = fw / sm.width, sy = fh / sm.height, xs = p.map(q => q[0] * sx), ys = p.map(q => q[1] * sy);
+      const x0 = Math.min(...xs), x1 = Math.max(...xs), y0 = Math.min(...ys), y1 = Math.max(...ys), m = 0.1 * Math.max(x1 - x0, y1 - y0);
+      const c = { x: Math.max(0, Math.floor(x0 - m)), y: Math.max(0, Math.floor(y0 - m)) }; c.w = Math.min(fw, Math.ceil(x1 + m)) - c.x; c.h = Math.min(fh, Math.ceil(y1 + m)) - c.y;
+      return c.w * c.h > fw * fh * 0.85 || c.w < 50 || c.h < 50 ? null : c;
+    },
+    async readFrame(f) {
+      const fw = f.videoWidth || f.width, fh = f.videoHeight || f.height, k = Math.min(1, 2600 / Math.max(fw, fh)), w = Math.round(fw * k), h = Math.round(fh * k), c = this.cropOf(f);
+      let r = await readImageAsync(f, w, h, S.tpl, c); this.reads = (this.reads || 0) + 1;
+      if (!r.ok && c) r = await readImageAsync(f, w, h, S.tpl); // lệch khỏi vùng cắt → đọc cả khung
+      return r;
+    },
     async capture(auto) {
       if (this.busy) return; this.busy = true; if (!auto) $('#camMsg').textContent = 'Đang chấm…';
       try {
-        // 3 khung liền nhau → đọc khung nét nhất; câu còn nghi ngờ thì đọc lại ở 2 khung kia
-        // đọc ngay khung đầu (nhanh); chỉ khi còn câu nghi ngờ mới lấy thêm 2 khung để đọc lại
-        const frames = [await this.grab()];
-        const size = f => { const w = f.width, h = f.height, k = Math.min(1, 2600 / Math.max(w, h)); return [Math.round(w * k), Math.round(h * k)]; };
-        const rate = f => { const c = document.createElement('canvas'), w = 640, h = Math.round(f.height / f.width * 640); c.width = w; c.height = h; const x = c.getContext('2d', { willReadFrequently: true }); x.drawImage(f, 0, 0, w, h);
-          const g = OMR.toGray(x.getImageData(0, 0, w, h).data, w, h); return sharpness(g, [[w * .1, h * .1], [w * .9, h * .1], [w * .9, h * .9], [w * .1, h * .9]]); };
-        const main = frames[0], [w, h] = size(main);
-        const res = readImage(main, w, h, S.tpl); this.reads = (this.reads || 0) + 1;
-        if (!res.ok) { this.stable = 0; this.prev = null; $('#camMsg').textContent = res.reason; if (S.camMode === 'manual') this.pick(main); return; }
-        if (auto) { // tự chụp: phải có 2 lần đọc liền nhau giống hệt nhau (như mã QR tự kiểm tra) mới chốt
-          const rd = res.read, sig = JSON.stringify([rd.stt, rd.ma, rd.p1.map(q => q.state[0] + q.pick), (rd.p2 || []).map(q => q.map(x => x.state[0] + x.pick)), (rd.p3 || []).map(q => q.state[0] + q.str)]);
-          if (!this.prev || this.prev.sig !== sig || Date.now() - this.prev.t > 2500) { this.prev = { sig, t: Date.now() }; this.stable = Math.max(0, this.stable - 1); return; }
-          this.prev = null; res.agree = true;
-        }
-        const bad = q => q.state === 'doubt' || q.state === 'multi';
-        if (!res.agree && (res.read.p1.some(bad) || (res.read.p2 || []).flat().some(bad) || res.read.stt == null || res.read.ma == null)) {
-          for (let i = 0; i < 2; i++) { await new Promise(r => setTimeout(r, 80)); frames.push(await this.grab()); }
-          const others = [1, 2].map(i => { const [w2, h2] = size(frames[i]); const r = readImage(frames[i], w2, h2, S.tpl); return r.ok ? r.read : null; }).filter(Boolean);
-          if (others.length === 2) {
-            const agree = (get, set) => { const a = get(others[0]), b = get(others[1]); if (a && b && a.state === 'ok' && b.state === 'ok' && a.pick === b.pick) set(a); };
-            res.read.p1.forEach((q, i) => { if (bad(q)) agree(r => r.p1[i], a => { res.read.p1[i] = { pick: a.pick, state: 'ok', light: 1 }; }); });
-            (res.read.p2 || []).forEach((q, i) => q.forEach((it, j) => { if (bad(it)) agree(r => r.p2[i] && r.p2[i][j], a => { res.read.p2[i][j] = { pick: a.pick, state: 'ok', light: 1 }; }); }));
-            if (res.read.stt == null && others[0].stt != null && others[0].stt === others[1].stt) res.read.stt = others[0].stt;
-            if (res.read.ma == null && others[0].ma != null && others[0].ma === others[1].ma) res.read.ma = others[0].ma;
+        // đọc ngay khung vừa chụp (đã chọn lúc nét nhất). Tờ rõ ràng → chốt luôn sau 1 lần đọc.
+        // Còn câu nghi ngờ/tô nhạt/STT, mã đề chưa rõ → chụp thêm 2 khung, mỗi câu lấy kết quả ít nhất 2/3 lần đọc trùng nhau
+        const t0 = performance.now(), main = await this.grab();
+        const res = await this.readFrame(main);
+        if (!res.ok) { this.stable = 0; $('#camMsg').textContent = res.reason; if (S.camMode === 'manual') this.pick(main); return; }
+        const bad = q => q.state === 'doubt' || (auto && q.er); // tô 2 ô rõ ràng (lệch <25%) không cần đọc lại
+        const rd = res.read, items = [...rd.p1.map((q, i) => [r => r.p1[i], v => { rd.p1[i] = v; }]), ...(rd.p2 || []).flatMap((q, i) => q.map((x, j) => [r => r.p2[i] && r.p2[i][j], v => { rd.p2[i][j] = v; }]))];
+        if (items.some(([g]) => bad(g(rd))) || rd.stt == null || rd.ma == null) {
+          $('#camMsg').textContent = 'Đang đọc lại để chắc chắn…';
+          const others = [];
+          // đọc thêm từng khung; mọi câu chưa chắc đã có 2 lần đọc trùng nhau thì dừng sớm (thường chỉ cần 1 khung nữa)
+          const settled = () => items.every(([g]) => { const q = g(rd); if (!bad(q)) return true; const x = others[0] && g(others[0]); return q.state === 'ok' && x && x.state === 'ok' && x.pick === q.pick; })
+            && ['stt', 'ma'].every(k => rd[k] != null || (others[0] && others[0][k] != null && others[1] && others[1][k] === others[0][k]));
+          for (let i = 0; i < 2; i++) { await new Promise(r => setTimeout(r, 40)); const r = await this.readFrame(await this.grab()); if (r.ok) others.push(r.read); if (others.length === 1 && settled()) break; }
+          if (others.length) {
+            const all = [rd, ...others];
+            items.forEach(([g, set]) => { const q = g(rd); if (!bad(q)) return;
+              const cnt = {}; all.forEach(r => { const x = g(r); if (x && x.state === 'ok') cnt[x.pick] = (cnt[x.pick] || 0) + 1; });
+              const best = Object.entries(cnt).sort((a, b) => b[1] - a[1])[0];
+              if (best && best[1] >= 2) { if (q.state !== 'ok' || q.pick !== +best[0]) set({ pick: +best[0], state: 'ok', light: 1 }); }
+              else if (q.state === 'ok' && q.light && others.length === 2) set(Object.assign({}, q, { state: 'doubt' })); // 3 lần đọc mỗi lần một kiểu → hỏi thầy cô
+            });
+            const vote = k => { if (rd[k] != null) return; const v = others.map(r => r[k]).filter(x => x != null); if (v.length === 2 && v[0] === v[1]) rd[k] = v[0]; };
+            vote('stt'); vote('ma'); vote('sbd');
           }
         }
+        this.lastMs = Math.round(performance.now() - t0);
         const rec = makeRec(res.read, S.cur, 'camera', S.tpl);
         const f = flags(rec);
         const block = f.some(x => BLOCK.includes(x[0]));
