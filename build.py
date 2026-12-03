@@ -10,6 +10,6 @@ fb = json.load(open('firebase-config.json', encoding='utf-8')) if os.path.exists
 s = s.replace('<script>/*FBCFG*/</script>', '<script>window.FB_CFG = ' + json.dumps(fb) + ';</script>', 1)
 for k, f in parts.items():
     code = app if k == 'APP' else open(f, encoding='utf-8').read()
-    s = s.replace('<script>/*%s*/</script>' % k, '<script>\n' + code + '\n</script>', 1)
+    s = s.replace('>/*%s*/</script>' % k, '>\n' + code + '\n</script>', 1)
 open('index.html', 'w', encoding='utf-8').write(s)
 print(len(s), 'phiên bản', v['version'])

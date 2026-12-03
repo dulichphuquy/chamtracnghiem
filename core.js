@@ -332,18 +332,21 @@
   }
 
   // ================= ĐỌC THEO MẪU TỔNG QUÁT =================
+  // điểm lấy mẫu trong/quanh ô (toạ độ tương đối theo bán kính) – tính 1 lần
+  const SB_IN = [], SB_RING = [];
+  for (let a = -5; a <= 5; a++) for (let c = -5; c <= 5; c++) { const dx = a / 5 * 0.62, dy = c / 5 * 0.62; if (dx * dx + dy * dy <= 0.62 * 0.62 + 1e-12) SB_IN.push([dx, dy]); }
+  for (let k = 0; k < 24; k++) { const an = k / 24 * Math.PI * 2; SB_RING.push([Math.cos(an), Math.sin(an)]); }
   function sampleB(img, H, b, R) { // độ tối của 1 ô, có so với nền giấy quanh ô
-    const rT = b.r * 0.62; let sum = 0, n = 0;
-    for (let a = -5; a <= 5; a++) for (let c = -5; c <= 5; c++) {
-      const dx = a / 5 * rT, dy = c / 5 * rT; if (dx * dx + dy * dy > rT * rT) continue;
-      const [x, y] = apply(H, b.x + dx, b.y + dy); const xi = Math.round(x), yi = Math.round(y);
-      if (xi < 0 || yi < 0 || xi >= img.w || yi >= img.h) continue; sum += img.g[yi * img.w + xi]; n++;
-    }
+    // ô nhỏ (vài mm) → phối cảnh quanh ô coi như affine: toạ độ ảnh = tâm + J·(dx, dy)
+    const [cx, cy] = apply(H, b.x, b.y), [x1, y1] = apply(H, b.x + 1, b.y), [x2, y2] = apply(H, b.x, b.y + 1);
+    const j0 = x1 - cx, j1 = x2 - cx, j2 = y1 - cy, j3 = y2 - cy, W = img.w, Hh = img.h, g = img.g, r = b.r;
+    let sum = 0, n = 0;
+    for (const [u, v] of SB_IN) { const dx = u * r, dy = v * r, xi = Math.round(cx + j0 * dx + j1 * dy), yi = Math.round(cy + j2 * dx + j3 * dy);
+      if (xi < 0 || yi < 0 || xi >= W || yi >= Hh) continue; sum += g[yi * W + xi]; n++; }
     if (!n) return 0;
     const ring = [];
-    for (let k = 0; k < 24; k++) { const an = k / 24 * Math.PI * 2;
-      for (const rr of R) { const [x, y] = apply(H, b.x + Math.cos(an) * b.r * rr, b.y + Math.sin(an) * b.r * rr); const xi = Math.round(x), yi = Math.round(y);
-        if (xi >= 0 && yi >= 0 && xi < img.w && yi < img.h) ring.push(img.g[yi * img.w + xi]); } }
+    for (const [c, sn] of SB_RING) for (const rr of R) { const dx = c * r * rr, dy = sn * r * rr, xi = Math.round(cx + j0 * dx + j1 * dy), yi = Math.round(cy + j2 * dx + j3 * dy);
+      if (xi >= 0 && yi >= 0 && xi < W && yi < Hh) ring.push(g[yi * W + xi]); }
     ring.sort((p, q) => p - q); const bg = ring.length ? ring[Math.floor(ring.length * 0.75)] : 255;
     return Math.max(0, (bg - sum / n) / Math.max(bg, 30)) * 255;
   }
@@ -358,7 +361,7 @@
     return s / tp.marks.pts.length;
   }
   // Mức nhận ô tô theo lựa chọn của thầy cô: mặc định / nhạt (bút chì) / rất nhạt
-  const INKS = { normal: { full: 0.55, amb: 0.25, light: 0.42, gap: 0.28 }, light: { full: 0.47, amb: 0.22, light: 0.34, gap: 0.24 }, vlight: { full: 0.4, amb: 0.18, light: 0.28, gap: 0.2 } };
+  const INKS = { normal: { full: 0.55, amb: 0.25, light: 0.42, gap: 0.28, min: 0.32, noise: 0.2 }, light: { full: 0.47, amb: 0.22, light: 0.34, gap: 0.24, min: 0.28, noise: 0.18 }, vlight: { full: 0.4, amb: 0.18, light: 0.28, gap: 0.2, min: 0.24, noise: 0.15 } };
   let INK = INKS.normal;
   function setInk(k) { INK = INKS[k] || INKS.normal; }
   // Ô tô nhạt (bút chì mỏng, ảnh tối): một ô đậm vượt hẳn mọi ô còn lại trong câu → nhận ô đó, đánh dấu "nhạt" để thầy cô liếc lại
@@ -367,17 +370,21 @@
     const o = rs.map((v, i) => [v, i]).sort((a, b) => b[0] - a[0]);
     return o[0][0] >= INK.light && o[0][0] - o[1][0] >= INK.gap ? o[0][1] : -1;
   }
+  // So các ô TRONG CÙNG CÂU (thầy An chốt 03/12/2026): lệch = 1 − ô đậm thứ hai / ô đậm nhất
+  //  • ô đậm nhất chưa tới mức "có tô" → trống (hơi có vết → hỏi)
+  //  • ô thứ hai gần như sạch, hoặc lệch ≥ 40% → nhận ô đậm (ô kia có vết → ghi "vết tẩy" để liếc lại)
+  //  • lệch < 25% → tô 2 đáp án; lệch 25–40% → hỏi thầy cô
+  const REL = { take: 0.40, multi: 0.25 };
   function classify(rs) {
-    const filled = [], amb = [];
-    rs.forEach((x, i) => { if (x >= INK.full) filled.push(i); else if (x >= INK.amb) amb.push(i); });
-    let state, pick;
-    const ghostOk = filled.length === 1 && amb.every(i => rs[i] < 0.4 && rs[filled[0]] - rs[i] > 0.4);
-    if (filled.length === 1 && (amb.length === 0 || ghostOk)) { state = 'ok'; pick = filled[0]; }
-    else if (filled.length === 0 && amb.length === 0) { state = 'blank'; pick = -1; }
-    else if (filled.length >= 2 && amb.length === 0) { state = 'multi'; pick = -2; }
-    else { state = 'doubt'; pick = filled.length === 1 ? filled[0] : (amb.length === 1 && filled.length === 0 ? amb[0] : -1); }
-    const lt = lightPick(rs, state); if (lt >= 0) return { rs: rs.map(v => Math.round(v * 100) / 100), state: 'ok', pick: lt, light: true };
-    return { rs: rs.map(v => Math.round(v * 100) / 100), state, pick };
+    const o = rs.map((v, i) => [v, i]).sort((a, b) => b[0] - a[0]), a = o[0][0], b = o.length > 1 ? Math.max(0, o[1][0]) : 0;
+    const R2 = v => Math.round(v * 100) / 100, out = (state, pick, x) => Object.assign({ rs: rs.map(R2), state, pick }, x || {});
+    if (a < INK.min) return a >= INK.amb ? out('doubt', o[0][1]) : out('blank', -1);
+    const lt = a < INK.full ? { light: true } : null;
+    if (b < INK.noise) return out('ok', o[0][1], lt);
+    const d = 1 - b / a;
+    if (d >= REL.take) return out('ok', o[0][1], Object.assign({ erased: b >= INK.amb }, lt, b >= INK.amb ? { light: true } : null));
+    if (d < REL.multi) return out('multi', -2, { pick2: [o[0][1], o[1][1]] });
+    return out('doubt', o[0][1], { pick2: [o[0][1], o[1][1]] });
   }
   function p3String(cols, colsTpl) {
     if (cols.some(c => c.state === 'doubt')) return { state: 'doubt', str: '' };
@@ -412,13 +419,31 @@
   }
   // Căn lại từng nhóm ô (1 câu / 1 cột số) theo vòng tròn in sẵn: bù giấy cong, ảnh méo nhẹ.
   // Thử dịch nhóm trong ±0,5 bán kính, lấy vị trí vòng tròn in khớp nhất; không rõ hơn hẳn thì giữ nguyên.
+  // Tăng tốc: mỗi nhóm ô tính sẵn toạ độ ảnh của các điểm trên vòng + ma trận đạo hàm (affine cục bộ) tại tâm ô,
+  // khi dời nhóm (dx, dy mm – rất nhỏ) chỉ cần cộng, không phải nhân phối cảnh lại cho từng điểm.
+  const RF = new WeakMap();
+  function ringPre(H, bs) {
+    let e = RF.get(bs); if (e && e.H === H) return e;
+    const n = bs.length, base = new Float64Array(n * 64), J = new Float64Array(n * 4);
+    bs.forEach((b, i) => {
+      const [x0, y0] = apply(H, b.x, b.y), [x1, y1] = apply(H, b.x + 1, b.y), [x2, y2] = apply(H, b.x, b.y + 1);
+      J[i * 4] = x1 - x0; J[i * 4 + 1] = x2 - x0; J[i * 4 + 2] = y1 - y0; J[i * 4 + 3] = y2 - y0;
+      for (let a = 0; a < 16; a++) { const an = a / 16 * Math.PI * 2, c = Math.cos(an), sn = Math.sin(an);
+        const [u, v] = apply(H, b.x + c * b.r, b.y + sn * b.r), [u2, v2] = apply(H, b.x + c * b.r * 1.45, b.y + sn * b.r * 1.45);
+        const o = i * 64 + a * 4; base[o] = u; base[o + 1] = v; base[o + 2] = u2; base[o + 3] = v2; }
+    });
+    e = { H, base, J, n }; RF.set(bs, e); return e;
+  }
   function ringFit(img, H, bs, dx, dy) {
+    const { base, J, n } = ringPre(H, bs), W = img.w, Hh = img.h, g = img.g;
     let s = 0, k = 0;
-    for (const b of bs) for (let a = 0; a < 16; a++) { const an = a / 16 * Math.PI * 2, c = Math.cos(an), sn = Math.sin(an);
-      const [u, v] = apply(H, b.x + dx + c * b.r, b.y + dy + sn * b.r), [u2, v2] = apply(H, b.x + dx + c * b.r * 1.45, b.y + dy + sn * b.r * 1.45), [u3, v3] = apply(H, b.x + dx + c * b.r * 0.62, b.y + dy + sn * b.r * 0.62);
-      const P = (x, y) => { const xi = Math.round(x), yi = Math.round(y); return (xi < 0 || yi < 0 || xi >= img.w || yi >= img.h) ? -1 : img.g[yi * img.w + xi]; };
-      const ring = P(u, v), out = P(u2, v2), inn = P(u3, v3); if (ring < 0 || out < 0) continue;
-      s += out - ring; k++; }
+    for (let i = 0; i < n; i++) {
+      const ox = J[i * 4] * dx + J[i * 4 + 1] * dy, oy = J[i * 4 + 2] * dx + J[i * 4 + 3] * dy;
+      for (let a = 0; a < 16; a++) { const o = i * 64 + a * 4;
+        const xi = Math.round(base[o] + ox), yi = Math.round(base[o + 1] + oy), xo = Math.round(base[o + 2] + ox), yo = Math.round(base[o + 3] + oy);
+        if (xi < 0 || yi < 0 || xi >= W || yi >= Hh || xo < 0 || yo < 0 || xo >= W || yo >= Hh) continue;
+        s += g[yo * W + xo] - g[yi * W + xi]; k++; }
+    }
     return k ? s / k : -1e9;
   }
   // Lệch chung của cả khối (phiếu Bộ khổ A4: giấy cong làm lệch dọc tới ~2 mm) – trả về khối đã dời
@@ -588,7 +613,13 @@
     const all = [].concat(...raw.sbd, ...raw.stt, ...raw.ma, ...raw.lop, ...raw.p1, ...raw.p2.flat(), ...raw.p3.flat()).sort((a, b) => a - b);
     const blank = all[Math.floor(all.length * 0.35)], top = all.slice(-12);
     let full = top.reduce((s, v) => s + v, 0) / top.length; if (full - blank < 35) full = blank + 120;
-    const C = ds2 => classify(ds2.map(v => (v - blank) / (full - blank)));
+    // Mức "tô kín" lấy theo chính nét tô của học sinh: nếu các ô đậm nhất là ô in sẵn đen đặc (mã đề/mã lớp in sẵn)
+    // hay bút mực đậm hơn hẳn bút chì, ô bút chì xám sẽ bị coi là nhạt/trống → nâng thang theo độ đậm điển hình của câu trả lời
+    const nv = v => (v - blank) / (full - blank), grp = [...raw.p1, ...raw.p2.flat(), ...raw.p3.flat()];
+    const mx = grp.map(g => Math.max(...g.map(nv))).filter(m => m > 0.25).sort((a, b) => a - b);
+    let fac = 1;
+    if (mx.length >= Math.max(3, grp.length * 0.3)) { const ref = mx[Math.floor(mx.length * 0.75)]; if (ref < 1) fac = Math.min(2, 1 / ref); }
+    const C = ds2 => classify(ds2.map(v => nv(v) * fac));
     // Số nhiều chữ số tô theo cột (STT, mã đề, mã lớp): cột trống bên trái coi là 0; cột trống xen giữa/bên phải → nghi ngờ
     // cột số (SBD, STT, mã đề): mỗi cột tô đúng 1 ô → ô nhạt nhưng nổi hẳn so với 9 ô còn lại vẫn nhận (đánh dấu nhạt)
     const CD = ds2 => { const c = C(ds2); if (c.state !== 'doubt') return c; const o = c.rs.map((v, i) => [v, i]).sort((a, b) => b[0] - a[0]);
@@ -618,11 +649,12 @@
   }
   function warpT(img, H, tp, scale) {
     const w = Math.round(tp.W * scale), h = Math.round(tp.H * scale), out = new Uint8ClampedArray(w * h * 4);
-    for (let y = 0; y < h; y++) for (let x = 0; x < w; x++) {
-      const [px, py] = apply(H, x / scale, y / scale); const xi = Math.round(px), yi = Math.round(py), o = (y * w + x) * 4;
+    const [a0, a1, a2, a3, a4, a5, a6, a7, a8] = H;
+    for (let y = 0; y < h; y++) { const ty = y / scale; for (let x = 0; x < w; x++) {
+      const tx = x / scale, d = a6 * tx + a7 * ty + a8, xi = Math.round((a0 * tx + a1 * ty + a2) / d), yi = Math.round((a3 * tx + a4 * ty + a5) / d), o = (y * w + x) * 4;
       const v = (xi >= 0 && yi >= 0 && xi < img.w && yi < img.h) ? img.g[yi * img.w + xi] : 255;
       out[o] = out[o + 1] = out[o + 2] = v; out[o + 3] = 255;
-    }
+    } }
     return { w, h, data: out };
   }
 
