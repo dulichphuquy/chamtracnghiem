@@ -13,7 +13,7 @@ const ok = (c, m) => { console.log((c ? 'OK  ' : 'FAIL') + ' ' + m); if (!c) pro
   await p.fill('#newCls', '10A2'); await p.fill('#newList', Array.from({ length: 40 }, (_, i) => (i + 1) + '\tHS ' + (i + 1)).join('\n')); await p.click('#btnAddCls');
   await p.evaluate(() => { window.__app.S().autoSave = false; });
   await p.click('nav button[data-tab=tCham]').catch(() => { });
-  await p.click('#btnCam'); 
+  await p.evaluate(() => document.querySelector('#btnCam').click()); 
   // tự chụp
   const t0 = Date.now(); await p.waitForSelector('#rv.show', { timeout: 20000 }).catch(() => { });
   const r1 = await p.evaluate(() => { const s = document.querySelector('#rvScore')?.textContent; return { show: document.querySelector('#rv').classList.contains('show'), s, name: document.querySelector('#rvName').textContent, flags: document.querySelector('#rvFlags').textContent }; });
@@ -45,20 +45,20 @@ const ok = (c, m) => { console.log((c ? 'OK  ' : 'FAIL') + ' ' + m); if (!c) pro
   await p.click('#btnShot'); await p.waitForSelector('#rv.show', { timeout: 10000 }).catch(() => { });
   ok(await p.evaluate(() => document.querySelector('#rv').classList.contains('show')), 'bấm nút tròn: chụp và chấm');
   ok(await p.evaluate(() => window.__app.S().camMode) === 'manual', 'nhớ chế độ chụp');
-  await p.click('#rvSkip').catch(() => { }); await p.click('#btnCam'); await p.click('nav button[data-tab=tSet]'); await p.evaluate(() => document.querySelectorAll('details').forEach(d => d.open = true));
+  await p.click('#rvSkip').catch(() => { }); await p.click('#btnCamOff'); ok(!(await p.evaluate(() => document.querySelector('#camBox').classList.contains('on'))), 'nút ✕ Tắt trên màn hình camera tắt được camera'); await p.click('nav button[data-tab=tSet]'); await p.evaluate(() => document.querySelectorAll('details').forEach(d => d.open = true));
   const [dl] = await Promise.all([p.waitForEvent('download'), p.click('#btnTplPng')]); await dl.saveAs(out + '/phieu1.png');
   const im = require('child_process').execSync('file ' + out + '/phieu1.png').toString().trim().split(': ')[1]; ok(true, 'tải 1 phiếu PNG: ' + im + ' – ' + await p.textContent('#toast'));
   // tự lưu ngay + điểm nổi trên camera (không mở màn hình bài)
   await p.click('nav button[data-tab=tCham]').catch(() => { });
   await p.evaluate(() => { const S = window.__app.S(); S.autoSave = true; S.stopOnWarn = false; S.camMode = 'auto'; });
   const n0 = await p.evaluate(() => window.__app.R().length);
-  await p.click('#btnCam'); await p.waitForSelector('#camHit.show', { timeout: 20000 }).catch(() => { });
+  await p.evaluate(() => document.querySelector('#btnCam').click()); await p.waitForSelector('#camHit.show', { timeout: 20000 }).catch(() => { });
   const hit = await p.evaluate(() => ({ t: document.querySelector('#camHit').textContent, rv: document.querySelector('#rv').classList.contains('show'), tpl: document.querySelector('#camTpl').textContent }));
   await p.screenshot({ path: out + '/cam_hit.png' });
   await p.waitForTimeout(1000);
   ok(/Đã chấm 1 bài/.test(hit.t) && !hit.rv, 'tự lưu: hiện điểm nổi, không dừng – ' + hit.t + ' | ' + hit.tpl);
   ok(await p.evaluate(() => window.__app.R().length) > n0, 'tự lưu: đã có bài trong kết quả');
-  await p.click('#btnCam');
+  await p.evaluate(() => document.querySelector('#btnCam').click());
   // chạm 4 góc bằng tay: chạm đúng chỗ góc máy dò được, kết quả phải giống tự dò
   const fr = await p.evaluate(async () => {
     const c = document.createElement('canvas');
@@ -84,7 +84,7 @@ const ok = (c, m) => { console.log((c ? 'OK  ' : 'FAIL') + ' ' + m); if (!c) pro
   ok(await p.evaluate(() => window.__app.S().ink === 'light' && window.__app.S().hold === 1000), 'lưu chọn bút nhạt + giữ yên 1 giây');
   // học từ quét QR: chốt khi 2 lần đọc khớp, chạm lấy nét, tự phóng to, gợi ý bật đèn
   ok(await p.evaluate(() => window.__cam.reads >= 2), 'tự chụp: đọc ' + await p.evaluate(() => window.__cam.reads) + ' lần trước khi chốt (2 lần đọc phải khớp)');
-  await p.click('nav button[data-tab=tCham]').catch(() => { }); await p.click('#btnCam');
+  await p.click('nav button[data-tab=tCham]').catch(() => { }); await p.evaluate(() => document.querySelector('#btnCam').click());
   await p.waitForTimeout(300); const vb = await (await p.$('#video')).boundingBox();
   await p.mouse.click(vb.x + vb.width * 0.3, vb.y + vb.height * 0.4); await p.waitForTimeout(100);
   ok(await p.evaluate(() => document.querySelector('#focusRing').classList.contains('show')), 'chạm màn hình camera: hiện vòng lấy nét');
@@ -97,7 +97,7 @@ const ok = (c, m) => { console.log((c ? 'OK  ' : 'FAIL') + ' ' + m); if (!c) pro
     const w = 200, h = 150, g = new Uint8Array(w * h).fill(60); const r = window.__frameHint({ w, h, g }, [[10, 10], [190, 10], [190, 140], [10, 140]]);
     return [r && r.msg, document.querySelector('#btnTorch').classList.contains('pulse')]; });
   ok(dk[1] && /Đèn/.test(dk[0]), 'ảnh tối: nút đèn nhấp nháy + nhắc: ' + dk[0]);
-  await p.click('#btnCam');
+  await p.evaluate(() => document.querySelector('#btnCam').click());
   ok(!errs.length, 'không lỗi JS ' + errs.join(' | '));
   await b.close();
 })();

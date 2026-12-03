@@ -37,7 +37,15 @@
   .key input { font-family:ui-monospace, Menlo, Consolas, monospace; letter-spacing:2px; text-transform:uppercase; }
   .bad { color:var(--red); } .muted { color:#94a3b8; }
   #camBox { position:relative; background:#000; border-radius:12px; overflow:hidden; display:none; }
-  #camBox.on { display:block; }
+  #camBox.on { display:block; position:fixed; inset:0; z-index:15; border-radius:0; }
+  /* camera toàn màn hình: khung hình vừa khít, nút và dòng nhắc luôn trong tầm nhìn; chừa vùng thanh trạng thái iPhone */
+  #camBox.on #video { width:100%; height:100%; object-fit:contain; }
+  #camBox.on #camMode, #camBox.on #btnTorch { top:calc(8px + env(safe-area-inset-top)); }
+  #camBox.on #camTpl { top:calc(48px + env(safe-area-inset-top)); }
+  #camBox.on #camMsg { padding-bottom:max(12px, env(safe-area-inset-bottom)); font-size:16px; }
+  #camBox.on #btnShot { bottom:calc(64px + env(safe-area-inset-bottom)); }
+  #btnCamOff { position:absolute; left:10px; bottom:calc(64px + env(safe-area-inset-bottom)); background:rgba(0,0,0,.55); color:#fff; border:0; border-radius:20px; padding:10px 14px; font-weight:700; font-size:15px; display:none; }
+  #camBox.on #btnCamOff { display:block; }
   #video { width:100%; display:block; }
   #overlay { position:absolute; inset:0; width:100%; height:100%; pointer-events:none; }
   #camMsg { position:absolute; left:0; right:0; bottom:0; padding:10px; background:rgba(0,0,0,.55); color:#fff; text-align:center; font-weight:600; }
@@ -51,7 +59,7 @@
   #camHit { position:absolute; left:8px; right:8px; top:50%; transform:translateY(-50%); text-align:center; display:none; }
   #camHit.show { display:block; } #camHit div { display:inline-block; background:rgba(18,163,74,.92); color:#fff; font-weight:700; font-size:18px; padding:10px 16px; border-radius:14px; }
   .camopt { margin-top:8px; } .camopt label { font-size:13px; }
-  #cornerPick { position:fixed; inset:0; background:#000; z-index:40; display:none; flex-direction:column; } #cornerPick.show { display:flex; }
+  #cornerPick { position:fixed; inset:0; background:#000; z-index:40; display:none; flex-direction:column; padding-top:env(safe-area-inset-top); padding-bottom:env(safe-area-inset-bottom); } #cornerPick.show { display:flex; }
   #cornerPick canvas { flex:1; width:100%; min-height:0; object-fit:contain; touch-action:none; }
   #cornerPick .bar2 { display:flex; gap:8px; padding:10px; background:#111; color:#fff; align-items:center; } #cornerPick .bar2 span { flex:1; font-size:14px; }
   #btnTorch.pulse { background:#f59e0b; animation:tpulse 1s infinite; } @keyframes tpulse { 50% { transform:scale(1.12); } }
@@ -60,7 +68,7 @@
   #btnTorch { position:absolute; top:8px; right:8px; background:rgba(0,0,0,.5); color:#fff; border:0; border-radius:20px; padding:8px 12px; }
   #rv { position:fixed; inset:0; background:rgba(15,23,42,.6); z-index:20; display:none; overflow:auto; }
   #rv.show { display:block; }
-  #rv .panel { background:#fff; max-width:900px; margin:0 auto; min-height:100%; padding:10px 12px 90px; }
+  #rv .panel { background:#fff; max-width:900px; margin:0 auto; min-height:100%; padding:10px 12px 90px; padding-top:max(10px, env(safe-area-inset-top)); }
   #rvName { font-size:22px; font-weight:800; } #rvName small { font-size:13px; color:#64748b; font-weight:500; }
   #rvScore b { font-size:34px; color:var(--red); }
   #rvZoom { position:relative; overflow:hidden; border:1px solid var(--line); border-radius:8px; touch-action:pan-y; }
@@ -92,6 +100,7 @@
   #upd.show { display:block; } #upd ul { margin:4px 0 6px; padding-left:20px; } #upd .row button { padding:9px; border-radius:8px; border:0; font-weight:700; }
   #updGo { background:var(--pri); color:#fff; } #updLater { background:#fde68a; color:#78350f; }
   #toast { position:fixed; left:50%; bottom:90px; transform:translateX(-50%); background:#0f172a; color:#fff; padding:10px 16px; border-radius:10px; opacity:0; transition:.25s; z-index:50; max-width:90%; text-align:center; pointer-events:none; }
+  body.camon #toast { bottom:auto; top:calc(84px + env(safe-area-inset-top)); }
   #toast.show { opacity:.95; } #toast.warn { background:#b91c1c; }
   .help { font-size:14px; color:#475569; line-height:1.5; } .help li { margin:3px 0; }
   .keyblk { border:1px solid var(--line); border-radius:10px; padding:8px 10px; margin:8px 0; background:#fbfdfc; }
@@ -181,7 +190,7 @@
     <p class="help" id="curTpl"></p>
     <div id="phongBox" class="row" style="display:none"><label>Đang chấm túi bài phòng <select id="chPhong"></select></label></div>
     <button class="big" id="btnCam">📷 Bật camera chấm nhanh</button>
-    <div id="camBox"><video id="video" playsinline muted autoplay></video><canvas id="overlay"></canvas><button id="btnTorch" style="display:none">🔦 Đèn</button><div id="focusRing"></div><div id="camMode"><button data-cm="auto">Tự chụp</button><button data-cm="manual">Bấm nút chụp</button></div><button id="btnShot" aria-label="Chụp"></button><div id="camTpl"></div><div id="camHit"></div><div id="camMsg">Đưa phiếu vào khung</div></div>
+    <div id="camBox"><video id="video" playsinline muted autoplay></video><canvas id="overlay"></canvas><button id="btnTorch" style="display:none">🔦 Đèn</button><div id="focusRing"></div><div id="camMode"><button data-cm="auto">Tự chụp</button><button data-cm="manual">Bấm nút chụp</button></div><button id="btnShot" aria-label="Chụp"></button><div id="camTpl"></div><div id="camHit"></div><div id="camMsg">Đưa phiếu vào khung</div><button id="btnCamOff" aria-label="Tắt camera">✕ Tắt</button></div>
     <div class="row camopt"><label>Nét tô của học sinh <select id="optInk"><option value="normal">Mặc định</option><option value="light">Nhạt (bút chì)</option><option value="vlight">Rất nhạt</option></select></label>
       <label>Tự chụp chốt khi <select id="optHold"><option value="200">Nhanh: 2 lần đọc khớp nhau</option><option value="500">Giữ yên 0,5 giây + khớp</option><option value="1000">Giữ yên 1 giây + khớp</option><option value="2000">Giữ yên 2 giây + khớp</option></select></label></div>
     <ul class="help">
