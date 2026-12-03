@@ -1,4 +1,5 @@
 <!DOCTYPE html>
+<!-- Chấm trắc nghiệm bỏ túi — Bản quyền © Ngô Tấn An. Bản quyền được bảo lưu. Không sao chép/phát hành lại khi chưa được phép. -->
 <html lang="vi">
 <head>
 <meta charset="utf-8">
@@ -3191,6 +3192,9 @@
   $('#btnCheckUpd').onclick = () => checkUpdate(true);
   $('#verTag').textContent = 'v' + VER.version;
   $('#verInfo').textContent = 'Phiên bản đang dùng: ' + VER.version + (VER.date ? ' (' + VER.date + ')' : '');
+  { const c = document.createElement('p'); c.className = 'help'; c.style.marginTop = '2px';
+    c.innerHTML = '© Ngô Tấn An. Bản quyền được bảo lưu – không sao chép, phát hành lại khi chưa được phép.';
+    $('#verInfo').after(c); }
   document.addEventListener('visibilitychange', () => { if (!document.hidden) checkUpdate(); });
   setTimeout(() => checkUpdate(), 1500);
 

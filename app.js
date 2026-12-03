@@ -1919,6 +1919,9 @@
   $('#btnCheckUpd').onclick = () => checkUpdate(true);
   $('#verTag').textContent = 'v' + VER.version;
   $('#verInfo').textContent = 'Phiên bản đang dùng: ' + VER.version + (VER.date ? ' (' + VER.date + ')' : '');
+  { const c = document.createElement('p'); c.className = 'help'; c.style.marginTop = '2px';
+    c.innerHTML = '© Ngô Tấn An. Bản quyền được bảo lưu – không sao chép, phát hành lại khi chưa được phép.';
+    $('#verInfo').after(c); }
   document.addEventListener('visibilitychange', () => { if (!document.hidden) checkUpdate(); });
   setTimeout(() => checkUpdate(), 1500);
 
