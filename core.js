@@ -358,7 +358,7 @@
     return s / tp.marks.pts.length;
   }
   // Mức nhận ô tô theo lựa chọn của thầy cô: mặc định / nhạt (bút chì) / rất nhạt
-  const INKS = { normal: { full: 0.55, amb: 0.25, light: 0.42, gap: 0.28 }, light: { full: 0.47, amb: 0.22, light: 0.34, gap: 0.24 }, vlight: { full: 0.4, amb: 0.18, light: 0.28, gap: 0.2 } };
+  const INKS = { normal: { full: 0.55, amb: 0.25, light: 0.42, gap: 0.28, min: 0.32, noise: 0.2 }, light: { full: 0.47, amb: 0.22, light: 0.34, gap: 0.24, min: 0.28, noise: 0.18 }, vlight: { full: 0.4, amb: 0.18, light: 0.28, gap: 0.2, min: 0.24, noise: 0.15 } };
   let INK = INKS.normal;
   function setInk(k) { INK = INKS[k] || INKS.normal; }
   // Ô tô nhạt (bút chì mỏng, ảnh tối): một ô đậm vượt hẳn mọi ô còn lại trong câu → nhận ô đó, đánh dấu "nhạt" để thầy cô liếc lại
@@ -367,17 +367,21 @@
     const o = rs.map((v, i) => [v, i]).sort((a, b) => b[0] - a[0]);
     return o[0][0] >= INK.light && o[0][0] - o[1][0] >= INK.gap ? o[0][1] : -1;
   }
+  // So các ô TRONG CÙNG CÂU (thầy An chốt 03/12/2026): lệch = 1 − ô đậm thứ hai / ô đậm nhất
+  //  • ô đậm nhất chưa tới mức "có tô" → trống (hơi có vết → hỏi)
+  //  • ô thứ hai gần như sạch, hoặc lệch ≥ 40% → nhận ô đậm (ô kia có vết → ghi "vết tẩy" để liếc lại)
+  //  • lệch < 25% → tô 2 đáp án; lệch 25–40% → hỏi thầy cô
+  const REL = { take: 0.40, multi: 0.25 };
   function classify(rs) {
-    const filled = [], amb = [];
-    rs.forEach((x, i) => { if (x >= INK.full) filled.push(i); else if (x >= INK.amb) amb.push(i); });
-    let state, pick;
-    const ghostOk = filled.length === 1 && amb.every(i => rs[i] < 0.4 && rs[filled[0]] - rs[i] > 0.4);
-    if (filled.length === 1 && (amb.length === 0 || ghostOk)) { state = 'ok'; pick = filled[0]; }
-    else if (filled.length === 0 && amb.length === 0) { state = 'blank'; pick = -1; }
-    else if (filled.length >= 2 && amb.length === 0) { state = 'multi'; pick = -2; }
-    else { state = 'doubt'; pick = filled.length === 1 ? filled[0] : (amb.length === 1 && filled.length === 0 ? amb[0] : -1); }
-    const lt = lightPick(rs, state); if (lt >= 0) return { rs: rs.map(v => Math.round(v * 100) / 100), state: 'ok', pick: lt, light: true };
-    return { rs: rs.map(v => Math.round(v * 100) / 100), state, pick };
+    const o = rs.map((v, i) => [v, i]).sort((a, b) => b[0] - a[0]), a = o[0][0], b = o.length > 1 ? Math.max(0, o[1][0]) : 0;
+    const R2 = v => Math.round(v * 100) / 100, out = (state, pick, x) => Object.assign({ rs: rs.map(R2), state, pick }, x || {});
+    if (a < INK.min) return a >= INK.amb ? out('doubt', o[0][1]) : out('blank', -1);
+    const lt = a < INK.full ? { light: true } : null;
+    if (b < INK.noise) return out('ok', o[0][1], lt);
+    const d = 1 - b / a;
+    if (d >= REL.take) return out('ok', o[0][1], Object.assign({ erased: b >= INK.amb }, lt, b >= INK.amb ? { light: true } : null));
+    if (d < REL.multi) return out('multi', -2, { pick2: [o[0][1], o[1][1]] });
+    return out('doubt', o[0][1], { pick2: [o[0][1], o[1][1]] });
   }
   function p3String(cols, colsTpl) {
     if (cols.some(c => c.state === 'doubt')) return { state: 'doubt', str: '' };

@@ -162,11 +162,11 @@
     let r1 = 0, r2 = 0, r3 = 0, s2 = 0, units = 0;
     const i1 = e.p1.map((a, i) => {
       const k = i < n1 ? LET.indexOf(K.p1[i]) : -1, c = k >= 0 && a.state === 'ok' && a.pick === k; if (c) r1++;
-      return { pick: a.pick, state: a.state, key: k, correct: c, fixed: a.fixed, light: a.light };
+      return { pick: a.pick, pick2: a.pick2, state: a.state, key: k, correct: c, fixed: a.fixed, light: a.light };
     });
     const i2 = e.p2.map((q, i) => {
       let k4 = 0;
-      const it = q.map((a, j) => { const k = i < nq ? DS.indexOf(K.p2[i * 4 + j]) : -1, c = k >= 0 && a.state === 'ok' && a.pick === k; if (c) k4++; return { pick: a.pick, state: a.state, key: k, correct: c, fixed: a.fixed, light: a.light }; });
+      const it = q.map((a, j) => { const k = i < nq ? DS.indexOf(K.p2[i * 4 + j]) : -1, c = k >= 0 && a.state === 'ok' && a.pick === k; if (c) k4++; return { pick: a.pick, pick2: a.pick2, state: a.state, key: k, correct: c, fixed: a.fixed, light: a.light }; });
       if (i < nq) { r2 += k4; s2 += (P.d2mode === 'deu' ? k4 / 4 : BO[k4]) * P.d2; }
       return { items: it, right: k4, has: i < nq };
     });
@@ -236,7 +236,10 @@
     const lightBox = bs => { const [x, y, w, h] = boxOf(bs); c.setLineDash([lw * 3, lw * 2]); c.strokeStyle = '#e6a700'; c.lineWidth = lw; c.strokeRect(x, y, w, h); c.setLineDash([]); };
     const mark = (bs, it) => { // một câu (một nhóm ô loại trừ nhau)
       if (it.fixed) pen(bs);
-      if (it.state === 'doubt') { yellow(bs); if (it.key >= 0) circle(bs[it.key], '#e11d2e'); if (it.pick >= 0) dot(bs[it.pick], '#e6a700'); return; }
+      // ô học sinh tô mà máy thấy (câu nghi ngờ / tô 2 ô): vòng xanh dương nét đứt – khác hẳn vòng đỏ đáp án đúng
+      const seen = () => { const ps = it.pick2 || (it.pick >= 0 ? [it.pick] : []); c.setLineDash([lw * 2, lw * 1.5]); ps.forEach(j => { if (bs[j]) { c.beginPath(); c.arc(bs[j].x * k, bs[j].y * k, R0(bs[j]) * 0.8, 0, 7); c.strokeStyle = '#2563eb'; c.lineWidth = lw * 1.3; c.stroke(); } }); c.setLineDash([]); };
+      if (it.state === 'doubt') { yellow(bs); if (it.key >= 0) circle(bs[it.key], '#e11d2e'); seen(); return; }
+      if (it.state === 'multi' && !it.fixed) seen();
       if (it.light && !it.fixed) lightBox(bs);
       if (it.key < 0) return;
       if (it.correct) circle(bs[it.key], '#12a34a');
@@ -294,7 +297,7 @@
     }
     const r = OMR.processT(img, tp, pts ? { pts } : undefined);
     if (!r.ok) return { ok: false, reason: r.reason };
-    const pk = a => a.light ? { pick: a.pick, state: a.state, light: 1 } : { pick: a.pick, state: a.state };
+    const pk = a => Object.assign({ pick: a.pick, state: a.state }, a.light ? { light: 1 } : null, a.pick2 ? { pick2: a.pick2 } : null, a.erased ? { er: 1 } : null);
     const read = { stt: r.stt, ma: r.ma, lop: r.lop, p1: r.p1.map(pk), p2: r.p2.map(q => q.map(pk)),
       p3: r.p3.map(q => ({ state: q.state, str: q.str, cols: q.cols.map(pk) })) };
     if (tp.sbd) { read.sbd = r.sbd; read.sbdState = r.sbdState; }
