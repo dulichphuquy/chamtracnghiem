@@ -1,12 +1,15 @@
 {
-  "version": "2.5.0",
-  "date": "02/12/2026",
-  "notes": [
-    "Camera chấm nhanh: chọn Tự chụp hoặc Bấm nút chụp. Tự chụp chờ phiếu đứng yên và đủ nét mới chụp; dùng độ phân giải cao nhất của máy; chụp 3 khung liền, đọc khung nét nhất.",
-    "Nhắc ngay khi ngắm: đưa máy lại gần, phiếu nghiêng, thiếu sáng, loá. Nút 📷 Chụp lại trên màn hình sửa bài.",
-    "Nhận ô tô bút chì nhạt khi đậm vượt hẳn các ô còn lại (khung vàng nét đứt để thầy cô liếc lại).",
-    "Màn hình sửa bài: phóng to bằng 2 ngón hoặc nút ＋, chạm vào ô học sinh tô để chấm lại; câu nghi ngờ khoanh đỏ đáp án đúng; câu sửa tay có dấu ✎.",
-    "Không đọc được mã đề: app gợi ý mã khớp nhất kèm nút Dùng mã.",
-    "Thiết lập: nút tải 1 phiếu (ảnh PNG) để chèn vào cuối đề kiểm tra. Bài cần xem: rung máy kèm tiếng báo."
-  ]
+ "version": "2.6.0",
+ "date": "02/12/2026",
+ "notes": [
+  "Mẫu 6 – phiếu trả lời chuẩn của Bộ (thi TN THPT 2025): in nguyên mẫu, 40 TN + 8 Đ/S + 6 trả lời ngắn; học sinh tô số thứ tự vào ô Số báo danh. App tìm phiếu bằng các vạch đen ở mép, đọc được phiếu in hồng lẫn photo đen trắng.",
+  "Camera chấm như quét mã QR: thấy phiếu là đọc liên tục, 2 lần đọc liền nhau khớp hệt nhau thì chốt ngay (không phải giữ yên chờ); chạm vào màn hình để lấy nét; phiếu nhỏ trong khung thì tự phóng to nhẹ; tối thì nút 🔦 Đèn nhấp nháy gợi ý bật.",
+  "Bài sạch tự lưu ngay, điểm hiện nổi trên camera kèm số bài đã chấm – đổi tờ tiếp, không phải bấm Lưu.",
+  "Khung 4 góc trên màn hình, báo \"Đã thấy n/4 góc\"; hiện tên mẫu phiếu và lớp đang chấm.",
+  "Chọn nét tô của học sinh: mặc định / nhạt (bút chì) / rất nhạt.",
+  "App không tìm thấy 4 ô vuông (giấy nhàu, góc bị che): chụp rồi chạm vào 4 góc – chạm lệch vẫn tự hút vào tâm ô.",
+  "Giấy cong vênh: app tự căn lại từng nhóm ô trước khi đọc.",
+  "Trùng số thứ tự: nút Thay bài cũ hoặc Sửa STT ngay trên màn hình bài.",
+  "Thiết lập bước 2: tải phiếu in A4 (PDF, ghép 2–4 phiếu/tờ), mẫu đề Word có sẵn phiếu ở cuối, ảnh 1 phiếu và file hướng dẫn chèn phiếu vào cuối đề."
+ ]
 }

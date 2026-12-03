@@ -134,6 +134,7 @@
       const ar = c.bw / c.bh, fill = c.area / (c.bw * c.bh);
       return ar > 0.5 && ar < 2 && fill > 0.62;
     });
+    if (opt.blobs) return comps; // chỉ đếm ô vuông đen (hướng dẫn ngắm)
     if (comps.length < 4) return null;
     comps.sort((a, b2) => b2.area - a.area);
     comps = comps.slice(0, 26);
@@ -246,7 +247,7 @@
     function classify(ds) {
       const rs = ds.map(r);
       const filled = [], amb = [];
-      rs.forEach((x, i) => { if (x >= 0.55) filled.push(i); else if (x >= 0.25) amb.push(i); });
+      rs.forEach((x, i) => { if (x >= INK.full) filled.push(i); else if (x >= INK.amb) amb.push(i); });
       let state, pick;
       const ghostOk = filled.length === 1 && amb.every(i => rs[i] < 0.4 && rs[filled[0]] - rs[i] > 0.4); // 1 ô tô rõ + vết tẩy mờ
       if (filled.length === 1 && (amb.length === 0 || ghostOk)) { state = 'ok'; pick = filled[0]; }
@@ -356,15 +357,19 @@
     }
     return s / tp.marks.pts.length;
   }
+  // Mức nhận ô tô theo lựa chọn của thầy cô: mặc định / nhạt (bút chì) / rất nhạt
+  const INKS = { normal: { full: 0.55, amb: 0.25, light: 0.42, gap: 0.28 }, light: { full: 0.47, amb: 0.22, light: 0.34, gap: 0.24 }, vlight: { full: 0.4, amb: 0.18, light: 0.28, gap: 0.2 } };
+  let INK = INKS.normal;
+  function setInk(k) { INK = INKS[k] || INKS.normal; }
   // Ô tô nhạt (bút chì mỏng, ảnh tối): một ô đậm vượt hẳn mọi ô còn lại trong câu → nhận ô đó, đánh dấu "nhạt" để thầy cô liếc lại
   function lightPick(rs, state) {
     if (state !== 'doubt' || rs.length < 2) return -1;
     const o = rs.map((v, i) => [v, i]).sort((a, b) => b[0] - a[0]);
-    return o[0][0] >= 0.42 && o[0][0] - o[1][0] >= 0.28 ? o[0][1] : -1;
+    return o[0][0] >= INK.light && o[0][0] - o[1][0] >= INK.gap ? o[0][1] : -1;
   }
   function classify(rs) {
     const filled = [], amb = [];
-    rs.forEach((x, i) => { if (x >= 0.55) filled.push(i); else if (x >= 0.25) amb.push(i); });
+    rs.forEach((x, i) => { if (x >= INK.full) filled.push(i); else if (x >= INK.amb) amb.push(i); });
     let state, pick;
     const ghostOk = filled.length === 1 && amb.every(i => rs[i] < 0.4 && rs[filled[0]] - rs[i] > 0.4);
     if (filled.length === 1 && (amb.length === 0 || ghostOk)) { state = 'ok'; pick = filled[0]; }
@@ -405,7 +410,131 @@
       s += (out - ring) / k / Math.max(out / k, 30) * 100; n++; }
     return s / n;
   }
-  function processT(img, tp) {
+  // Căn lại từng nhóm ô (1 câu / 1 cột số) theo vòng tròn in sẵn: bù giấy cong, ảnh méo nhẹ.
+  // Thử dịch nhóm trong ±0,5 bán kính, lấy vị trí vòng tròn in khớp nhất; không rõ hơn hẳn thì giữ nguyên.
+  function ringFit(img, H, bs, dx, dy) {
+    let s = 0, k = 0;
+    for (const b of bs) for (let a = 0; a < 16; a++) { const an = a / 16 * Math.PI * 2, c = Math.cos(an), sn = Math.sin(an);
+      const [u, v] = apply(H, b.x + dx + c * b.r, b.y + dy + sn * b.r), [u2, v2] = apply(H, b.x + dx + c * b.r * 1.45, b.y + dy + sn * b.r * 1.45), [u3, v3] = apply(H, b.x + dx + c * b.r * 0.62, b.y + dy + sn * b.r * 0.62);
+      const P = (x, y) => { const xi = Math.round(x), yi = Math.round(y); return (xi < 0 || yi < 0 || xi >= img.w || yi >= img.h) ? -1 : img.g[yi * img.w + xi]; };
+      const ring = P(u, v), out = P(u2, v2), inn = P(u3, v3); if (ring < 0 || out < 0) continue;
+      s += out - ring; k++; }
+    return k ? s / k : -1e9;
+  }
+  // Lệch chung của cả khối (phiếu Bộ khổ A4: giấy cong làm lệch dọc tới ~2 mm) – trả về khối đã dời
+  function alignBlock(img, H, bs, nx, ny) {
+    if (!bs.length) return { dx: 0, dy: 0 };
+    const st = bs[0].r * 0.125, base = ringFit(img, H, bs, 0, 0);
+    let best = { s: base, dx: 0, dy: 0 };
+    for (let i = -nx; i <= nx; i++) for (let j = -ny; j <= ny; j++) { if (!i && !j) continue; const sc = ringFit(img, H, bs, i * st, j * st); if (sc > best.s) best = { s: sc, dx: i * st, dy: j * st }; }
+    return best.s < base + Math.max(3, Math.abs(base) * 0.08) ? { dx: 0, dy: 0, s: base } : best;
+  }
+  const shift = (bs, o) => o.dx || o.dy ? bs.map(b => Object.assign({}, b, { x: b.x + o.dx, y: b.y + o.dy })) : bs;
+  function alignGroup(img, H, bs, nS) {
+    if (!bs.length || !bs[0].r) return bs;
+    nS = nS || 4; // số bước tìm mỗi phía (bước = r/8)
+    const r = bs[0].r, st = r * 0.125, base = ringFit(img, H, bs, 0, 0);
+    let best = { s: base, dx: 0, dy: 0 };
+    // giấy cong lệch chủ yếu theo chiều dọc: chiều dọc tìm rộng hơn (nS bước)
+    for (let i = -4; i <= 4; i++) for (let j = -nS; j <= nS; j++) { if (!i && !j) continue; const sc = ringFit(img, H, bs, i * st, j * st); if (sc > best.s) best = { s: sc, dx: i * st, dy: j * st }; }
+    if (best.s < base + Math.max(4, Math.abs(base) * 0.15)) return bs;
+    return bs.map(b => Object.assign({}, b, { x: b.x + best.dx, y: b.y + best.dy }));
+  }
+
+  // ---------------- PHIẾU CỦA BỘ: tìm phiếu bằng vạch đen ở mép ----------------
+  function lsqHomography(src, dst) { // bình phương nhỏ nhất, ≥ 4 cặp điểm
+    if (src.length === 4) return homography(src, dst);
+    const N = Array.from({ length: 8 }, () => new Array(8).fill(0)), v = new Array(8).fill(0);
+    const add = (row, b) => { for (let i = 0; i < 8; i++) { v[i] += row[i] * b; for (let j = 0; j < 8; j++) N[i][j] += row[i] * row[j]; } };
+    src.forEach(([x, y], i) => { const [u, w] = dst[i]; add([x, y, 1, 0, 0, 0, -u * x, -u * y], u); add([0, 0, 0, x, y, 1, -w * x, -w * y], w); });
+    const h = solve(N, v); return h ? h.concat([1]) : null;
+  }
+  // khối tối gần p (ảnh gốc) – tâm vạch đen; rr: bán kính vùng tìm (px)
+  function refineDash(img, p, rr) {
+    const x0 = Math.max(0, Math.round(p[0] - rr)), y0 = Math.max(0, Math.round(p[1] - rr)), x1 = Math.min(img.w - 1, Math.round(p[0] + rr)), y1 = Math.min(img.h - 1, Math.round(p[1] + rr));
+    if (x1 - x0 < 4 || y1 - y0 < 4) return null;
+    let lo = 255, hi = 0;
+    for (let y = y0; y <= y1; y++) for (let x = x0; x <= x1; x++) { const q = img.g[y * img.w + x]; if (q < lo) lo = q; if (q > hi) hi = q; }
+    if (hi - lo < 50) return null;
+    const th = lo + (hi - lo) * 0.45, w = x1 - x0 + 1, h = y1 - y0 + 1, b = new Uint8Array(w * h);
+    for (let y = 0; y < h; y++) for (let x = 0; x < w; x++) b[y * w + x] = img.g[(y + y0) * img.w + x + x0] < th ? 1 : 0;
+    let best = null;
+    for (const c of components(b, w, h, 4, w * h * 0.5)) { const d = Math.hypot(c.cx + x0 - p[0], c.cy + y0 - p[1]); if (d < rr * 0.8 && (!best || c.area / (1 + d / rr * 4) > best.s)) best = { s: c.area / (1 + d / rr * 4), p: [c.cx + x0, c.cy + y0] }; }
+    return best && best.p;
+  }
+  function dashScore(img, H, tp) { // vạch đen ở đúng chỗ: giữa vạch tối, trên/dưới vạch sáng
+    const P = (x, y) => { const [u, v] = apply(H, x, y); const xi = Math.round(u), yi = Math.round(v); return (xi < 0 || yi < 0 || xi >= img.w || yi >= img.h) ? -1 : img.g[yi * img.w + xi]; };
+    const { w, h } = tp.dash; let s = 0, n = 0;
+    for (const [x, y] of tp.timing) {
+      const a = [P(x - w * 0.3, y), P(x, y), P(x + w * 0.3, y)], o = [P(x, y - h * 1.6), P(x, y + h * 1.6)];
+      if (a.some(q => q < 0) || o.some(q => q < 0)) { s -= 30; n++; continue; }
+      s += Math.min(o[0], o[1]) - Math.max(...a); n++;
+    }
+    return s / n;
+  }
+  function findDashSheet(img, tp, opt) {
+    const ds = downscale(img, 1300), d = ds.img, w = d.w, h = d.h;
+    const b = adaptiveBinary(d, Math.max(15, (Math.min(w, h) / 10) | 1), 14);
+    const all = components(b, w, h, 5, w * h * 0.002);
+    let cands = all.filter(c => { const L = Math.max(c.bw, c.bh), S = Math.min(c.bw, c.bh), fill = c.area / (c.bw * c.bh); return S >= 2 && L / S > 1.6 && L / S < 5 && fill > 0.55; });
+    if (opt && opt.blobs) return cands;
+    if (cands.length < 4) return null;
+    // 4 vạch ngoài cùng theo 4 hướng chéo (mỗi hướng lấy 3 ứng viên) → thử mọi bộ và 4 chiều xoay, chấm điểm bằng cả 58 vạch
+    const dirs = [[1, 1], [-1, 1], [-1, -1], [1, -1]];
+    const ext = dirs.map(([a, c]) => cands.slice().sort((p, q) => (a * p.cx + c * p.cy) - (a * q.cx + c * q.cy)).slice(0, 6));
+    // chấm nhanh bằng 14 vạch, giữ 6 bộ tốt nhất rồi chấm kỹ bằng cả 58 vạch
+    const quick = { timing: tp.timing.filter((_, i) => i < 4 || i % 5 === 0), dash: tp.dash };
+    const top = [];
+    for (const p0 of ext[0]) for (const p1 of ext[1]) for (const p2 of ext[2]) for (const p3 of ext[3]) {
+      if (new Set([p0, p1, p2, p3]).size < 4) continue;
+      const quad = [p0, p1, p2, p3].map(c => [c.cx * ds.s + (ds.s - 1) / 2, c.cy * ds.s + (ds.s - 1) / 2]); // TL, TR, BR, BL trên ảnh
+      for (let r = 0; r < 4; r++) {
+        const pts = [0, 1, 2, 3].map(k => quad[(k + r) % 4]);
+        const H = homography(tp.corner.pts, pts); if (!H) continue;
+        const sc = dashScore(img, H, quick);
+        if (top.length < 6 || sc > top[top.length - 1].sc) { top.push({ sc, H, pts }); top.sort((a, b) => b.sc - a.sc); if (top.length > 6) top.pop(); }
+      }
+    }
+    let best = null;
+    for (const t of top) { const sc = dashScore(img, t.H, tp); if (!best || sc > best.sc) best = Object.assign(t, { sc }); }
+    // 4 vạch ngoài cùng thật sự (hạng 0) được ưu tiên nếu khớp khá: giấy cong làm hàng vạch dưới cong, bộ góc sai có thể khớp "đẹp" hơn
+    const q0 = [0, 1, 2, 3].map(k => [ext[k][0].cx * ds.s + (ds.s - 1) / 2, ext[k][0].cy * ds.s + (ds.s - 1) / 2]);
+    for (let r = 0; r < 4; r++) { const pts = [0, 1, 2, 3].map(k => q0[(k + r) % 4]), H = homography(tp.corner.pts, pts); if (!H) continue;
+      const sc = dashScore(img, H, tp); if (best && sc >= 25 && sc >= best.sc * 0.6 && (!best.r0 || sc > best.sc)) best = { sc, H, pts, r0: true }; }
+    if (!best || best.sc < 25) return null;
+    return best;
+  }
+  function processDash(img, tp, opt) {
+    let H, pts;
+    if (opt.pts) { pts = opt.pts; H = homography(tp.corner.pts, pts); if (!H) return { ok: false, reason: 'Không tính được phối cảnh' }; }
+    else { const f = findDashSheet(img, tp); if (!f) return { ok: false, reason: 'Không thấy đủ các vạch đen ở 4 góc và mép phiếu' }; H = f.H; pts = f.pts; }
+    // tinh chỉnh: tìm lại từng vạch đen quanh chỗ dự đoán rồi tính phối cảnh theo cả 58 vạch
+    const pxmm = Math.hypot(...[0, 1].map(i => apply(H, 100, 150)[i] - apply(H, 101, 150)[i]));
+    for (let it = 0; it < (typeof window !== 'undefined' && window.__noRefine ? 0 : 2); it++) {
+      const src = [], dst = [];
+      tp.timing.forEach((p, i) => { const e = apply(H, p[0], p[1]), q = refineDash(img, e, pxmm * (it ? 1.6 : 2.6));
+        if (!q || Math.hypot(q[0] - e[0], q[1] - e[1]) > pxmm * (it ? 0.8 : 1.5)) return;
+        // 4 vạch góc là điểm tựa duy nhất ở góc trái trên/dưới → nhân trọng số để vạch mép phải, mép dưới không kéo lệch
+        for (let k = i < 4 ? 6 : 1; k > 0; k--) { src.push(p); dst.push(q); } });
+      if (src.length < 12) break;
+      const H2 = lsqHomography(src, dst); if (!H2) break;
+      // bỏ vạch lệch xa (vết bẩn, chữ dính) rồi tính lại
+      const err = src.map((p, i) => { const q = apply(H2, p[0], p[1]); return Math.hypot(q[0] - dst[i][0], q[1] - dst[i][1]); });
+      const lim = Math.max(pxmm * 0.6, [...err].sort((a, b) => a - b)[Math.floor(err.length * 0.8)] * 2);
+      const keep = err.map(e => e <= lim);
+      const H3 = lsqHomography(src.filter((_, i) => keep[i]), dst.filter((_, i) => keep[i]));
+      if (H3) H = H3;
+    }
+    if (dashScore(img, H, tp) < 25) return { ok: false, reason: 'Vạch đen ở mép phiếu không khớp – kiểm tra lại mẫu phiếu đã chọn' };
+    return readT(img, tp, H, tp.corner.pts.map(p => apply(H, p[0], p[1])));
+  }
+  function processT(img, tp, opt) {
+    opt = opt || {};
+    if (tp.dash) return processDash(img, tp, opt);
+    if (opt.pts) { // thầy cô tự chạm 4 góc khi app không tìm được
+      const H = homography(tp.corner.pts, opt.pts); if (!H) return { ok: false, reason: 'Không tính được phối cảnh' };
+      return readT(img, tp, H, opt.pts);
+    }
     const ds = downscale(img, 900), g = tplGeom(tp);
     const m = findMarkers(ds.img, { ratio: g.ratio, rel: g.rel, all4: true, maxAreaRatio: tp.legacy ? 3 : 2.2, multi: tp.marks ? 40 : 0 });
     if (!m) return { ok: false, reason: 'Không tìm thấy đủ 4 ô vuông định vị' };
@@ -431,17 +560,41 @@
     if (tp.marks && !best) return { ok: false, reason: 'Không thấy 2 ô đánh dấu chiều – có thể sai mẫu phiếu' };
     if (!best) return { ok: false, reason: 'Không tính được phối cảnh' };
     if (tp.marks && best.sc < 25) return { ok: false, reason: 'Không thấy 2 ô đánh dấu chiều – có thể sai mẫu phiếu' };
-    const H = best.H, R = tp.legacy ? [1.3, 1.45] : [1.15, 1.27];
-    const D = b => sampleB(img, H, b, R);
-    const raw = { stt: tp.stt.map(r => r.map(D)), ma: tp.legacy ? [tp.ma.map(D)] : tp.ma.map(r => r.map(D)), lop: tp.lop.map(r => r.map(D)), p1: tp.p1.map(q => q.map(D)),
-      p2: tp.p2.map(q => q.map(it => it.map(D))), p3: tp.p3.map(q => q.map(col => col.map(D))) };
-    const all = [].concat(...raw.stt, ...raw.ma, ...raw.lop, ...raw.p1, ...raw.p2.flat(), ...raw.p3.flat()).sort((a, b) => a - b);
+    return readT(img, tp, best.H, best.pts);
+  }
+  function readT(img, tp, H, pts) {
+    const R = tp.legacy ? [1.3, 1.45] : [1.15, 1.27];
+    const imR = img.r ? { w: img.w, h: img.h, g: img.r } : img; // phiếu Bộ in màu hồng: đọc ô tô trên kênh đỏ (màu hồng gần như biến mất)
+    const D = b => sampleB(imR, H, b, R), G = bs => (typeof window !== "undefined" && window.__noAlign ? bs : alignGroup(img, H, bs, tp.align)).map(D);
+    // phiếu Bộ: ô số nằm sát đường kẻ ô (dễ kéo lệch khi căn) – vị trí đã chính xác nhờ 58 vạch nên đọc thẳng
+    const GN = tp.official ? bs => bs.map(D) : G;
+    const regroup = (q, vals) => vals.reduce((a, v, i) => { (a[Math.floor(i / q[0].length)] = a[Math.floor(i / q[0].length)] || []).push(v); return a; }, []);
+    let raw, fits = null;
+    if (tp.official && !(typeof window !== 'undefined' && window.__noAlign)) {
+      // phiếu Bộ (A4): căn cả khối trước (tìm rộng theo chiều dọc), rồi từng câu tinh chỉnh quanh chỗ đó
+      fits = []; const AB = bs => { const o = alignBlock(img, H, bs, 3, 12); fits.push(Math.round(o.s)); return o; }, F = (bs, o) => alignGroup(img, H, shift(bs, o)).map(D);
+      const p1 = []; for (let k = 0; k < tp.p1.length; k += 10) { const blk = tp.p1.slice(k, k + 10), o = AB(blk.flat()); blk.forEach(q => p1.push(F(q, o))); }
+      const p2 = []; for (let k = 0; k < tp.p2.length; k += 2) { const blk = tp.p2.slice(k, k + 2), o = AB(blk.flat(2)); blk.forEach(q => p2.push(regroup(q, F(q.flat(), o)))); }
+      // cột số: mỗi cột tô 1 ô → dời cột (dọc tới ±1,6 mm) sao cho ô đậm nhất nổi rõ nhất; cột trống không bị ảnh hưởng
+      const NC = col => { let best = null; for (let i = -1; i <= 1; i++) for (let j = -9; j <= 9; j++) {
+        const v = shift(col, { dx: i * 0.36, dy: j * 0.18 }).map(D), o = v.slice().sort((a, b) => b - a), g = o[0] - o[1] - Math.abs(j) * 0.3;
+        if (!best || g > best.g) best = { g, v }; } return best.v; };
+      raw = { sbd: tp.sbd.map(NC), stt: [], ma: tp.ma.map(NC), lop: [], p1, p2,
+        p3: tp.p3.map(q => { const o = AB(q.flat()); return q.map(c => F(c, o)); }) };
+    } else raw = { sbd: (tp.sbd || []).map(GN), stt: tp.stt.map(G), ma: tp.legacy ? [G(tp.ma)] : tp.ma.map(GN), lop: tp.lop.map(G), p1: tp.p1.map(G),
+      p2: tp.p2.map(q => regroup(q, G(q.flat()))), p3: tp.p3.map(q => q.map(G)) };
+    // vòng ô tròn không khớp ở một khối dù đã căn → giấy cong/nhăn quá, đọc tiếp dễ sai
+    if (fits && Math.min(...fits) < 8) return { ok: false, reason: 'Phiếu bị cong, nhăn hoặc ảnh mờ – vuốt phẳng phiếu rồi chụp lại' };
+    const all = [].concat(...raw.sbd, ...raw.stt, ...raw.ma, ...raw.lop, ...raw.p1, ...raw.p2.flat(), ...raw.p3.flat()).sort((a, b) => a - b);
     const blank = all[Math.floor(all.length * 0.35)], top = all.slice(-12);
     let full = top.reduce((s, v) => s + v, 0) / top.length; if (full - blank < 35) full = blank + 120;
     const C = ds2 => classify(ds2.map(v => (v - blank) / (full - blank)));
     // Số nhiều chữ số tô theo cột (STT, mã đề, mã lớp): cột trống bên trái coi là 0; cột trống xen giữa/bên phải → nghi ngờ
+    // cột số (SBD, STT, mã đề): mỗi cột tô đúng 1 ô → ô nhạt nhưng nổi hẳn so với 9 ô còn lại vẫn nhận (đánh dấu nhạt)
+    const CD = ds2 => { const c = C(ds2); if (c.state !== 'doubt') return c; const o = c.rs.map((v, i) => [v, i]).sort((a, b) => b[0] - a[0]);
+      return o[0][0] >= 0.3 && o[0][0] - o[1][0] >= 0.22 && o[1][0] < 0.3 ? Object.assign({}, c, { state: 'ok', pick: o[0][1], light: true }) : c; };
     const num = cols => {
-      const cs = cols.map(C), st = cs.map(c => c.state);
+      const cs = cols.map(CD), st = cs.map(c => c.state);
       if (st.every(s => s === 'blank')) return { val: null, state: 'blank', cols: cs };
       if (st.some(s => s === 'multi')) return { val: null, state: 'multi', cols: cs };
       if (st.some(s => s === 'doubt')) return { val: null, state: 'doubt', cols: cs };
@@ -449,16 +602,18 @@
       if (st.slice(first).some(s => s !== 'ok')) return { val: null, state: 'doubt', cols: cs };
       return { val: cs.reduce((v, c) => v * 10 + (c.state === 'ok' ? c.pick : 0), 0), state: 'ok', cols: cs };
     };
-    const S = num(raw.stt), Lp = num(raw.lop);
+    const S = num(raw.stt), Lp = num(raw.lop), SB = num(raw.sbd);
     let M;
     if (tp.legacy) { const m = C(raw.ma[0]); M = { val: m.state === 'ok' ? tp.fixedCodes[m.pick] : null, state: m.state, cols: [m] }; } // phiếu cũ: 4 ô mã in sẵn
     else M = num(raw.ma);
     let stt = S.val, sttState = S.state;
+    if (tp.sbd) { stt = SB.val; sttState = SB.state; } // phiếu Bộ: học sinh tô số thứ tự vào ô Số báo danh
     if (stt === 0) { stt = null; sttState = 'doubt'; }
     if (Lp.val === 0) { Lp.val = null; Lp.state = 'doubt'; }
     const p1 = raw.p1.map(C), p2 = raw.p2.map(q => q.map(C));
     const p3 = raw.p3.map((q, k) => { const cols = q.map(C); return Object.assign({ cols }, p3String(cols, tp.p3[k])); });
-    return { ok: true, H, pts: best.pts, stt, sttState, sttRaw: S.cols, ma: M.val, maState: M.state, maRaw: M.cols,
+    const sbd = tp.sbd && SB.val != null ? String(SB.val).padStart(tp.sbd.length, '0') : null;
+    return { ok: true, H, pts, fit: fits, sbd, sbdState: SB.state, sbdRaw: SB.cols, stt, sttState, sttRaw: S.cols, ma: M.val, maState: M.state, maRaw: M.cols,
       lop: Lp.val, lopState: Lp.state, lopRaw: Lp.cols, p1, p2, p3 };
   }
   function warpT(img, H, tp, scale) {
@@ -471,5 +626,5 @@
     return { w, h, data: out };
   }
 
-  root.OMR = { T, toGray, process, processT, warpT, p3String, classify, readSheet, findMarkers, grade, bestKey, warp, homography, apply, LET };
+  root.OMR = { setInk, T, toGray, findDashSheet, process, processT, warpT, p3String, classify, readSheet, findMarkers, grade, bestKey, warp, homography, apply, LET };
 })(typeof window !== 'undefined' ? window : globalThis);

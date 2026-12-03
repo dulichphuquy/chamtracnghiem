@@ -47,6 +47,16 @@
   #btnShot { position:absolute; left:50%; bottom:52px; transform:translateX(-50%); width:70px; height:70px; border-radius:50%; border:5px solid #fff; background:rgba(255,255,255,.35); display:none; }
   #btnShot.ready { background:#22c55e; }
   #camBox.manual #btnShot { display:block; }
+  #camTpl { position:absolute; top:48px; left:8px; background:rgba(0,0,0,.5); color:#fff; font-size:12px; padding:3px 8px; border-radius:10px; }
+  #camHit { position:absolute; left:8px; right:8px; top:50%; transform:translateY(-50%); text-align:center; display:none; }
+  #camHit.show { display:block; } #camHit div { display:inline-block; background:rgba(18,163,74,.92); color:#fff; font-weight:700; font-size:18px; padding:10px 16px; border-radius:14px; }
+  .camopt { margin-top:8px; } .camopt label { font-size:13px; }
+  #cornerPick { position:fixed; inset:0; background:#000; z-index:40; display:none; flex-direction:column; } #cornerPick.show { display:flex; }
+  #cornerPick canvas { flex:1; width:100%; min-height:0; object-fit:contain; touch-action:none; }
+  #cornerPick .bar2 { display:flex; gap:8px; padding:10px; background:#111; color:#fff; align-items:center; } #cornerPick .bar2 span { flex:1; font-size:14px; }
+  #btnTorch.pulse { background:#f59e0b; animation:tpulse 1s infinite; } @keyframes tpulse { 50% { transform:scale(1.12); } }
+  #focusRing { position:absolute; width:64px; height:64px; margin:-32px 0 0 -32px; border:2px solid #facc15; border-radius:8px; pointer-events:none; opacity:0; }
+  #focusRing.show { animation:fring .9s ease-out; } @keyframes fring { 0% { opacity:1; transform:scale(1.4); } 40% { opacity:1; transform:scale(1); } 100% { opacity:0; transform:scale(1); } }
   #btnTorch { position:absolute; top:8px; right:8px; background:rgba(0,0,0,.5); color:#fff; border:0; border-radius:20px; padding:8px 12px; }
   #rv { position:fixed; inset:0; background:rgba(15,23,42,.6); z-index:20; display:none; overflow:auto; }
   #rv.show { display:block; }
@@ -151,6 +161,9 @@
   .qcls { display:flex; flex-wrap:wrap; gap:4px 12px; font-size:12px; margin-top:4px; color:#334155; } .qcls i { display:inline-block; width:9px; height:9px; border-radius:2px; margin-right:3px; }
   #keyImport .card { border-color:var(--pri); }
   .sw { display:flex; align-items:center; gap:10px; font-weight:500; } .sw input { width:auto; transform:scale(1.3); }
+  #tplFiles { border:1px solid var(--line); border-radius:10px; padding:10px; margin:10px 0; display:flex; flex-direction:column; gap:6px; }
+  #tplFiles .dl { display:block; padding:12px; font-size:15.5px; font-weight:700; border-radius:12px; background:#e2ece9; color:#0f3f3a; text-align:center; text-decoration:none; }
+  #tplFiles button.big { font-size:15.5px; padding:12px; margin:0; }
 </style>
 </head>
 <body>
@@ -167,11 +180,14 @@
     <div class="row"><label>Lớp đang chấm <select id="chCls"></select></label></div>
     <p class="help" id="curTpl"></p>
     <button class="big" id="btnCam">📷 Bật camera chấm nhanh</button>
-    <div id="camBox"><video id="video" playsinline muted autoplay></video><canvas id="overlay"></canvas><button id="btnTorch" style="display:none">🔦 Đèn</button><div id="camMode"><button data-cm="auto">Tự chụp</button><button data-cm="manual">Bấm nút chụp</button></div><button id="btnShot" aria-label="Chụp"></button><div id="camMsg">Đưa phiếu vào khung</div></div>
+    <div id="camBox"><video id="video" playsinline muted autoplay></video><canvas id="overlay"></canvas><button id="btnTorch" style="display:none">🔦 Đèn</button><div id="focusRing"></div><div id="camMode"><button data-cm="auto">Tự chụp</button><button data-cm="manual">Bấm nút chụp</button></div><button id="btnShot" aria-label="Chụp"></button><div id="camTpl"></div><div id="camHit"></div><div id="camMsg">Đưa phiếu vào khung</div></div>
+    <div class="row camopt"><label>Nét tô của học sinh <select id="optInk"><option value="normal">Mặc định</option><option value="light">Nhạt (bút chì)</option><option value="vlight">Rất nhạt</option></select></label>
+      <label>Tự chụp chốt khi <select id="optHold"><option value="200">Nhanh: 2 lần đọc khớp nhau</option><option value="500">Giữ yên 0,5 giây + khớp</option><option value="1000">Giữ yên 1 giây + khớp</option><option value="2000">Giữ yên 2 giây + khớp</option></select></label></div>
     <ul class="help">
-      <li>Đặt phiếu trên mặt phẳng, đủ sáng. Đưa điện thoại sao cho thấy <b>đủ 4 ô vuông đen</b>. Chế độ <b>Tự chụp</b>: giữ yên khoảng 1 giây, app tự chụp khi ảnh đủ nét. Chế độ <b>Bấm nút chụp</b>: khung xanh hiện thì bấm nút tròn.</li>
+      <li>Đặt phiếu trên mặt phẳng, đủ sáng. Đưa điện thoại sao cho thấy <b>đủ 4 ô vuông đen</b>. Chế độ <b>Tự chụp</b>: 4 góc khung chuyển xanh, app đọc liên tục và chốt ngay khi 2 lần đọc liền nhau khớp hệt nhau (như quét mã QR). Chế độ <b>Bấm nút chụp</b>: khung xanh hiện thì bấm nút tròn. <b>Chạm vào màn hình camera</b> để lấy nét chỗ đó; phiếu nhỏ trong khung thì app tự phóng to nhẹ; tối thì nút 🔦 Đèn nhấp nháy gợi ý bật.</li>
       <li>Tờ A4 chưa cắt rời: đưa <b>phiếu cần chấm vào giữa màn hình</b>.</li>
-      <li>Bài không lỗi: tự lưu sau 2 giây. Bài có lỗi (STT, mã đề, ô tô mờ): app dừng để thầy <b>chạm vào ô trên ảnh</b> sửa rồi bấm Lưu.</li>
+      <li>Bài không lỗi: <b>tự lưu ngay</b>, điểm hiện trên camera kèm số bài đã chấm – đổi tờ tiếp. Bài có lỗi (STT, mã đề, ô tô mờ): app dừng để thầy cô <b>chạm vào ô trên ảnh</b> sửa rồi bấm Lưu.</li>
+      <li>App không tìm được 4 ô vuông (giấy nhàu, góc bị che): chuyển sang <b>Bấm nút chụp</b>, chụp rồi <b>chạm 4 góc</b> trên ảnh.</li>
       <li>Lưu xong, <b>đổi tờ khác</b> vào khung để chấm tiếp.</li>
     </ul>
   </div>
@@ -216,8 +232,14 @@
   <details class="card step" id="st2"><summary><b class="no">2</b><span class="tt">Mẫu phiếu và điểm</span><span class="sum" id="sum2"></span></summary>
     <label>Mẫu phiếu <select id="stTpl"></select></label>
     <div id="stPts"></div>
-    <button class="big sec" id="btnTplPng">⬇ Tải 1 phiếu (ảnh PNG) để chèn vào cuối đề</button>
-    <details class="sub" id="tplPngHelp"><summary>Cách chèn phiếu vào cuối đề trong Word</summary><ol class="help">
+    <div id="tplFiles"><b>Tải phiếu của mẫu này</b>
+      <a class="big sec dl" id="dlA4" download>🖨 Phiếu in A4 (PDF) – <span id="dlPer"></span> phiếu/tờ, cắt phát cho học sinh</a>
+      <a class="big sec dl" id="dlDoc" download>📄 Mẫu đề Word có sẵn phiếu ở cuối</a>
+      <button class="big sec" id="btnTplPng">⬇ 1 phiếu (ảnh PNG) để tự chèn vào cuối đề</button>
+      <a class="big sec dl" id="dlGuide" download>📘 Hướng dẫn chèn phiếu vào cuối đề (PDF)</a>
+    </div>
+    <div class="help" id="bo25Help" style="display:none"><b>Phiếu của Bộ:</b> in nguyên tờ A4, đúng cỡ (Actual size / 100%), in màu hoặc photo đen trắng đều được – không thu nhỏ, không cắt mép (app tìm phiếu nhờ các vạch đen ở góc và mép phiếu). Học sinh <b>tô số thứ tự vào 6 cột Số báo danh</b>, căn phải (STT 23 → 000023 hoặc chỉ tô 2 cột cuối). Tô bằng bút chì đen hoặc bút mực xanh/đen, không dùng bút đỏ. Khi chụp: phiếu đặt phẳng, thấy đủ 4 góc tờ giấy.</div>
+    <details class="sub" id="tplPngHelp"><summary>Cách chèn phiếu vào cuối đề trong Word (tóm tắt)</summary><ol class="help">
       <li><b>Đặt lề trang:</b> Layout → Margins → Custom Margins: <b>Trái 1,5 cm · Phải 1,5 cm · Dưới 1,5 cm</b> (trên tuỳ đề). Vùng chữ khi đó rộng 18 cm.</li>
       <li><b>Chèn ảnh:</b> đặt con trỏ ở cuối đề → Insert → Pictures → chọn file phiếu vừa tải.</li>
       <li><b>Chỉnh cỡ:</b> bấm vào ảnh → Picture Format → Size: tích <b>Lock aspect ratio</b> (giữ tỉ lệ), đặt <b>Width = 18 cm</b>. Không kéo lệch, không cắt (Crop) ảnh. Tối thiểu 17 cm.</li>
@@ -284,6 +306,7 @@
 </div></div>
 <div id="acctModal"><div class="im"><button class="imx" data-ac="close" aria-label="Đóng">✕</button><div id="acBody"></div></div></div>
 <div id="instModal"><div class="im"><button class="imx" data-im="close" aria-label="Đóng">✕</button><div id="imBody"></div></div><div id="imArrow">⬇</div></div>
+<div id="cornerPick"><canvas id="cpCanvas"></canvas><div class="bar2"><span id="cpMsg"></span><button class="big sec" id="cpUndo" style="flex:0 0 80px">↶</button><button class="big sec" id="cpCancel" style="flex:0 0 80px">Huỷ</button></div></div>
 <div id="toast"></div>
 <script>/*VER*/</script>
 <script>/*FBCFG*/</script>

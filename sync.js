@@ -175,7 +175,7 @@
   async function applyLocal(cfg, dots, local) {
     SY.applying = true;
     try {
-      const keep = { stopOnWarn: S.stopOnWarn, autoSave: S.autoSave, sound: S.sound, memSnooze: S.memSnooze, cur: S.cur, camMode: S.camMode };
+      const keep = { stopOnWarn: S.stopOnWarn, autoSave: S.autoSave, sound: S.sound, memSnooze: S.memSnooze, cur: S.cur, camMode: S.camMode, hold: S.hold };
       const cur = dots[cfg.dotId];
       S.lopBy = cfg.lopBy || {}; S.nam = cfg.nam; S.classes = S.lopBy[S.nam] || (S.lopBy[S.nam] = {});
       Object.assign(S, { dotId: cur.id, ten: cur.ten, tpl: cur.tpl, keysBy: cur.keysBy || {}, ptsBy: cur.ptsBy || {}, vang: cur.vang || {}, dotCreated: cur.created }, keep);
