@@ -246,7 +246,9 @@
     if (!ex && tp.lop && tp.lop.length && rec.read) {
       const L = rec.read.lop, mine = maLopOf(rec.cls);
       if (L != null) {
-        if (mine == null) f.push(['lopGan', `Lớp ${rec.cls} chưa gán mã lớp – phiếu tô mã ${pad2(L)}`]);
+        const t0 = clsOfMaLop(L);
+        if (mine == null && t0 && t0 !== rec.cls && !(rec.ov && rec.ov.lopOk)) f.push(['lop', `Phiếu tô mã lớp ${pad2(L)} = lớp ${t0}, không phải lớp ${rec.cls} đang chấm`]);
+        else if (mine == null) f.push(['lopGan', `Lớp ${rec.cls} chưa gán mã lớp – phiếu tô mã ${pad2(L)}`]);
         else if (L !== mine && !(rec.ov && rec.ov.lopOk)) { const t = clsOfMaLop(L); f.push(['lop', `Phiếu tô mã lớp ${pad2(L)}` + (t ? ` = lớp ${t}` : ' (chưa gán cho lớp nào)') + `, không phải lớp ${rec.cls} (mã ${pad2(mine)})`]); }
       } else if (rec.read.lopState === 'blank') f.push(['lopTrong', `Phiếu bỏ trống mã lớp – tính vào lớp ${rec.cls}`]);
       else if (rec.read.lopState) f.push(['lopTrong', `Mã lớp tô chưa rõ – tính vào lớp ${rec.cls}`]);
@@ -291,7 +293,7 @@
       if (it.light && !it.fixed) lightBox(bs);
       if (it.key < 0) return;
       if (it.correct) circle(bs[it.key], '#12a34a');
-      else if (it.state === 'ok') circle(bs[it.key], '#e11d2e');
+      else if (it.state === 'ok') { circle(bs[it.key], '#e11d2e'); if (!it.fixed) seen(); } // câu sai: vòng đỏ đáp án đúng + vòng xanh dương nét đứt ô học sinh chọn
       else { strike(bs); circle(bs[it.key], '#e11d2e'); }
     };
     s.i1.forEach((it, i) => { if (!(s.hasKey && i >= s.n1)) mark(tp.p1[i], it); });
@@ -390,6 +392,9 @@
     return res;
   }
   function makeRec(read, cls, src, tplId) {
+    { const tp = TPL.get(tplId); // lớp chưa có mã: bài đầu tiên đọc được mã nào (chưa lớp nào dùng) thì tự gán
+      if (cls && tp.lop && tp.lop.length && read.lop != null && !isExam(cls) && maLopOf(cls) == null && !clsOfMaLop(read.lop)) {
+        maLopMap()[cls] = read.lop; saveCfg(); setTimeout(() => { try { renderSetup(); } catch (e) { } toast(`Đã gán mã lớp ${pad2(read.lop)} = ${cls} (theo phiếu đầu tiên) – đổi ở Thiết lập bước 4`); }, 50); } }
     if (TPL.get(tplId).sbd && isExam(cls)) { // kì thi chung: SBD tô trên phiếu → tra danh sách ra STT của học sinh
       const st = read.sbd != null ? findSbd(cls, read.sbd) : null; read.stt = st ? st.stt : null; read.sbdLa = read.sbd != null && !st;
     }
@@ -565,7 +570,8 @@
     if (mean < 75) return { msg: 'Thiếu sáng – ' + (torch ? 'chạm 🔦 Đèn (góc trên) hoặc ' : '') + 'bật đèn phòng, ra chỗ sáng', block: true };
     if (mean < 100 && torch) return { msg: 'Hơi tối – nên chạm 🔦 Đèn ở góc trên để ảnh rõ hơn', block: false };
     if (hot / n > 0.04) return { msg: 'Có chỗ loá sáng trên phiếu – nghiêng nhẹ điện thoại', block: false };
-    if (area < 0.22) return { msg: 'Đưa điện thoại lại gần phiếu hơn', block: false };
+    { const tp = TPL.get(S.tpl), ar = tp.W / tp.H, bw = Math.min(img.w * 0.9, img.h * 0.9 * ar), g = bw * (bw / ar) / (img.w * img.h); // so với khung ngắm (phiếu dài nằm ngang không thể chiếm hết màn hình dọc)
+      if (area < Math.min(0.22, g * 0.6)) return { msg: 'Đưa điện thoại lại gần phiếu hơn', block: false }; }
     return null;
   }
   const cam = {
@@ -579,7 +585,7 @@
         catch (e2) { toast('Không mở được camera: ' + e2.name + '. Hãy mở app qua địa chỉ https và cho phép camera.', 1); return; }
       }
       const v = $('#video'); v.srcObject = this.stream; await v.play().catch(() => { });
-      this.on = true; this.count = 0; this.rearm(); $('#camBox').classList.add('on'); $('#btnCam').textContent = '■ Tắt camera'; this.paintMode();
+      this.on = true; this.count = 0; this.rearm(); $('#camBox').classList.add('on'); document.body.classList.add('camon'); $('#btnCam').textContent = '■ Tắt camera'; this.paintMode();
       $('#camTpl').textContent = tplName(S.tpl) + ' · lớp ' + (S.cur || '?');
       try { this.wake = await navigator.wakeLock.request('screen'); } catch (e) { }
       const tr = this.stream.getVideoTracks()[0];
@@ -591,7 +597,7 @@
     },
     stop() {
       this.on = false; this.zoom = null; $('#btnTorch').textContent = '🔦 Đèn'; $('#btnTorch').classList.remove('pulse'); if (this.stream) this.stream.getTracks().forEach(t => t.stop()); this.stream = null; this.torch = false;
-      $('#camBox').classList.remove('on'); $('#btnCam').textContent = '📷 Bật camera chấm nhanh';
+      $('#camBox').classList.remove('on'); document.body.classList.remove('camon'); $('#btnCam').textContent = '📷 Bật camera chấm nhanh';
       try { this.wake && this.wake.release(); } catch (e) { }
     },
     paintMode() { const m = S.camMode || 'auto'; $('#camBox').classList.toggle('manual', m === 'manual'); $$('#camMode button').forEach(b => b.classList.toggle('on', b.dataset.cm === m)); },
@@ -651,9 +657,9 @@
     },
     // chạm vào màn hình camera: lấy nét tại chỗ chạm rồi trở lại lấy nét liên tục
     focusAt(ev) {
-      const tr = this.stream && this.stream.getVideoTracks()[0], cap = this.cap || {}, v = $('#video'), b = v.getBoundingClientRect();
-      const x = (ev.clientX - b.left) / b.width, y = (ev.clientY - b.top) / b.height;
-      const ring = $('#focusRing'); ring.style.left = (ev.clientX - b.left) + 'px'; ring.style.top = (ev.clientY - b.top) + 'px'; ring.classList.remove('show'); void ring.offsetWidth; ring.classList.add('show');
+      const tr = this.stream && this.stream.getVideoTracks()[0], cap = this.cap || {}, b = $('#overlay').getBoundingClientRect(), bx = $('#camBox').getBoundingClientRect();
+      const x = Math.min(1, Math.max(0, (ev.clientX - b.left) / b.width)), y = Math.min(1, Math.max(0, (ev.clientY - b.top) / b.height));
+      const ring = $('#focusRing'); ring.style.left = (ev.clientX - bx.left) + 'px'; ring.style.top = (ev.clientY - bx.top) + 'px'; ring.classList.remove('show'); void ring.offsetWidth; ring.classList.add('show');
       if (!tr || !cap.focusMode) return;
       const mode = cap.focusMode.includes('single-shot') ? 'single-shot' : cap.focusMode.includes('manual') ? null : 'continuous';
       const c = { pointsOfInterest: [{ x, y }] }; if (mode) c.focusMode = mode;
@@ -672,6 +678,8 @@
     drawOverlay(p, w, h, nSeen) {
       const o = $('#overlay');
       o.width = w; o.height = h; const c = o.getContext('2d'); c.clearRect(0, 0, w, h);
+      { const v = $('#video'), cw = v.clientWidth, ch = v.clientHeight, k = Math.min(cw / w, ch / h) || 1, dw = w * k, dh = h * k; // khớp đúng phần hình video đang hiện
+        Object.assign(o.style, { left: (cw - dw) / 2 + 'px', top: (ch - dh) / 2 + 'px', width: dw + 'px', height: dh + 'px', right: 'auto', bottom: 'auto' }); }
       // khung ngắm 4 góc cố định (đúng tỉ lệ mẫu đang chọn): góc phiếu vào đúng ô ngắm → ô đó chuyển xanh; thấy góc nhưng lệch → vàng; chưa thấy → trắng
       const tp = TPL.get(S.tpl), ar = tp.W / tp.H, mw = w * 0.9, bw = Math.min(mw, h * 0.9 * ar), bh = bw / ar, x0 = (w - bw) / 2, y0 = (h - bh) / 2, L = Math.min(bw, bh) * 0.16;
       const sc = bw / tp.W, cp = tp.corner ? tp.corner.pts : [[0, 0], [tp.W, 0], [tp.W, tp.H], [0, tp.H]], sg = [[1, 1], [-1, 1], [-1, -1], [1, -1]];
@@ -823,6 +831,7 @@
   $('#optInk').onchange = e => { S.ink = e.target.value; saveCfg(); };
   $('#optHold').onchange = e => { S.hold = +e.target.value; saveCfg(); };
   $('#btnCam').onclick = () => cam.on ? cam.stop() : cam.start();
+  $('#btnCamOff').onclick = e => { e.stopPropagation(); cam.stop(); };
   $('#video').addEventListener('click', ev => { if (cam.on) cam.focusAt(ev); });
   $('#btnTorch').onclick = async () => { try { const tr = cam.stream.getVideoTracks()[0]; cam.torch = !cam.torch; $('#btnTorch').classList.remove('pulse'); $('#btnTorch').textContent = cam.torch ? '🔦 Tắt đèn' : '🔦 Đèn'; await tr.applyConstraints({ advanced: [{ torch: cam.torch }] }); } catch (e) { toast('Máy không hỗ trợ đèn', 1); } };
 

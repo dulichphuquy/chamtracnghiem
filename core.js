@@ -361,7 +361,7 @@
     return s / tp.marks.pts.length;
   }
   // Mức nhận ô tô theo lựa chọn của thầy cô: mặc định / nhạt (bút chì) / rất nhạt
-  const INKS = { normal: { full: 0.55, amb: 0.25, light: 0.42, gap: 0.28, min: 0.32, noise: 0.2 }, light: { full: 0.47, amb: 0.22, light: 0.34, gap: 0.24, min: 0.28, noise: 0.18 }, vlight: { full: 0.4, amb: 0.18, light: 0.28, gap: 0.2, min: 0.24, noise: 0.15 } };
+  const INKS = { normal: { full: 0.55, amb: 0.25, light: 0.42, gap: 0.28, min: 0.32, noise: 0.2, er: 0.35 }, light: { full: 0.47, amb: 0.22, light: 0.34, gap: 0.24, min: 0.28, noise: 0.18, er: 0.32 }, vlight: { full: 0.4, amb: 0.18, light: 0.28, gap: 0.2, min: 0.24, noise: 0.15, er: 0.28 } };
   let INK = INKS.normal;
   function setInk(k) { INK = INKS[k] || INKS.normal; }
   // Ô tô nhạt (bút chì mỏng, ảnh tối): một ô đậm vượt hẳn mọi ô còn lại trong câu → nhận ô đó, đánh dấu "nhạt" để thầy cô liếc lại
@@ -378,11 +378,12 @@
   function classify(rs) {
     const o = rs.map((v, i) => [v, i]).sort((a, b) => b[0] - a[0]), a = o[0][0], b = o.length > 1 ? Math.max(0, o[1][0]) : 0;
     const R2 = v => Math.round(v * 100) / 100, out = (state, pick, x) => Object.assign({ rs: rs.map(R2), state, pick }, x || {});
-    if (a < INK.min) return a >= INK.amb ? out('doubt', o[0][1]) : out('blank', -1);
+    // vết mờ dưới mức "có tô": chỉ hỏi khi nổi hẳn so với các ô còn lại (bụi chì, bóng in → coi là trống)
+    if (a < INK.min) return a >= INK.amb && a - b >= 0.15 ? out('doubt', o[0][1]) : out('blank', -1);
     const lt = a < INK.full ? { light: true } : null;
     if (b < INK.noise) return out('ok', o[0][1], lt);
     const d = 1 - b / a;
-    if (d >= REL.take) return out('ok', o[0][1], Object.assign({ erased: b >= INK.amb }, lt, b >= INK.amb ? { light: true } : null));
+    if (d >= REL.take) return out('ok', o[0][1], Object.assign({ erased: b >= INK.er }, lt, b >= INK.er ? { light: true } : null)); // ô kia ≥ 35%: vết tẩy chưa sạch
     if (d < REL.multi) return out('multi', -2, { pick2: [o[0][1], o[1][1]] });
     return out('doubt', o[0][1], { pick2: [o[0][1], o[1][1]] });
   }
