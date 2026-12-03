@@ -102,7 +102,7 @@
   async function localView() {
     const dots = {}; (await histAll()).forEach(d => { dots[d.id] = clean(d); });
     dots[S.dotId] = clean(curDot());
-    return { cfg: clean({ nam: S.nam, dotId: S.dotId, lopBy: S.lopBy }), dots };
+    return { cfg: clean({ nam: S.nam, dotId: S.dotId, lopBy: S.lopBy, maLopBy: S.maLopBy || {} }), dots };
   }
   function syncSoon(ms) { if (!SY.dk) return; clearTimeout(SY.timer); SY.timer = setTimeout(syncNow, ms == null ? 4000 : ms); }
   async function syncNow() {
@@ -175,9 +175,9 @@
   async function applyLocal(cfg, dots, local) {
     SY.applying = true;
     try {
-      const keep = { stopOnWarn: S.stopOnWarn, autoSave: S.autoSave, sound: S.sound, memSnooze: S.memSnooze, cur: S.cur, camMode: S.camMode, hold: S.hold };
+      const keep = { phongCham: S.phongCham, stopOnWarn: S.stopOnWarn, autoSave: S.autoSave, sound: S.sound, memSnooze: S.memSnooze, cur: S.cur, camMode: S.camMode, hold: S.hold };
       const cur = dots[cfg.dotId];
-      S.lopBy = cfg.lopBy || {}; S.nam = cfg.nam; S.classes = S.lopBy[S.nam] || (S.lopBy[S.nam] = {});
+      S.lopBy = cfg.lopBy || {}; S.maLopBy = cfg.maLopBy || S.maLopBy || {}; S.nam = cfg.nam; S.classes = S.lopBy[S.nam] || (S.lopBy[S.nam] = {});
       Object.assign(S, { dotId: cur.id, ten: cur.ten, tpl: cur.tpl, keysBy: cur.keysBy || {}, ptsBy: cur.ptsBy || {}, vang: cur.vang || {}, dotCreated: cur.created }, keep);
       if (!S.classes[S.cur]) S.cur = Object.keys(S.classes)[0] || '';
       R = cur.R || [];

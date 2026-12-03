@@ -179,6 +179,7 @@
   <div class="card">
     <div class="row"><label>Lớp đang chấm <select id="chCls"></select></label></div>
     <p class="help" id="curTpl"></p>
+    <div id="phongBox" class="row" style="display:none"><label>Đang chấm túi bài phòng <select id="chPhong"></select></label></div>
     <button class="big" id="btnCam">📷 Bật camera chấm nhanh</button>
     <div id="camBox"><video id="video" playsinline muted autoplay></video><canvas id="overlay"></canvas><button id="btnTorch" style="display:none">🔦 Đèn</button><div id="focusRing"></div><div id="camMode"><button data-cm="auto">Tự chụp</button><button data-cm="manual">Bấm nút chụp</button></div><button id="btnShot" aria-label="Chụp"></button><div id="camTpl"></div><div id="camHit"></div><div id="camMsg">Đưa phiếu vào khung</div></div>
     <div class="row camopt"><label>Nét tô của học sinh <select id="optInk"><option value="normal">Mặc định</option><option value="light">Nhạt (bút chì)</option><option value="vlight">Rất nhạt</option></select></label>
@@ -200,7 +201,7 @@
 </section>
 
 <section class="tab" id="tKq">
-  <div class="card"><div class="row"><label>Lớp <select id="rsCls"></select></label></div><div id="rsSum" class="help"></div></div>
+  <div class="card"><div class="row"><label>Lớp <select id="rsCls"></select></label><label id="rsSubL" style="display:none">Lọc <select id="rsSub"></select></label></div><div id="rsSum" class="help"></div></div>
   <div class="card"><h3>Rà soát lỗi</h3><div id="rsErr"></div></div>
   <div class="card"><table id="rsTable"><thead><tr><th>STT</th><th>Họ tên</th><th>Mã</th><th>Đúng</th><th>Điểm</th><th></th></tr></thead><tbody></tbody></table>
     <p class="help">Chạm vào một dòng để xem ảnh bài đã chấm và sửa.</p></div>
@@ -264,12 +265,14 @@
     <div id="clsNow"><label>Lớp đang chấm</label>
     <div class="row"><select id="stCls"></select><button class="big sec" id="btnEditCls" style="flex:0 0 110px">✏ Sửa lớp</button></div>
     <div id="stList" class="help"></div>
+    <div id="maLopBox" class="row" style="align-items:center"><label style="flex:1">Mã lớp tô trên phiếu <small>(2 số, VD 02 = 10A2 – app báo khi gặp bài lớp khác)</small></label><input id="stMaLop" type="number" inputmode="numeric" min="0" max="99" placeholder="VD 02" style="flex:0 0 90px"></div>
     <div id="clsView"></div><div id="clsEdit"></div></div>
     <details class="sub" id="addBox"><summary>➕ Thêm lớp</summary>
     <div id="copyBox"></div>
     <div class="row"><button class="big sec" id="btnLoadCls">📂 Tải file danh sách</button><button class="big sec" id="btnTplCls">⬇ Tải file mẫu</button></div>
     <input type="file" id="clsFile" accept=".xlsx,.csv,.txt" hidden>
     <p class="help" id="clsMsg">File Excel có cột STT và Họ và tên (cột Họ đệm + Tên riêng cũng được). Đọc xong app điền sẵn vào ô bên dưới để thầy cô xem lại rồi bấm Lưu lớp.</p>
+    <p class="help">📋 <b>Kì thi chung cả khối (Mẫu 6):</b> tải hoặc dán danh sách trường xuất theo phòng thi, có dòng tiêu đề với các cột <b>STT, SBD, Họ và tên, Lớp, Phòng</b>. Đặt tên như <b>Khối 10 – Cuối kì 1</b>. Khi chấm, app đọc SBD trên phiếu để biết học sinh, lớp và phòng; kết quả lọc và xuất Excel theo từng lớp.</p>
     <label>Tên lớp <input id="newCls" placeholder="VD: 10A2"></label>
     <label>Danh sách học sinh <small>Dán từ Excel, mỗi dòng: STT &nbsp; Họ tên (hoặc chỉ họ tên theo đúng thứ tự)</small><textarea id="newList" placeholder="1	Nguyễn Văn An&#10;2	Trần Thị Bình"></textarea></label>
     <div id="addPrev"></div><button class="big" id="btnAddCls">Lưu lớp</button>
@@ -297,12 +300,12 @@
 <div id="rv"><div class="panel">
   <div id="rvName"></div><div id="rvScore"></div>
   <div id="rvZoom"><canvas id="rvCanvas"></canvas><div class="zb"><button data-z="in" aria-label="Phóng to">＋</button><button data-z="out" aria-label="Thu nhỏ">－</button><button data-z="fit" aria-label="Vừa khung">⤢</button></div></div>
-  <div id="rvLegend" class="help" style="margin:6px 0 2px"><span style="color:#12a34a;font-weight:700">◯</span> đúng · <span style="color:#e11d2e;font-weight:700">◯</span> đáp án đúng (HS làm sai/chưa rõ) · <span style="color:#2563eb;font-weight:700">◌</span> ô HS tô mà máy thấy · <span style="background:rgba(255,200,0,.35);padding:0 4px">khung vàng</span> chưa chắc – chạm để chọn · <span style="border:1px dashed #e6a700;padding:0 3px">khung vàng nét đứt</span> tô nhạt/có vết tẩy, nên liếc lại</div>
+  <div id="rvLegend" class="help" style="margin:6px 0 2px;line-height:1.7"><b style="color:#12a34a">◯ xanh lá</b> đúng · <b style="color:#e11d2e">◯ đỏ</b> đáp án đúng (HS làm sai/chưa rõ) · <b style="color:#e11d2e">gạch đỏ</b> bỏ trống/tô nhiều ô · <b style="color:#2563eb">◌ xanh dương nét đứt</b> ô HS tô mà máy thấy · <span style="background:rgba(255,200,0,.35);padding:0 4px">khung vàng</span> chưa chắc – chạm ô để chọn · <span style="border:1px dashed #e6a700;padding:0 3px">vàng nét đứt</span> tô nhạt/có vết tẩy, nên liếc lại · <b style="color:#2563eb">◯ xanh dương</b> STT/SBD, mã đề, mã lớp máy đọc được</div>
   <div id="rvHint">Câu <b>gạch đỏ</b> / <b>khung vàng</b>: chạm vào ô học sinh đã tô để chấm lại – máy bỏ ô đọc sai, câu sửa tay có dấu ✎; chạm lại lần nữa để bỏ chọn. Phóng to bằng 2 ngón hoặc nút ＋ để chạm cho chính xác.</div>
   <div id="rvFlags"></div>
   <div class="row"><label>Học sinh <select id="rvStt"></select></label><label style="flex:0 0 110px">Mã đề <select id="rvMa"></select></label></div>
   <div id="rvAuto"></div>
-  <p class="help">Khoanh <b style="color:#12a34a">xanh</b>: đúng · khoanh <b style="color:#e11d2e">đỏ</b>: đáp án đúng của câu làm sai · <b style="color:#e11d2e">gạch</b>: bỏ trống/tô nhiều ô · trả lời ngắn: khung xanh đúng, khung đỏ kèm đáp án đúng · <b style="color:#e6a700">vàng</b>: cần thầy xem.</p>
+  <p class="help">Trả lời ngắn: khung xanh đúng, khung đỏ kèm đáp án đúng.</p>
   <div class="bar"><button id="rvSkip">Bỏ qua</button><button id="rvRetake" style="display:none">📷 Chụp lại</button><button id="rvDl">Tải ảnh</button><button id="rvSave">✔ Lưu</button></div>
 </div></div>
 <div id="acctModal"><div class="im"><button class="imx" data-ac="close" aria-label="Đóng">✕</button><div id="acBody"></div></div></div>

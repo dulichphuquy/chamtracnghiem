@@ -123,7 +123,29 @@
   }
   const esc = s => String(s == null ? '' : s).replace(/[&<>"]/g, c => ({ '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;' }[c]));
   const fmt = x => round2(x).toString().replace('.', ',');
+  // danh sách kì thi chung (có dòng tiêu đề với cột SBD): STT, SBD, Họ và tên (hoặc Họ đệm + Tên), Lớp, Phòng thi
+  function parseExamRows(rows) {
+    const low = r => Array.from(r || [], x => String(x == null ? '' : x).trim().toLowerCase().normalize('NFC').replace(/\s+/g, ' '));
+    for (let i = 0; i < Math.min(rows.length, 15); i++) {
+      const l = low(rows[i]), cB = l.findIndex(x => /^(sbd|số báo danh|so bao danh)$/.test(x)); if (cB < 0) continue;
+      const cHo = l.findIndex(x => /^h[oọ]( |$)|^họ$/.test(x)), cTen = l.findIndex((x, j) => j > cHo && /^t[eê]n( riêng)?$/.test(x));
+      const cL = l.findIndex(x => /^l[oớ]p( học)?$/.test(x)), cP = l.findIndex(x => /^ph[oò]ng( thi)?$/.test(x)), cS = l.findIndex(x => /^(stt|tt|số tt|số thứ tự)$/.test(x));
+      if (cHo < 0) return [];
+      const out = [];
+      rows.slice(i + 1).forEach(r0 => {
+        const r = Array.from(r0 || [], x => String(x == null ? '' : x).trim()), sbd = onlyDg(r[cB]); if (!sbd) return;
+        const ten = ((r[cHo] || '') + (cTen > 0 && r[cTen] ? ' ' + r[cTen] : '')).replace(/\s+/g, ' ').trim(); if (!/\p{L}/u.test(ten)) return;
+        out.push({ stt: cS >= 0 && /^\d{1,4}$/.test(r[cS]) ? +r[cS] : null, ten, sbd: r[cB].replace(/\s/g, ''), lop: cL >= 0 ? (r[cL] || '').toUpperCase() : '', phong: cP >= 0 ? (r[cP] || '').replace(/^ph[oò]ng\s*/i, '') : '' });
+      });
+      // STT trong file thường đánh lại theo từng phòng → trùng thì đánh số liên tục 1, 2, 3… cho cả kì thi
+      const seen = new Set(); if (out.some(x => x.stt == null || seen.has(x.stt) || !seen.add(x.stt))) out.forEach((x, k) => x.stt = k + 1);
+      return out;
+    }
+    return [];
+  }
+  const examToText = list => 'STT\tSBD\tHọ và tên\tLớp\tPhòng\n' + list.map(x => [x.stt, x.sbd, x.ten, x.lop, x.phong].join('\t')).join('\n');
   function parseList(txt) {
+    if (/\t/.test(txt) && /(^|\t)\s*(sbd|số báo danh)\s*(\t|$)/im.test(txt)) { const ex = parseExamRows(txt.split(/\r?\n/).map(l => l.split('\t'))); if (ex.length) return ex; }
     const out = [];
     txt.split(/\r?\n/).map(l => l.trim()).filter(Boolean).forEach((l, i) => {
       const m = l.match(/^(\d{1,3})[\s\t.,;:)\-]+(.+)$/);
@@ -134,6 +156,19 @@
   }
   function students(cls) { return (S.classes[cls] || []); }
   function nameOf(cls, stt) { const s = students(cls).find(x => x.stt === stt); return s ? s.ten : null; }
+  const stuOf = (cls, stt) => students(cls).find(x => x.stt === stt) || null;
+  // Kì thi chung (Mẫu 6): danh sách trường xuất theo phòng thi – có cột SBD, Lớp, Phòng
+  const isExam = cls => students(cls).some(x => x.sbd);
+  const onlyDg = v => String(v == null ? '' : v).replace(/\D/g, '');
+  function findSbd(cls, sbd) { // khớp đúng; danh sách SBD dài hơn (vd 8 số) thì so phần cuối; bỏ qua số 0 đầu
+    const d = onlyDg(sbd); if (!d) return null; const L = students(cls);
+    return L.find(x => onlyDg(x.sbd) === d) || L.find(x => { const t = onlyDg(x.sbd); return t.length > d.length && t.endsWith(d); }) || L.find(x => onlyDg(x.sbd) && +onlyDg(x.sbd) === +d) || null;
+  }
+  // Mã lớp 2 số tô trên phiếu (5 mẫu trên lớp), gán theo năm học: S.maLopBy[năm][lớp] = số
+  const maLopMap = () => { S.maLopBy = S.maLopBy || {}; return S.maLopBy[S.nam] || (S.maLopBy[S.nam] = {}); };
+  const maLopOf = cls => { const v = maLopMap()[cls]; return v == null || v === '' ? null : +v; };
+  const clsOfMaLop = n => Object.keys(S.classes || {}).find(c => maLopOf(c) === n) || null;
+  const pad2 = n => String(n).padStart(2, '0');
   // chuẩn hoá đáp án nhập tay
   const normP1 = s => String(s || '').toUpperCase().replace(/[^ABCD]/g, '');
   const normP2 = s => String(s || '').replace(/[ĐđDdTt1]/g, 'Đ').replace(/[SsFf0]/g, 'S').replace(/[^ĐS]/g, '');
@@ -197,12 +232,25 @@
   }
   function flags(rec) {
     const s = score(rec), f = [], e = s.e;
-    if (e.stt == null) f.push(['stt', 'Không đọc được STT']);
+    const ex = isExam(rec.cls), tp = TPL.get(rec.tpl);
+    if (e.stt == null) f.push(['stt', rec.read.sbdLa && !(rec.ov && rec.ov.stt !== undefined) ? 'SBD ' + rec.read.sbd + ' không có trong danh sách' : ex && tp.sbd ? 'Không đọc được SBD' : 'Không đọc được STT']);
     else if (!nameOf(rec.cls, e.stt)) f.push(['stt', 'STT ' + e.stt + ' không có trong danh sách lớp']);
     else if (R.some(o => o.id !== rec.id && o.cls === rec.cls && eff(o).stt === e.stt)) f.push(['dup', 'Trùng STT ' + e.stt + ' với bài khác']);
     if (e.ma == null && !s.maGoiY) f.push(['ma', 'Không đọc được mã đề']);
     else if (!s.hasKey) f.push(['ma', 'Mã đề ' + pad3(e.ma) + ' chưa có đáp án']);
     if (s.maGoiY) f.push(['maNham', e.ma == null ? 'Không đọc được mã đề – bài làm khớp nhất với mã ' + pad3(s.maGoiY) : 'Có thể tô nhầm mã đề (khớp mã ' + pad3(s.maGoiY) + ' tốt hơn)']);
+    // kì thi chung: đang chấm túi bài của 1 phòng mà gặp bài phòng khác
+    const st = e.stt != null ? stuOf(rec.cls, e.stt) : null;
+    if (ex && S.phongCham && st && st.phong && String(st.phong) !== S.phongCham && !(rec.ov && rec.ov.phongOk)) f.push(['phong', `Bài của phòng ${st.phong} (lớp ${st.lop || '?'}), không thuộc túi phòng ${S.phongCham} đang chấm`]);
+    // 5 mẫu trên lớp: đối chiếu mã lớp tô trên phiếu với lớp đang chấm
+    if (!ex && tp.lop && tp.lop.length && rec.read) {
+      const L = rec.read.lop, mine = maLopOf(rec.cls);
+      if (L != null) {
+        if (mine == null) f.push(['lopGan', `Lớp ${rec.cls} chưa gán mã lớp – phiếu tô mã ${pad2(L)}`]);
+        else if (L !== mine && !(rec.ov && rec.ov.lopOk)) { const t = clsOfMaLop(L); f.push(['lop', `Phiếu tô mã lớp ${pad2(L)}` + (t ? ` = lớp ${t}` : ' (chưa gán cho lớp nào)') + `, không phải lớp ${rec.cls} (mã ${pad2(mine)})`]); }
+      } else if (rec.read.lopState === 'blank') f.push(['lopTrong', `Phiếu bỏ trống mã lớp – tính vào lớp ${rec.cls}`]);
+      else if (rec.read.lopState) f.push(['lopTrong', `Mã lớp tô chưa rõ – tính vào lớp ${rec.cls}`]);
+    }
     const dq = [], mq = [], lq = [];
     s.i1.forEach((x, i) => { if (i >= s.n1 && s.hasKey) return; if (x.state === 'doubt') dq.push(i + 1); if (x.state === 'multi') mq.push(i + 1); if (x.light && !x.fixed) lq.push(i + 1); });
     s.i2.forEach((q, i) => { if (!q.has && s.hasKey) return; q.items.forEach((x, j) => { const l = 'II.' + (i + 1) + 'abcd'[j]; if (x.state === 'doubt') dq.push(l); if (x.state === 'multi') mq.push(l); if (x.light && !x.fixed) lq.push(l); }); });
@@ -212,7 +260,7 @@
     if (lq.length) f.push(['light', 'Tô nhạt, máy đã nhận (khung vàng nhạt – thầy cô liếc lại): câu ' + lq.join(', ')]);
     return f;
   }
-  const BLOCK = ['stt', 'dup', 'ma', 'maNham', 'doubt'];
+  const BLOCK = ['stt', 'dup', 'ma', 'maNham', 'doubt', 'lop', 'phong'];
 
   // ---------------- VẼ ẢNH KẾT QUẢ ----------------
   const scaleOf = tp => tp.unit === 'px' ? 0.5 : 6; // ảnh nắn lưu: phiếu cũ 1/2 px gốc; mẫu mới 6 px/mm
@@ -261,7 +309,8 @@
     // STT, mã đề: khoanh xanh dương ô đọc được
     const e = s.e;
     const digits = (cols, v) => { if (v == null) return; String(v).padStart(cols.length, '0').slice(-cols.length).split('').forEach((d, i) => { if (v >= Math.pow(10, cols.length - i - 1) || i === cols.length - 1) circle(cols[i][+d], '#2563eb', lw); }); };
-    digits(tp.sbd || tp.stt, e.stt);
+    if (tp.sbd && rec.read.sbd != null) String(rec.read.sbd).split('').forEach((d, i) => tp.sbd[i] && circle(tp.sbd[i][+d], '#2563eb', lw)); else digits(tp.sbd || tp.stt, e.stt);
+    if (tp.lop && tp.lop.length && rec.read.lop != null) digits(tp.lop, rec.read.lop);
     if (isLeg(tp)) { const i = tp.fixedCodes.indexOf(e.ma); if (i >= 0) circle(tp.ma[i], '#2563eb', lw); }
     else if (e.ma != null) String(e.ma).padStart(3, '0').split('').forEach((d, i) => circle(tp.ma[i][+d], '#2563eb', lw));
     const label = fmt(s.diem) + ' điểm (' + s.rightTxt + ')';
@@ -341,6 +390,9 @@
     return res;
   }
   function makeRec(read, cls, src, tplId) {
+    if (TPL.get(tplId).sbd && isExam(cls)) { // kì thi chung: SBD tô trên phiếu → tra danh sách ra STT của học sinh
+      const st = read.sbd != null ? findSbd(cls, read.sbd) : null; read.stt = st ? st.stt : null; read.sbdLa = read.sbd != null && !st;
+    }
     return { id: Date.now().toString(36) + Math.random().toString(36).slice(2, 6), cls, src, tpl: tplId, t: Date.now(), ov: {}, read };
   }
 
@@ -356,12 +408,13 @@
     drawResult($('#rvCanvas'), base, rec);
     const s = score(rec), f = flags(rec);
     const nm = s.e.stt != null ? nameOf(rec.cls, s.e.stt) : null;
-    $('#rvName').innerHTML = (nm ? esc(nm) : '<span class="bad">Chưa rõ học sinh</span>') + ' <small>STT ' + (s.e.stt ?? '?') + ' · ' + esc(rec.cls || '') + '</small>';
+    const stR = s.e.stt != null ? stuOf(rec.cls, s.e.stt) : null;
+    $('#rvName').innerHTML = (nm ? esc(nm) : '<span class="bad">Chưa rõ học sinh</span>') + ' <small>' + (stR && stR.sbd ? 'SBD ' + esc(stR.sbd) + ' · lớp ' + esc(stR.lop || '?') + ' · phòng ' + esc(stR.phong || '?') : 'STT ' + (s.e.stt ?? '?')) + ' · ' + esc(rec.cls || '') + '</small>';
     $('#rvScore').innerHTML = '<b>' + fmt(s.diem) + '</b><small> điểm · ' + esc(s.rightTxt) + ' · mã ' + (s.e.ma != null ? pad3(s.e.ma) : '?') + '</small>';
-    const opts = students(rec.cls).map(x => `<option value="${x.stt}" ${x.stt === s.e.stt ? 'selected' : ''}>${x.stt}. ${esc(x.ten)}</option>`).join('');
+    const opts = students(rec.cls).map(x => `<option value="${x.stt}" ${x.stt === s.e.stt ? 'selected' : ''}>${x.sbd ? esc(x.sbd) + ' · ' : x.stt + '. '}${esc(x.ten)}${x.lop ? ' · ' + esc(x.lop) : ''}</option>`).join('');
     $('#rvStt').innerHTML = '<option value="">– chọn học sinh –</option>' + opts;
     $('#rvMa').innerHTML = '<option value="">–</option>' + Object.keys(keysOf(rec.tpl)).map(m => `<option value="${m}" ${+m === s.e.ma ? 'selected' : ''}>${pad3(m)}</option>`).join('');
-    $('#rvFlags').innerHTML = f.length ? f.map(([k, t]) => `<div class="flag ${BLOCK.includes(k) ? 'blk' : ''}">⚠ ${esc(t)}${k === 'maNham' ? ` <button data-act="doiMa" data-ma="${s.maGoiY}">${s.e.ma == null ? 'Dùng mã' : 'Đổi sang'} ${pad3(s.maGoiY)}</button>${s.e.ma == null ? '' : ' <button data-act="giuMa">Giữ</button>'}` : ''}${k === 'multi' ? ' <button data-act="multiOk">Đã xem</button>' : ''}${k === 'dup' ? ' <button data-act="dupRep">Thay bài cũ bằng bài này</button> <button data-act="dupStt">Sửa STT</button>' : ''}</div>`).join('') : '<div class="okmsg">✔ Không có lỗi</div>';
+    $('#rvFlags').innerHTML = f.length ? f.map(([k, t]) => `<div class="flag ${BLOCK.includes(k) ? 'blk' : ''}">⚠ ${esc(t)}${k === 'maNham' ? ` <button data-act="doiMa" data-ma="${s.maGoiY}">${s.e.ma == null ? 'Dùng mã' : 'Đổi sang'} ${pad3(s.maGoiY)}</button>${s.e.ma == null ? '' : ' <button data-act="giuMa">Giữ</button>'}` : ''}${k === 'multi' ? ' <button data-act="multiOk">Đã xem</button>' : ''}${k === 'dup' ? ' <button data-act="dupRep">Thay bài cũ bằng bài này</button> <button data-act="dupStt">Sửa STT</button>' : ''}${k === 'lop' ? (clsOfMaLop(rec.read.lop) ? ` <button data-act="moveCls" data-cls="${esc(clsOfMaLop(rec.read.lop))}">Chuyển sang ${esc(clsOfMaLop(rec.read.lop))}</button>` : '') + ` <button data-act="lopOk">Giữ ở ${esc(rec.cls)}</button>` : ''}${k === 'lopGan' ? ` <button data-act="ganLop">Gán mã ${pad2(rec.read.lop)} = ${esc(rec.cls)}</button>` : ''}${k === 'phong' ? ' <button data-act="phongOk">Vẫn chấm</button>' : ''}${k === 'stt' && isExam(rec.cls) ? ' <button data-act="dupStt">Chọn học sinh</button>' : ''}</div>`).join('') : '<div class="okmsg">✔ Không có lỗi</div>';
     $('#rvHint').style.display = f.some(x => ['doubt', 'multi', 'light'].includes(x[0])) ? '' : 'none';
     $('#rvSkip').textContent = cur.isNew ? 'Bỏ qua' : 'Xoá bài'; $('#rvRetake').style.display = cur.isNew && cur.fromCam ? '' : 'none';
     clearTimeout(cur.auto); $('#rvAuto').textContent = '';
@@ -449,6 +502,10 @@
     if (b.dataset.act === 'doiMa') { cur.rec.ov.ma = +b.dataset.ma; cur.rec.ov.maOk = true; }
     if (b.dataset.act === 'giuMa') cur.rec.ov.maOk = true;
     if (b.dataset.act === 'multiOk') cur.rec.ov.multiOk = true;
+    if (b.dataset.act === 'lopOk') cur.rec.ov.lopOk = true;
+    if (b.dataset.act === 'phongOk') cur.rec.ov.phongOk = true;
+    if (b.dataset.act === 'ganLop') { const L = cur.rec.read.lop, o = clsOfMaLop(L); if (o && o !== cur.rec.cls && !confirm(`Mã ${pad2(L)} đang gán cho lớp ${o}. Chuyển mã này sang lớp ${cur.rec.cls}?`)) return; if (o) delete maLopMap()[o]; maLopMap()[cur.rec.cls] = L; saveCfg(); renderSetup(); toast(`Đã gán mã lớp ${pad2(L)} = ${cur.rec.cls}`); }
+    if (b.dataset.act === 'moveCls') { const t = b.dataset.cls; if (!S.classes[t]) return; cur.rec.cls = t; toast('Đã chuyển bài sang lớp ' + t + (cur.isNew ? ' – bấm Lưu' : '')); }
     if (b.dataset.act === 'dupStt') { $('#rvStt').focus(); $('#rvStt').scrollIntoView({ block: 'center' }); return; }
     if (b.dataset.act === 'dupRep') { const st = eff(cur.rec).stt, old = R.filter(o => o.id !== cur.rec.id && o.cls === cur.rec.cls && eff(o).stt === st);
       if (!confirm('Xoá ' + old.length + ' bài cũ cùng STT ' + st + ' và giữ bài này?')) return;
@@ -795,23 +852,29 @@
   function renderResults() {
     try { renderSteps(); } catch (e) { }
     const cls = $('#rsCls').value || S.cur;
-    const list = R.filter(r => r.cls === cls);
+    // kì thi chung: lọc theo lớp / phòng
+    const exR = isExam(cls), sub = exR ? subOpts(cls) : [];
+    $('#rsSubL').style.display = exR ? '' : 'none';
+    if (exR) { const cur0 = $('#rsSub').value; $('#rsSub').innerHTML = '<option value="">Cả khối</option>' + sub.map(([v, t]) => `<option value="${esc(v)}" ${v === cur0 ? 'selected' : ''}>${esc(t)}</option>`).join(''); }
+    const subF = exR ? $('#rsSub').value : '', inSub = st => !subF || (st && (subF[0] === 'L' ? st.lop === subF.slice(2) : String(st.phong) === subF.slice(2)));
+    const list = R.filter(r => r.cls === cls && (!subF || inSub(stuOf(cls, eff(r).stt))));
     const sc = list.map(r => ({ r, s: score(r), f: flags(r) }));
-    const types = [['stt', 'STT lỗi / không có trong danh sách'], ['dup', 'Trùng STT'], ['ma', 'Mã đề lỗi'], ['maNham', 'Nghi tô nhầm mã đề'], ['doubt', 'Câu nghi ngờ (tô mờ, tẩy)'], ['multi', 'Tô nhiều ô (cần xem)']];
+    const types = [['stt', 'STT lỗi / không có trong danh sách'], ['dup', 'Trùng STT'], ['ma', 'Mã đề lỗi'], ['maNham', 'Nghi tô nhầm mã đề'], ['doubt', 'Câu nghi ngờ (tô mờ, tẩy)'], ['multi', 'Tô nhiều ô (cần xem)'], ['lop', 'Bài lớp khác'], ['phong', 'Lẫn phòng']].filter(([k]) => !['lop', 'phong'].includes(k) || sc.some(x => x.f.some(f => f[0] === k)));
     const cnt = {}; types.forEach(([k]) => cnt[k] = sc.filter(x => x.f.some(f => f[0] === k)).length);
     const done = new Set(sc.map(x => x.s.e.stt));
-    const chua = students(cls).filter(x => !done.has(x.stt) && !(S.vang && S.vang[cls] && S.vang[cls].includes(x.stt)));
+    const chua = students(cls).filter(x => inSub(x) && !done.has(x.stt) && !(S.vang && S.vang[cls] && S.vang[cls].includes(x.stt)));
     const tong = types.reduce((a, [k]) => a + (BLOCK.includes(k) ? cnt[k] : 0), 0);
     $('#rsErr').innerHTML = types.map(([k, t]) => `<button class="chip ${cnt[k] ? (BLOCK.includes(k) ? 'red' : 'yel') : ''} ${filter === k ? 'sel' : ''}" data-f="${k}">${t}: <b>${cnt[k]}</b></button>`).join('') +
       `<button class="chip ${chua.length ? 'yel' : ''} ${filter === 'chua' ? 'sel' : ''}" data-f="chua">Chưa có bài: <b>${chua.length}</b></button>` +
       (filter ? '<button class="chip" data-f="">✕ Bỏ lọc</button>' : '') +
       `<div class="done ${tong ? '' : 'ok'}">${tong ? 'Còn ' + tong + ' lỗi phải xử lý trước khi hoàn tất' : '✔ Đã rà soát xong lỗi – có thể xuất điểm'}</div>`;
     const ds = sc.map(x => x.s.diem);
-    $('#rsSum').innerHTML = list.length ? `Đã chấm <b>${list.length}</b>/${students(cls).length || '?'} bài · TB <b>${fmt(ds.reduce((a, b) => a + b, 0) / ds.length)}</b> · cao nhất ${fmt(Math.max(...ds))} · thấp nhất ${fmt(Math.min(...ds))}` : 'Chưa có bài nào.';
+    $('#rsSum').innerHTML = list.length ? `Đã chấm <b>${list.length}</b>/${students(cls).filter(inSub).length || '?'} bài · TB <b>${fmt(ds.reduce((a, b) => a + b, 0) / ds.length)}</b> · cao nhất ${fmt(Math.max(...ds))} · thấp nhất ${fmt(Math.min(...ds))}` : 'Chưa có bài nào.';
     let rows;
-    if (filter === 'chua') rows = chua.map(x => `<tr><td>${x.stt}</td><td>${esc(x.ten)}</td><td colspan="3" class="muted">chưa có bài</td><td><button data-vang="${x.stt}">Vắng</button></td></tr>`).join('');
+    const nmL = (stt) => { const st = stuOf(cls, stt); return st ? esc(st.ten) + (st.sbd ? ` <small class="muted">${esc(st.lop || '')}${st.phong ? ' · P' + esc(st.phong) : ''}</small>` : '') : '—'; };
+    if (filter === 'chua') rows = chua.map(x => `<tr><td>${x.stt}</td><td>${nmL(x.stt)}</td><td colspan="3" class="muted">chưa có bài</td><td><button data-vang="${x.stt}">Vắng</button></td></tr>`).join('');
     else rows = sc.filter(x => !filter || x.f.some(f => f[0] === filter)).sort((a, b) => (a.s.e.stt ?? 999) - (b.s.e.stt ?? 999))
-      .map(x => `<tr data-id="${x.r.id}" class="${x.f.some(f => BLOCK.includes(f[0])) ? 'err' : x.f.length ? 'warn' : ''}"><td>${x.s.e.stt ?? '?'}</td><td>${esc(nameOf(cls, x.s.e.stt) || '—')}</td><td>${x.s.e.ma != null ? pad3(x.s.e.ma) : '?'}</td><td>${esc(x.s.rightTxt)}</td><td><b>${fmt(x.s.diem)}</b></td><td>${x.f.length ? '⚠' : '✔'}</td></tr>`).join('');
+      .map(x => `<tr data-id="${x.r.id}" class="${x.f.some(f => BLOCK.includes(f[0])) ? 'err' : x.f.length ? 'warn' : ''}"><td>${x.s.e.stt ?? '?'}</td><td>${nmL(x.s.e.stt)}</td><td>${x.s.e.ma != null ? pad3(x.s.e.ma) : '?'}</td><td>${esc(x.s.rightTxt)}</td><td><b>${fmt(x.s.diem)}</b></td><td>${x.f.length ? '⚠' : '✔'}</td></tr>`).join('');
     $('#rsTable tbody').innerHTML = rows || '<tr><td colspan="6" class="muted">Không có bài</td></tr>';
     // tỉ lệ đúng từng câu (theo mẫu đang chọn)
     const same = sc.filter(x => x.r.tpl === S.tpl && x.s.hasKey);
@@ -834,7 +897,12 @@
     if (!img) { toast('Không còn ảnh của bài này', 1); return; }
     openReview(rec, img, false);
   });
-  $('#rsCls').addEventListener('change', renderResults);
+  $('#rsCls').addEventListener('change', () => { $('#rsSub').value = ''; renderResults(); });
+  $('#rsSub').addEventListener('change', renderResults);
+  function subOpts(cls) {
+    const st = students(cls), L = [...new Set(st.map(x => x.lop).filter(Boolean))].sort((a, b) => a.localeCompare(b, 'vi', { numeric: true })), P = [...new Set(st.map(x => String(x.phong || '')).filter(Boolean))].sort((a, b) => a.localeCompare(b, 'vi', { numeric: true }));
+    return [...L.map(l => ['L:' + l, 'Lớp ' + l]), ...P.map(p => ['P:' + p, 'Phòng ' + p])];
+  }
 
   // ---------------- XUẤT EXCEL (xlsx tự viết) ----------------
   function crc32(u8) { let c, crc = -1; const tb = crc32.t || (crc32.t = Array.from({ length: 256 }, (_, n) => { c = n; for (let k = 0; k < 8; k++) c = c & 1 ? 0xEDB88320 ^ (c >>> 1) : c >>> 1; return c >>> 0; })); for (let i = 0; i < u8.length; i++) crc = (crc >>> 8) ^ tb[(crc ^ u8[i]) & 255]; return (crc ^ -1) >>> 0; }
@@ -886,6 +954,16 @@
       return base.concat(a1, a2, a3);
     };
     const byStt = {}; sc.forEach(x => { byStt[x.s.e.stt] = x; });
+    if (isExam(cls)) { // kì thi chung: trang "Cả khối" + mỗi lớp một trang
+      const hd = ['STT', 'SBD', 'Họ và tên', 'Lớp', 'Phòng'].concat(head.slice(3));
+      const vang = S.vang && S.vang[cls] || [], rowOf = st => { const x = byStt[st.stt], a = [st.stt, st.sbd, st.ten, st.lop || '', st.phong || ''];
+        return x ? a.concat(line(x)) : a.concat(['', ...(multi ? ['', '', ''] : ['']), '', vang.includes(st.stt) ? 'Vắng' : 'Chưa có bài']); };
+      const all = students(cls), lops = [...new Set(all.map(x => x.lop).filter(Boolean))].sort((a, b) => a.localeCompare(b, 'vi', { numeric: true }));
+      const extra = sc.filter(x => !stuOf(cls, x.s.e.stt)).map(x => [x.s.e.stt ?? '', x.r.read.sbd || '', '(không có trong danh sách)', '', ''].concat(line(x)));
+      const sn = t => t.replace(/[\[\]:*?\/\\]/g, '-').slice(0, 31);
+      const sheets = [{ name: 'Ca khoi', rows: [hd, ...all.map(rowOf), ...extra] }].concat(lops.map(l => ({ name: sn('Lop ' + l), rows: [hd, ...all.filter(x => x.lop === l).sort((a, b) => a.ten.split(' ').pop().localeCompare(b.ten.split(' ').pop(), 'vi') || a.ten.localeCompare(b.ten, 'vi')).map(rowOf)] })));
+      return download(xlsx(null, sheets), `Diem_${cls}_${S.ten}`.replace(/[^\p{L}\d]+/gu, '_') + '.xlsx');
+    }
     const rows = [head];
     students(cls).forEach(st => {
       const x = byStt[st.stt];
@@ -1049,9 +1127,24 @@
     const st = students($('#stCls').value);
     const dupNames = st.map(x => x.ten.toLowerCase()).filter((n, i, a) => a.indexOf(n) !== i);
     renderClsView(); renderCopy();
-    $('#stList').innerHTML = st.length ? `${st.length} học sinh` + (dupNames.length ? ` · <span class="bad">trùng tên: ${esc([...new Set(dupNames)].join(', '))} (phân biệt bằng STT)</span>` : '') : '';
+    const exS = isExam($('#stCls').value);
+    $('#stList').innerHTML = exS ? `📋 Kì thi chung: ${st.length} thí sinh · ${new Set(st.map(x => x.lop).filter(Boolean)).size} lớp · ${new Set(st.map(x => x.phong).filter(Boolean)).size} phòng – chấm bằng Mẫu 6, app tra SBD` : st.length ? `${st.length} học sinh` + (dupNames.length ? ` · <span class="bad">trùng tên: ${esc([...new Set(dupNames)].join(', '))} (phân biệt bằng STT)</span>` : '') : '';
+    $('#maLopBox').style.display = $('#stCls').value && !exS ? '' : 'none'; { const v = maLopOf($('#stCls').value); $('#stMaLop').value = v == null ? '' : pad2(v); }
+    // chấm theo túi phòng (kì thi chung)
+    const exC = S.cur && isExam(S.cur), phs = exC ? [...new Set(students(S.cur).map(x => String(x.phong || '')).filter(Boolean))].sort((a, b) => a.localeCompare(b, 'vi', { numeric: true })) : [];
+    $('#phongBox').style.display = phs.length ? '' : 'none';
+    if (S.phongCham && !phs.includes(S.phongCham)) S.phongCham = '';
+    $('#chPhong').innerHTML = '<option value="">Tất cả (không kiểm tra phòng)</option>' + phs.map(p => `<option ${p === S.phongCham ? 'selected' : ''}>${esc(p)}</option>`).join('');
     $('#optInk').value = S.ink || 'normal'; $('#optHold').value = String(S.hold || 200); $('#optStop').checked = S.stopOnWarn; $('#optAuto').checked = S.autoSave; $('#optSound').checked = S.sound;
   }
+  $('#stMaLop').onchange = e => {
+    const c = $('#stCls').value, v = e.target.value.trim(); if (!c) return;
+    if (v === '') { delete maLopMap()[c]; saveCfg(); renderResults(); return toast('Đã bỏ mã lớp của ' + c); }
+    const n = +v; if (!Number.isInteger(n) || n < 1 || n > 99) { toast('Mã lớp là số từ 01 đến 99', 1); e.target.value = ''; return; }
+    const o = clsOfMaLop(n); if (o && o !== c) { if (!confirm(`Mã ${pad2(n)} đang gán cho lớp ${o}. Chuyển sang lớp ${c}?`)) { renderSetup(); return; } delete maLopMap()[o]; }
+    maLopMap()[c] = n; e.target.value = pad2(n); saveCfg(); renderResults(); toast(`Đã gán mã lớp ${pad2(n)} = ${c}`);
+  };
+  $('#chPhong').onchange = e => { S.phongCham = e.target.value; saveCfg(); renderResults(); };
   $('#curTpl').addEventListener('click', e => { if (e.target.id === 'goSet') { e.preventDefault(); $('nav button[data-tab=tSet]').click(); } });
   $('#stTpl').onchange = e => { S.tpl = e.target.value; saveCfg(); renderSetup(); renderResults(); };
   $('#stTen').onchange = e => { S.ten = e.target.value.trim(); saveCfg(); renderSetup(); };
@@ -1277,7 +1370,9 @@
     const name = $('#newCls').value.trim(), list = parseList($('#newList').value), seen = {}, dup = [];
     list.forEach(x => { if (seen[x.stt]) dup.push(x.stt); seen[x.stt] = 1; });
     $('#btnAddCls').textContent = list.length ? `Lưu lớp ${name || '…'} (${list.length} HS)` : 'Lưu lớp';
-    $('#addPrev').innerHTML = dup.length ? `<p class="help bad">STT bị trùng: ${[...new Set(dup)].join(', ')} – sửa lại trước khi lưu.</p>` : (name && S.classes[name] ? `<p class="help bad">Đã có lớp ${esc(name)} (${S.classes[name].length} HS) – lưu sẽ hỏi ghi đè.</p>` : '');
+    const ex = list.some(x => x.sbd), sb = {}, dupB = []; if (ex) list.forEach(x => { if (sb[x.sbd]) dupB.push(x.sbd); sb[x.sbd] = 1; });
+    const exInfo = ex ? `<p class="help">📋 <b>Danh sách kì thi chung</b>: ${list.length} thí sinh · ${new Set(list.map(x => x.lop).filter(Boolean)).size} lớp · ${new Set(list.map(x => x.phong).filter(Boolean)).size} phòng. Khi chấm (Mẫu 6), app đọc SBD trên phiếu để biết học sinh, lớp và phòng.${dupB.length ? ` <span class="bad">SBD trùng: ${[...new Set(dupB)].slice(0, 5).join(', ')}</span>` : ''}</p>` : '';
+    $('#addPrev').innerHTML = exInfo + (dup.length ? `<p class="help bad">STT bị trùng: ${[...new Set(dup)].join(', ')} – sửa lại trước khi lưu.</p>` : (name && S.classes[name] ? `<p class="help bad">Đã có lớp ${esc(name)} (${S.classes[name].length} HS) – lưu sẽ hỏi ghi đè.</p>` : ''));
     return { name, list, dup };
   }
   $('#newCls').addEventListener('input', addPreview); $('#newList').addEventListener('input', addPreview);
@@ -1298,7 +1393,7 @@
   function renderClsView() {
     const c = $('#stCls').value, st = students(c);
     $('#btnEditCls').style.display = c ? '' : 'none';
-    $('#clsView').innerHTML = !ED && st.length ? '<div class="lst"><table>' + st.map(x => `<tr><td>${x.stt}</td><td>${esc(x.ten)}</td></tr>`).join('') + '</table></div>' : '';
+    $('#clsView').innerHTML = !ED && st.length ? '<div class="lst"><table>' + (st.some(x => x.sbd) ? '<tr><th>STT</th><th>SBD</th><th>Họ và tên</th><th>Lớp</th><th>Phòng</th></tr>' + st.map(x => `<tr><td>${x.stt}</td><td>${esc(x.sbd)}</td><td>${esc(x.ten)}</td><td>${esc(x.lop || '')}</td><td>${esc(x.phong || '')}</td></tr>`).join('') : st.map(x => `<tr><td>${x.stt}</td><td>${esc(x.ten)}</td></tr>`).join('')) + '</table></div>' : '';
     renderEd();
   }
   const renum = () => ED.rows.forEach((r, k) => r.stt = k + 1);
@@ -1319,7 +1414,7 @@
   $('#btnEditCls').onclick = () => {
     const c = $('#stCls').value; if (!c) return;
     if (ED) { ED = null; return renderClsView(); }
-    ED = { cls: c, name: c, auto: true, rows: students(c).map(x => ({ stt: x.stt, ten: x.ten, old: x.stt })) };
+    ED = { cls: c, name: c, auto: true, rows: students(c).map(x => ({ stt: x.stt, ten: x.ten, old: x.stt, x: x.sbd ? { sbd: x.sbd, lop: x.lop, phong: x.phong } : null })) };
     renderClsView(); $('#clsEdit').scrollIntoView({ block: 'start' });
   };
   $('#clsEdit').addEventListener('input', e => {
@@ -1363,7 +1458,7 @@
     if ((nMove || nGone) && !confirm((nMove ? `Đợt đang chấm có ${nMove} bài của học sinh bị đổi STT: app sẽ cập nhật STT của các bài này theo danh sách mới để tên vẫn khớp. ` : '') + (nGone ? `${nGone} bài thuộc học sinh bị xoá sẽ hiện "không có trong danh sách". ` : '') + 'Lưu thay đổi?')) return;
     recs.forEach(r => { const s0 = eff(r).stt; if (mp.has(s0)) { r.ov = r.ov || {}; r.ov.stt = mp.get(s0); } });
     S.vang = S.vang || {}; if (S.vang[ED.cls]) S.vang[ED.cls] = S.vang[ED.cls].filter(x => !gone.has(x)).map(x => mp.has(x) ? mp.get(x) : x);
-    const list = rows.map(r => ({ stt: r.stt, ten: r.ten.trim().replace(/\s+/g, ' ') })).sort((a, b) => a.stt - b.stt);
+    const list = rows.map(r => Object.assign({ stt: r.stt, ten: r.ten.trim().replace(/\s+/g, ' ') }, r.x || {})).sort((a, b) => a.stt - b.stt);
     if (name !== ED.cls) { delete S.classes[ED.cls]; recs.forEach(r => r.cls = name); if (S.vang[ED.cls]) { S.vang[name] = S.vang[ED.cls]; delete S.vang[ED.cls]; } }
     S.classes[name] = list; if (S.cur === ED.cls || !S.cur) S.cur = name;
     ED = null; saveCfg(); saveRes(); renderSetup(); renderResults();
@@ -1596,11 +1691,11 @@
     const f = e.target.files[0]; e.target.value = ''; if (!f) return;
     try {
       const rows = /\.xlsx$/i.test(f.name) ? await readXlsx(await f.arrayBuffer()) : readCsv(await f.text());
-      const list = parseClsRows(rows); if (!list.length) throw new Error('không thấy học sinh nào');
-      $('#newList').value = list.map(x => x.stt + '\t' + x.ten).join('\n');
+      const exl = parseExamRows(rows), list = exl.length ? exl : parseClsRows(rows); if (!list.length) throw new Error('không thấy học sinh nào');
+      $('#newList').value = exl.length ? examToText(exl) : list.map(x => x.stt + '\t' + x.ten).join('\n');
       const m = f.name.match(/(^|[^\d])(1[0-2]|[6-9])\s*([A-Za-z]\d{0,2})/);
       if (!$('#newCls').value.trim() && m) $('#newCls').value = (m[2] + m[3]).toUpperCase();
-      $('#clsMsg').innerHTML = `Đã đọc <b>${list.length}</b> học sinh từ file ${esc(f.name)}. Thầy cô kiểm tra tên lớp và danh sách bên dưới rồi bấm <b>Lưu lớp</b>.`; addPreview();
+      $('#clsMsg').innerHTML = exl.length ? `Đã đọc <b>${exl.length}</b> thí sinh (danh sách kì thi chung có SBD, lớp, phòng) từ file ${esc(f.name)}. Đặt tên như <b>Khối 10 – Cuối kì 1</b> rồi bấm <b>Lưu</b>.` : `Đã đọc <b>${list.length}</b> học sinh từ file ${esc(f.name)}. Thầy cô kiểm tra tên lớp và danh sách bên dưới rồi bấm <b>Lưu lớp</b>.`; addPreview();
       $('#newCls').focus();
     } catch (er) { $('#clsMsg').innerHTML = `<span class="bad">Không đọc được file ${esc(f.name)}: ${esc(er.message || er)}</span>`; }
   };

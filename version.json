@@ -1,16 +1,13 @@
 {
- "version": "2.6.1",
+ "version": "2.7.0",
  "date": "03/12/2026",
  "notes": [
-  "Sửa lỗi ô tô bút chì xám bị đọc thành nhạt/trống khi phiếu có mã đề, mã lớp in sẵn màu đen: app lấy mức \"tô kín\" theo chính nét tô của học sinh.",
-  "Mẫu 6 – phiếu trả lời chuẩn của Bộ (thi TN THPT 2025): in nguyên mẫu, 40 TN + 8 Đ/S + 6 trả lời ngắn; học sinh tô số thứ tự vào ô Số báo danh. App tìm phiếu bằng các vạch đen ở mép, đọc được phiếu in hồng lẫn photo đen trắng.",
-  "Camera chấm như quét mã QR: thấy phiếu là đọc liên tục, 2 lần đọc liền nhau khớp hệt nhau thì chốt ngay (không phải giữ yên chờ); chạm vào màn hình để lấy nét; phiếu nhỏ trong khung thì tự phóng to nhẹ; tối thì nút 🔦 Đèn nhấp nháy gợi ý bật.",
-  "Bài sạch tự lưu ngay, điểm hiện nổi trên camera kèm số bài đã chấm – đổi tờ tiếp, không phải bấm Lưu.",
-  "Khung 4 góc trên màn hình, báo \"Đã thấy n/4 góc\"; hiện tên mẫu phiếu và lớp đang chấm.",
-  "Chọn nét tô của học sinh: mặc định / nhạt (bút chì) / rất nhạt.",
-  "App không tìm thấy 4 ô vuông (giấy nhàu, góc bị che): chụp rồi chạm vào 4 góc – chạm lệch vẫn tự hút vào tâm ô.",
-  "Giấy cong vênh: app tự căn lại từng nhóm ô trước khi đọc.",
-  "Trùng số thứ tự: nút Thay bài cũ hoặc Sửa STT ngay trên màn hình bài.",
-  "Thiết lập bước 2: tải phiếu in A4 (PDF, ghép 2–4 phiếu/tờ), mẫu đề Word có sẵn phiếu ở cuối, ảnh 1 phiếu và file hướng dẫn chèn phiếu vào cuối đề."
+  "So các ô trong cùng một câu: ô đậm hơn hẳn (lệch từ 40%) thì nhận, ô kia có vết tẩy thì ghi chú để liếc lại; hai ô đậm gần bằng nhau (lệch dưới 25%) là tô 2 đáp án; ở giữa thì app hỏi.",
+  "Câu chưa chắc: khoanh vòng xanh dương nét đứt vào ô học sinh tô mà máy thấy, cạnh vòng đỏ đáp án đúng; có chú thích màu ngay dưới ảnh.",
+  "Camera nhanh hơn: chỉ xử lý vùng có phiếu, đọc ở luồng nền nên khung hình không khựng; tờ rõ ràng chốt sau 1 lần đọc, câu chưa chắc mới đọc lại thêm khung và lấy kết quả trùng nhau. Mẫu 6 đọc nhanh gấp khoảng 2,5 lần.",
+  "Khung ngắm 4 góc trên màn hình: góc phiếu vào đúng khung thì chuyển xanh.",
+  "Mã lớp (5 mẫu trên lớp): gán mã cho từng lớp ở Thiết lập bước 4 (VD 02 = 10A2). Phiếu tô mã lớp khác lớp đang chấm thì báo đỏ, có nút chuyển bài sang đúng lớp; bỏ trống mã lớp thì tính vào lớp đang chọn.",
+  "Kì thi chung cả khối (Mẫu 6): dán hoặc tải danh sách trường xuất theo phòng thi (STT, SBD, Họ và tên, Lớp, Phòng) thành một mục như \"Khối 10 – Cuối kì 1\". App đọc SBD trên phiếu để biết học sinh, lớp, phòng; báo SBD không có trong danh sách và bài lẫn phòng khi chấm theo túi phòng.",
+  "Kết quả kì thi chung lọc theo lớp hoặc phòng; xuất Excel có trang cả khối và mỗi lớp một trang."
  ]
 }
