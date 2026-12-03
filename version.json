@@ -3,7 +3,7 @@
  "date": "02/12/2026",
  "notes": [
   "Mẫu 6 – phiếu trả lời chuẩn của Bộ (thi TN THPT 2025): in nguyên mẫu, 40 TN + 8 Đ/S + 6 trả lời ngắn; học sinh tô số thứ tự vào ô Số báo danh. App tìm phiếu bằng các vạch đen ở mép, đọc được phiếu in hồng lẫn photo đen trắng.",
-  "Camera nhanh hơn: chỉ cần giữ yên 0,5 giây (chọn được 0,3–2 giây), dò phiếu 10 lần mỗi giây; chỉ chụp thêm khung khi có câu nghi ngờ.",
+  "Camera chấm như quét mã QR: thấy phiếu là đọc liên tục, 2 lần đọc liền nhau khớp hệt nhau thì chốt ngay (không phải giữ yên chờ); chạm vào màn hình để lấy nét; phiếu nhỏ trong khung thì tự phóng to nhẹ; tối thì nút 🔦 Đèn nhấp nháy gợi ý bật.",
   "Bài sạch tự lưu ngay, điểm hiện nổi trên camera kèm số bài đã chấm – đổi tờ tiếp, không phải bấm Lưu.",
   "Khung 4 góc trên màn hình, báo \"Đã thấy n/4 góc\"; hiện tên mẫu phiếu và lớp đang chấm.",
   "Chọn nét tô của học sinh: mặc định / nhạt (bút chì) / rất nhạt.",

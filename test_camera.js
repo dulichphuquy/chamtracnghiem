@@ -82,6 +82,22 @@ const ok = (c, m) => { console.log((c ? 'OK  ' : 'FAIL') + ' ' + m); if (!c) pro
   await p.click('nav button[data-tab=tCham]').catch(() => { }); await p.evaluate(() => document.querySelectorAll('details').forEach(d => d.open = true));
   await p.selectOption('#optInk', 'light'); await p.selectOption('#optHold', '1000');
   ok(await p.evaluate(() => window.__app.S().ink === 'light' && window.__app.S().hold === 1000), 'lưu chọn bút nhạt + giữ yên 1 giây');
+  // học từ quét QR: chốt khi 2 lần đọc khớp, chạm lấy nét, tự phóng to, gợi ý bật đèn
+  ok(await p.evaluate(() => window.__cam.reads >= 2), 'tự chụp: đọc ' + await p.evaluate(() => window.__cam.reads) + ' lần trước khi chốt (2 lần đọc phải khớp)');
+  await p.click('nav button[data-tab=tCham]').catch(() => { }); await p.click('#btnCam');
+  await p.waitForTimeout(300); const vb = await (await p.$('#video')).boundingBox();
+  await p.mouse.click(vb.x + vb.width * 0.3, vb.y + vb.height * 0.4); await p.waitForTimeout(100);
+  ok(await p.evaluate(() => document.querySelector('#focusRing').classList.contains('show')), 'chạm màn hình camera: hiện vòng lấy nét');
+  const z = await p.evaluate(() => { const c = window.__cam; c.cap = Object.assign({}, c.cap, { zoom: { min: 1, max: 4, step: 0.05 } }); c.zoom = 1; c.zoomT = 0;
+    c.autoZoom([[260, 200], [380, 200], [380, 280], [260, 280]], 640, 480); const z1 = c.zoom; c.zoomT = 0;
+    c.autoZoom([[5, 5], [635, 5], [635, 475], [5, 475]], 640, 480); const z2 = c.zoom; c.zoomT = 0; c.seen = Date.now() - 5000;
+    c.autoZoom([[60, 200], [380, 200], [380, 280], [60, 280]], 640, 480); return [z1, z2, c.zoom]; });
+  ok(z[0] > 1 && z[1] < z[0], 'tự phóng to khi phiếu nhỏ giữa khung, thu lại khi sát mép: ' + z.join(' → '));
+  const dk = await p.evaluate(() => { document.querySelector('#btnTorch').style.display = ''; window.__cam.torch = false;
+    const w = 200, h = 150, g = new Uint8Array(w * h).fill(60); const r = window.__frameHint({ w, h, g }, [[10, 10], [190, 10], [190, 140], [10, 140]]);
+    return [r && r.msg, document.querySelector('#btnTorch').classList.contains('pulse')]; });
+  ok(dk[1] && /Đèn/.test(dk[0]), 'ảnh tối: nút đèn nhấp nháy + nhắc: ' + dk[0]);
+  await p.click('#btnCam');
   ok(!errs.length, 'không lỗi JS ' + errs.join(' | '));
   await b.close();
 })();

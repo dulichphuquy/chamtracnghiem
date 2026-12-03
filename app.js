@@ -464,7 +464,9 @@
     for (let y = Math.max(0, Math.floor(Math.min(...ys))); y < Math.min(img.h, Math.max(...ys)); y += 3) for (let x = Math.max(0, Math.floor(Math.min(...xs))); x < Math.min(img.w, Math.max(...xs)); x += 3) { const v = img.g[y * img.w + x]; sum += v; if (v >= 250) hot++; n++; }
     const mean = n ? sum / n : 128;
     if (tilt > 1.3) return { msg: 'Phiếu đang nghiêng – để điện thoại song song mặt giấy', block: true };
-    if (mean < 75) return { msg: 'Thiếu sáng – bật đèn phòng, ra chỗ sáng' + ($('#btnTorch').style.display ? '' : ' hoặc bấm 🔦'), block: true };
+    const torch = !$('#btnTorch').style.display && !cam.torch; $('#btnTorch').classList.toggle('pulse', torch && mean < 100);
+    if (mean < 75) return { msg: 'Thiếu sáng – ' + (torch ? 'chạm 🔦 Đèn (góc trên) hoặc ' : '') + 'bật đèn phòng, ra chỗ sáng', block: true };
+    if (mean < 100 && torch) return { msg: 'Hơi tối – nên chạm 🔦 Đèn ở góc trên để ảnh rõ hơn', block: false };
     if (hot / n > 0.04) return { msg: 'Có chỗ loá sáng trên phiếu – nghiêng nhẹ điện thoại', block: false };
     if (area < 0.22) return { msg: 'Đưa điện thoại lại gần phiếu hơn', block: false };
     return null;
@@ -485,18 +487,19 @@
       try { this.wake = await navigator.wakeLock.request('screen'); } catch (e) { }
       const tr = this.stream.getVideoTracks()[0];
       try { const cap = tr.getCapabilities ? tr.getCapabilities() : {}; $('#btnTorch').style.display = cap.torch ? '' : 'none';
-        if (cap.focusMode && cap.focusMode.includes('continuous')) tr.applyConstraints({ advanced: [{ focusMode: 'continuous' }] }).catch(() => { }); } catch (e) { }
+        if (cap.focusMode && cap.focusMode.includes('continuous')) tr.applyConstraints({ advanced: [{ focusMode: 'continuous' }] }).catch(() => { });
+        this.cap = cap; this.zoom = cap.zoom ? (tr.getSettings().zoom || cap.zoom.min || 1) : null; this.zoomT = 0; } catch (e) { this.cap = {}; }
       try { this.ic = window.ImageCapture ? new ImageCapture(tr) : null; } catch (e) { this.ic = null; }
       this.loop();
     },
     stop() {
-      this.on = false; if (this.stream) this.stream.getTracks().forEach(t => t.stop()); this.stream = null; this.torch = false;
+      this.on = false; this.zoom = null; $('#btnTorch').textContent = '🔦 Đèn'; $('#btnTorch').classList.remove('pulse'); if (this.stream) this.stream.getTracks().forEach(t => t.stop()); this.stream = null; this.torch = false;
       $('#camBox').classList.remove('on'); $('#btnCam').textContent = '📷 Bật camera chấm nhanh';
       try { this.wake && this.wake.release(); } catch (e) { }
     },
     paintMode() { const m = S.camMode || 'auto'; $('#camBox').classList.toggle('manual', m === 'manual'); $$('#camMode button').forEach(b => b.classList.toggle('on', b.dataset.cm === m)); },
-    armedAfterSave() { this.armed = false; this.missing = 0; this.stable = 0; this.sharpMax = 0; },
-    rearm() { this.armed = true; this.missing = 0; this.stable = 0; this.sharpMax = 0; this.last = null; },
+    armedAfterSave() { this.armed = false; this.missing = 0; this.stable = 0; this.sharpMax = 0; this.prev = null; },
+    rearm() { this.armed = true; this.missing = 0; this.stable = 0; this.sharpMax = 0; this.last = null; this.prev = null; },
     loop() {
       if (!this.on) return;
       const v = $('#video'), manual = (S.camMode || 'auto') === 'manual';
@@ -508,7 +511,7 @@
         const tpc = TPL.get(S.tpl), fd = tpc.dash ? OMR.findDashSheet(img, tpc) : null; // phiếu Bộ: tìm bằng vạch đen ở mép
         const m = tpc.dash ? (fd ? [fd.pts] : null) : OMR.findMarkers(img, markerOpt(tpc));
         const nSeen = m ? 4 : this.countCorners(img);
-        this.drawOverlay(m ? m[0] : null, w, h, nSeen); this.seen = m ? Date.now() : this.seen; this.lastSmall = img;
+        this.drawOverlay(m ? m[0] : null, w, h, nSeen); this.seen = m ? Date.now() : this.seen; this.lastSmall = img; this.autoZoom(m ? m[0] : null, w, h);
         $('#btnShot').classList.toggle('ready', !!m);
         if (!m) { this.missing++; this.stable = 0; this.sharpMax = 0; if (this.missing >= 3) this.armed = true;
           $('#camMsg').textContent = !this.armed ? 'Đổi tờ tiếp theo…' : nSeen ? `Đã thấy ${nSeen}/4 góc – ${nSeen < 3 ? 'nâng điện thoại lên cho thấy cả phiếu' : 'chỉnh nhẹ cho thấy góc còn lại'}` : (tpc.dash ? 'Đưa cả tờ phiếu vào khung – thấy đủ các vạch đen ở 4 góc' : 'Đưa phiếu vào khung – thấy đủ 4 ô vuông đen ở góc'); }
@@ -517,7 +520,8 @@
           const mv = this.last ? Math.max(...p.map((q, i) => Math.hypot(q[0] - this.last[i][0], q[1] - this.last[i][1]))) : 99;
           this.last = p; this.missing = 0;
           this.stable = mv < w * 0.012 ? this.stable + 1 : 0;
-          const need = Math.max(2, Math.round((S.hold || 500) / 100));
+          // như quét QR: không bắt giữ yên lâu – thấy phiếu đứng yên 1 nhịp là đọc, 2 lần đọc liền nhau khớp hệt nhau thì chốt
+          const need = Math.max(1, Math.round((S.hold || 200) / 100) - 1);
           const sh = sharpness(img, p); if (this.stable <= 1) this.sharpMax = sh; else this.sharpMax = Math.max(this.sharpMax, sh);
           const hint = frameHint(img, p);
           if (manual) $('#camMsg').textContent = hint ? hint.msg : 'Khung xanh: bấm nút tròn để chụp';
@@ -526,12 +530,39 @@
           else {
             // tự chụp: đứng yên đủ thời gian đã chọn và đang nét gần bằng khung nét nhất vừa thấy
             const sharpOk = sh >= this.sharpMax * 0.85;
-            $('#camMsg').textContent = this.stable >= need && sharpOk ? 'Đang chấm…' : 'Giữ yên…';
-            if (this.stable >= need && sharpOk) this.capture();
+            $('#camMsg').textContent = this.stable >= need && sharpOk ? (this.prev ? 'Đang đọc lại để chắc chắn…' : 'Đang chấm…') : 'Giữ yên…';
+            if (this.stable >= need && sharpOk) this.capture(true);
           }
         }
       }
       setTimeout(() => this.loop(), 100);
+    },
+    // tự phóng to nhẹ khi phiếu nhỏ giữa khung (như app quét QR), thu lại khi phiếu sát mép hoặc mất phiếu
+    autoZoom(p, w, h) {
+      const z = this.cap && this.cap.zoom; if (!z || this.zoom == null || Date.now() - this.zoomT < 700 || this.busy) return;
+      const zmax = Math.min(z.max || 1, (z.min || 1) * 2.5); let nz = this.zoom;
+      if (p) {
+        const xs = p.map(q => q[0]), ys = p.map(q => q[1]), fill = Math.max((Math.max(...xs) - Math.min(...xs)) / w, (Math.max(...ys) - Math.min(...ys)) / h);
+        const k = 1.25, after = p.every(q => Math.abs((q[0] - w / 2) * k) < w * 0.44 && Math.abs((q[1] - h / 2) * k) < h * 0.44);
+        if (fill < 0.6 && after && this.zoom * k <= zmax + 1e-6) nz = this.zoom * k;
+        else if (fill > 0.93 && this.zoom > (z.min || 1)) nz = Math.max(z.min || 1, this.zoom / k);
+      } else if (Date.now() - this.seen > 1500 && this.zoom > (z.min || 1)) nz = z.min || 1;
+      if (Math.abs(nz - this.zoom) < 1e-3) return;
+      if (z.step) nz = Math.round(nz / z.step) * z.step;
+      this.zoom = nz; this.zoomT = Date.now(); this.last = null; this.stable = 0; this.prev = null;
+      try { this.stream.getVideoTracks()[0].applyConstraints({ advanced: [{ zoom: nz }] }).catch(() => { }); } catch (e) { }
+    },
+    // chạm vào màn hình camera: lấy nét tại chỗ chạm rồi trở lại lấy nét liên tục
+    focusAt(ev) {
+      const tr = this.stream && this.stream.getVideoTracks()[0], cap = this.cap || {}, v = $('#video'), b = v.getBoundingClientRect();
+      const x = (ev.clientX - b.left) / b.width, y = (ev.clientY - b.top) / b.height;
+      const ring = $('#focusRing'); ring.style.left = (ev.clientX - b.left) + 'px'; ring.style.top = (ev.clientY - b.top) + 'px'; ring.classList.remove('show'); void ring.offsetWidth; ring.classList.add('show');
+      if (!tr || !cap.focusMode) return;
+      const mode = cap.focusMode.includes('single-shot') ? 'single-shot' : cap.focusMode.includes('manual') ? null : 'continuous';
+      const c = { pointsOfInterest: [{ x, y }] }; if (mode) c.focusMode = mode;
+      tr.applyConstraints({ advanced: [c] }).catch(() => { });
+      clearTimeout(this.focusT); this.focusT = setTimeout(() => { if (cap.focusMode.includes('continuous')) tr.applyConstraints({ advanced: [{ focusMode: 'continuous' }] }).catch(() => { }); }, 2500);
+      this.stable = 0; this.prev = null;
     },
     // đếm ô vuông đen ở 4 góc khung hình (khi chưa đủ 4 góc) để nhắc "Đã thấy n/4 góc"
     countCorners(img) {
@@ -570,8 +601,8 @@
       if (!res.ok) { toast('Vẫn không đọc được: ' + res.reason, 1); this.rearm(); return; }
       const rec = makeRec(res.read, S.cur, 'camera', S.tpl); openReview(rec, res.base, true); cur.fromCam = true; renderReview();
     },
-    async capture() {
-      if (this.busy) return; this.busy = true; $('#camMsg').textContent = 'Đang chấm…';
+    async capture(auto) {
+      if (this.busy) return; this.busy = true; if (!auto) $('#camMsg').textContent = 'Đang chấm…';
       try {
         // 3 khung liền nhau → đọc khung nét nhất; câu còn nghi ngờ thì đọc lại ở 2 khung kia
         // đọc ngay khung đầu (nhanh); chỉ khi còn câu nghi ngờ mới lấy thêm 2 khung để đọc lại
@@ -580,10 +611,15 @@
         const rate = f => { const c = document.createElement('canvas'), w = 640, h = Math.round(f.height / f.width * 640); c.width = w; c.height = h; const x = c.getContext('2d', { willReadFrequently: true }); x.drawImage(f, 0, 0, w, h);
           const g = OMR.toGray(x.getImageData(0, 0, w, h).data, w, h); return sharpness(g, [[w * .1, h * .1], [w * .9, h * .1], [w * .9, h * .9], [w * .1, h * .9]]); };
         const main = frames[0], [w, h] = size(main);
-        const res = readImage(main, w, h, S.tpl);
-        if (!res.ok) { this.stable = 0; $('#camMsg').textContent = res.reason; if (S.camMode === 'manual') this.pick(main); return; }
+        const res = readImage(main, w, h, S.tpl); this.reads = (this.reads || 0) + 1;
+        if (!res.ok) { this.stable = 0; this.prev = null; $('#camMsg').textContent = res.reason; if (S.camMode === 'manual') this.pick(main); return; }
+        if (auto) { // tự chụp: phải có 2 lần đọc liền nhau giống hệt nhau (như mã QR tự kiểm tra) mới chốt
+          const rd = res.read, sig = JSON.stringify([rd.stt, rd.ma, rd.p1.map(q => q.state[0] + q.pick), (rd.p2 || []).map(q => q.map(x => x.state[0] + x.pick)), (rd.p3 || []).map(q => q.state[0] + q.str)]);
+          if (!this.prev || this.prev.sig !== sig || Date.now() - this.prev.t > 2500) { this.prev = { sig, t: Date.now() }; this.stable = Math.max(0, this.stable - 1); return; }
+          this.prev = null; res.agree = true;
+        }
         const bad = q => q.state === 'doubt' || q.state === 'multi';
-        if (res.read.p1.some(bad) || (res.read.p2 || []).flat().some(bad) || res.read.stt == null || res.read.ma == null) {
+        if (!res.agree && (res.read.p1.some(bad) || (res.read.p2 || []).flat().some(bad) || res.read.stt == null || res.read.ma == null)) {
           for (let i = 0; i < 2; i++) { await new Promise(r => setTimeout(r, 80)); frames.push(await this.grab()); }
           const others = [1, 2].map(i => { const [w2, h2] = size(frames[i]); const r = readImage(frames[i], w2, h2, S.tpl); return r.ok ? r.read : null; }).filter(Boolean);
           if (others.length === 2) {
@@ -660,11 +696,12 @@
       box.classList.add('show'); draw();
     });
   }
-  window.__pickCorners = pickCorners;
+  window.__pickCorners = pickCorners; window.__cam = cam; window.__frameHint = frameHint; // cho kiểm thử
   $('#optInk').onchange = e => { S.ink = e.target.value; saveCfg(); };
   $('#optHold').onchange = e => { S.hold = +e.target.value; saveCfg(); };
   $('#btnCam').onclick = () => cam.on ? cam.stop() : cam.start();
-  $('#btnTorch').onclick = async () => { try { const tr = cam.stream.getVideoTracks()[0]; cam.torch = !cam.torch; await tr.applyConstraints({ advanced: [{ torch: cam.torch }] }); } catch (e) { toast('Máy không hỗ trợ đèn', 1); } };
+  $('#video').addEventListener('click', ev => { if (cam.on) cam.focusAt(ev); });
+  $('#btnTorch').onclick = async () => { try { const tr = cam.stream.getVideoTracks()[0]; cam.torch = !cam.torch; $('#btnTorch').classList.remove('pulse'); $('#btnTorch').textContent = cam.torch ? '🔦 Tắt đèn' : '🔦 Đèn'; await tr.applyConstraints({ advanced: [{ torch: cam.torch }] }); } catch (e) { toast('Máy không hỗ trợ đèn', 1); } };
 
   // ---------------- TẢI ẢNH SCAN ----------------
   $('#fileIn').addEventListener('change', async e => {
@@ -947,7 +984,7 @@
     const dupNames = st.map(x => x.ten.toLowerCase()).filter((n, i, a) => a.indexOf(n) !== i);
     renderClsView(); renderCopy();
     $('#stList').innerHTML = st.length ? `${st.length} học sinh` + (dupNames.length ? ` · <span class="bad">trùng tên: ${esc([...new Set(dupNames)].join(', '))} (phân biệt bằng STT)</span>` : '') : '';
-    $('#optInk').value = S.ink || 'normal'; $('#optHold').value = String(S.hold || 500); $('#optStop').checked = S.stopOnWarn; $('#optAuto').checked = S.autoSave; $('#optSound').checked = S.sound;
+    $('#optInk').value = S.ink || 'normal'; $('#optHold').value = String(S.hold || 200); $('#optStop').checked = S.stopOnWarn; $('#optAuto').checked = S.autoSave; $('#optSound').checked = S.sound;
   }
   $('#curTpl').addEventListener('click', e => { if (e.target.id === 'goSet') { e.preventDefault(); $('nav button[data-tab=tSet]').click(); } });
   $('#stTpl').onchange = e => { S.tpl = e.target.value; saveCfg(); renderSetup(); renderResults(); };
