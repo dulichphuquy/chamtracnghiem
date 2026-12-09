@@ -10,8 +10,9 @@ const ok = (c, m) => { console.log((c ? 'OK  ' : 'FAIL') + ' ' + m); if (!c) pro
   await p.evaluate(() => document.querySelectorAll('details').forEach(d => d.open = true));
   // ---- Kì thi chung, Mẫu 6 ----
   const files = fs.readdirSync(boDir).filter(f => f.endsWith('.jpg')).sort(), tr = files.map(f => JSON.parse(fs.readFileSync(path.join(boDir, f.replace('.jpg', '.json')))));
+  await p.evaluate(() => window.__app.openEditor(null, true));
   await p.fill('#stTen', 'CK1'); await p.press('#stTen', 'Tab'); await p.selectOption('#stTpl', 'bo25');
-  await p.fill('#keysTxt', '101: ' + 'ABCD'.repeat(10)); await p.click('#btnSaveKeys');
+  await p.fill('#keysTxt', '101: ' + 'ABCD'.repeat(10)); await p.click('#btnSaveKeys'); await p.click('#btnEdSave'); await p.evaluate(() => { document.querySelector('#addBox').open = true; });
   // danh sách theo phòng thi: STT đánh lại từng phòng (trùng) – ảnh 0..4 có trong danh sách (ảnh 1: SBD 8 số), ảnh 5 không có
   const rows = [['STT', 'SBD', 'Họ và tên', 'Lớp', 'Phòng']];
   tr.slice(0, 5).forEach((t, i) => rows.push([i % 3 + 1, i === 1 ? '01' + t.sbd : t.sbd, 'Học sinh ' + i, i < 3 ? '10a1' : '10A2', i % 2 ? '02' : '01']));
@@ -40,19 +41,19 @@ const ok = (c, m) => { console.log((c ? 'OK  ' : 'FAIL') + ' ' + m); if (!c) pro
   await p.selectOption('#rsSub', '');
   const [dl] = await Promise.all([p.waitForEvent('download'), p.click('#btnXlsx')]); const xf = '/tmp/claude-0/exam_test.xlsx'; await dl.saveAs(xf);
   const wb = execSync(`unzip -p ${xf} xl/workbook.xml`).toString(); const names = [...wb.matchAll(/name="([^"]+)"/g)].map(m => m[1]);
-  ok(names.join('|') === 'Ca khoi|Lop 10A1|Lop 10A2|Lop 10A3', 'Excel: ' + names.join(', '));
+  ok(names.join('|') === 'Ca khoi|Lop 10A1|Lop 10A2|Lop 10A3|Dap an', 'Excel: ' + names.join(', '));
   // mở 1 bài: tên có SBD, lớp, phòng
   await p.click('#rsTable tr[data-id]'); await p.waitForTimeout(300); ok(/SBD .* lớp .* phòng/.test(await p.textContent('#rvName')), 'màn hình bài: ' + (await p.textContent('#rvName')));
   await p.click('#rvSave');
   // ---- Mã lớp, 5 mẫu trên lớp ----
-  await p.click('nav button[data-tab="tSet"]'); await p.evaluate(() => document.querySelectorAll('details').forEach(d => d.open = true));
+  await p.evaluate(() => window.__app.openEditor(null, true)); await p.fill('#stTen', 'KT 15p');
   const tf = fs.readdirSync(tnDir).filter(f => f.endsWith('.jpg')).sort().slice(0, 3), tt = tf.map(f => JSON.parse(fs.readFileSync(path.join(tnDir, f.replace('.jpg', '.json')))));
-  await p.selectOption('#stTpl', 'tn20_4'); await p.fill('#keysTxt', [...new Set(tt.map(t => t.ma))].map(m => m + ': ' + 'ABCD'.repeat(5)).join('\n')); await p.click('#btnSaveKeys');
+  await p.selectOption('#stTpl', 'tn20_4'); await p.fill('#keysTxt', [...new Set(tt.map(t => t.ma))].map(m => m + ': ' + 'ABCD'.repeat(5)).join('\n')); await p.click('#btnSaveKeys'); await p.click('#btnEdSave'); await p.evaluate(() => { document.querySelector('#addBox').open = true; });
   await p.evaluate(() => document.querySelectorAll('details').forEach(d => d.open = true)); await p.fill('#newCls', '10A2'); await p.fill('#newList', Array.from({ length: 40 }, (_, i) => (i + 1) + '\tHS ' + (i + 1)).join('\n')); await p.click('#btnAddCls');
   await p.evaluate(() => document.querySelectorAll('details').forEach(d => d.open = true)); await p.fill('#newCls', '10A5'); await p.fill('#newList', Array.from({ length: 40 }, (_, i) => (i + 1) + '\tEm ' + (i + 1)).join('\n')); await p.click('#btnAddCls');
   ok(await p.isVisible('#stMaLop'), 'có ô mã lớp');
   await p.fill('#stMaLop', '7'); await p.press('#stMaLop', 'Tab'); // 10A5 = 07
-  await p.selectOption('#stCls', '10A2'); await p.fill('#stMaLop', '02'); await p.press('#stMaLop', 'Tab');
+  await p.click('#lopTbl [data-lv="10A2"]'); await p.fill('#stMaLop', '02'); await p.press('#stMaLop', 'Tab');
   const L = tt[0].lop; await p.evaluate(l => { const S = window.__app.S(); S.maLopBy[S.nam]['10A5'] = l; }, L); // ảnh 0 tô mã lớp L → thuộc 10A5
   await p.click('nav button[data-tab="tCham"]'); await p.selectOption('#chCls', '10A2');
   const before = await p.evaluate(() => window.__app.R().length);

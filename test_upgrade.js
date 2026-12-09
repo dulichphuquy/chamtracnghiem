@@ -6,7 +6,7 @@ let cur = '';
 const srv = http.createServer((q, r) => { const u = q.url.split('?')[0]; if (u === '/' || u === '/index.html') { r.writeHead(200, { 'content-type': 'text/html; charset=utf-8', 'cache-control': 'no-store' }); return r.end(fs.readFileSync(path.join(verDir, cur + '.html'))); } r.writeHead(404); r.end(); }).listen(8765);
 const cls = p => p.evaluate(() => { const S = window.__app.S(); return { ver: (window.APP_VER || {}).version, nam: S.nam, classes: Object.keys(S.classes), lopBy: S.lopBy && Object.fromEntries(Object.entries(S.lopBy).map(([k, v]) => [k, Object.keys(v)])), raw: Object.keys(JSON.parse(localStorage.getItem('omr_cfg') || '{}')) }; });
 async function addCls(p, name) {
-  await p.evaluate(() => document.querySelectorAll('details').forEach(d => d.open = true));
+  await p.evaluate(() => { const s = document.querySelector('#setSeg [data-seg=lop]'); if (s) { document.querySelector('nav button[data-tab=tSet]').click(); s.click(); } document.querySelectorAll('details').forEach(d => d.open = true); });
   await p.fill('#newCls', name); await p.fill('#newList', '1\tA\n2\tB\n3\tC'); await p.click('#btnAddCls'); await p.waitForTimeout(200);
 }
 (async () => {

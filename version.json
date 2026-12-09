@@ -1,12 +1,17 @@
 {
- "version": "2.7.1",
- "date": "03/12/2026",
+ "version": "2.8.0",
+ "date": "09/12/2026",
  "notes": [
-  "Camera toàn màn hình: khung hình vừa khít điện thoại, nút chụp, dòng nhắc, điểm vừa chấm và nút ✕ Tắt luôn trong tầm nhìn – không phải cuộn.",
-  "Màn hình xem bài và chạm 4 góc chừa vùng giờ/sóng/pin của iPhone – tên học sinh không còn bị che.",
-  "Câu sai: khoanh thêm vòng xanh dương nét đứt ở ô học sinh đã chọn, cạnh vòng đỏ đáp án đúng.",
-  "Bớt báo thừa: vết mờ nhỏ (bụi chì, bóng in) tính là bỏ trống; chỉ ghi chú \"vết tẩy\" khi ô kia còn đậm từ 35%.",
-  "Mã lớp tự gán: lớp chưa có mã thì phiếu đầu tiên chấm ra mã nào app tự gán cho lớp đó (báo một dòng). Phiếu tô mã của lớp khác luôn bị báo đỏ.",
-  "Phiếu dài nằm ngang (Mẫu 1): bỏ nhắc \"đưa lại gần\" khi phiếu đã vừa khung ngắm."
+  "Thiết lập chia 2 phần: Đợt chấm (Chưa chấm / Đang chấm, mỗi đợt có Sửa, Xoá, Chấm xong) và Lớp & danh sách (tick lớp cho từng đợt). Nhiều đợt chấm song song, mỗi đợt đáp án và điểm riêng.",
+  "Tạo đợt: tên, mẫu phiếu, điểm từng phần theo mẫu (tổng vượt thang 10 thì chặn), đáp án gõ/tải file/CHỤP PHIẾU ĐÁP ÁN, sao chép từ đợt cũ. Đáp án thiếu hoặc lỗi thì chưa cho chấm.",
+  "Chấm bài chọn Năm → Đợt → Lớp; cuối trang có 'Các lớp đã chấm': xem theo tên, lọc Cần xem lại / Chưa có bài, chấm lại cả lớp hoặc tick nhiều em để chụp lại, xoá bài.",
+  "Sửa đáp án đợt đã có bài: app tự chấm lại và báo bao nhiêu em đổi điểm. Mã đề không có trong đợt được báo đỏ.",
+  "Chấm đủ các lớp app hỏi 'Chấm xong?'; đợt đã xong chuyển sang Lịch sử (chọn Năm, Đợt; xem từng lớp, Excel, ảnh, Mở lại).",
+  "Excel cả đợt: Tổng hợp (số câu đúng, điểm từng phần, cột vàng Điểm tự luận + Tổng tự cộng), Thống kê theo lớp, Cần xem lại (cột Đã xem), mỗi lớp 1 trang, Đáp án + cách tính, Phân tích câu; cột Nhắc học sinh ghi câu tô nhiều ô, bỏ trống, tô nhạt. Ảnh cả đợt mỗi lớp 1 thư mục. Nút Dọn bài trùng.",
+  "Danh sách kì thi: file mẫu 5 cột (STT, SBD, Họ và tên, Lớp, Phòng thi); file của trường có cột Các môn thì app hỏi chấm môn nào và chỉ giữ các phòng thi môn đó.",
+  "Năm học tự tính (sang năm mới từ 1/8), lần đầu năm mới hỏi chép lớp năm trước.",
+  "Chụp xong luôn hiện bài để thầy cô xem – chỉ khi bấm Lưu mới lưu (cả Tự chụp lẫn Bấm nút chụp).",
+  "Mỗi học sinh chỉ 1 bài: lưu trùng học sinh thì app hỏi thay bài cũ hay không, không còn nhiều bài, nhiều ảnh cho cùng một em.",
+  "Lưu xong camera tự bật lại; đặt tờ mới đè lên tờ cũ là app tự chụp tiếp, tờ cũ để yên không bị chụp lại."
  ]
 }

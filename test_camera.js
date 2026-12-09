@@ -7,9 +7,9 @@ const ok = (c, m) => { console.log((c ? 'OK  ' : 'FAIL') + ' ' + m); if (!c) pro
   const ctx = await b.newContext({ viewport: { width: 420, height: 900 }, permissions: ['camera'] }); const p = await ctx.newPage();
   const errs = []; p.on('pageerror', e => errs.push(e.message)); p.on('console', m => m.type() === 'log' && console.log('   page:', m.text())); p.on('dialog', d => d.accept());
   await p.goto('file://' + html); await p.waitForTimeout(300); await p.evaluate(() => document.querySelector('[data-inst=later]')?.click());
-  await p.evaluate(() => document.querySelectorAll('details').forEach(d => d.open = true));
+  await p.evaluate(() => window.__app.openEditor(null, true));
   await p.fill('#stTen', 'KT camera'); await p.press('#stTen', 'Tab'); await p.selectOption('#stTpl', 'tn20_4');
-  await p.fill('#keysTxt', '305|DCCACCDBCCABCDAAAAAA'); await p.click('#btnSaveKeys');
+  await p.fill('#keysTxt', '305|DCCACCDBCCABCDAAAAAA'); await p.click('#btnSaveKeys'); await p.click('#btnEdSave'); await p.evaluate(() => { document.querySelector('#addBox').open = true; });
   await p.fill('#newCls', '10A2'); await p.fill('#newList', Array.from({ length: 40 }, (_, i) => (i + 1) + '\tHS ' + (i + 1)).join('\n')); await p.click('#btnAddCls');
   await p.evaluate(() => { window.__app.S().autoSave = false; });
   await p.click('nav button[data-tab=tCham]').catch(() => { });
@@ -45,7 +45,7 @@ const ok = (c, m) => { console.log((c ? 'OK  ' : 'FAIL') + ' ' + m); if (!c) pro
   await p.click('#btnShot'); await p.waitForSelector('#rv.show', { timeout: 10000 }).catch(() => { });
   ok(await p.evaluate(() => document.querySelector('#rv').classList.contains('show')), 'bấm nút tròn: chụp và chấm');
   ok(await p.evaluate(() => window.__app.S().camMode) === 'manual', 'nhớ chế độ chụp');
-  await p.click('#rvSkip').catch(() => { }); await p.click('#btnCamOff'); ok(!(await p.evaluate(() => document.querySelector('#camBox').classList.contains('on'))), 'nút ✕ Tắt trên màn hình camera tắt được camera'); await p.click('nav button[data-tab=tSet]'); await p.evaluate(() => document.querySelectorAll('details').forEach(d => d.open = true));
+  await p.click('#rvSkip').catch(() => { }); await p.click('#btnCamOff'); ok(!(await p.evaluate(() => document.querySelector('#camBox').classList.contains('on'))), 'nút ✕ Tắt trên màn hình camera tắt được camera'); await p.evaluate(() => window.__app.openEditor(window.__app.S().dotId, false)); await p.evaluate(() => document.querySelectorAll('details').forEach(d => d.open = true));
   const [dl] = await Promise.all([p.waitForEvent('download'), p.click('#btnTplPng')]); await dl.saveAs(out + '/phieu1.png');
   const im = require('child_process').execSync('file ' + out + '/phieu1.png').toString().trim().split(': ')[1]; ok(true, 'tải 1 phiếu PNG: ' + im + ' – ' + await p.textContent('#toast'));
   // tự lưu ngay + điểm nổi trên camera (không mở màn hình bài)
