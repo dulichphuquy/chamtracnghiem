@@ -1,12 +1,14 @@
 {
- "version": "2.7.1",
- "date": "03/12/2026",
+ "version": "2.7.2",
+ "date": "09/12/2026",
  "notes": [
-  "Camera toàn màn hình: khung hình vừa khít điện thoại, nút chụp, dòng nhắc, điểm vừa chấm và nút ✕ Tắt luôn trong tầm nhìn – không phải cuộn.",
-  "Màn hình xem bài và chạm 4 góc chừa vùng giờ/sóng/pin của iPhone – tên học sinh không còn bị che.",
-  "Câu sai: khoanh thêm vòng xanh dương nét đứt ở ô học sinh đã chọn, cạnh vòng đỏ đáp án đúng.",
-  "Bớt báo thừa: vết mờ nhỏ (bụi chì, bóng in) tính là bỏ trống; chỉ ghi chú \"vết tẩy\" khi ô kia còn đậm từ 35%.",
-  "Mã lớp tự gán: lớp chưa có mã thì phiếu đầu tiên chấm ra mã nào app tự gán cho lớp đó (báo một dòng). Phiếu tô mã của lớp khác luôn bị báo đỏ.",
-  "Phiếu dài nằm ngang (Mẫu 1): bỏ nhắc \"đưa lại gần\" khi phiếu đã vừa khung ngắm."
+  "Chụp xong luôn hiện bài để thầy cô xem – chỉ khi bấm Lưu mới lưu (cả Tự chụp lẫn Bấm nút chụp).",
+  "Mỗi học sinh chỉ 1 bài: lưu trùng học sinh thì app hỏi thay bài cũ hay không, không còn nhiều bài, nhiều ảnh cho cùng một em.",
+  "Lưu xong camera tự bật lại; đặt tờ mới đè lên tờ cũ là app tự chụp tiếp, tờ cũ để yên không bị chụp lại.",
+  "Tự chụp nhanh hơn: thấy 3 góc là chụp, góc thứ 4 kiểm tra trên ảnh lớn.",
+  "Màn hình xem bài: bảng đáp án lớn ngay dưới ảnh (xanh đúng, đỏ sai, vàng chưa chắc); chạm vào câu để sửa A/B/C/D. Chú thích màu thu vào nút ❓.",
+  "Excel bảng điểm: ô đáp án tô xanh (đúng), đỏ (sai, tô nhiều ô), cam (bỏ trống).",
+  "iPhone/điện thoại: lưu ảnh bài chấm và file qua bảng chia sẻ (vào Ảnh, Tệp, gửi Zalo) – sửa lỗi file tải về không mở được.",
+  "Lưu nhanh (tự lưu không xem) nay tắt mặc định, bật trong Tuỳ chọn camera nếu cần."
  ]
 }

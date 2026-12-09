@@ -69,6 +69,14 @@
   #rv { position:fixed; inset:0; background:rgba(15,23,42,.6); z-index:20; display:none; overflow:auto; }
   #rv.show { display:block; }
   #rv .panel { background:#fff; max-width:900px; margin:0 auto; min-height:100%; padding:10px 12px 90px; padding-top:max(10px, env(safe-area-inset-top)); }
+  #rvGrid { display:grid; grid-template-columns:repeat(auto-fill,minmax(54px,1fr)); gap:5px; margin:8px 0 4px; }
+  #rvGrid button { border:1px solid var(--line); background:#f8fafc; border-radius:8px; padding:4px 2px; font:inherit; line-height:1.15; color:#0f172a; min-height:50px; }
+  #rvGrid button small { display:block; font-size:11px; color:#64748b; } #rvGrid button b { font-size:19px; }
+  #rvGrid .g { background:#ecfdf3; border-color:#86efac; } #rvGrid .r { background:#fef2f2; border-color:#fca5a5; } #rvGrid .y { background:#fff7d6; border-color:#facc15; } #rvGrid .sel { outline:3px solid var(--pri); }
+  #rvGrid .r b { color:#b91c1c; } #rvGrid .g b { color:#15803d; } #rvGrid i { font-style:normal; font-size:11px; color:#b91c1c; display:block; }
+  #rvPick { display:flex; gap:6px; flex-wrap:wrap; margin:4px 0 8px; } #rvPick:empty { display:none; } #rvPick span { width:100%; font-size:14px; }
+  #rvPick button { flex:1; min-width:54px; min-height:50px; font-size:20px; font-weight:800; border-radius:10px; border:1px solid var(--line); background:#fff; } #rvPick button.on { background:var(--pri); color:#fff; } #rvPick button.k { border:2px solid var(--grn); }
+  #rvHelp summary { font-size:14px; color:#475569; padding:6px 0; }
   #rvName { font-size:22px; font-weight:800; } #rvName small { font-size:13px; color:#64748b; font-weight:500; }
   #rvScore b { font-size:34px; color:var(--red); }
   #rvZoom { position:relative; overflow:hidden; border:1px solid var(--line); border-radius:8px; touch-action:pan-y; }
@@ -101,6 +109,7 @@
   #updGo { background:var(--pri); color:#fff; } #updLater { background:#fde68a; color:#78350f; }
   #toast { position:fixed; left:50%; bottom:90px; transform:translateX(-50%); background:#0f172a; color:#fff; padding:10px 16px; border-radius:10px; opacity:0; transition:.25s; z-index:50; max-width:90%; text-align:center; pointer-events:none; }
   body.camon #toast { bottom:auto; top:calc(84px + env(safe-area-inset-top)); }
+  #shareNow { position:fixed; left:50%; bottom:calc(150px + env(safe-area-inset-bottom)); transform:translateX(-50%); z-index:60; display:none; background:var(--pri); color:#fff; border:0; border-radius:14px; padding:14px 20px; font-size:17px; font-weight:700; box-shadow:0 6px 20px rgba(0,0,0,.3); } #shareNow.show { display:block; }
   #toast.show { opacity:.95; } #toast.warn { background:#b91c1c; }
   .help { font-size:14px; color:#475569; line-height:1.5; } .help li { margin:3px 0; }
   .keyblk { border:1px solid var(--line); border-radius:10px; padding:8px 10px; margin:8px 0; background:#fbfdfc; }
@@ -192,9 +201,9 @@
     <button class="big" id="btnCam">📷 Bật camera chấm nhanh</button>
     <div id="camBox"><video id="video" playsinline muted autoplay></video><canvas id="overlay"></canvas><button id="btnTorch" style="display:none">🔦 Đèn</button><div id="focusRing"></div><div id="camMode"><button data-cm="auto">Tự chụp</button><button data-cm="manual">Bấm nút chụp</button></div><button id="btnShot" aria-label="Chụp"></button><div id="camTpl"></div><div id="camHit"></div><div id="camMsg">Đưa phiếu vào khung</div><button id="btnCamOff" aria-label="Tắt camera">✕ Tắt</button></div>
     <div class="row camopt"><label>Nét tô của học sinh <select id="optInk"><option value="normal">Mặc định</option><option value="light">Nhạt (bút chì)</option><option value="vlight">Rất nhạt</option></select></label>
-      <label>Tự chụp chốt khi <select id="optHold"><option value="200">Nhanh: 2 lần đọc khớp nhau</option><option value="500">Giữ yên 0,5 giây + khớp</option><option value="1000">Giữ yên 1 giây + khớp</option><option value="2000">Giữ yên 2 giây + khớp</option></select></label></div>
+      <label>Tự chụp chốt khi <select id="optHold"><option value="200">Nhanh: thấy phiếu đứng yên là chụp</option><option value="500">Giữ yên 0,5 giây</option><option value="1000">Giữ yên 1 giây</option><option value="2000">Giữ yên 2 giây</option></select></label></div>
     <ul class="help">
-      <li>Đặt phiếu trên mặt phẳng, đủ sáng. Đưa điện thoại sao cho thấy <b>đủ 4 ô vuông đen</b>. Chế độ <b>Tự chụp</b>: 4 góc khung chuyển xanh, app đọc liên tục và chốt ngay khi 2 lần đọc liền nhau khớp hệt nhau (như quét mã QR). Chế độ <b>Bấm nút chụp</b>: khung xanh hiện thì bấm nút tròn. <b>Chạm vào màn hình camera</b> để lấy nét chỗ đó; phiếu nhỏ trong khung thì app tự phóng to nhẹ; tối thì nút 🔦 Đèn nhấp nháy gợi ý bật.</li>
+      <li>Đặt phiếu trên mặt phẳng, đủ sáng. Đưa điện thoại sao cho thấy <b>đủ 4 ô vuông đen</b>. Chế độ <b>Tự chụp</b>: góc phiếu vào khung là app tự lấy nét, tự chụp. Chế độ <b>Bấm nút chụp</b>: khung xanh hiện thì bấm nút tròn. Cả hai chế độ: chụp xong app hiện bài để thầy cô kiểm tra, bấm <b>Lưu</b> mới lưu; lưu xong camera tự chấm tờ tiếp theo (đặt tờ mới đè lên cũng được). Mỗi học sinh chỉ giữ 1 bài. <b>Chạm vào màn hình camera</b> để lấy nét chỗ đó; phiếu nhỏ trong khung thì app tự phóng to nhẹ; tối thì nút 🔦 Đèn nhấp nháy gợi ý bật.</li>
       <li>Tờ A4 chưa cắt rời: đưa <b>phiếu cần chấm vào giữa màn hình</b>.</li>
       <li>Bài không lỗi: <b>tự lưu ngay</b>, điểm hiện trên camera kèm số bài đã chấm – đổi tờ tiếp. Bài có lỗi (STT, mã đề, ô tô mờ): app dừng để thầy cô <b>chạm vào ô trên ảnh</b> sửa rồi bấm Lưu.</li>
       <li>App không tìm được 4 ô vuông (giấy nhàu, góc bị che): chuyển sang <b>Bấm nút chụp</b>, chụp rồi <b>chạm 4 góc</b> trên ảnh.</li>
@@ -290,8 +299,7 @@
   <button class="big" id="btnGoCham" data-go="tCham">Bắt đầu chấm bài →</button>
   <details class="card" id="stMore"><summary><span class="tt">⚙ Tuỳ chọn, cài app, sao lưu</span></summary>
     <h4>Tuỳ chọn</h4>
-    <label class="sw"><input type="checkbox" id="optStop"> Camera: dừng lại khi bài có lỗi để sửa ngay</label>
-    <label class="sw"><input type="checkbox" id="optAuto"> Camera: tự lưu bài không có lỗi</label>
+    <label class="sw"><input type="checkbox" id="optAuto"> Tự chụp – lưu nhanh: bài không có lỗi lưu ngay, không mở màn hình bài (dùng khi chấm số lượng lớn). Mặc định tắt: chụp xong xem bài, bấm Lưu mới lưu.</label>
     <label class="sw"><input type="checkbox" id="optSound"> Âm báo và rung</label>
     <h4>Cài đặt và chia sẻ app</h4>
     <button class="big" data-inst="go">📲 Cài app vào màn hình chính</button>
@@ -309,18 +317,19 @@
 <div id="rv"><div class="panel">
   <div id="rvName"></div><div id="rvScore"></div>
   <div id="rvZoom"><canvas id="rvCanvas"></canvas><div class="zb"><button data-z="in" aria-label="Phóng to">＋</button><button data-z="out" aria-label="Thu nhỏ">－</button><button data-z="fit" aria-label="Vừa khung">⤢</button></div></div>
-  <div id="rvLegend" class="help" style="margin:6px 0 2px;line-height:1.7"><b style="color:#12a34a">◯ xanh lá</b> đúng · <b style="color:#e11d2e">◯ đỏ</b> đáp án đúng (HS làm sai/chưa rõ) · <b style="color:#e11d2e">gạch đỏ</b> bỏ trống/tô nhiều ô · <b style="color:#2563eb">◌ xanh dương nét đứt</b> ô HS tô mà máy thấy · <span style="background:rgba(255,200,0,.35);padding:0 4px">khung vàng</span> chưa chắc – chạm ô để chọn · <span style="border:1px dashed #e6a700;padding:0 3px">vàng nét đứt</span> tô nhạt/có vết tẩy, nên liếc lại · <b style="color:#2563eb">◯ xanh dương</b> STT/SBD, mã đề, mã lớp máy đọc được</div>
-  <div id="rvHint">Câu <b>gạch đỏ</b> / <b>khung vàng</b>: chạm vào ô học sinh đã tô để chấm lại – máy bỏ ô đọc sai, câu sửa tay có dấu ✎; chạm lại lần nữa để bỏ chọn. Phóng to bằng 2 ngón hoặc nút ＋ để chạm cho chính xác.</div>
-  <div id="rvFlags"></div>
+  <div id="rvGrid"></div><div id="rvPick"></div>
   <div class="row"><label>Học sinh <select id="rvStt"></select></label><label style="flex:0 0 110px">Mã đề <select id="rvMa"></select></label></div>
+  <div id="rvFlags"></div>
   <div id="rvAuto"></div>
-  <p class="help">Trả lời ngắn: khung xanh đúng, khung đỏ kèm đáp án đúng.</p>
+  <details id="rvHelp"><summary>❓ Chú thích màu và cách sửa</summary>
+  <div id="rvLegend" class="help" style="margin:6px 0 2px;line-height:1.7"><b style="color:#12a34a">◯ xanh lá</b> đúng · <b style="color:#e11d2e">◯ đỏ</b> đáp án đúng (HS làm sai/chưa rõ) · <b style="color:#e11d2e">gạch đỏ</b> bỏ trống/tô nhiều ô · <b style="color:#2563eb">◌ xanh dương nét đứt</b> ô HS tô mà máy thấy · <span style="background:rgba(255,200,0,.35);padding:0 4px">khung vàng</span> chưa chắc · <span style="border:1px dashed #e6a700;padding:0 3px">vàng nét đứt</span> tô nhạt/có vết tẩy, nên liếc lại · <b style="color:#2563eb">◯ xanh dương</b> STT/SBD, mã đề, mã lớp máy đọc được. Trả lời ngắn: khung xanh đúng, khung đỏ kèm đáp án đúng.</div>
+  <div id="rvHint" class="help">Sửa câu: chạm ô câu đó trong bảng đáp án rồi chọn A/B/C/D (hoặc chạm thẳng vào ô tròn trên ảnh, phóng to bằng 2 ngón hoặc nút ＋). Câu sửa tay có dấu ✎.</div></details>
   <div class="bar"><button id="rvSkip">Bỏ qua</button><button id="rvRetake" style="display:none">📷 Chụp lại</button><button id="rvDl">Tải ảnh</button><button id="rvSave">✔ Lưu</button></div>
 </div></div>
 <div id="acctModal"><div class="im"><button class="imx" data-ac="close" aria-label="Đóng">✕</button><div id="acBody"></div></div></div>
 <div id="instModal"><div class="im"><button class="imx" data-im="close" aria-label="Đóng">✕</button><div id="imBody"></div></div><div id="imArrow">⬇</div></div>
 <div id="cornerPick"><canvas id="cpCanvas"></canvas><div class="bar2"><span id="cpMsg"></span><button class="big sec" id="cpUndo" style="flex:0 0 80px">↶</button><button class="big sec" id="cpCancel" style="flex:0 0 80px">Huỷ</button></div></div>
-<div id="toast"></div>
+<button id="shareNow"></button><div id="toast"></div>
 <script>/*VER*/</script>
 <script>/*FBCFG*/</script>
 <script id="sCore">/*CORE*/</script>

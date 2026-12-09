@@ -69,6 +69,14 @@
   #rv { position:fixed; inset:0; background:rgba(15,23,42,.6); z-index:20; display:none; overflow:auto; }
   #rv.show { display:block; }
   #rv .panel { background:#fff; max-width:900px; margin:0 auto; min-height:100%; padding:10px 12px 90px; padding-top:max(10px, env(safe-area-inset-top)); }
+  #rvGrid { display:grid; grid-template-columns:repeat(auto-fill,minmax(54px,1fr)); gap:5px; margin:8px 0 4px; }
+  #rvGrid button { border:1px solid var(--line); background:#f8fafc; border-radius:8px; padding:4px 2px; font:inherit; line-height:1.15; color:#0f172a; min-height:50px; }
+  #rvGrid button small { display:block; font-size:11px; color:#64748b; } #rvGrid button b { font-size:19px; }
+  #rvGrid .g { background:#ecfdf3; border-color:#86efac; } #rvGrid .r { background:#fef2f2; border-color:#fca5a5; } #rvGrid .y { background:#fff7d6; border-color:#facc15; } #rvGrid .sel { outline:3px solid var(--pri); }
+  #rvGrid .r b { color:#b91c1c; } #rvGrid .g b { color:#15803d; } #rvGrid i { font-style:normal; font-size:11px; color:#b91c1c; display:block; }
+  #rvPick { display:flex; gap:6px; flex-wrap:wrap; margin:4px 0 8px; } #rvPick:empty { display:none; } #rvPick span { width:100%; font-size:14px; }
+  #rvPick button { flex:1; min-width:54px; min-height:50px; font-size:20px; font-weight:800; border-radius:10px; border:1px solid var(--line); background:#fff; } #rvPick button.on { background:var(--pri); color:#fff; } #rvPick button.k { border:2px solid var(--grn); }
+  #rvHelp summary { font-size:14px; color:#475569; padding:6px 0; }
   #rvName { font-size:22px; font-weight:800; } #rvName small { font-size:13px; color:#64748b; font-weight:500; }
   #rvScore b { font-size:34px; color:var(--red); }
   #rvZoom { position:relative; overflow:hidden; border:1px solid var(--line); border-radius:8px; touch-action:pan-y; }
@@ -101,6 +109,7 @@
   #updGo { background:var(--pri); color:#fff; } #updLater { background:#fde68a; color:#78350f; }
   #toast { position:fixed; left:50%; bottom:90px; transform:translateX(-50%); background:#0f172a; color:#fff; padding:10px 16px; border-radius:10px; opacity:0; transition:.25s; z-index:50; max-width:90%; text-align:center; pointer-events:none; }
   body.camon #toast { bottom:auto; top:calc(84px + env(safe-area-inset-top)); }
+  #shareNow { position:fixed; left:50%; bottom:calc(150px + env(safe-area-inset-bottom)); transform:translateX(-50%); z-index:60; display:none; background:var(--pri); color:#fff; border:0; border-radius:14px; padding:14px 20px; font-size:17px; font-weight:700; box-shadow:0 6px 20px rgba(0,0,0,.3); } #shareNow.show { display:block; }
   #toast.show { opacity:.95; } #toast.warn { background:#b91c1c; }
   .help { font-size:14px; color:#475569; line-height:1.5; } .help li { margin:3px 0; }
   .keyblk { border:1px solid var(--line); border-radius:10px; padding:8px 10px; margin:8px 0; background:#fbfdfc; }
@@ -192,9 +201,9 @@
     <button class="big" id="btnCam">📷 Bật camera chấm nhanh</button>
     <div id="camBox"><video id="video" playsinline muted autoplay></video><canvas id="overlay"></canvas><button id="btnTorch" style="display:none">🔦 Đèn</button><div id="focusRing"></div><div id="camMode"><button data-cm="auto">Tự chụp</button><button data-cm="manual">Bấm nút chụp</button></div><button id="btnShot" aria-label="Chụp"></button><div id="camTpl"></div><div id="camHit"></div><div id="camMsg">Đưa phiếu vào khung</div><button id="btnCamOff" aria-label="Tắt camera">✕ Tắt</button></div>
     <div class="row camopt"><label>Nét tô của học sinh <select id="optInk"><option value="normal">Mặc định</option><option value="light">Nhạt (bút chì)</option><option value="vlight">Rất nhạt</option></select></label>
-      <label>Tự chụp chốt khi <select id="optHold"><option value="200">Nhanh: 2 lần đọc khớp nhau</option><option value="500">Giữ yên 0,5 giây + khớp</option><option value="1000">Giữ yên 1 giây + khớp</option><option value="2000">Giữ yên 2 giây + khớp</option></select></label></div>
+      <label>Tự chụp chốt khi <select id="optHold"><option value="200">Nhanh: thấy phiếu đứng yên là chụp</option><option value="500">Giữ yên 0,5 giây</option><option value="1000">Giữ yên 1 giây</option><option value="2000">Giữ yên 2 giây</option></select></label></div>
     <ul class="help">
-      <li>Đặt phiếu trên mặt phẳng, đủ sáng. Đưa điện thoại sao cho thấy <b>đủ 4 ô vuông đen</b>. Chế độ <b>Tự chụp</b>: 4 góc khung chuyển xanh, app đọc liên tục và chốt ngay khi 2 lần đọc liền nhau khớp hệt nhau (như quét mã QR). Chế độ <b>Bấm nút chụp</b>: khung xanh hiện thì bấm nút tròn. <b>Chạm vào màn hình camera</b> để lấy nét chỗ đó; phiếu nhỏ trong khung thì app tự phóng to nhẹ; tối thì nút 🔦 Đèn nhấp nháy gợi ý bật.</li>
+      <li>Đặt phiếu trên mặt phẳng, đủ sáng. Đưa điện thoại sao cho thấy <b>đủ 4 ô vuông đen</b>. Chế độ <b>Tự chụp</b>: góc phiếu vào khung là app tự lấy nét, tự chụp. Chế độ <b>Bấm nút chụp</b>: khung xanh hiện thì bấm nút tròn. Cả hai chế độ: chụp xong app hiện bài để thầy cô kiểm tra, bấm <b>Lưu</b> mới lưu; lưu xong camera tự chấm tờ tiếp theo (đặt tờ mới đè lên cũng được). Mỗi học sinh chỉ giữ 1 bài. <b>Chạm vào màn hình camera</b> để lấy nét chỗ đó; phiếu nhỏ trong khung thì app tự phóng to nhẹ; tối thì nút 🔦 Đèn nhấp nháy gợi ý bật.</li>
       <li>Tờ A4 chưa cắt rời: đưa <b>phiếu cần chấm vào giữa màn hình</b>.</li>
       <li>Bài không lỗi: <b>tự lưu ngay</b>, điểm hiện trên camera kèm số bài đã chấm – đổi tờ tiếp. Bài có lỗi (STT, mã đề, ô tô mờ): app dừng để thầy cô <b>chạm vào ô trên ảnh</b> sửa rồi bấm Lưu.</li>
       <li>App không tìm được 4 ô vuông (giấy nhàu, góc bị che): chuyển sang <b>Bấm nút chụp</b>, chụp rồi <b>chạm 4 góc</b> trên ảnh.</li>
@@ -290,8 +299,7 @@
   <button class="big" id="btnGoCham" data-go="tCham">Bắt đầu chấm bài →</button>
   <details class="card" id="stMore"><summary><span class="tt">⚙ Tuỳ chọn, cài app, sao lưu</span></summary>
     <h4>Tuỳ chọn</h4>
-    <label class="sw"><input type="checkbox" id="optStop"> Camera: dừng lại khi bài có lỗi để sửa ngay</label>
-    <label class="sw"><input type="checkbox" id="optAuto"> Camera: tự lưu bài không có lỗi</label>
+    <label class="sw"><input type="checkbox" id="optAuto"> Tự chụp – lưu nhanh: bài không có lỗi lưu ngay, không mở màn hình bài (dùng khi chấm số lượng lớn). Mặc định tắt: chụp xong xem bài, bấm Lưu mới lưu.</label>
     <label class="sw"><input type="checkbox" id="optSound"> Âm báo và rung</label>
     <h4>Cài đặt và chia sẻ app</h4>
     <button class="big" data-inst="go">📲 Cài app vào màn hình chính</button>
@@ -309,19 +317,20 @@
 <div id="rv"><div class="panel">
   <div id="rvName"></div><div id="rvScore"></div>
   <div id="rvZoom"><canvas id="rvCanvas"></canvas><div class="zb"><button data-z="in" aria-label="Phóng to">＋</button><button data-z="out" aria-label="Thu nhỏ">－</button><button data-z="fit" aria-label="Vừa khung">⤢</button></div></div>
-  <div id="rvLegend" class="help" style="margin:6px 0 2px;line-height:1.7"><b style="color:#12a34a">◯ xanh lá</b> đúng · <b style="color:#e11d2e">◯ đỏ</b> đáp án đúng (HS làm sai/chưa rõ) · <b style="color:#e11d2e">gạch đỏ</b> bỏ trống/tô nhiều ô · <b style="color:#2563eb">◌ xanh dương nét đứt</b> ô HS tô mà máy thấy · <span style="background:rgba(255,200,0,.35);padding:0 4px">khung vàng</span> chưa chắc – chạm ô để chọn · <span style="border:1px dashed #e6a700;padding:0 3px">vàng nét đứt</span> tô nhạt/có vết tẩy, nên liếc lại · <b style="color:#2563eb">◯ xanh dương</b> STT/SBD, mã đề, mã lớp máy đọc được</div>
-  <div id="rvHint">Câu <b>gạch đỏ</b> / <b>khung vàng</b>: chạm vào ô học sinh đã tô để chấm lại – máy bỏ ô đọc sai, câu sửa tay có dấu ✎; chạm lại lần nữa để bỏ chọn. Phóng to bằng 2 ngón hoặc nút ＋ để chạm cho chính xác.</div>
-  <div id="rvFlags"></div>
+  <div id="rvGrid"></div><div id="rvPick"></div>
   <div class="row"><label>Học sinh <select id="rvStt"></select></label><label style="flex:0 0 110px">Mã đề <select id="rvMa"></select></label></div>
+  <div id="rvFlags"></div>
   <div id="rvAuto"></div>
-  <p class="help">Trả lời ngắn: khung xanh đúng, khung đỏ kèm đáp án đúng.</p>
+  <details id="rvHelp"><summary>❓ Chú thích màu và cách sửa</summary>
+  <div id="rvLegend" class="help" style="margin:6px 0 2px;line-height:1.7"><b style="color:#12a34a">◯ xanh lá</b> đúng · <b style="color:#e11d2e">◯ đỏ</b> đáp án đúng (HS làm sai/chưa rõ) · <b style="color:#e11d2e">gạch đỏ</b> bỏ trống/tô nhiều ô · <b style="color:#2563eb">◌ xanh dương nét đứt</b> ô HS tô mà máy thấy · <span style="background:rgba(255,200,0,.35);padding:0 4px">khung vàng</span> chưa chắc · <span style="border:1px dashed #e6a700;padding:0 3px">vàng nét đứt</span> tô nhạt/có vết tẩy, nên liếc lại · <b style="color:#2563eb">◯ xanh dương</b> STT/SBD, mã đề, mã lớp máy đọc được. Trả lời ngắn: khung xanh đúng, khung đỏ kèm đáp án đúng.</div>
+  <div id="rvHint" class="help">Sửa câu: chạm ô câu đó trong bảng đáp án rồi chọn A/B/C/D (hoặc chạm thẳng vào ô tròn trên ảnh, phóng to bằng 2 ngón hoặc nút ＋). Câu sửa tay có dấu ✎.</div></details>
   <div class="bar"><button id="rvSkip">Bỏ qua</button><button id="rvRetake" style="display:none">📷 Chụp lại</button><button id="rvDl">Tải ảnh</button><button id="rvSave">✔ Lưu</button></div>
 </div></div>
 <div id="acctModal"><div class="im"><button class="imx" data-ac="close" aria-label="Đóng">✕</button><div id="acBody"></div></div></div>
 <div id="instModal"><div class="im"><button class="imx" data-im="close" aria-label="Đóng">✕</button><div id="imBody"></div></div><div id="imArrow">⬇</div></div>
 <div id="cornerPick"><canvas id="cpCanvas"></canvas><div class="bar2"><span id="cpMsg"></span><button class="big sec" id="cpUndo" style="flex:0 0 80px">↶</button><button class="big sec" id="cpCancel" style="flex:0 0 80px">Huỷ</button></div></div>
-<div id="toast"></div>
-<script>window.APP_VER = {"version": "2.7.1", "date": "03/12/2026", "notes": ["Camera toàn màn hình: khung hình vừa khít điện thoại, nút chụp, dòng nhắc, điểm vừa chấm và nút ✕ Tắt luôn trong tầm nhìn – không phải cuộn.", "Màn hình xem bài và chạm 4 góc chừa vùng giờ/sóng/pin của iPhone – tên học sinh không còn bị che.", "Câu sai: khoanh thêm vòng xanh dương nét đứt ở ô học sinh đã chọn, cạnh vòng đỏ đáp án đúng.", "Bớt báo thừa: vết mờ nhỏ (bụi chì, bóng in) tính là bỏ trống; chỉ ghi chú \"vết tẩy\" khi ô kia còn đậm từ 35%.", "Mã lớp tự gán: lớp chưa có mã thì phiếu đầu tiên chấm ra mã nào app tự gán cho lớp đó (báo một dòng). Phiếu tô mã của lớp khác luôn bị báo đỏ.", "Phiếu dài nằm ngang (Mẫu 1): bỏ nhắc \"đưa lại gần\" khi phiếu đã vừa khung ngắm."]};</script>
+<button id="shareNow"></button><div id="toast"></div>
+<script>window.APP_VER = {"version": "2.7.2", "date": "09/12/2026", "notes": ["Chụp xong luôn hiện bài để thầy cô xem – chỉ khi bấm Lưu mới lưu (cả Tự chụp lẫn Bấm nút chụp).", "Mỗi học sinh chỉ 1 bài: lưu trùng học sinh thì app hỏi thay bài cũ hay không, không còn nhiều bài, nhiều ảnh cho cùng một em.", "Lưu xong camera tự bật lại; đặt tờ mới đè lên tờ cũ là app tự chụp tiếp, tờ cũ để yên không bị chụp lại.", "Tự chụp nhanh hơn: thấy 3 góc là chụp, góc thứ 4 kiểm tra trên ảnh lớn.", "Màn hình xem bài: bảng đáp án lớn ngay dưới ảnh (xanh đúng, đỏ sai, vàng chưa chắc); chạm vào câu để sửa A/B/C/D. Chú thích màu thu vào nút ❓.", "Excel bảng điểm: ô đáp án tô xanh (đúng), đỏ (sai, tô nhiều ô), cam (bỏ trống).", "iPhone/điện thoại: lưu ảnh bài chấm và file qua bảng chia sẻ (vào Ảnh, Tệp, gửi Zalo) – sửa lỗi file tải về không mở được.", "Lưu nhanh (tự lưu không xem) nay tắt mặc định, bật trong Tuỳ chọn camera nếu cần."]};</script>
 <script>window.FB_CFG = {"apiKey": "AIzaSyB8pBfDivN8_-N2dc6qM7ILHuBWnb4uuAU", "authDomain": "cham-trac-nghiem-1d9ec.firebaseapp.com", "projectId": "cham-trac-nghiem-1d9ec", "storageBucket": "cham-trac-nghiem-1d9ec.firebasestorage.app", "messagingSenderId": "395939554139", "appId": "1:395939554139:web:0bc28530e2dde2bd7d707e"};</script>
 <script id="sCore">
 /* Lõi nhận dạng phiếu trả lời 20 câu – không phụ thuộc thư viện.
@@ -1284,7 +1293,7 @@
   // ---------------- DỮ LIỆU ----------------
   const DEF = {
     ten: '', tpl: 'tn20_4', keysBy: {},
-    ptsBy: {}, classes: {}, cur: '', stopOnWarn: true, autoSave: true, sound: true
+    ptsBy: {}, classes: {}, cur: '', stopOnWarn: true, autoSave: false, sound: true
   };
   let S = load('omr_cfg', DEF);
   let R = load('omr_res', []);
@@ -1332,6 +1341,7 @@
     if (S.keys) { S.keysBy = S.keysBy || {}; S.keysBy[LEG] = {}; for (const m in S.keys) S.keysBy[LEG][+m] = { p1: S.keys[m] }; delete S.keys; }
     if (S.perQ !== undefined) { S.ptsBy = S.ptsBy || {}; S.ptsBy[LEG] = { d1: S.perQ }; delete S.perQ; }
     S.keysBy = S.keysBy || {}; S.ptsBy = S.ptsBy || {};
+    if (!S.v272) { S.autoSave = false; S.v272 = 1; } // 2.7.2: mặc định chụp xong xem bài rồi mới lưu
     // danh sách lớp lưu theo năm học: S.classes trỏ tới S.lopBy[năm học đang chấm]
     S.nam = S.nam || namNow(); S.lopBy = S.lopBy || {};
     // lưới an toàn: bản sao danh sách lớp ở khoá riêng; lớp nào chỉ còn trong bản sao (bị cửa sổ cũ ghi đè mất) thì lấy lại
@@ -1692,14 +1702,36 @@
     $('#rvStt').innerHTML = '<option value="">– chọn học sinh –</option>' + opts;
     $('#rvMa').innerHTML = '<option value="">–</option>' + Object.keys(keysOf(rec.tpl)).map(m => `<option value="${m}" ${+m === s.e.ma ? 'selected' : ''}>${pad3(m)}</option>`).join('');
     $('#rvFlags').innerHTML = f.length ? f.map(([k, t]) => `<div class="flag ${BLOCK.includes(k) ? 'blk' : ''}">⚠ ${esc(t)}${k === 'maNham' ? ` <button data-act="doiMa" data-ma="${s.maGoiY}">${s.e.ma == null ? 'Dùng mã' : 'Đổi sang'} ${pad3(s.maGoiY)}</button>${s.e.ma == null ? '' : ' <button data-act="giuMa">Giữ</button>'}` : ''}${k === 'multi' ? ' <button data-act="multiOk">Đã xem</button>' : ''}${k === 'dup' ? ' <button data-act="dupRep">Thay bài cũ bằng bài này</button> <button data-act="dupStt">Sửa STT</button>' : ''}${k === 'lop' ? (clsOfMaLop(rec.read.lop) ? ` <button data-act="moveCls" data-cls="${esc(clsOfMaLop(rec.read.lop))}">Chuyển sang ${esc(clsOfMaLop(rec.read.lop))}</button>` : '') + ` <button data-act="lopOk">Giữ ở ${esc(rec.cls)}</button>` : ''}${k === 'lopGan' ? ` <button data-act="ganLop">Gán mã ${pad2(rec.read.lop)} = ${esc(rec.cls)}</button>` : ''}${k === 'phong' ? ' <button data-act="phongOk">Vẫn chấm</button>' : ''}${k === 'stt' && isExam(rec.cls) ? ' <button data-act="dupStt">Chọn học sinh</button>' : ''}</div>`).join('') : '<div class="okmsg">✔ Không có lỗi</div>';
-    $('#rvHint').style.display = f.some(x => ['doubt', 'multi', 'light'].includes(x[0])) ? '' : 'none';
+    renderGrid(s);
     $('#rvSkip').textContent = cur.isNew ? 'Bỏ qua' : 'Xoá bài'; $('#rvRetake').style.display = cur.isNew && cur.fromCam ? '' : 'none';
     clearTimeout(cur.auto); $('#rvAuto').textContent = '';
-    if (cur.isNew && cur.fromCam && S.autoSave && !f.some(x => BLOCK.includes(x[0]))) {
+    if (false) {
       let n = 2; const tick = () => { if (!cur || !cur.isNew) return; if (n <= 0) return doSave(); $('#rvAuto').textContent = 'Tự lưu sau ' + n + ' giây – chạm ảnh để sửa'; n--; cur.auto = setTimeout(tick, 1000); };
       tick();
     }
   }
+  // Bảng đáp án lớn dưới ảnh: mỗi câu 1 ô (chữ HS chọn, màu đúng/sai/chưa chắc); chạm ô → hàng nút A B C D to để sửa
+  function renderGrid(s) {
+    const tp = TPL.get(cur.rec.tpl), cells = [];
+    const st = it => it.state === 'ok' ? (it.key < 0 ? '' : it.correct ? 'g' : 'r') + (it.light && !it.fixed ? ' y' : '') : (it.state === 'blank' ? (it.key >= 0 ? 'r' : '') : 'y');
+    const txt = (it, L) => it.state === 'ok' ? L[it.pick] : it.state === 'multi' ? (it.pick2 ? it.pick2.map(j => L[j]).join('') : '2 ô') : it.state === 'doubt' ? '?' : '–';
+    s.i1.forEach((it, i) => { if (s.hasKey && i >= s.n1) return; cells.push({ id: 'p1:' + i, lb: String(i + 1), it, L: LET }); });
+    s.i2.forEach((q, i) => { if (s.hasKey && !q.has) return; q.items.forEach((it, j) => cells.push({ id: 'p2:' + i + ':' + j, lb: 'II.' + (i + 1) + 'abcd'[j], it, L: 'ĐS' })); });
+    s.i3.forEach((it, i) => { if (s.hasKey && i >= s.n3) return; cells.push({ id: 'p3:' + i, lb: 'TL' + (i + 1), it: Object.assign({}, it, { pick: 0 }), L: [it.state === 'ok' ? it.str : it.state === 'blank' ? '–' : '?'], p3: 1 }); });
+    const sel = cur.gsel;
+    $('#rvGrid').innerHTML = cells.map(c => { const it = c.it, cls = c.p3 ? (it.state === 'ok' && it.key != null ? (it.correct ? 'g' : 'r') : it.state === 'blank' ? (it.key != null ? 'r' : '') : 'y') : st(it);
+      const wrong = !c.p3 && it.key >= 0 && !it.correct ? `<i>ĐA ${c.L[it.key]}</i>` : c.p3 && it.key != null && !it.correct ? `<i>ĐA ${esc(it.key)}</i>` : '';
+      return `<button data-g="${c.id}" class="${cls}${sel === c.id ? ' sel' : ''}"><small>${c.lb}${it.fixed ? ' ✎' : ''}</small><b>${esc(c.p3 ? c.L[0] : txt(it, c.L))}</b>${wrong}</button>`; }).join('');
+    const c = cells.find(x => x.id === sel);
+    if (!c || c.p3) { $('#rvPick').innerHTML = c ? '<span>Trả lời ngắn: chạm vào ô số trên ảnh để sửa từng chữ số.</span>' : ''; return; }
+    $('#rvPick').innerHTML = `<span>Câu ${c.lb}: chọn ô học sinh đã tô</span>` + [...c.L].map((l, j) => `<button data-v="${j}" class="${c.it.state === 'ok' && c.it.pick === j ? 'on' : ''}${c.it.key === j ? ' k' : ''}">${l}</button>`).join('') + `<button data-v="-1" style="font-size:14px">Bỏ trống</button>`;
+  }
+  $('#rvGrid').addEventListener('click', e => { const b = e.target.closest('[data-g]'); if (!b || !cur) return; stopAuto(); cur.gsel = cur.gsel === b.dataset.g ? null : b.dataset.g; renderGrid(score(cur.rec)); });
+  $('#rvPick').addEventListener('click', e => {
+    const b = e.target.closest('[data-v]'); if (!b || !cur || !cur.gsel) return; const v = +b.dataset.v, [k, i, j] = cur.gsel.split(':').map((x, n) => n ? +x : x), ov = cur.rec.ov = cur.rec.ov || {};
+    if (k === 'p1') (ov.p1 = ov.p1 || {})[i] = v; else if (k === 'p2') (ov.p2 = ov.p2 || {})[i * 4 + j] = v;
+    cur.gsel = null; afterEdit();
+  });
   function stopAuto() { if (cur) { clearTimeout(cur.auto); $('#rvAuto').textContent = ''; } }
   // danh sách mọi ô tròn của mẫu để chạm sửa
   const hitCache = {};
@@ -1793,21 +1825,35 @@
     const i = R.findIndex(x => x.id === rec.id); if (i >= 0) R[i] = rec; else R.push(rec);
     saveRes(); renderResults();
   }
+  // Mỗi học sinh chỉ giữ 1 bài: lưu trùng STT → bài giống hệt thì giữ ảnh rõ hơn; khác thì hỏi thay bài cũ
+  const sigOf = r => { const e = eff(r); return JSON.stringify([e.ma, e.p1.map(q => q.state === 'ok' ? q.pick : q.state[0]), e.p2.map(q => q.map(x => x.state === 'ok' ? x.pick : x.state[0])), e.p3.map(q => q.state === 'ok' ? q.str : q.state[0])]); };
+  async function saveRec(rec, base, quiet) {
+    const st = eff(rec).stt, old = st == null ? [] : R.filter(o => o.id !== rec.id && o.cls === rec.cls && eff(o).stt === st);
+    if (old.length) {
+      const nm = nameOf(rec.cls, st) || 'STT ' + st, same = old.every(o => sigOf(o) === sigOf(rec));
+      if (same && quiet) { // tự chụp lại đúng tờ cũ: giữ ảnh nét hơn
+        if (old.every(o => (o.sharp || 0) >= (rec.sharp || 0))) { toast('Bài của ' + nm + ' đã có – giữ ảnh cũ rõ hơn'); return true; }
+      } else if (quiet) return false; // khác bài cũ → mở màn hình bài để thầy cô quyết
+      else if (!confirm(same ? `${nm} đã có bài giống hệt. Thay bằng ảnh vừa chụp?` : `${nm} đã có bài (${fmt(score(old[0]).diem)} điểm) khác bài này.\n\nOK: thay bài cũ bằng bài vừa chụp.\nHuỷ: quay lại (nếu là học sinh khác tô nhầm STT thì sửa ô Học sinh).`)) return null;
+      R = R.filter(o => !old.includes(o)); imgDel(old.map(o => o.id));
+    }
+    await idbPut(rec.id, await canvasToBlob(base, .8)); persist(rec);
+    return true;
+  }
   async function doSave() {
     if (!cur) return;
     const { rec, base, isNew } = cur; stopAuto();
     if (isNew) {
-      await idbPut(rec.id, await canvasToBlob(base, .8));
-      persist(rec);
+      const ok = await saveRec(rec, base, false); if (ok === null) return;
       const s = score(rec); toast('Đã lưu: ' + (nameOf(rec.cls, s.e.stt) || 'STT ' + s.e.stt) + ' – ' + fmt(s.diem) + ' điểm');
     }
     closeReview();
   }
-  function closeReview() { stopAuto(); $('#rv').classList.remove('show'); const wasCam = cur && cur.fromCam; cur = null; if (wasCam) cam.armedAfterSave(); }
+  function closeReview() { stopAuto(); $('#rv').classList.remove('show'); const wasCam = cur && cur.fromCam, st = cur && eff(cur.rec).stt; cur = null; if (wasCam) { cam.armedAfterSave(); cam.doneStt = st; } }
   $('#rvSave').onclick = doSave;
   $('#rvRetake').onclick = () => { if (!cur) return; stopAuto(); $('#rv').classList.remove('show'); cur = null; cam.rearm(); $('#camMsg').textContent = 'Chụp lại: giữ phiếu trong khung…'; };
   $('#rvSkip').onclick = () => { if (cur && !cur.isNew && confirm('Xoá bài này khỏi kết quả?')) { R = R.filter(x => x.id !== cur.rec.id); saveRes(); renderResults(); } closeReview(); };
-  $('#rvDl').onclick = () => { const a = document.createElement('a'); a.download = fileName(cur.rec) + '.jpg'; a.href = $('#rvCanvas').toDataURL('image/jpeg', .85); a.click(); };
+  $('#rvDl').onclick = () => $('#rvCanvas').toBlob(b => download(b, fileName(cur.rec) + '.jpg'), 'image/jpeg', .85);
   function fileName(rec) { const s = score(rec); const nm = nameOf(rec.cls, s.e.stt) || 'chua-ro'; return (rec.cls || '') + '_' + String(s.e.stt ?? 0).padStart(2, '0') + '_' + nm.replace(/\s+/g, '_'); }
 
   // ---------------- CAMERA ----------------
@@ -1873,7 +1919,13 @@
       try { this.wake && this.wake.release(); } catch (e) { }
     },
     paintMode() { const m = S.camMode || 'auto'; $('#camBox').classList.toggle('manual', m === 'manual'); $$('#camMode button').forEach(b => b.classList.toggle('on', b.dataset.cm === m)); },
-    armedAfterSave() { this.armed = false; this.missing = 0; this.stable = 0; this.sharpMax = 0; this.prev = null; },
+    armedAfterSave() { this.armed = false; this.missing = 0; this.stable = 0; this.sharpMax = 0; this.prev = null; this.chkT = Date.now(); },
+    // tờ vừa chấm vẫn trong khung: cứ ~1 giây đọc thử, thấy STT khác (đặt tờ mới đè lên) thì chấm luôn, không cần rút phiếu ra
+    async checkNew() {
+      if (this.busy || this.armed || Date.now() - (this.chkT || 0) < 900) return; this.busy = true; this.chkT = Date.now();
+      try { const r = await this.readFrame(await this.grab()); if (r.ok && r.read.stt != null && r.read.stt !== this.doneStt) { this.armed = true; this.stable = 0; beep(true); $('#camMsg').textContent = 'Tờ mới – đang chấm…'; } }
+      finally { this.busy = false; this.chkT = Date.now(); }
+    },
     rearm() { this.armed = true; this.missing = 0; this.stable = 0; this.sharpMax = 0; this.last = null; this.prev = null; },
     loop() {
       if (!this.on) return;
@@ -1889,6 +1941,9 @@
         this.drawOverlay(m ? m[0] : null, w, h, nSeen); this.seen = m ? Date.now() : this.seen; this.lastSmall = img; this.autoZoom(m ? m[0] : null, w, h);
         $('#btnShot').classList.toggle('ready', !!m);
         if (!m) { this.missing++; this.stable = 0; this.sharpMax = 0; if (this.missing >= 3) this.armed = true;
+          // thấy rõ 3 góc liền mấy nhịp: thử chụp đọc trên ảnh lớn (góc thứ 4 thường chỉ bị mờ ở khung nhỏ); app tự kiểm tra đủ 4 góc trước khi chấm
+          this.three = nSeen === 3 ? (this.three || 0) + 1 : 0;
+          if (!manual && this.armed && this.three >= 4 && !this.busy && Date.now() - (this.try3 || 0) > 1500) { this.try3 = Date.now(); this.last = null; this.capture(true); }
           $('#camMsg').textContent = !this.armed ? 'Đổi tờ tiếp theo…' : nSeen ? `Đã thấy ${nSeen}/4 góc – ${nSeen < 3 ? 'nâng điện thoại lên cho thấy cả phiếu' : 'chỉnh nhẹ cho thấy góc còn lại'}` : (tpc.dash ? 'Đưa cả tờ phiếu vào khung – thấy đủ các vạch đen ở 4 góc' : 'Đưa phiếu vào khung – thấy đủ 4 ô vuông đen ở góc'); }
         else {
           const p = m[0];
@@ -1900,7 +1955,7 @@
           const sh = sharpness(img, p); if (this.stable <= 1) this.sharpMax = sh; else this.sharpMax = Math.max(this.sharpMax, sh);
           const hint = frameHint(img, p) || (this.inFrame < 4 && this.stable < need ? { msg: 'Đưa 4 góc phiếu vào đúng 4 khung ngắm', block: false } : null);
           if (manual) $('#camMsg').textContent = hint ? hint.msg : 'Khung xanh: bấm nút tròn để chụp';
-          else if (!this.armed) $('#camMsg').textContent = 'Đã chấm tờ này – đổi tờ tiếp theo';
+          else if (!this.armed) { $('#camMsg').textContent = 'Đã chấm tờ này – đổi tờ tiếp theo'; if (this.stable >= 1) this.checkNew(); }
           else if (hint && (hint.block || this.stable < need)) $('#camMsg').textContent = hint.msg;
           else {
             // tự chụp: đứng yên đủ thời gian đã chọn và đang nét gần bằng khung nét nhất vừa thấy
@@ -2037,13 +2092,13 @@
         const f = flags(rec);
         const block = f.some(x => BLOCK.includes(x[0]));
         beep(!block); if (block) try { navigator.vibrate && navigator.vibrate([120, 80, 120]); } catch (e) { }
-        if (block && !S.stopOnWarn) {
-          canvasToBlob(res.base, .8).then(b => idbPut(rec.id, b)).then(() => { persist(rec); toast('Đã lưu kèm cảnh báo – xem lại ở Rà soát lỗi', 1); });
-          this.armedAfterSave(); this.hit(rec, true); return;
+        // Chụp xong luôn mở bài cho thầy cô xem, bấm Lưu mới lưu (thầy An chốt 09/12/2026).
+        // Riêng chế độ Tự chụp + tuỳ chọn "lưu nhanh": bài không lỗi lưu ngay (chụp lại cùng STT, bài giống hệt → giữ ảnh rõ hơn)
+        if (auto && S.autoSave && !block) {
+          rec.sharp = this.sharpMax || 0; if (!(await saveRec(rec, res.base, true))) { openReview(rec, res.base, true); cur.fromCam = true; renderReview(); return; }
+          this.armedAfterSave(); this.hit(rec); return;
         }
-        if (!block && S.autoSave) { // bài sạch: lưu ngay, điểm nổi trên camera, chấm tờ tiếp
-          await idbPut(rec.id, await canvasToBlob(res.base, .8)); persist(rec); this.armedAfterSave(); this.hit(rec); return;
-        }
+        rec.sharp = this.sharpMax || 0;
         openReview(rec, res.base, true); cur.fromCam = true; renderReview();
       } finally { this.busy = false; }
     }
@@ -2189,36 +2244,61 @@
   function crc32(u8) { let c, crc = -1; const tb = crc32.t || (crc32.t = Array.from({ length: 256 }, (_, n) => { c = n; for (let k = 0; k < 8; k++) c = c & 1 ? 0xEDB88320 ^ (c >>> 1) : c >>> 1; return c >>> 0; })); for (let i = 0; i < u8.length; i++) crc = (crc >>> 8) ^ tb[(crc ^ u8[i]) & 255]; return (crc ^ -1) >>> 0; }
   function zip(files) { // [{name, data:Uint8Array}] – không nén
     const enc = new TextEncoder(), parts = [], central = []; let off = 0;
+    const t = new Date(), dt = (t.getHours() << 11) | (t.getMinutes() << 5) | (t.getSeconds() >> 1), dd = ((t.getFullYear() - 1980) << 9) | ((t.getMonth() + 1) << 5) | t.getDate(); // ngày giờ hợp lệ (iPhone từ chối tháng 0)
     for (const f of files) {
       const nm = enc.encode(f.name), d = f.data, crc = crc32(d);
-      const h = new DataView(new ArrayBuffer(30)); h.setUint32(0, 0x04034b50, true); h.setUint16(4, 20, true); h.setUint16(6, 0x0800, true); h.setUint32(14, crc, true); h.setUint32(18, d.length, true); h.setUint32(22, d.length, true); h.setUint16(26, nm.length, true);
+      const h = new DataView(new ArrayBuffer(30)); h.setUint32(0, 0x04034b50, true); h.setUint16(4, 20, true); h.setUint16(6, 0x0800, true); h.setUint16(10, dt, true); h.setUint16(12, dd, true); h.setUint32(14, crc, true); h.setUint32(18, d.length, true); h.setUint32(22, d.length, true); h.setUint16(26, nm.length, true);
       parts.push(new Uint8Array(h.buffer), nm, d);
-      const c = new DataView(new ArrayBuffer(46)); c.setUint32(0, 0x02014b50, true); c.setUint16(4, 20, true); c.setUint16(6, 20, true); c.setUint16(8, 0x0800, true); c.setUint32(16, crc, true); c.setUint32(20, d.length, true); c.setUint32(24, d.length, true); c.setUint16(28, nm.length, true); c.setUint32(42, off, true);
+      const c = new DataView(new ArrayBuffer(46)); c.setUint32(0, 0x02014b50, true); c.setUint16(4, 20, true); c.setUint16(6, 20, true); c.setUint16(8, 0x0800, true); c.setUint16(12, dt, true); c.setUint16(14, dd, true); c.setUint32(16, crc, true); c.setUint32(20, d.length, true); c.setUint32(24, d.length, true); c.setUint16(28, nm.length, true); c.setUint32(42, off, true);
       central.push(new Uint8Array(c.buffer), nm); off += 30 + nm.length + d.length;
     }
     const cs = central.reduce((a, b) => a + b.length, 0);
     const e = new DataView(new ArrayBuffer(22)); e.setUint32(0, 0x06054b50, true); e.setUint16(8, files.length, true); e.setUint16(10, files.length, true); e.setUint32(12, cs, true); e.setUint32(16, off, true);
-    return new Blob([...parts, ...central, new Uint8Array(e.buffer)]);
+    return new Blob([...parts, ...central, new Uint8Array(e.buffer)], { type: 'application/zip' });
   }
+  // tô màu ô: g = đúng (xanh), r = sai (đỏ), o = bỏ trống (cam)
+  const XS = { g: 1, r: 2, o: 3 }, fill = c => `<fill><patternFill patternType="solid"><fgColor rgb="FF${c}"/><bgColor indexed="64"/></patternFill></fill>`;
+  const STYLES = '<?xml version="1.0" encoding="UTF-8" standalone="yes"?><styleSheet xmlns="http://schemas.openxmlformats.org/spreadsheetml/2006/main"><fonts count="1"><font><sz val="11"/><name val="Calibri"/></font></fonts>' +
+    '<fills count="5"><fill><patternFill patternType="none"/></fill><fill><patternFill patternType="gray125"/></fill>' + fill('C6EFCE') + fill('FFC7CE') + fill('FFD8A8') + '</fills>' +
+    '<borders count="1"><border><left/><right/><top/><bottom/><diagonal/></border></borders><cellStyleXfs count="1"><xf numFmtId="0" fontId="0" fillId="0" borderId="0"/></cellStyleXfs>' +
+    '<cellXfs count="4"><xf numFmtId="0" fontId="0" fillId="0" borderId="0" xfId="0"/><xf numFmtId="0" fontId="0" fillId="2" borderId="0" xfId="0" applyFill="1"/><xf numFmtId="0" fontId="0" fillId="3" borderId="0" xfId="0" applyFill="1"/><xf numFmtId="0" fontId="0" fillId="4" borderId="0" xfId="0" applyFill="1"/></cellXfs><cellStyles count="1"><cellStyle name="Normal" xfId="0" builtinId="0"/></cellStyles></styleSheet>';
   function xlsx(rows, sheets) { // sheets: [{name, rows}] (nhiều trang tính); rows: một trang "Diem"
     sheets = sheets || [{ name: 'Diem', rows }];
     const enc = new TextEncoder(), x = s => String(s).replace(/[&<>"]/g, c => ({ '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;' }[c]));
     const col = i => { let s = ''; i++; while (i) { const m = (i - 1) % 26; s = String.fromCharCode(65 + m) + s; i = Math.floor((i - 1) / 26); } return s; };
     const sheetXml = rows => '<?xml version="1.0" encoding="UTF-8" standalone="yes"?><worksheet xmlns="http://schemas.openxmlformats.org/spreadsheetml/2006/main"><sheetData>' +
-      rows.map((r, ri) => `<row r="${ri + 1}">` + r.map((v, ci) => typeof v === 'number' ? `<c r="${col(ci)}${ri + 1}"><v>${v}</v></c>` : `<c r="${col(ci)}${ri + 1}" t="inlineStr"><is><t>${x(v)}</t></is></c>`).join('') + '</row>').join('') + '</sheetData></worksheet>';
+      rows.map((r, ri) => `<row r="${ri + 1}">` + r.map((v0, ci) => { const st = v0 && typeof v0 === 'object' ? XS[v0.s] || 0 : 0, v = v0 && typeof v0 === 'object' ? v0.v : v0, sa = st ? ` s="${st}"` : '';
+        return typeof v === 'number' ? `<c r="${col(ci)}${ri + 1}"${sa}><v>${v}</v></c>` : `<c r="${col(ci)}${ri + 1}"${sa} t="inlineStr"><is><t>${x(v ?? '')}</t></is></c>`; }).join('') + '</row>').join('') + '</sheetData></worksheet>';
     const F = (n, s) => ({ name: n, data: enc.encode(s) });
     return zip([
       F('[Content_Types].xml', '<?xml version="1.0" encoding="UTF-8" standalone="yes"?><Types xmlns="http://schemas.openxmlformats.org/package/2006/content-types"><Default Extension="rels" ContentType="application/vnd.openxmlformats-package.relationships+xml"/><Default Extension="xml" ContentType="application/xml"/><Override PartName="/xl/workbook.xml" ContentType="application/vnd.openxmlformats-officedocument.spreadsheetml.sheet.main+xml"/>' +
-        sheets.map((_, i) => `<Override PartName="/xl/worksheets/sheet${i + 1}.xml" ContentType="application/vnd.openxmlformats-officedocument.spreadsheetml.worksheet+xml"/>`).join('') + '</Types>'),
+        sheets.map((_, i) => `<Override PartName="/xl/worksheets/sheet${i + 1}.xml" ContentType="application/vnd.openxmlformats-officedocument.spreadsheetml.worksheet+xml"/>`).join('') + '<Override PartName="/xl/styles.xml" ContentType="application/vnd.openxmlformats-officedocument.spreadsheetml.styles+xml"/></Types>'),
       F('_rels/.rels', '<?xml version="1.0" encoding="UTF-8" standalone="yes"?><Relationships xmlns="http://schemas.openxmlformats.org/package/2006/relationships"><Relationship Id="rId1" Type="http://schemas.openxmlformats.org/officeDocument/2006/relationships/officeDocument" Target="xl/workbook.xml"/></Relationships>'),
       F('xl/workbook.xml', '<?xml version="1.0" encoding="UTF-8" standalone="yes"?><workbook xmlns="http://schemas.openxmlformats.org/spreadsheetml/2006/main" xmlns:r="http://schemas.openxmlformats.org/officeDocument/2006/relationships"><sheets>' +
         sheets.map((sh, i) => `<sheet name="${x(sh.name)}" sheetId="${i + 1}" r:id="rId${i + 1}"/>`).join('') + '</sheets></workbook>'),
       F('xl/_rels/workbook.xml.rels', '<?xml version="1.0" encoding="UTF-8" standalone="yes"?><Relationships xmlns="http://schemas.openxmlformats.org/package/2006/relationships">' +
-        sheets.map((_, i) => `<Relationship Id="rId${i + 1}" Type="http://schemas.openxmlformats.org/officeDocument/2006/relationships/worksheet" Target="worksheets/sheet${i + 1}.xml"/>`).join('') + '</Relationships>'),
+        sheets.map((_, i) => `<Relationship Id="rId${i + 1}" Type="http://schemas.openxmlformats.org/officeDocument/2006/relationships/worksheet" Target="worksheets/sheet${i + 1}.xml"/>`).join('') + `<Relationship Id="rId${sheets.length + 1}" Type="http://schemas.openxmlformats.org/officeDocument/2006/relationships/styles" Target="styles.xml"/></Relationships>`),
+      F('xl/styles.xml', STYLES),
       ...sheets.map((sh, i) => F(`xl/worksheets/sheet${i + 1}.xml`, sheetXml(sh.rows)))
     ]);
   }
-  function download(blob, name) { const a = document.createElement('a'); a.href = URL.createObjectURL(blob); a.download = name; a.click(); setTimeout(() => URL.revokeObjectURL(a.href), 4000); }
+  const isPhone = () => /iPhone|iPad|Android/i.test(navigator.userAgent) || (navigator.maxTouchPoints > 1 && /Macintosh/.test(navigator.userAgent));
+  function dlLink(blob, name) { const a = document.createElement('a'); a.href = URL.createObjectURL(blob); a.download = name; document.body.appendChild(a); a.click(); a.remove(); setTimeout(() => URL.revokeObjectURL(a.href), 60000); }
+  // Điện thoại (nhất là iPhone, app cài màn hình chính): tải file bằng thẻ <a> hay hỏng → mở bảng chia sẻ của máy để Lưu vào Tệp/Ảnh hoặc gửi Zalo
+  async function shareFiles(files, title) {
+    if (!isPhone() || !navigator.canShare || !navigator.canShare({ files })) return false;
+    try { await navigator.share({ files, title }); return true; }
+    catch (e) {
+      if (e && e.name === 'AbortError') return true; // thầy cô tự đóng bảng chia sẻ
+      // quá lâu sau lần chạm (đang gói file) → máy chặn; hiện nút để chạm lại
+      return new Promise(res => { const b = $('#shareNow'); b.textContent = '📤 Lưu / gửi ' + (files.length > 1 ? files.length + ' ảnh' : files[0].name); b.classList.add('show');
+        b.onclick = async () => { b.classList.remove('show'); try { await navigator.share({ files, title }); } catch (er) { if (er.name !== 'AbortError') dlLink(files[0], files[0].name); } res(true); }; });
+    }
+  }
+  async function download(blob, name) {
+    if (await shareFiles([new File([blob], name, { type: blob.type || 'application/octet-stream' })], name)) return;
+    dlLink(blob, name);
+  }
   const cellP = it => it.state === 'ok' ? null : it.state === 'blank' ? '' : it.state === 'multi' ? '*' : '?';
   $('#btnXlsx').onclick = () => {
     const cls = $('#rsCls').value; const list = R.filter(r => r.cls === cls);
@@ -2229,9 +2309,10 @@
       Array.from({ length: n1 }, (_, i) => 'C' + (i + 1)), [].concat(...Array.from({ length: nq }, (_, i) => 'abcd'.split('').map(l => 'Đ/S ' + (i + 1) + l))), Array.from({ length: n3 }, (_, i) => 'TL' + (i + 1)));
     const line = x => {
       const s = x.s, base = [pad3(s.e.ma ?? '')].concat(multi ? [s.d1, s.d2, s.d3] : [s.r1], [s.diem, flags(x.r).map(f => f[1]).join('; ')]);
-      const a1 = Array.from({ length: n1 }, (_, i) => { const it = s.i1[i]; if (!it) return ''; const c = cellP(it); return c === null ? LET[it.pick] : c; });
-      const a2 = [].concat(...Array.from({ length: nq }, (_, i) => [0, 1, 2, 3].map(j => { const it = s.i2[i] && s.i2[i].items[j]; if (!it) return ''; const c = cellP(it); return c === null ? 'DS'[it.pick] : c; })));
-      const a3 = Array.from({ length: n3 }, (_, i) => { const it = s.i3[i]; if (!it) return ''; return it.state === 'ok' ? it.str : it.state === 'blank' ? '' : '?'; });
+      const col3 = (it, v) => it.key == null || it.key < 0 ? v : { v, s: it.correct ? 'g' : it.state === 'blank' ? 'o' : 'r' }; // đúng xanh · sai đỏ · bỏ trống cam
+      const a1 = Array.from({ length: n1 }, (_, i) => { const it = s.i1[i]; if (!it) return ''; const c = cellP(it); return col3(it, c === null ? LET[it.pick] : c); });
+      const a2 = [].concat(...Array.from({ length: nq }, (_, i) => [0, 1, 2, 3].map(j => { const it = s.i2[i] && s.i2[i].items[j]; if (!it) return ''; const c = cellP(it); return col3(it, c === null ? 'DS'[it.pick] : c); })));
+      const a3 = Array.from({ length: n3 }, (_, i) => { const it = s.i3[i]; if (!it) return ''; return col3(it, it.state === 'ok' ? it.str : it.state === 'blank' ? '' : '?'); });
       return base.concat(a1, a2, a3);
     };
     const byStt = {}; sc.forEach(x => { byStt[x.s.e.stt] = x; });
@@ -2262,8 +2343,11 @@
       drawResult(cv, img, r); const jb = await canvasToBlob(cv, .85);
       files.push({ name: fileName(r) + '.jpg', data: new Uint8Array(await jb.arrayBuffer()) });
     }
+    if (!files.length) return toast('Không còn ảnh nào của lớp này', 1);
+    if (isPhone()) { const fs = files.map(f => new File([f.data], f.name, { type: 'image/jpeg' })); if (await shareFiles(fs, 'Ảnh bài chấm ' + cls)) return; }
     download(zip(files), `Anh_bai_cham_${cls}.zip`);
   };
+  if (isPhone()) { $('#btnImgs').textContent = '📤 Lưu ảnh bài đã chấm (vào Ảnh/Tệp, gửi Zalo)'; $('#rvDl').textContent = 'Lưu ảnh'; }
 
   // ---------------- THIẾT LẬP ----------------
   function capOf(tp) { return { n1: tp.p1.length, n2: tp.p2.length, n3: tp.p3.length }; }
@@ -2416,7 +2500,7 @@
     $('#phongBox').style.display = phs.length ? '' : 'none';
     if (S.phongCham && !phs.includes(S.phongCham)) S.phongCham = '';
     $('#chPhong').innerHTML = '<option value="">Tất cả (không kiểm tra phòng)</option>' + phs.map(p => `<option ${p === S.phongCham ? 'selected' : ''}>${esc(p)}</option>`).join('');
-    $('#optInk').value = S.ink || 'normal'; $('#optHold').value = String(S.hold || 200); $('#optStop').checked = S.stopOnWarn; $('#optAuto').checked = S.autoSave; $('#optSound').checked = S.sound;
+    $('#optInk').value = S.ink || 'normal'; $('#optHold').value = String(S.hold || 200); $('#optAuto').checked = S.autoSave; $('#optSound').checked = S.sound;
   }
   $('#stMaLop').onchange = e => {
     const c = $('#stCls').value, v = e.target.value.trim(); if (!c) return;
@@ -2764,7 +2848,7 @@
     ED = { cls: name, name, auto: true, rows: students(name).map(x => ({ stt: x.stt, ten: x.ten, old: x.stt })) }; renderClsView();
     toast(`Đã chép ${c} (${y}) thành lớp ${name}. Sửa thêm/bớt học sinh bên dưới rồi bấm Lưu thay đổi.`);
   });
-  $('#optStop').onchange = e => { S.stopOnWarn = e.target.checked; saveCfg(); };
+
   $('#optAuto').onchange = e => { S.autoSave = e.target.checked; saveCfg(); };
   $('#optSound').onchange = e => { S.sound = e.target.checked; saveCfg(); };
   $('#btnBackup').onclick = () => download(new Blob([JSON.stringify({ S, R })], { type: 'application/json' }), 'sao_luu_cham_trac_nghiem.json');
