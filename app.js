@@ -133,12 +133,13 @@
       const l = low(rows[i]), cB = l.findIndex(x => /^(sbd|số báo danh|so bao danh)$/.test(x)); if (cB < 0) continue;
       const cHo = l.findIndex(x => /^h[oọ]( |$)|^họ$/.test(x)), cTen = l.findIndex((x, j) => j > cHo && /^t[eê]n( riêng)?$/.test(x));
       const cL = l.findIndex(x => /^l[oớ]p( học)?$/.test(x)), cP = l.findIndex(x => /^ph[oò]ng( thi)?$/.test(x)), cS = l.findIndex(x => /^(stt|tt|số tt|số thứ tự)$/.test(x));
+      const cM = l.findIndex(x => /^(các môn|môn thi|môn|các môn thi)$/.test(x)); // danh sách chung nhiều môn: phòng nào thi môn nào
       if (cHo < 0) return [];
       const out = [];
       rows.slice(i + 1).forEach(r0 => {
         const r = Array.from(r0 || [], x => String(x == null ? '' : x).trim()), sbd = onlyDg(r[cB]); if (!sbd) return;
         const ten = ((r[cHo] || '') + (cTen > 0 && r[cTen] ? ' ' + r[cTen] : '')).replace(/\s+/g, ' ').trim(); if (!/\p{L}/u.test(ten)) return;
-        out.push({ stt: cS >= 0 && /^\d{1,4}$/.test(r[cS]) ? +r[cS] : null, ten, sbd: r[cB].replace(/\s/g, ''), lop: cL >= 0 ? (r[cL] || '').toUpperCase() : '', phong: cP >= 0 ? (r[cP] || '').replace(/^ph[oò]ng\s*/i, '') : '' });
+        out.push({ stt: cS >= 0 && /^\d{1,4}$/.test(r[cS]) ? +r[cS] : null, ten, sbd: r[cB].replace(/\s/g, ''), lop: cL >= 0 ? (r[cL] || '').toUpperCase() : '', phong: cP >= 0 ? (r[cP] || '').replace(/^ph[oò]ng\s*/i, '') : '', mon: cM >= 0 ? (r[cM] || '').replace(/\s+/g, ' ').trim() : '' });
       });
       // STT trong file thường đánh lại theo từng phòng → trùng thì đánh số liên tục 1, 2, 3… cho cả kì thi
       const seen = new Set(); if (out.some(x => x.stt == null || seen.has(x.stt) || !seen.add(x.stt))) out.forEach((x, k) => x.stt = k + 1);
@@ -1111,30 +1112,47 @@
     const e = new DataView(new ArrayBuffer(22)); e.setUint32(0, 0x06054b50, true); e.setUint16(8, files.length, true); e.setUint16(10, files.length, true); e.setUint32(12, cs, true); e.setUint32(16, off, true);
     return new Blob([...parts, ...central, new Uint8Array(e.buffer)], { type: 'application/zip' });
   }
-  // tô màu ô: g = đúng (xanh), r = sai (đỏ), o = bỏ trống (cam)
-  const XS = { g: 1, r: 2, o: 3 }, fill = c => `<fill><patternFill patternType="solid"><fgColor rgb="FF${c}"/><bgColor indexed="64"/></patternFill></fill>`;
-  const STYLES = '<?xml version="1.0" encoding="UTF-8" standalone="yes"?><styleSheet xmlns="http://schemas.openxmlformats.org/spreadsheetml/2006/main"><fonts count="1"><font><sz val="11"/><name val="Calibri"/></font></fonts>' +
-    '<fills count="5"><fill><patternFill patternType="none"/></fill><fill><patternFill patternType="gray125"/></fill>' + fill('C6EFCE') + fill('FFC7CE') + fill('FFD8A8') + '</fills>' +
+  // tô màu ô: g = đúng (xanh), r = sai (đỏ), o = bỏ trống (cam), h = dòng tiêu đề (đậm, xuống dòng), y = ô thầy cô điền (vàng)
+  const XS = { g: 1, r: 2, o: 3, h: 4, y: 5 }, fill = c => `<fill><patternFill patternType="solid"><fgColor rgb="FF${c}"/><bgColor indexed="64"/></patternFill></fill>`;
+  const STYLES = '<?xml version="1.0" encoding="UTF-8" standalone="yes"?><styleSheet xmlns="http://schemas.openxmlformats.org/spreadsheetml/2006/main"><fonts count="2"><font><sz val="11"/><name val="Calibri"/></font><font><b/><sz val="11"/><name val="Calibri"/></font></fonts>' +
+    '<fills count="7"><fill><patternFill patternType="none"/></fill><fill><patternFill patternType="gray125"/></fill>' + fill('C6EFCE') + fill('FFC7CE') + fill('FFD8A8') + fill('DDEBF7') + fill('FFF2CC') + '</fills>' +
     '<borders count="1"><border><left/><right/><top/><bottom/><diagonal/></border></borders><cellStyleXfs count="1"><xf numFmtId="0" fontId="0" fillId="0" borderId="0"/></cellStyleXfs>' +
-    '<cellXfs count="4"><xf numFmtId="0" fontId="0" fillId="0" borderId="0" xfId="0"/><xf numFmtId="0" fontId="0" fillId="2" borderId="0" xfId="0" applyFill="1"/><xf numFmtId="0" fontId="0" fillId="3" borderId="0" xfId="0" applyFill="1"/><xf numFmtId="0" fontId="0" fillId="4" borderId="0" xfId="0" applyFill="1"/></cellXfs><cellStyles count="1"><cellStyle name="Normal" xfId="0" builtinId="0"/></cellStyles></styleSheet>';
-  function xlsx(rows, sheets) { // sheets: [{name, rows}] (nhiều trang tính); rows: một trang "Diem"
+    '<cellXfs count="6"><xf numFmtId="0" fontId="0" fillId="0" borderId="0" xfId="0"/><xf numFmtId="0" fontId="0" fillId="2" borderId="0" xfId="0" applyFill="1"/><xf numFmtId="0" fontId="0" fillId="3" borderId="0" xfId="0" applyFill="1"/><xf numFmtId="0" fontId="0" fillId="4" borderId="0" xfId="0" applyFill="1"/>' +
+    '<xf numFmtId="0" fontId="1" fillId="5" borderId="0" xfId="0" applyFont="1" applyFill="1" applyAlignment="1"><alignment wrapText="1" vertical="center" horizontal="center"/></xf><xf numFmtId="0" fontId="0" fillId="6" borderId="0" xfId="0" applyFill="1"/></cellXfs><cellStyles count="1"><cellStyle name="Normal" xfId="0" builtinId="0"/></cellStyles></styleSheet>';
+  const colL = i => { let s = ''; i++; while (i) { const m = (i - 1) % 26; s = String.fromCharCode(65 + m) + s; i = Math.floor((i - 1) / 26); } return s; };
+  // sheets: [{name, rows, hd, fc}] – hd: dòng 1 là tiêu đề (tô đậm, cố định khi cuộn), fc: số cột cố định bên trái
+  // ô: giá trị | {v, s} (tô màu) | {f, v, s} công thức: {r} = số dòng hiện tại, [Tiêu đề] = chữ cột có tiêu đề bắt đầu như vậy
+  function xlsx(rows, sheets) {
     sheets = sheets || [{ name: 'Diem', rows }];
     const enc = new TextEncoder(), x = s => String(s).replace(/[&<>"]/g, c => ({ '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;' }[c]));
-    const col = i => { let s = ''; i++; while (i) { const m = (i - 1) % 26; s = String.fromCharCode(65 + m) + s; i = Math.floor((i - 1) / 26); } return s; };
-    const sheetXml = rows => '<?xml version="1.0" encoding="UTF-8" standalone="yes"?><worksheet xmlns="http://schemas.openxmlformats.org/spreadsheetml/2006/main"><sheetData>' +
-      rows.map((r, ri) => `<row r="${ri + 1}">` + r.map((v0, ci) => { const st = v0 && typeof v0 === 'object' ? XS[v0.s] || 0 : 0, v = v0 && typeof v0 === 'object' ? v0.v : v0, sa = st ? ` s="${st}"` : '';
-        return typeof v === 'number' ? `<c r="${col(ci)}${ri + 1}"${sa}><v>${v}</v></c>` : `<c r="${col(ci)}${ri + 1}"${sa} t="inlineStr"><is><t>${x(v ?? '')}</t></is></c>`; }).join('') + '</row>').join('') + '</sheetData></worksheet>';
+    const col = colL;
+    const sheetXml = sh => {
+      const rows = sh.rows, H = (rows[0] || []).map(h => String(h && typeof h === 'object' ? h.v : h ?? ''));
+      const fml = (f, rn) => f.replace(/\{r\}/g, rn).replace(/\[([^\]]+)\]/g, (m, t) => { const k = H.findIndex(h => h.startsWith(t)); return k < 0 ? m : col(k); });
+      const nc = Math.max(1, ...rows.map(r => r.length)), w = Array(nc).fill(4);
+      rows.forEach((r, ri) => { if (sh.hd && ri === 0) return; r.forEach((v0, ci) => { const v = v0 && typeof v0 === 'object' ? v0.v : v0; w[ci] = Math.max(w[ci], Math.min(45, String(v ?? '').length + 2)); }); });
+      if (sh.hd) H.forEach((h, ci) => { w[ci] = Math.max(w[ci], Math.min(14, h.length + 2)); });
+      const fz = sh.hd || sh.fc ? (() => { const fr = sh.hd ? 1 : 0, fc = sh.fc || 0, tl = col(fc) + (fr + 1);
+        return `<sheetViews><sheetView workbookViewId="0"><pane${fc ? ` xSplit="${fc}"` : ''}${fr ? ` ySplit="${fr}"` : ''} topLeftCell="${tl}" activePane="${fc && fr ? 'bottomRight' : fr ? 'bottomLeft' : 'topRight'}" state="frozen"/></sheetView></sheetViews>`; })() : '';
+      return '<?xml version="1.0" encoding="UTF-8" standalone="yes"?><worksheet xmlns="http://schemas.openxmlformats.org/spreadsheetml/2006/main">' + fz +
+        '<cols>' + w.map((v, i) => `<col min="${i + 1}" max="${i + 1}" width="${v}" customWidth="1"/>`).join('') + '</cols><sheetData>' +
+        rows.map((r, ri) => `<row r="${ri + 1}"${sh.hd && ri === 0 ? ' ht="45" customHeight="1"' : ''}>` + r.map((v0, ci) => {
+          const o = v0 && typeof v0 === 'object' ? v0 : null, st = sh.hd && ri === 0 ? 4 : o ? XS[o.s] || 0 : 0, v = o ? o.v : v0, sa = st ? ` s="${st}"` : '', ref = col(ci) + (ri + 1);
+          if (!st && !(o && o.f) && (v == null || v === '')) return ''; // ô trống thật (để công thức đếm, tìm max/min không vướng chuỗi rỗng)
+          if (o && o.f) return `<c r="${ref}"${sa}${typeof v === 'number' ? '' : ' t="str"'}><f>${x(fml(o.f, ri + 1))}</f>${v == null || v === '' ? '' : `<v>${x(v)}</v>`}</c>`;
+          return typeof v === 'number' ? `<c r="${ref}"${sa}><v>${v}</v></c>` : `<c r="${ref}"${sa} t="inlineStr"><is><t>${x(v ?? '')}</t></is></c>`; }).join('') + '</row>').join('') + '</sheetData></worksheet>';
+    };
     const F = (n, s) => ({ name: n, data: enc.encode(s) });
     return zip([
       F('[Content_Types].xml', '<?xml version="1.0" encoding="UTF-8" standalone="yes"?><Types xmlns="http://schemas.openxmlformats.org/package/2006/content-types"><Default Extension="rels" ContentType="application/vnd.openxmlformats-package.relationships+xml"/><Default Extension="xml" ContentType="application/xml"/><Override PartName="/xl/workbook.xml" ContentType="application/vnd.openxmlformats-officedocument.spreadsheetml.sheet.main+xml"/>' +
         sheets.map((_, i) => `<Override PartName="/xl/worksheets/sheet${i + 1}.xml" ContentType="application/vnd.openxmlformats-officedocument.spreadsheetml.worksheet+xml"/>`).join('') + '<Override PartName="/xl/styles.xml" ContentType="application/vnd.openxmlformats-officedocument.spreadsheetml.styles+xml"/></Types>'),
       F('_rels/.rels', '<?xml version="1.0" encoding="UTF-8" standalone="yes"?><Relationships xmlns="http://schemas.openxmlformats.org/package/2006/relationships"><Relationship Id="rId1" Type="http://schemas.openxmlformats.org/officeDocument/2006/relationships/officeDocument" Target="xl/workbook.xml"/></Relationships>'),
       F('xl/workbook.xml', '<?xml version="1.0" encoding="UTF-8" standalone="yes"?><workbook xmlns="http://schemas.openxmlformats.org/spreadsheetml/2006/main" xmlns:r="http://schemas.openxmlformats.org/officeDocument/2006/relationships"><sheets>' +
-        sheets.map((sh, i) => `<sheet name="${x(sh.name)}" sheetId="${i + 1}" r:id="rId${i + 1}"/>`).join('') + '</sheets></workbook>'),
+        sheets.map((sh, i) => `<sheet name="${x(sh.name)}" sheetId="${i + 1}" r:id="rId${i + 1}"/>`).join('') + '</sheets><calcPr fullCalcOnLoad="1"/></workbook>'),
       F('xl/_rels/workbook.xml.rels', '<?xml version="1.0" encoding="UTF-8" standalone="yes"?><Relationships xmlns="http://schemas.openxmlformats.org/package/2006/relationships">' +
         sheets.map((_, i) => `<Relationship Id="rId${i + 1}" Type="http://schemas.openxmlformats.org/officeDocument/2006/relationships/worksheet" Target="worksheets/sheet${i + 1}.xml"/>`).join('') + `<Relationship Id="rId${sheets.length + 1}" Type="http://schemas.openxmlformats.org/officeDocument/2006/relationships/styles" Target="styles.xml"/></Relationships>`),
       F('xl/styles.xml', STYLES),
-      ...sheets.map((sh, i) => F(`xl/worksheets/sheet${i + 1}.xml`, sheetXml(sh.rows)))
+      ...sheets.map((sh, i) => F(`xl/worksheets/sheet${i + 1}.xml`, sheetXml(sh)))
     ]);
   }
   const isPhone = () => /iPhone|iPad|Android/i.test(navigator.userAgent) || (navigator.maxTouchPoints > 1 && /Macintosh/.test(navigator.userAgent));
@@ -1155,46 +1173,85 @@
     dlLink(blob, name);
   }
   const cellP = it => it.state === 'ok' ? null : it.state === 'blank' ? '' : it.state === 'multi' ? '*' : '?';
-  // bảng điểm một lớp (theo đợt đang tính): rows (có dòng tiêu đề); kì thi chung thì thêm sheets (Cả khối + mỗi lớp)
-  function clsData(cls) {
+  // lời nhắc cho học sinh: câu tô nhiều ô, tô sai dạng, bỏ trống, tô nhạt, tẩy chưa sạch (theo phiếu gốc, kể cả câu thầy cô đã sửa)
+  function hsNote(rec, s) {
+    const rd = rec.read || {}, G = { 'Tô nhiều ô': [], 'Tô sai dạng': [], 'Tẩy chưa sạch': [], 'Bỏ trống': [], 'Tô nhạt': [] };
+    const one = (lab, o, x, hasK) => { o = o || {};
+      if (o.state === 'multi') G['Tô nhiều ô'].push(lab); else if (o.state === 'invalid') G['Tô sai dạng'].push(lab); else if (o.state === 'doubt') G['Tẩy chưa sạch'].push(lab);
+      else if (x.state === 'blank' && hasK) G['Bỏ trống'].push(lab);
+      if (x.light || o.light) G['Tô nhạt'].push(lab); };
+    s.i1.forEach((x, i) => { if (s.hasKey && i >= s.n1) return; one('câu ' + (i + 1), (rd.p1 || [])[i], x, x.key >= 0); });
+    s.i2.forEach((q, i) => { if (s.hasKey && !q.has) return; q.items.forEach((x, j) => one('Đ/S ' + (i + 1) + 'abcd'[j], ((rd.p2 || [])[i] || [])[j], x, x.key >= 0)); });
+    s.i3.forEach((x, i) => { if (s.hasKey && i >= s.n3) return; one('TLN ' + (i + 1), (rd.p3 || [])[i], x, x.key != null); });
+    return Object.keys(G).filter(k => G[k].length).map(k => k + ': ' + G[k].join(', ')).join('. ');
+  }
+  // điểm tối đa phần trắc nghiệm của một nhóm bài; đề có tự luận khi < 10
+  const tnMaxOf = sc => Math.max(0, ...sc.map(x => x.s.max));
+  // bảng điểm một lớp (theo đợt đang tính): rows (dòng 1 là tiêu đề); kì thi chung thì thêm sheets (Cả khối + mỗi lớp)
+  // opt.q = false: bỏ các cột từng câu (trang Tổng hợp); opt.tl = false: bỏ cột Điểm tự luận + Tổng (trang chi tiết từng lớp)
+  function clsData(cls, opt) {
+    opt = Object.assign({ q: true, tl: true }, opt);
     const list = R.filter(r => r.cls === cls);
     const sc = list.map(r => ({ r, s: score(r) }));
     const n1 = Math.max(0, ...sc.map(x => x.s.n1)), nq = Math.max(0, ...sc.map(x => x.s.nq)), n3 = Math.max(0, ...sc.map(x => x.s.n3));
-    const multi = nq || n3;
-    const head = ['STT', 'Họ và tên', 'Lớp', 'Mã đề'].concat(multi ? ['Điểm phần I', 'Điểm Đ/S', 'Điểm TL ngắn'] : ['Số câu đúng'], ['Điểm', 'Ghi chú'],
-      Array.from({ length: n1 }, (_, i) => 'C' + (i + 1)), [].concat(...Array.from({ length: nq }, (_, i) => 'abcd'.split('').map(l => 'Đ/S ' + (i + 1) + l))), Array.from({ length: n3 }, (_, i) => 'TL' + (i + 1)));
+    const multi = nq || n3, tnMax = tnMaxOf(sc), tl = opt.tl && tnMax > 0 && tnMax < 10 - 1e-9, tlMax = round2(10 - tnMax);
+    const partH = multi ? [].concat(n1 ? ['P.I số câu đúng (/' + n1 + ')', 'Điểm P.I'] : [], Array.from({ length: nq }, (_, i) => 'Đ/S câu ' + (i + 1) + ' số ý đúng (/4)'), nq ? ['Điểm Đ/S'] : [], n3 ? ['TLN số câu đúng (/' + n3 + ')', 'Điểm TLN'] : [])
+      : ['Số câu đúng (/' + n1 + ')'];
+    const midH = ['Mã đề'].concat(partH, tl ? ['Điểm TN (/' + fmt(tnMax) + ')', 'Điểm tự luận (/' + fmt(tlMax) + ')', 'Tổng (/10)'] : ['Điểm'], ['Ghi chú', 'Nhắc học sinh', 'Ảnh']);
+    const qH = opt.q ? [].concat(Array.from({ length: n1 }, (_, i) => 'C' + (i + 1)), [].concat(...Array.from({ length: nq }, (_, i) => 'abcd'.split('').map(l => 'Đ/S ' + (i + 1) + l))), Array.from({ length: n3 }, (_, i) => 'TL' + (i + 1))) : [];
+    const TONG = { f: 'IF([Điểm tự luận]{r}="","",[Điểm TN]{r}+[Điểm tự luận]{r})', v: '' };
     const line = x => {
-      const s = x.s, base = [pad3(s.e.ma ?? '')].concat(multi ? [s.d1, s.d2, s.d3] : [s.r1], [s.diem, flags(x.r).map(f => f[1]).join('; ')]);
+      const s = x.s, parts = multi ? [].concat(n1 ? [s.r1, s.d1] : [], Array.from({ length: nq }, (_, i) => s.i2[i] && s.i2[i].has ? s.i2[i].right : ''), nq ? [s.d2] : [], n3 ? [s.r3, s.d3] : []) : [s.r1];
+      const base = [pad3(s.e.ma ?? '')].concat(parts, [s.diem], tl ? [{ v: '', s: 'y' }, TONG] : [], [flags(x.r).map(f => f[1]).join('; '), hsNote(x.r, s), fileName(x.r) + '.jpg']);
+      if (!opt.q) return base;
       const col3 = (it, v) => it.key == null || it.key < 0 ? v : { v, s: it.correct ? 'g' : it.state === 'blank' ? 'o' : 'r' }; // đúng xanh · sai đỏ · bỏ trống cam
       const a1 = Array.from({ length: n1 }, (_, i) => { const it = s.i1[i]; if (!it) return ''; const c = cellP(it); return col3(it, c === null ? LET[it.pick] : c); });
       const a2 = [].concat(...Array.from({ length: nq }, (_, i) => [0, 1, 2, 3].map(j => { const it = s.i2[i] && s.i2[i].items[j]; if (!it) return ''; const c = cellP(it); return col3(it, c === null ? 'DS'[it.pick] : c); })));
       const a3 = Array.from({ length: n3 }, (_, i) => { const it = s.i3[i]; if (!it) return ''; return col3(it, it.state === 'ok' ? it.str : it.state === 'blank' ? '' : '?'); });
       return base.concat(a1, a2, a3);
     };
+    const kGhi = midH.indexOf('Ghi chú');
+    const none = why => { const a = Array(midH.length).fill(''); a[kGhi] = why; return a; };
     const byStt = {}; sc.forEach(x => { byStt[x.s.e.stt] = x; });
+    const vang = S.vang && S.vang[cls] || [];
+    const byName = (a, b) => a.ten.split(' ').pop().localeCompare(b.ten.split(' ').pop(), 'vi') || a.ten.localeCompare(b.ten, 'vi');
     if (isExam(cls)) { // kì thi chung: trang "Cả khối" + mỗi lớp một trang
-      const hd = ['STT', 'SBD', 'Họ và tên', 'Lớp', 'Phòng'].concat(head.slice(3));
-      const vang = S.vang && S.vang[cls] || [], rowOf = st => { const x = byStt[st.stt], a = [st.stt, st.sbd, st.ten, st.lop || '', st.phong || ''];
-        return x ? a.concat(line(x)) : a.concat(['', ...(multi ? ['', '', ''] : ['']), '', vang.includes(st.stt) ? 'Vắng' : 'Chưa có bài']); };
+      const hd = ['STT', 'SBD', 'Họ và tên', 'Lớp', 'Phòng'].concat(midH, qH);
+      const rowOf = st => { const x = byStt[st.stt], a = [st.stt, st.sbd, st.ten, st.lop || '', st.phong || ''];
+        return x ? a.concat(line(x)) : a.concat(none(vang.includes(st.stt) ? 'Vắng' : 'Chưa có bài')); };
       const all = students(cls), lops = [...new Set(all.map(x => x.lop).filter(Boolean))].sort((a, b) => a.localeCompare(b, 'vi', { numeric: true }));
       const extra = sc.filter(x => !stuOf(cls, x.s.e.stt)).map(x => [x.s.e.stt ?? '', x.r.read.sbd || '', '(không có trong danh sách)', '', ''].concat(line(x)));
       const sn = t => t.replace(/[\[\]:*?\/\\]/g, '-').slice(0, 31);
-      const sheets = [{ name: 'Ca khoi', rows: [hd, ...all.map(rowOf), ...extra] }].concat(lops.map(l => ({ name: sn('Lop ' + l), rows: [hd, ...all.filter(x => x.lop === l).sort((a, b) => a.ten.split(' ').pop().localeCompare(b.ten.split(' ').pop(), 'vi') || a.ten.localeCompare(b.ten, 'vi')).map(rowOf)] })));
-      return { rows: sheets[0].rows, sheets };
+      const sheets = [{ name: 'Ca khoi', rows: [hd, ...all.map(rowOf), ...extra], hd: 1, fc: 3 }].concat(lops.map(l => ({ name: sn('Lop ' + l), rows: [hd, ...all.filter(x => x.lop === l).sort(byName).map(rowOf)], hd: 1, fc: 3 })));
+      return { rows: sheets[0].rows, sheets, tl, tnMax };
     }
-    const rows = [head];
+    const rows = [['STT', 'Họ và tên', 'Lớp'].concat(midH, qH)];
     students(cls).forEach(st => {
       const x = byStt[st.stt];
-      if (!x) rows.push([st.stt, st.ten, cls, '', ...(multi ? ['', '', ''] : ['']), '', (S.vang && S.vang[cls] || []).includes(st.stt) ? 'Vắng' : 'Chưa có bài']);
-      else rows.push([st.stt, st.ten, cls].concat(line(x)));
+      rows.push([st.stt, st.ten, cls].concat(x ? line(x) : none(vang.includes(st.stt) ? 'Vắng' : 'Chưa có bài')));
     });
     sc.filter(x => !students(cls).some(st => st.stt === x.s.e.stt)).forEach(x => rows.push([x.s.e.stt ?? '', '(không có trong danh sách)', cls].concat(line(x))));
-    return { rows };
+    return { rows, tl, tnMax };
   }
   const fnSafe = s => String(s).replace(/[^\p{L}\d]+/gu, '_');
+  // trang Đáp án: đáp án từng mã + cách tính điểm của đợt
+  function keySheet(tnMax) {
+    const keys = keysOf(S.tpl), ms = Object.keys(keys).sort((a, b) => a - b), P = ptsOf(S.tpl);
+    const n1 = Math.max(0, ...ms.map(m => (keys[m].p1 || '').length)), nq = Math.max(0, ...ms.map(m => Math.floor((keys[m].p2 || '').length / 4))), n3 = Math.max(0, ...ms.map(m => (keys[m].p3 || []).length));
+    const rows = [['Mã đề'].concat(Array.from({ length: n1 }, (_, i) => 'C' + (i + 1)), Array.from({ length: nq }, (_, i) => 'Đ/S ' + (i + 1)), Array.from({ length: n3 }, (_, i) => 'TL' + (i + 1)))];
+    ms.forEach(m => { const K = keys[m]; rows.push([pad3(m)].concat(Array.from({ length: n1 }, (_, i) => (K.p1 || '')[i] || ''), Array.from({ length: nq }, (_, i) => showP2((K.p2 || '').slice(i * 4, i * 4 + 4))), Array.from({ length: n3 }, (_, i) => (K.p3 || [])[i] != null ? String(K.p3[i]) : ''))); });
+    rows.push([''], ['Cách tính điểm']);
+    if (n1) rows.push(['Phần I: mỗi câu đúng ' + fmt(P.d1) + ' điểm']);
+    if (nq) rows.push(['Phần II (Đ/S, D = Đúng, S = Sai): mỗi câu tối đa ' + fmt(P.d2) + ' điểm; ' + (P.d2mode === 'deu' ? 'mỗi ý đúng ' + fmt(P.d2 / 4) + ' điểm' : 'đúng 1/2/3/4 ý được ' + [1, 2, 3, 4].map(k => fmt(BO[k] * P.d2)).join('/') + ' điểm (theo Bộ)')]);
+    if (n3) rows.push(['Phần III (trả lời ngắn): mỗi câu đúng ' + fmt(P.d3) + ' điểm, chấm theo ô tô trên phiếu']);
+    if (tnMax) rows.push(['Điểm trắc nghiệm tối đa: ' + fmt(tnMax) + (tnMax < 10 - 1e-9 ? '; tự luận ' + fmt(10 - tnMax) + ' điểm – thầy cô điền vào cột vàng "Điểm tự luận" ở trang Tong hop, cột Tổng tự cộng' : '')]);
+    rows.push(['Màu ở trang từng lớp: xanh = đúng, đỏ = sai hoặc tô nhiều ô (*), cam = bỏ trống; ? = tô chưa rõ']);
+    return { name: 'Dap an', rows, hd: 1, fc: 1 };
+  }
   $('#btnXlsx').onclick = () => {
     const cls = $('#rsCls').value; if (!cls || cls === ALL) return toast('Chọn một lớp', 1);
-    const d = clsData(cls); download(d.sheets ? xlsx(null, d.sheets) : xlsx(d.rows), `Diem_${fnSafe(cls)}_${fnSafe(S.ten)}.xlsx`);
+    const d = clsData(cls), sheets = (d.sheets || [{ name: 'Diem', rows: d.rows, hd: 1, fc: 2 }]).concat([keySheet(d.tnMax)]);
+    download(xlsx(null, sheets), `Diem_${fnSafe(cls)}_${fnSafe(S.ten)}.xlsx`);
   };
   // Phân tích câu cả đợt: mỗi mã đề, mỗi câu – % đúng chung và từng lớp
   function qRows() {
@@ -1209,15 +1266,56 @@
     });
     return out;
   }
-  // Excel cả đợt: Tổng hợp (cột Lớp) + mỗi lớp 1 trang (kèm từng câu, tô màu) + Phân tích câu
+  // trang Thống kê: mỗi lớp (theo cột Lớp của trang Tong hop) – công thức Excel, sửa điểm tự luận thì tự tính lại
+  function statSheet(tong, tnMax, tl) {
+    const H = tong[0].map(String), n = tong.length, iL = H.indexOf('Lớp'), iT = H.findIndex(h => h === 'Điểm' || h.startsWith('Điểm TN')), iG = H.indexOf('Ghi chú'), iTo = H.findIndex(h => h.startsWith('Tổng')), iN = H.indexOf('Họ và tên');
+    const rg = i => `'Tong hop'!$${colL(i)}$2:$${colL(i)}$${Math.max(2, n)}`, L = rg(iL), T = rg(iT), G = rg(iG), TO = tl && iTo >= 0 ? rg(iTo) : null;
+    const body = tong.slice(1), num = v => typeof v === 'number', h50 = round2(tnMax * .5), h80 = round2(tnMax * .8), h35 = round2(tnMax * .35);
+    const lops = [...new Set(body.map(r => r[iL]).filter(Boolean))].sort(cmpVi);
+    const hd = ['Lớp', 'Số HS', 'Số bài', 'Vắng', 'Chưa có bài', 'Điểm TN trung bình', 'Cao nhất', 'Thấp nhất', 'Đạt ≥ ' + fmt(h50) + ' (50%)', 'Đạt ≥ ' + fmt(h80) + ' (80%)', 'Dưới ' + fmt(h35) + ' (35%)'].concat(TO ? ['Đã nhập tự luận', 'Tổng trung bình'] : []);
+    const avg = a => a.length ? round2(a.reduce((x, y) => x + y, 0) / a.length) : '';
+    const rows = [hd];
+    lops.forEach((l, k) => {
+      const rr = body.filter(r => r[iL] === l), ts = rr.map(r => r[iT]).filter(num), A = `$A${k + 2}`;
+      rows.push([l, { f: `COUNTIF(${L},${A})`, v: rr.length }, { f: `COUNTIFS(${L},${A},${T},">=0")`, v: ts.length },
+        { f: `COUNTIFS(${L},${A},${G},"Vắng")`, v: rr.filter(r => r[iG] === 'Vắng').length }, { f: `COUNTIFS(${L},${A},${G},"Chưa có bài")`, v: rr.filter(r => r[iG] === 'Chưa có bài').length },
+        { f: `IFERROR(ROUND(AVERAGEIFS(${T},${L},${A},${T},">=0"),2),"")`, v: avg(ts) }, { f: `IF($C${k + 2}=0,"",SUMPRODUCT(MAX((${L}=${A})*(${T}<>"")*${T})))`, v: ts.length ? Math.max(...ts) : '' }, { f: `IF($C${k + 2}=0,"",SUMPRODUCT(MIN((${L}=${A})*(${T}<>"")*${T}+(1-(${L}=${A})*(${T}<>""))*1000)))`, v: ts.length ? Math.min(...ts) : '' },
+        { f: `COUNTIFS(${L},${A},${T},">=${h50}")`, v: ts.filter(v => v >= h50 - 1e-9).length }, { f: `COUNTIFS(${L},${A},${T},">=${h80}")`, v: ts.filter(v => v >= h80 - 1e-9).length }, { f: `COUNTIFS(${L},${A},${T},"<${h35}")`, v: ts.filter(v => v < h35 - 1e-9).length }]
+        .concat(TO ? [{ f: `COUNTIFS(${L},${A},${TO},">=0")`, v: 0 }, { f: `IFERROR(ROUND(AVERAGEIFS(${TO},${L},${A},${TO},">=0"),2),"")`, v: '' }] : []));
+    });
+    const ts = body.map(r => r[iT]).filter(num), e = lops.length + 1, S2 = (c, v) => ({ f: `SUM(${c}2:${c}${e})`, v });
+    rows.push(['Cả đợt', S2('B', body.length), S2('C', ts.length), S2('D', body.filter(r => r[iG] === 'Vắng').length), S2('E', body.filter(r => r[iG] === 'Chưa có bài').length),
+      { f: `IFERROR(ROUND(AVERAGEIF(${T},">=0"),2),"")`, v: avg(ts) }, { f: `IF(COUNT(${T}),MAX(${T}),"")`, v: ts.length ? Math.max(...ts) : '' }, { f: `IF(COUNT(${T}),MIN(${T}),"")`, v: ts.length ? Math.min(...ts) : '' },
+      S2('I', ts.filter(v => v >= h50 - 1e-9).length), S2('J', ts.filter(v => v >= h80 - 1e-9).length), S2('K', ts.filter(v => v < h35 - 1e-9).length)]
+      .concat(TO ? [S2('L', 0), { f: `IFERROR(ROUND(AVERAGEIF(${TO},">=0"),2),"")`, v: '' }] : []));
+    // học sinh chưa có bài / vắng (để nhắc thi bù)
+    const ex = H.includes('SBD'), who = r => [r[iL], r[0]].concat(ex ? [r[H.indexOf('SBD')]] : [], [r[iN]], ex ? [r[H.indexOf('Phòng')]] : []);
+    const nb = body.filter(r => r[iG] === 'Chưa có bài'), vg = body.filter(r => r[iG] === 'Vắng'), wh = ['Lớp', 'STT'].concat(ex ? ['SBD'] : [], ['Họ và tên'], ex ? ['Phòng'] : []);
+    if (nb.length) rows.push([''], ['Học sinh chưa có bài (' + nb.length + ')'], wh, ...nb.map(who));
+    if (vg.length) rows.push([''], ['Học sinh vắng (' + vg.length + ')'], wh, ...vg.map(who));
+    return { name: 'Thong ke', rows, hd: 1, fc: 1 };
+  }
+  // trang Cần xem lại: bài còn cảnh báo, kèm tên ảnh và cột "Đã xem" để thầy cô đánh dấu
+  function reviewSheet() {
+    const rows = [['Lớp', 'STT', 'SBD', 'Họ và tên', 'Mã đề', 'Điểm', 'Vấn đề', 'Ảnh', 'Đã xem']];
+    R.map(r => ({ r, s: score(r), f: flags(r) })).filter(x => x.f.length).sort((a, b) => cmpVi(a.r.cls, b.r.cls) || (a.s.e.stt ?? 1e9) - (b.s.e.stt ?? 1e9)).forEach(x => {
+      const st = x.s.e.stt != null ? stuOf(x.r.cls, x.s.e.stt) : null;
+      rows.push([st && st.lop || x.r.cls, x.s.e.stt ?? '', st && st.sbd || x.r.read.sbd || '', st ? st.ten : '(chưa rõ)', x.s.e.ma != null ? pad3(x.s.e.ma) : '', x.s.diem, x.f.map(f => f[1]).join('; '), fileName(x.r) + '.jpg', { v: '', s: 'y' }]);
+    });
+    if (rows.length === 1) rows.push(['', '', '', 'Không còn bài nào cần xem lại']);
+    return { name: 'Can xem lai', rows, hd: 1, fc: 4 };
+  }
+  // Excel cả đợt: Tổng hợp (điểm từng phần, tự luận, tổng) + Thống kê + Cần xem lại + mỗi lớp 1 trang (từng câu, tô màu) + Đáp án + Phân tích câu
   function dotBook(d) {
     const sheets = withDot(d, () => {
       if (!R.length) return null;
       const lops = [...new Set(lopsOf(d).filter(c => S.classes[c] && R.some(r => r.cls === c)).concat(R.map(r => r.cls)))].sort(cmpVi);
-      const per = lops.map(c => ({ c, rows: clsData(c).rows })), cut = rows => { const k = rows[0].indexOf('Ghi chú') + 1; return rows.map(r => r.slice(0, k || r.length)); };
-      const tong = [cut(per[0].rows)[0]].concat(...per.map(p => cut(p.rows).slice(1)));
-      const sn = s => s.replace(/[\[\]:*?\/\\]/g, '-').slice(0, 31), used = new Set(['Tong hop', 'Phan tich cau']);
-      return [{ name: 'Tong hop', rows: tong }].concat(per.map(p => { let n = sn('Lop ' + p.c), k = 2; while (used.has(n)) n = sn('Lop ' + p.c).slice(0, 28) + ' ' + k++; used.add(n); return { name: n, rows: p.rows }; }), [{ name: 'Phan tich cau', rows: qRows() }]);
+      const tops = lops.map(c => clsData(c, { q: false })), tnMax = Math.max(0, ...tops.map(t => t.tnMax)), tl = tops.some(t => t.tl);
+      const tong = [tops[0].rows[0]].concat(...tops.map(t => t.rows.slice(1))), ex = tops.some(t => t.sheets);
+      const sn = s => s.replace(/[\[\]:*?\/\\]/g, '-').slice(0, 31), used = new Set(['Tong hop', 'Thong ke', 'Can xem lai', 'Dap an', 'Phan tich cau']);
+      const uniq = nm => { let n = sn(nm), k = 2; while (used.has(n)) n = sn(nm).slice(0, 28) + ' ' + k++; used.add(n); return n; };
+      const det = [].concat(...lops.map(c => { const x = clsData(c, { tl: false }); return x.sheets ? x.sheets.map((s, i) => Object.assign({}, s, { name: uniq(i ? s.name : 'Chi tiet ' + c) })) : [{ name: uniq('Lop ' + c), rows: x.rows, hd: 1, fc: 2 }]; }));
+      return [{ name: 'Tong hop', rows: tong, hd: 1, fc: ex ? 3 : 2 }, statSheet(tong, tnMax, tl), reviewSheet()].concat(det, [keySheet(tnMax), { name: 'Phan tich cau', rows: qRows(), hd: 1, fc: 2 }]);
     });
     if (!sheets) return toast('Đợt này chưa có bài nào', 1);
     download(xlsx(null, sheets), `Diem_${fnSafe(d.nam)}_${fnSafe(d.ten)}.xlsx`);
@@ -2268,12 +2366,24 @@
     });
     return out;
   }
+  // danh sách chung có cột "Các môn" (phòng 01–04 thi Lí-Hoá-Sinh, phòng 05–12 thi môn khác…): hỏi đợt này chấm môn nào để chỉ giữ thí sinh các phòng đó
+  async function pickMon(list) {
+    const G = [...new Set(list.map(x => x.mon).filter(Boolean))]; if (G.length < 2) return list;
+    const nOf = g => list.filter(x => x.mon === g).length;
+    const ph = g => { const p = [...new Set(list.filter(x => x.mon === g).map(x => x.phong).filter(Boolean))].sort(cmpVi); return p.length ? ' – phòng ' + (p.length > 3 ? p[0] + ' đến ' + p[p.length - 1] : p.join(', ')) : ''; };
+    const c = await ask(`<h3>Danh sách có nhiều nhóm môn</h3><p class="help">File có cột <b>Các môn</b>, mỗi phòng thi một nhóm môn. Đợt chấm này là môn nào? App chỉ giữ thí sinh các phòng thi môn đó, để mục "Chưa có bài" đếm đúng.</p>`,
+      G.map(g => esc(g) + ' · ' + nOf(g) + ' em' + esc(ph(g))).concat(['Lấy cả ' + list.length + ' thí sinh', 'Huỷ']));
+    if (c < 0 || c === G.length + 1) return null;
+    if (c === G.length) return list;
+    const out = list.filter(x => x.mon === G[c]); out.forEach((x, k) => x.stt = k + 1); return out;
+  }
   $('#btnLoadCls').onclick = () => $('#clsFile').click();
   $('#clsFile').onchange = async e => {
     const f = e.target.files[0]; e.target.value = ''; if (!f) return;
     try {
       const rows = /\.xlsx$/i.test(f.name) ? await readXlsx(await f.arrayBuffer()) : readCsv(await f.text());
-      const exl = parseExamRows(rows), list = exl.length ? exl : parseClsRows(rows); if (!list.length) throw new Error('không thấy học sinh nào');
+      let exl = parseExamRows(rows); const list0 = exl.length ? exl : parseClsRows(rows); if (!list0.length) throw new Error('không thấy học sinh nào');
+      exl = await pickMon(exl); if (exl === null) return; const list = exl.length ? exl : list0;
       $('#newList').value = exl.length ? examToText(exl) : list.map(x => x.stt + '\t' + x.ten).join('\n');
       const m = f.name.match(/(^|[^\d])(1[0-2]|[6-9])\s*([A-Za-z]\d{0,2})/);
       if (!$('#newCls').value.trim() && m) $('#newCls').value = (m[2] + m[3]).toUpperCase();
@@ -2281,8 +2391,13 @@
       $('#newCls').focus();
     } catch (er) { $('#clsMsg').innerHTML = `<span class="bad">Không đọc được file ${esc(f.name)}: ${esc(er.message || er)}</span>`; }
   };
-  $('#btnTplCls').onclick = () => download(xlsx(null, [{ name: 'Danh sach', rows: [['STT', 'Họ và tên'], [1, 'Nguyễn Văn An'], [2, 'Trần Thị Bình'], [3, 'Lê Hoàng Cường']] },
-    { name: 'Huong dan', rows: [['Mỗi dòng một học sinh: cột A số thứ tự (đúng số HS tô trên phiếu), cột B họ và tên.'], ['Đặt tên file theo lớp (vd 10A2.xlsx) để app tự điền tên lớp.'], ['File danh sách của trường có cột Họ đệm và Tên riêng cũng đọc được.']] }]), 'Mau_danh_sach_lop.xlsx');
+  $('#btnTplCls').onclick = async () => {
+    const c = await ask('<h3>Tải file mẫu danh sách</h3><p class="help"><b>Danh sách lớp</b>: chấm theo lớp (5 mẫu phiếu trên lớp), học sinh tô STT.<br><b>Danh sách kì thi</b>: kì thi chung cả khối (phiếu Bộ), học sinh tô SBD; app tra SBD ra tên, lớp, phòng thi.</p>', ['📄 Danh sách lớp (STT, Họ và tên)', '📋 Danh sách kì thi (STT, SBD, Họ và tên, Lớp, Phòng thi)', 'Huỷ']);
+    if (c === 0) download(xlsx(null, [{ name: 'Danh sach', rows: [['STT', 'Họ và tên'], [1, 'Nguyễn Văn An'], [2, 'Trần Thị Bình'], [3, 'Lê Hoàng Cường']], hd: 1 },
+      { name: 'Huong dan', rows: [['Mỗi dòng một học sinh: cột A số thứ tự (đúng số HS tô trên phiếu), cột B họ và tên.'], ['Đặt tên file theo lớp (vd 10A2.xlsx) để app tự điền tên lớp.'], ['File danh sách của trường có cột Họ đệm và Tên riêng cũng đọc được.']] }]), 'Mau_danh_sach_lop.xlsx');
+    if (c === 1) download(xlsx(null, [{ name: 'Danh sach thi', rows: [['STT', 'SBD', 'Họ và tên', 'Lớp', 'Phòng thi'], [1, '100001', 'Nguyễn Văn An', '10A1', '01'], [2, '100002', 'Trần Thị Bình', '10A2', '01'], [3, '100025', 'Lê Hoàng Cường', '10A1', '02']], hd: 1 },
+      { name: 'Huong dan', rows: [['Mỗi dòng một thí sinh, dòng 1 giữ nguyên tiêu đề 5 cột: STT, SBD, Họ và tên, Lớp, Phòng thi.'], ['SBD: đúng số học sinh tô trên phiếu. Nên để cột SBD kiểu Văn bản (Text) để không mất số 0 ở đầu.'], ['STT: số thứ tự trong cả danh sách (đánh lại theo từng phòng cũng được, app tự đánh số liên tục).'], ['Lớp: ghi như 10A1, 10A2… để Excel kết quả chia trang theo lớp. Phòng thi: 01, 02…'], ['Chỉ ghi thí sinh thi môn của đợt chấm. Nếu dùng file của trường có thêm cột "Các môn" thì app hỏi chấm môn nào và tự lọc phòng thi môn đó.'], ['Cột Họ đệm + Tên riêng (tách 2 cột) cũng đọc được.']] }]), 'Mau_danh_sach_ki_thi.xlsx');
+  };
 
   // ---------------- PHÂN TÍCH (kiểu Microsoft Forms) ----------------
   const COLS = ['#0f766e', '#2563eb', '#d97706', '#9333ea', '#dc2626', '#0891b2', '#65a30d', '#db2777'];

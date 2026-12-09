@@ -27,7 +27,8 @@
         <li>Mở <b>➕ Thêm lớp</b>, gõ tên lớp (VD 10A2).</li>
         <li>Dán danh sách từ Excel (mỗi dòng: STT, họ tên) hoặc <b>📂 Tải file danh sách</b>. STT phải trùng số học sinh tô trên phiếu.</li>
         <li>Bấm <b>Lưu lớp</b>. Lớp mới tự được tick cho đợt đang chọn.</li></ol>
-        <p>Danh sách lớp dùng chung cho cả năm học, chỉ nhập một lần.</p>`],
+        <p>Danh sách lớp dùng chung cho cả năm học, chỉ nhập một lần.</p>
+        <p><b>⬇ Tải file mẫu</b> có 2 loại: <b>Danh sách lớp</b> (STT, Họ và tên) và <b>Danh sách kì thi</b> (STT, SBD, Họ và tên, Lớp, Phòng thi) cho kì thi chung chấm bằng phiếu Bộ. File của trường có cột <b>Các môn</b> thì app hỏi đợt này chấm môn nào và chỉ giữ thí sinh các phòng thi môn đó.</p>`],
       ['lop', 'Tick lớp cho từng đợt', `<ul>
         <li>Chọn đợt ở ô <b>Lớp chấm trong đợt</b>, tick các lớp làm bài kiểm tra này. Ô Lớp ở trang Chấm bài chỉ hiện các lớp đã tick.</li>
         <li>Lớp đã có bài trong đợt thì không bỏ tick được. Thêm lớp giữa chừng: tick thêm lúc nào cũng được.</li></ul>`],
@@ -76,7 +77,9 @@
         <li>Bấm vào một loại để chỉ hiện các bài đó, rồi bấm từng bài để sửa.</li>
         <li>Có nút <b>Dọn bài trùng</b> khi một em có nhiều bài: app cho xem trước, mỗi em giữ bài chấm sau cùng.</li></ul>`],
       ['', 'Xuất Excel và ảnh', `<ul>
-        <li><b>Excel cả đợt</b>: trang Tổng hợp + mỗi lớp 1 trang + Phân tích câu. Dùng để nộp hoặc vào điểm.</li>
+        <li><b>Excel cả đợt</b> gồm: <b>Tong hop</b> (số câu đúng và điểm từng phần, Ghi chú, Nhắc học sinh, tên ảnh), <b>Thong ke</b> theo lớp và danh sách em chưa có bài, <b>Can xem lai</b> (bài còn cảnh báo, cột Đã xem để đánh dấu), mỗi lớp 1 trang chi tiết từng câu, <b>Dap an</b> (đáp án các mã + cách tính điểm), <b>Phan tich cau</b>.</li>
+        <li>Đề có tự luận (trắc nghiệm dưới 10 điểm): trang Tong hop có cột vàng <b>Điểm tự luận</b> để thầy cô điền, cột <b>Tổng</b> và trang Thống kê tự tính lại.</li>
+        <li>Cột <b>Nhắc học sinh</b> ghi câu em tô nhiều ô, bỏ trống, tô nhạt, tẩy chưa sạch, để nhắc trước kì thi sau.</li>
         <li><b>Excel lớp này</b>: chỉ lớp đang chọn. Ô đáp án tô xanh (đúng), đỏ (sai, tô nhiều ô), cam (bỏ trống).</li>
         <li><b>Ảnh bài</b>: file .zip, cả đợt thì mỗi lớp một thư mục. Trên iPhone, chọn Lưu vào Tệp hoặc gửi Zalo ở bảng chia sẻ.</li></ul>`]] },
     tPt: { t: 'Hướng dẫn trang Phân tích', s: [

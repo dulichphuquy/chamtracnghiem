@@ -41,7 +41,7 @@ const ok = (c, m) => { console.log((c ? 'OK  ' : 'FAIL') + ' ' + m); if (!c) pro
   await p.selectOption('#rsSub', '');
   const [dl] = await Promise.all([p.waitForEvent('download'), p.click('#btnXlsx')]); const xf = '/tmp/claude-0/exam_test.xlsx'; await dl.saveAs(xf);
   const wb = execSync(`unzip -p ${xf} xl/workbook.xml`).toString(); const names = [...wb.matchAll(/name="([^"]+)"/g)].map(m => m[1]);
-  ok(names.join('|') === 'Ca khoi|Lop 10A1|Lop 10A2|Lop 10A3', 'Excel: ' + names.join(', '));
+  ok(names.join('|') === 'Ca khoi|Lop 10A1|Lop 10A2|Lop 10A3|Dap an', 'Excel: ' + names.join(', '));
   // mở 1 bài: tên có SBD, lớp, phòng
   await p.click('#rsTable tr[data-id]'); await p.waitForTimeout(300); ok(/SBD .* lớp .* phòng/.test(await p.textContent('#rvName')), 'màn hình bài: ' + (await p.textContent('#rvName')));
   await p.click('#rvSave');
