@@ -885,6 +885,51 @@
     const a = document.createElement('a'); a.download = 'phieu_' + tp.id + '_1phieu.png'; a.href = cv.toDataURL('image/png'); a.click();
     toast('Đã tải phiếu – chèn vào Word, đặt Width 18 cm (giữ tỉ lệ). Xem hướng dẫn bên dưới.');
   };
+  // ---- xem trước mẫu phiếu: hình 1 phiếu ngay dưới ô chọn + khung xem tất cả mẫu để chọn ----
+  const TPL_USE = {
+    tn20_4: 'Kiểm tra 15 phút, đề tối đa 20 câu trắc nghiệm. 4 phiếu/tờ A4, tiết kiệm giấy.',
+    tn40_3: 'Kiểm tra 1 tiết, giữa kì chỉ có trắc nghiệm, tối đa 40 câu.',
+    p3_2: 'Đề theo cấu trúc mới 2025 đủ 3 phần: trắc nghiệm, đúng/sai, trả lời ngắn.',
+    tnds_3: 'Đề có trắc nghiệm và đúng/sai, không có trả lời ngắn.',
+    tnl_2: 'Đề có trắc nghiệm và trả lời ngắn (điền số), không có đúng/sai.',
+    bo25: 'Kì thi chung cả khối, phiếu giống hệt phiếu thi tốt nghiệp THPT, học sinh tô số báo danh 6 số.',
+    tn20_cu: 'Phiếu 20 câu cũ in sẵn trong đề kiểm tra B10–B13 (chỉ dùng khi còn phiếu cũ).'
+  };
+  function tplParts(tp) {
+    if (isLeg(tp)) return '20 câu trắc nghiệm';
+    const a = [tp.p1.length ? tp.p1.length + ' câu TN' : '', tp.p2.length ? tp.p2.length + ' câu Đ/S' : '', tp.p3.length ? tp.p3.length + ' câu trả lời ngắn' : ''].filter(Boolean);
+    return a.join(' + ') + ' · ' + (tp.sbd ? 'SBD ' + tp.sbd.length + ' số' : 'STT ' + tp.stt.length + ' số') + ' · mã đề 3 số' + (tp.lop && tp.lop.length ? ' · mã lớp ' + tp.lop.length + ' số' : '') + ' · ' + (tp.per || 1) + ' phiếu/A4';
+  }
+  function tplThumb(id) { // SVG 1 phiếu, cắt sát 4 ô góc, co theo khung
+    const tp = TPL.get(id); if (isLeg(tp) || !tp.corner || !tp.corner.pts) return '<div class="tpNo">Phiếu cũ in trong đề – không có hình xem trước</div>';
+    if (tp.official) return '<img src="tai_ve/phieu_bo25_xem.png" alt="Phiếu chuẩn của Bộ" loading="lazy">'; // phiếu Bộ: ảnh dựng sẵn từ PDF
+    const c = tp.corner, h2 = c.size / 2, m = 3, x0 = Math.max(0, c.pts[0][0] - h2 - m), y0 = Math.max(0, c.pts[0][1] - h2 - m), x1 = Math.min(tp.W, c.pts[2][0] + h2 + m), y1 = Math.min(tp.H, c.pts[2][1] + h2 + m);
+    return TPL.svg(tp, {}).replace(/viewBox="[^"]*" width="[^"]*" height="[^"]*"/, 'viewBox="' + x0 + ' ' + y0 + ' ' + (x1 - x0) + ' ' + (y1 - y0) + '" preserveAspectRatio="xMidYMid meet"');
+  }
+  function renderTplPrev() {
+    const id = S.tpl, tp = TPL.get(id);
+    $('#tplPrev').innerHTML = `<button class="tpImg" data-tpz="${id}" aria-label="Phóng to mẫu phiếu">${tplThumb(id)}<span class="tpZ">🔍 Phóng to</span></button>` +
+      `<div class="tpCap"><b>${esc(tplParts(tp))}</b><br>${esc(TPL_USE[id] || '')}</div>`;
+  }
+  function openTplGallery() {
+    $('#helpBody').innerHTML = '<h3>Chọn mẫu phiếu</h3><p class="help">Mẫu phiếu phải giống phiếu đã phát cho học sinh. Bấm vào hình để phóng to.</p>' +
+      TPL.LIST.map(([id, nm]) => `<div class="tpCard ${id === S.tpl ? 'on' : ''}"><button class="tpImg" data-tpz="${id}">${tplThumb(id)}</button><div class="tpCap"><b>${esc(nm)}</b><br><small>${esc(tplParts(TPL.get(id)))}</small><br>${esc(TPL_USE[id] || '')}</div>` +
+        `<button class="big ${id === S.tpl ? 'sec' : ''}" data-tpsel="${id}">${id === S.tpl ? '✓ Đang chọn mẫu này' : 'Chọn mẫu này'}</button></div>`).join('');
+    $('#helpModal').classList.add('show'); $('#helpModal .im').scrollTop = 0;
+  }
+  function zoomTpl(id) {
+    const nm = (TPL.LIST.find(x => x[0] === id) || [, id])[1];
+    $('#helpBody').innerHTML = `<h3>${esc(nm)}</h3><div class="tpBig">${tplThumb(id)}</div><p class="help">${esc(tplParts(TPL.get(id)))}. Kéo ngang để xem hết; trên điện thoại có thể xoay ngang máy.</p>` +
+      `<div class="row"><button class="big sec" data-tpgal>← Xem các mẫu khác</button>${id === S.tpl ? '' : `<button class="big" data-tpsel="${id}">Chọn mẫu này</button>`}</div>`;
+    $('#helpModal').classList.add('show'); $('#helpModal .im').scrollTop = 0;
+  }
+  document.addEventListener('click', e => {
+    const z = e.target.closest('[data-tpz]'), s = e.target.closest('[data-tpsel]'), g = e.target.closest('[data-tpgal]');
+    if (z) return zoomTpl(z.dataset.tpz);
+    if (g) return openTplGallery();
+    if (s) { $('#helpModal').classList.remove('show'); const sel = $('#stTpl'); if (sel.value !== s.dataset.tpsel) { sel.value = s.dataset.tpsel; sel.onchange({ target: sel }); } }
+  });
+  renderTplPrev();
   $('#camMode').addEventListener('click', e => { const b = e.target.closest('button'); if (!b) return; S.camMode = b.dataset.cm; saveCfg(); cam.paintMode(); cam.rearm(); });
   $('#btnShot').onclick = async () => { if (cam.busy || cur) return;
     if (Date.now() - cam.seen > 700) { cam.busy = true; try { const f = await cam.grab(); cam.busy = false; await cam.pick(f); } finally { cam.busy = false; } return; } // không thấy góc: chụp rồi chạm 4 góc
@@ -1212,6 +1257,7 @@
       mx < th - 1e-9 ? `<div class="banner" style="background:#fff7e6;border-color:#fcd9a0">Tổng trắc nghiệm <b>${fmt(mx)}</b>/${fmt(th)} điểm – phần còn lại (tự luận) thầy cô chấm tay.</div>` : `<div class="banner">✓ Tổng điểm <b>${fmt(mx)}</b> = thang ${fmt(th)}.</div>`;
     $('#stPts').innerHTML = h;
     // file tải về theo mẫu (tạo sẵn trong thư mục tai_ve/ bằng tai_ve.js + tai_ve.py)
+    try { renderTplPrev(); } catch (err) { } // TPL_USE chưa khởi tạo lúc nạp đầu
     const leg = isLeg(tp); $('#tplFiles').style.display = leg ? 'none' : '';
     if (!leg) { $('#dlA4').href = 'tai_ve/phieu_' + tp.id + '_A4.pdf'; $('#dlPer').textContent = tp.per || 1;
       $('#dlDoc').href = 'tai_ve/mau_de_' + tp.id + '.docx'; $('#dlGuide').href = 'tai_ve/Huong_dan_chen_phieu_vao_cuoi_de.pdf';

@@ -207,6 +207,14 @@
   #rvKeyMa { display:none; align-items:center; gap:10px; margin:8px 0 0; flex-wrap:wrap; } #rv.key #rvKeyMa { display:flex; }
   #rvKeyMa label { display:flex; align-items:center; gap:8px; font-weight:700; margin:0; } #rvKeyMaIn { width:92px; font-size:24px; font-weight:800; text-align:center; letter-spacing:4px; padding:6px; border:2px solid #0f766e; border-radius:10px; }
   #rvKeyMa.bad #rvKeyMaIn { border-color:#e11d2e; background:#fef2f2; } #rvKeyMa .help { flex:1; min-width:150px; margin:0; }
+  /* xem trước mẫu phiếu */
+  #tplPrev { display:flex; gap:10px; align-items:flex-start; margin:8px 0; flex-wrap:wrap; }
+  .tpImg { position:relative; display:block; padding:4px; border:1px solid var(--line); border-radius:10px; background:#fff; cursor:zoom-in; width:100%; max-width:340px; }
+  .tpImg img { display:block; max-height:240px; margin:auto; } .tpCard .tpImg img { max-height:260px; } .tpBig img { display:block; width:100%; max-width:none; }
+  .tpImg svg { display:block; width:100%; height:auto; max-height:240px; } .tpZ { position:absolute; right:6px; bottom:6px; background:rgba(15,23,42,.7); color:#fff; border-radius:12px; padding:2px 8px; font-size:12px; }
+  .tpCap { flex:1; min-width:180px; font-size:14px; line-height:1.45; color:#334155; } .tpNo { padding:18px; color:#64748b; font-size:14px; }
+  .tpCard { border:1px solid #e2e8f0; border-radius:12px; padding:10px; margin:10px 0; } .tpCard.on { border:2px solid #0f766e; background:#f0fdfa; } .tpCard .tpImg { max-width:none; margin-bottom:6px; } .tpCard .tpImg svg { max-height:200px; } .tpCard .big { margin-top:8px; }
+  .tpBig { overflow-x:auto; border:1px solid var(--line); border-radius:8px; background:#fff; } .tpBig svg { display:block; width:760px; max-width:none; height:auto; }
 </style>
 </head>
 <body>
@@ -287,6 +295,7 @@
       <div id="copyDotBox"><label>Sao chép từ đợt cũ <small>Lấy mẫu phiếu, điểm và đáp án của một đợt đã có, rồi sửa lại.</small><select id="stCopy"></select></label></div>
       <h4>Mẫu phiếu và điểm từng phần</h4>
       <label>Mẫu phiếu <select id="stTpl"></select></label>
+      <div id="tplPrev"></div><button class="big sec" data-tpgal>🖼 Xem hình tất cả mẫu phiếu để chọn</button>
       <div id="stPts"></div>
       <details class="sub"><summary>Tải phiếu của mẫu này để in</summary>
     <div id="tplFiles"><b>Tải phiếu của mẫu này</b>
