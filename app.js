@@ -401,7 +401,7 @@
   function makeRec(read, cls, src, tplId) {
     { const tp = TPL.get(tplId); // lớp chưa có mã: bài đầu tiên đọc được mã nào (chưa lớp nào dùng) thì tự gán
       if (cls && tp.lop && tp.lop.length && read.lop != null && !isExam(cls) && maLopOf(cls) == null && !clsOfMaLop(read.lop)) {
-        maLopMap()[cls] = read.lop; saveCfg(); setTimeout(() => { try { renderSetup(); } catch (e) { } toast(`Đã gán mã lớp ${pad2(read.lop)} = ${cls} (theo phiếu đầu tiên) – đổi ở Thiết lập bước 4`); }, 50); } }
+        maLopMap()[cls] = read.lop; saveCfg(); setTimeout(() => { try { renderSetup(); } catch (e) { } toast(`Đã gán mã lớp ${pad2(read.lop)} = ${cls} (theo phiếu đầu tiên) – đổi ở Thiết lập › Lớp & danh sách`); }, 50); } }
     if (TPL.get(tplId).sbd && isExam(cls)) { // kì thi chung: SBD tô trên phiếu → tra danh sách ra STT của học sinh
       const st = read.sbd != null ? findSbd(cls, read.sbd) : null; read.stt = st ? st.stt : null; read.sbdLa = read.sbd != null && !st;
     }
@@ -1012,7 +1012,7 @@
       R.push(rec); ok++;
       await new Promise(r => setTimeout(r, 0));
     }
-    saveRes(); renderResults();
+    saveRes(); renderAll(); maybeAskDone();
     $('#upMsg').innerHTML = `Đã chấm ${ok} ảnh.` + (bad.length ? ` <span class="bad">Không đọc được ${bad.length} ảnh: ${esc(bad.join(', '))}</span>` : '') + ' Xem mục <b>Kết quả</b> để rà soát lỗi.';
   });
 
