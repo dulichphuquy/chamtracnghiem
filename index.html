@@ -194,6 +194,15 @@
   .hr { display:flex; align-items:center; gap:6px; padding:6px 2px; border-bottom:1px solid #f1f5f4; font-size:14px; } .hr .n { flex:1; min-width:0; overflow:hidden; text-overflow:ellipsis; white-space:nowrap; } .hr .d { flex:0 0 auto; font-weight:800; } .hr button { flex:0 0 auto; border:1px solid var(--line); background:#fff; border-radius:8px; padding:5px 8px; font-size:13px; } .hr.w { background:#fff7e6; } .hr.e { background:#fdecee; } .hr input { width:auto; transform:scale(1.25); }
   #askModal { position:fixed; inset:0; background:rgba(15,23,42,.6); z-index:62; display:none; align-items:center; justify-content:center; padding:16px; } #askModal.show { display:flex; } #askBody h3 { margin:0 0 8px; } #askBody .askb { margin-top:10px; } #askBody .kp { font-family:ui-monospace,Menlo,Consolas,monospace; font-size:13px; background:#f1f7f5; border-radius:8px; padding:6px 8px; word-break:break-all; }
   #askBody button.danger { background:#fee2e2; color:#991b1b; }
+  /* hướng dẫn riêng từng trang */
+  .hlp { display:block; margin:0 0 8px auto; border:1px solid #99d5cc; background:#ecfdf8; color:#0f766e; border-radius:18px; padding:6px 14px; font-size:14px; font-weight:600; }
+  #helpModal { position:fixed; inset:0; background:rgba(15,23,42,.6); z-index:70; display:none; align-items:center; justify-content:center; padding:16px; } #helpModal.show { display:flex; }
+  #helpModal .im { max-width:520px; } #helpBody .hs { border:1px solid #e2e8f0; border-radius:10px; margin:8px 0; background:#fff; }
+  #helpBody .hs summary { padding:10px 12px; font-weight:700; color:#0f3f3a; cursor:pointer; } #helpBody .hs[open] summary { border-bottom:1px solid #e2e8f0; background:#f0fdfa; border-radius:10px 10px 0 0; }
+  #helpBody .hs > div { padding:4px 12px 8px; font-size:15px; line-height:1.5; } #helpBody li { margin:6px 0; font-size:15px; } #helpBody ol, #helpBody ul { padding-left:20px; margin:6px 0; }
+  #helpBody .ht { border-collapse:collapse; width:100%; font-size:14px; margin:6px 0; } #helpBody .ht td, #helpBody .ht th { border:1px solid #e2e8f0; padding:6px; vertical-align:top; text-align:left; } #helpBody .ht th { background:#f1f5f9; }
+  #helpBody code { background:#f1f5f9; padding:1px 4px; border-radius:4px; }
+  #btnCamHelp { position:absolute; right:10px; bottom:calc(64px + env(safe-area-inset-bottom)); background:rgba(0,0,0,.55); color:#fff; border:0; border-radius:20px; padding:10px 14px; font-weight:700; font-size:15px; display:none; } #camBox.on #btnCamHelp { display:block; }
 </style>
 </head>
 <body>
@@ -206,6 +215,7 @@
 
 
 <section class="tab show" id="tCham">
+  <button class="hlp" data-help="tCham">❓ Hướng dẫn</button>
   <div class="card">
     <div class="row"><label style="flex:0 0 38%">1. Năm học <select id="chNam"></select></label><label>2. Đợt chấm <select id="chDot"></select></label></div>
     <label>3. Lớp <select id="chCls"></select></label>
@@ -216,12 +226,6 @@
     <button class="big" id="btnCam">📷 Bật camera chấm nhanh</button>
     <div class="row camopt"><label>Nét tô của học sinh <select id="optInk"><option value="normal">Mặc định</option><option value="light">Nhạt (bút chì)</option><option value="vlight">Rất nhạt</option></select></label>
       <label>Tự chụp chốt khi <select id="optHold"><option value="200">Nhanh: thấy phiếu đứng yên là chụp</option><option value="500">Giữ yên 0,5 giây</option><option value="1000">Giữ yên 1 giây</option><option value="2000">Giữ yên 2 giây</option></select></label></div>
-    <details class="sub"><summary>Cách chụp cho nhanh và đúng</summary><ul class="help">
-      <li>Đặt phiếu trên mặt phẳng, đủ sáng. Đưa điện thoại sao cho thấy <b>đủ 4 ô vuông đen</b>. Chế độ <b>Tự chụp</b>: góc phiếu vào khung là app tự lấy nét, tự chụp. Chế độ <b>Bấm nút chụp</b>: khung xanh hiện thì bấm nút tròn.</li>
-      <li>Chụp xong app hiện bài để thầy cô kiểm tra, bấm <b>Lưu</b> mới lưu; lưu xong camera tự chấm tờ tiếp theo (đặt tờ mới đè lên cũng được). Mỗi học sinh chỉ giữ 1 bài.</li>
-      <li><b>Chạm vào màn hình camera</b> để lấy nét chỗ đó; tối thì nút 🔦 Đèn nhấp nháy gợi ý bật. Tờ A4 chưa cắt rời: đưa <b>phiếu cần chấm vào giữa màn hình</b>.</li>
-      <li>App không tìm được 4 ô vuông (giấy nhàu, góc bị che): chuyển sang <b>Bấm nút chụp</b>, chụp rồi <b>chạm 4 góc</b> trên ảnh.</li>
-    </ul></details>
   </div>
   <div class="card" id="chDoneBox"><h3>Các lớp đã chấm trong đợt này</h3><div id="chDone"></div></div>
   <div class="card">
@@ -233,6 +237,7 @@
 </section>
 
 <section class="tab" id="tKq">
+  <button class="hlp" data-help="tKq">❓ Hướng dẫn</button>
   <div class="card"><label>Đợt chấm <select id="rsDot" class="dotSel"></select></label><div class="row"><label>Lớp <select id="rsCls"></select></label><label id="rsSubL" style="display:none">Lọc <select id="rsSub"></select></label></div><div id="rsSum" class="help"></div></div>
   <div class="card"><h3>Rà soát lỗi</h3><div id="rsErr"></div><button class="big sec" id="btnDedup" style="display:none"></button></div>
   <div class="card"><table id="rsTable"><thead><tr><th>STT</th><th>Họ tên</th><th>Mã</th><th>Đúng</th><th>Điểm</th><th></th></tr></thead><tbody></tbody></table>
@@ -246,6 +251,7 @@
 </section>
 
 <section class="tab" id="tPt">
+  <button class="hlp" data-help="tPt">❓ Hướng dẫn</button>
   <div class="card"><label>Đợt chấm <select id="ptDot" class="dotSel"></select></label><div class="row"><label>Lớp <select id="ptCls"></select></label><label>Mã đề <select id="ptMa"></select></label></div>
     <label>Thứ tự câu <select id="ptSort"><option value="so">Theo số câu</option><option value="kho">Câu khó nhất lên đầu</option></select></label>
     <button class="big sec" id="btnPtXlsx">⬇ Xuất Excel phân tích</button>
@@ -254,6 +260,7 @@
 </section>
 
 <section class="tab" id="tLs">
+  <button class="hlp" data-help="tLs">❓ Hướng dẫn</button>
   <div class="card"><h3>Lịch sử chấm</h3>
     <div class="row"><label style="flex:0 0 40%">Năm học <select id="lsNam"></select></label><label>Đợt kiểm tra <select id="lsDot"></select></label></div>
     <p class="help">Đợt đã bấm <b>✓ Chấm xong</b> nằm ở đây. Đợt chưa chấm xong nằm ở <a href="#" data-go="tSet">Thiết lập › Đợt chấm</a>.</p>
@@ -262,6 +269,7 @@
   <div id="lsOut"></div>
 </section>
 <section class="tab" id="tSet">
+  <button class="hlp" data-help="tSet">❓ Hướng dẫn</button>
   <div class="seg" id="setSeg"><button data-seg="dot" class="on">📋 Đợt chấm</button><button data-seg="lop">👥 Lớp &amp; danh sách</button></div>
   <div id="segDot">
     <div id="dotHome">
@@ -352,7 +360,7 @@
   </details>
 </section>
 
-<div id="camBox"><video id="video" playsinline muted autoplay></video><canvas id="overlay"></canvas><button id="btnTorch" style="display:none">🔦 Đèn</button><div id="focusRing"></div><div id="camMode"><button data-cm="auto">Tự chụp</button><button data-cm="manual">Bấm nút chụp</button></div><button id="btnShot" aria-label="Chụp"></button><div id="camTpl"></div><div id="camHit"></div><div id="camMsg">Đưa phiếu vào khung</div><button id="btnCamOff" aria-label="Tắt camera">✕ Tắt</button></div>
+<div id="camBox"><video id="video" playsinline muted autoplay></video><canvas id="overlay"></canvas><button id="btnTorch" style="display:none">🔦 Đèn</button><div id="focusRing"></div><div id="camMode"><button data-cm="auto">Tự chụp</button><button data-cm="manual">Bấm nút chụp</button></div><button id="btnShot" aria-label="Chụp"></button><div id="camTpl"></div><div id="camHit"></div><div id="camMsg">Đưa phiếu vào khung</div><button id="btnCamHelp" data-help="cam" >❓ Hướng dẫn</button><button id="btnCamOff" aria-label="Tắt camera">✕ Tắt</button></div>
 <div id="askModal"><div class="im"><div id="askBody"></div></div></div>
 <div id="rv"><div class="panel">
   <div id="rvName"></div><div id="rvScore"></div>
@@ -366,6 +374,7 @@
   <div id="rvHint" class="help">Sửa câu: chạm ô câu đó trong bảng đáp án rồi chọn A/B/C/D (hoặc chạm thẳng vào ô tròn trên ảnh, phóng to bằng 2 ngón hoặc nút ＋). Câu sửa tay có dấu ✎.</div></details>
   <div class="bar"><button id="rvSkip">Bỏ qua</button><button id="rvRetake" style="display:none">📷 Chụp lại</button><button id="rvDl">Tải ảnh</button><button id="rvSave">✔ Lưu</button></div>
 </div></div>
+<div id="helpModal"><div class="im"><button class="imx" data-hclose aria-label="Đóng">✕</button><div id="helpBody"></div><button class="big sec" data-hclose style="margin-top:10px">Đã hiểu</button></div></div>
 <div id="acctModal"><div class="im"><button class="imx" data-ac="close" aria-label="Đóng">✕</button><div id="acBody"></div></div></div>
 <div id="instModal"><div class="im"><button class="imx" data-im="close" aria-label="Đóng">✕</button><div id="imBody"></div></div><div id="imArrow">⬇</div></div>
 <div id="cornerPick"><canvas id="cpCanvas"></canvas><div class="bar2"><span id="cpMsg"></span><button class="big sec" id="cpUndo" style="flex:0 0 80px">↶</button><button class="big sec" id="cpCancel" style="flex:0 0 80px">Huỷ</button></div></div>
@@ -1962,7 +1971,7 @@
       try { this.ic = window.ImageCapture ? new ImageCapture(tr) : null; } catch (e) { this.ic = null; }
       this.loop();
     },
-    paintTarget() { $('#camTpl').textContent = this.keyMode ? '📝 Chụp phiếu đáp án · ' + shortTpl(S.tpl) + ' · ' + Object.keys(keysOf(S.tpl)).length + ' mã đã có' : (S.ten || '') + ' · lớp ' + (S.cur || '?') + (this.target ? ` · chấm lại: còn ${this.target.left.size}/${this.target.n} em` : ''); },
+    paintTarget() { $('#camTpl').textContent = this.keyMode ? '📝 Chụp phiếu đáp án · ' + shortTpl(S.tpl) + ' · ' + (Object.keys(keysOf(S.tpl)).length ? 'đã có mã ' + Object.keys(keysOf(S.tpl)).map(pad3).join(', ') : 'chưa có mã nào') : (S.ten || '') + ' · lớp ' + (S.cur || '?') + (this.target ? ` · chấm lại: còn ${this.target.left.size}/${this.target.n} em` : ''); },
     stop() {
       this.on = false; this.target = null; this.keyMode = false; this.zoom = null; $('#btnTorch').textContent = '🔦 Đèn'; $('#btnTorch').classList.remove('pulse'); if (this.stream) this.stream.getTracks().forEach(t => t.stop()); this.stream = null; this.torch = false;
       $('#camBox').classList.remove('on'); document.body.classList.remove('camon'); $('#btnCam').textContent = '📷 Bật camera chấm nhanh';
@@ -1980,7 +1989,7 @@
     loop() {
       if (!this.on) return;
       const v = $('#video'), manual = (S.camMode || 'auto') === 'manual';
-      if (!cur && !this.busy && v.videoWidth) {
+      if (!cur && !this.busy && v.videoWidth && !document.querySelector('#helpModal.show')) {
         const w = 640, h = Math.round(v.videoHeight / v.videoWidth * 640);
         const cv = this.small || (this.small = document.createElement('canvas')); cv.width = w; cv.height = h;
         const ctx = cv.getContext('2d', { willReadFrequently: true }); ctx.drawImage(v, 0, 0, w, h);
@@ -2100,7 +2109,7 @@
       const c = await ask(`<h3>Phiếu đáp án ${ma != null ? 'mã ' + pad3(ma) : '<span class="bad">– chưa đọc được mã đề</span>'}</h3>` + keyPreview(k) +
         (k.bad.length ? `<p class="help bad">Chưa rõ (tô mờ, tô 2 ô): ${esc(k.bad.join(', '))} – ghi dấu ?. Tô đậm lại rồi chụp lại, hoặc lưu rồi sửa trong ô nhập đáp án.</p>` : '') +
         (ma == null ? '<p class="help bad">Tô đủ 3 chữ số mã đề trên phiếu đáp án rồi chụp lại.</p>' : old ? '<p class="help">Mã này đã có đáp án – lưu sẽ thay bằng phiếu vừa chụp.</p>' : '') +
-        '<p class="help">Câu bỏ trống ở cuối mỗi phần được hiểu là đề không có câu đó.</p>',
+        '<p class="help">Câu bỏ trống ở cuối mỗi phần được hiểu là đề không có câu đó.</p>' + (() => { const h = Object.keys(keysOf(S.tpl)).filter(x => x !== String(ma)); return h.length ? `<p class="help">Đợt đã có đáp án ${h.length} mã: <b>${h.map(pad3).join(', ')}</b>. Lưu xong đưa phiếu mã tiếp theo vào khung; đủ các mã thì bấm Xong.</p>` : '<p class="help">Lưu xong đưa phiếu đáp án mã tiếp theo vào khung; đủ các mã thì bấm Xong.</p>'; })(),
         ma != null ? ['✔ Lưu đáp án mã ' + pad3(ma), '📷 Chụp lại', 'Xong, tắt camera'] : ['📷 Chụp lại', 'Tắt camera']);
       if (ma != null && c === 0) {
         const b0 = diemNow(); keysOf(S.tpl)[ma] = { p1: k.p1, p2: k.p2, p3: k.p3 }; const ac = autoCounts(keysOf(S.tpl)); saveCfg(); renderSetup(); renderResults();
@@ -4049,6 +4058,129 @@
   // đã từng đăng nhập trên máy này → tự nạp dịch vụ và đồng bộ khi mở app
   if ((FB_CFG || window.FB_FAKE) && localStorage.getItem('omr_sync_on')) initSync().catch(() => setSt('offline'));
   window.__sync = { SY, syncNow, m3, mDot };
+
+    // ================= HƯỚNG DẪN RIÊNG TỪNG TRANG (nút ❓ Hướng dẫn) =================
+  // Mỗi trang một hướng dẫn; mỗi mục là một khối thu gọn – giáo viên bí chỗ nào mở đúng mục đó.
+  const HELP = {
+    tSet: { t: 'Hướng dẫn trang Thiết lập', s: [
+      ['dot', 'Các bước chuẩn bị một bài kiểm tra', `<ol>
+        <li>Ở <b>📋 Đợt chấm</b> bấm <b>＋ Tạo đợt chấm mới</b>. Mỗi bài kiểm tra là một đợt (VD "KT 15 phút lần 2").</li>
+        <li>Đặt tên, chọn <b>mẫu phiếu</b> đúng với phiếu đã phát cho học sinh, nhập <b>điểm từng phần</b>.</li>
+        <li>Nhập <b>đáp án</b> cho từng mã đề, bấm <b>✔ Lưu đáp án</b>, rồi <b>✔ Lưu đợt</b>.</li>
+        <li>App tự mở <b>👥 Lớp &amp; danh sách</b>: tick các lớp làm bài này, bấm <b>→ Bắt đầu chấm</b>.</li></ol>`],
+      ['dot', 'Đợt chấm: Chưa chấm, Đang chấm, Chấm xong', `<ul>
+        <li><b>Chưa chấm</b>: đợt đã tạo, chưa có bài nào. <b>Đang chấm</b>: đã có bài. Có thể mở nhiều đợt cùng lúc (VD khối 10 và khối 11 khác đề).</li>
+        <li>Mỗi đợt có nút <b>✏ Sửa</b> (tên, điểm, đáp án), <b>🗑 Xoá</b> và <b>✓ Chấm xong</b>.</li>
+        <li>Chấm đủ các lớp đã tick, app hỏi "Chấm xong?". Đợt chấm xong chuyển sang trang <b>Lịch sử</b>, vẫn mở lại được.</li></ul>`],
+      ['dot', 'Nhập đáp án: gõ, tải file hay chụp phiếu?', `<ul>
+        <li><b>Gõ trực tiếp</b>: ít mã đề, mỗi dòng một mã đề, VD <code>101|ABCDABCD…</code>.</li>
+        <li><b>📂 Tải file đáp án</b>: nhiều mã đề, đã có đáp án trong Excel. Bấm <b>⬇ Tải file mẫu</b> để có file đúng dạng.</li>
+        <li><b>📷 Chụp phiếu đáp án</b>: thầy cô tô sẵn 1 phiếu cho mỗi mã đề (tô cả mã đề), chụp, xem lại rồi Lưu; chụp tiếp mã đề khác, xong bấm Xong.</li>
+        <li>Luôn mở <b>Bảng kiểm tra đáp án</b> để soát. Đáp án còn thiếu hoặc lỗi thì đợt vẫn lưu được nhưng <b>chưa cho chấm</b>.</li>
+        <li>Sửa đáp án khi đã có bài: app tự chấm lại và báo bao nhiêu em đổi điểm.</li></ul>`],
+      ['dot', 'Điểm từng phần và thang điểm', `<ul>
+        <li>Điểm mỗi câu theo từng phần của mẫu phiếu. Tổng điểm <b>vượt thang</b> (mặc định 10) thì không lưu được; <b>thiếu</b> thì app chỉ nhắc.</li>
+        <li>Đợt sau giống đợt trước: dùng <b>Sao chép từ đợt cũ</b> để lấy mẫu, điểm, đáp án rồi sửa lại.</li>
+        <li>Đợt đã có bài thì không đổi được mẫu phiếu (app chỉ giữ ảnh đã nắn theo mẫu cũ): app hỏi tạo đợt mới hay xoá bài.</li></ul>`],
+      ['dot', 'In phiếu cho học sinh', `<ul><li>Trong khung tạo đợt, mở <b>Tải phiếu của mẫu này để in</b>: tải phiếu in A4 (PDF) để cắt phát cho học sinh, mẫu đề Word có sẵn phiếu ở cuối, hoặc 1 phiếu (ảnh PNG) để tự chèn vào đề.</li>
+        <li>In đúng tỉ lệ 100%, không co giãn; giữ nguyên 4 ô vuông đen ở góc.</li></ul>`],
+      ['lop', 'Thêm lớp và danh sách học sinh', `<ol>
+        <li>Mở <b>➕ Thêm lớp</b>, gõ tên lớp (VD 10A2).</li>
+        <li>Dán danh sách từ Excel (mỗi dòng: STT, họ tên) hoặc <b>📂 Tải file danh sách</b>. STT phải trùng số học sinh tô trên phiếu.</li>
+        <li>Bấm <b>Lưu lớp</b>. Lớp mới tự được tick cho đợt đang chọn.</li></ol>
+        <p>Danh sách lớp dùng chung cho cả năm học, chỉ nhập một lần.</p>`],
+      ['lop', 'Tick lớp cho từng đợt', `<ul>
+        <li>Chọn đợt ở ô <b>Lớp chấm trong đợt</b>, tick các lớp làm bài kiểm tra này. Ô Lớp ở trang Chấm bài chỉ hiện các lớp đã tick.</li>
+        <li>Lớp đã có bài trong đợt thì không bỏ tick được. Thêm lớp giữa chừng: tick thêm lúc nào cũng được.</li></ul>`],
+      ['lop', 'Sửa danh sách, mã lớp, xoá lớp', `<ul>
+        <li>Bấm vào tên lớp rồi <b>✏ Sửa danh sách</b> để thêm, sửa, xoá tên. Lớp đã có bài thì app <b>không đánh lại STT</b>: em bị xoá để trống STT, em mới nhận STT tiếp theo.</li>
+        <li><b>Mã lớp</b> (2 số, VD 02 = 10A2): nếu phiếu có ô mã lớp, app báo khi gặp bài lớp khác lẫn vào.</li>
+        <li>Xoá lớp: bài đã chấm của lớp đó vẫn giữ trong các đợt cũ.</li></ul>`],
+      ['', 'Năm học, sao lưu, đồng bộ', `<ul>
+        <li>Năm học tự tính, sang năm mới từ 1/8. Lần đầu sang năm mới app hỏi có chép danh sách lớp năm trước không.</li>
+        <li><b>⚙ Tuỳ chọn, cài app, sao lưu</b>: cài app vào màn hình chính, sao lưu/khôi phục, bật tắt âm báo, lưu nhanh.</li>
+        <li>Đăng nhập tài khoản (góc phải trên cùng) để đợt, đáp án, lớp, điểm tự đồng bộ giữa điện thoại và máy tính.</li></ul>`]] },
+    tCham: { t: 'Hướng dẫn trang Chấm bài', s: [
+      ['', 'Các bước chấm', `<ol>
+        <li>Chọn <b>Năm học → Đợt chấm → Lớp</b>. Dải xanh "Đang chấm" cho biết bài sẽ lưu vào đợt và lớp nào.</li>
+        <li>Bấm <b>📷 Bật camera chấm nhanh</b>, đưa phiếu vào khung.</li>
+        <li>App hiện bài: kiểm tra học sinh, mã đề, các câu tô màu vàng/đỏ, rồi bấm <b>✔ Lưu</b>. Camera tự chấm tờ tiếp theo.</li>
+        <li>Chấm xong cả lớp, chọn lớp khác ở ô Lớp.</li></ol>
+        <p>Không bấm được nút camera? Thường do đợt chưa có đáp án đủ hoặc chưa tick lớp – app sẽ chỉ chỗ cần sửa.</p>`],
+      ['', 'Nên chụp kiểu nào?', `<table class="ht"><tr><th>Cách</th><th>Dùng khi</th></tr>
+        <tr><td><b>Tự chụp</b></td><td>Chấm cả lớp, phiếu phẳng, đủ sáng. Chỉ việc đặt tờ, app tự lấy nét và chụp. Nhanh nhất.</td></tr>
+        <tr><td><b>Bấm nút chụp</b></td><td>Phiếu nhàu, cong, chỗ tối, tờ A4 chưa cắt rời, hoặc Tự chụp mãi không bắt. Khung xanh hiện thì bấm nút tròn; không thấy góc thì chạm 4 góc trên ảnh.</td></tr>
+        <tr><td><b>🖼 Chọn ảnh có sẵn</b></td><td>Ảnh học sinh gửi qua Zalo, ảnh scan, hoặc đã chụp hàng loạt bằng camera điện thoại để chấm sau. Chọn nhiều ảnh một lần.</td></tr></table>
+        <p>Đổi Tự chụp / Bấm nút chụp ngay trên màn hình camera (góc trên bên trái).</p>`],
+      ['', 'Nét tô và Tự chụp chốt khi…', `<ul>
+        <li><b>Nét tô Mặc định</b>: học sinh tô bút bi, bút chì đậm. <b>Nhạt (bút chì)</b>: bút chì mờ, app hay báo "bỏ trống" dù em có tô. <b>Rất nhạt</b>: chỉ dùng khi Nhạt vẫn sót; dễ nhận nhầm vết tẩy.</li>
+        <li><b>Tự chụp chốt khi – Nhanh</b>: người đã quen tay. <b>Giữ yên 0,5–1 giây</b>: tay hay rung, hoặc app chụp lúc tờ còn đang đặt xuống. <b>2 giây</b>: chỗ thiếu sáng.</li></ul>`],
+      ['', 'Mẹo chụp nhanh và đúng', `<ul>
+        <li>Đặt phiếu trên mặt phẳng, đủ sáng, thấy <b>đủ 4 ô vuông đen</b>. Không để bóng tay, bóng điện thoại đè lên phiếu.</li>
+        <li><b>Chạm vào màn hình</b> để lấy nét chỗ đó; tối thì bật <b>🔦 Đèn</b>.</li>
+        <li>Tờ A4 có nhiều phiếu chưa cắt: đưa phiếu cần chấm vào <b>giữa màn hình</b>.</li>
+        <li>Lưu xong cứ đặt tờ mới đè lên tờ cũ, app tự chụp tiếp; tờ cũ để yên không bị chụp lại.</li></ul>`],
+      ['', 'App báo đỏ, báo vàng', `<ul>
+        <li><b>Mã đề không có trong đợt</b>: em tô sai mã đề, hoặc đợt thiếu đáp án mã đó (vào Thiết lập › Sửa đợt).</li>
+        <li><b>Bài lớp khác</b>: mã lớp trên phiếu khác lớp đang chấm – kiểm tra rồi chuyển lớp nếu cần.</li>
+        <li><b>Trùng STT</b>: em này đã có bài, app hỏi thay bài cũ hay không. Mỗi em chỉ giữ 1 bài.</li>
+        <li><b>Câu vàng</b> (tô mờ, vết tẩy) và <b>đỏ</b> (tô nhiều ô): chạm vào câu trong bảng đáp án để sửa trước khi Lưu.</li></ul>`],
+      ['', 'Chấm lại, xem lại bài đã chấm', `<ul>
+        <li>Cuối trang là <b>Các lớp đã chấm trong đợt này</b>. Bấm <b>Xem &amp; sửa</b> ở một lớp để mở danh sách theo tên.</li>
+        <li>Lọc <b>Cần xem lại</b> (bài có lỗi, tô nhiều ô) hoặc <b>Chưa có bài</b> (để biết em nào còn thiếu, đánh dấu Vắng).</li>
+        <li>Từng em: <b>Xem</b> bài, <b>Chấm lại</b>. Nhiều em: <b>Chọn nhiều em</b>, tick rồi Chấm lại (camera đếm số em còn lại) hoặc Xoá bài.</li>
+        <li><b>↻ Chấm lại cả lớp</b>: khi chấm nhầm đợt/lớp hoặc muốn chụp lại từ đầu.</li></ul>`]] },
+    tKq: { t: 'Hướng dẫn trang Kết quả', s: [
+      ['', 'Xem điểm', `<ul><li>Chọn <b>Đợt chấm</b> và <b>Lớp</b> (hoặc <b>Tất cả lớp</b>). Bảng hiện điểm từng em; bấm vào một em để xem lại ảnh bài, sửa đáp án đã đọc.</li></ul>`],
+      ['', 'Rà soát lỗi trước khi xuất', `<ul>
+        <li>Ô <b>Rà soát lỗi</b> đếm từng loại: STT lỗi, trùng STT, mã đề lỗi, câu nghi ngờ, tô nhiều ô… Ô đỏ nên sửa hết; ô vàng nên xem qua.</li>
+        <li>Bấm vào một loại để chỉ hiện các bài đó, rồi bấm từng bài để sửa.</li>
+        <li>Có nút <b>Dọn bài trùng</b> khi một em có nhiều bài: app cho xem trước, mỗi em giữ bài chấm sau cùng.</li></ul>`],
+      ['', 'Xuất Excel và ảnh', `<ul>
+        <li><b>Excel cả đợt</b>: trang Tổng hợp + mỗi lớp 1 trang + Phân tích câu. Dùng để nộp hoặc vào điểm.</li>
+        <li><b>Excel lớp này</b>: chỉ lớp đang chọn. Ô đáp án tô xanh (đúng), đỏ (sai, tô nhiều ô), cam (bỏ trống).</li>
+        <li><b>Ảnh bài</b>: file .zip, cả đợt thì mỗi lớp một thư mục. Trên iPhone, chọn Lưu vào Tệp hoặc gửi Zalo ở bảng chia sẻ.</li></ul>`]] },
+    tPt: { t: 'Hướng dẫn trang Phân tích', s: [
+      ['', 'Đọc trang phân tích', `<ul>
+        <li>Chọn <b>Đợt</b>, <b>Lớp</b> (hoặc Tất cả lớp) và <b>Mã đề</b>. Đầu trang là số bài, điểm trung bình, cao nhất, thấp nhất, tỉ lệ đạt; tiếp theo là phổ điểm và xếp loại.</li>
+        <li>Chọn <b>Tất cả lớp</b> để có bảng <b>So sánh giữa các lớp</b> (lớp điểm TB cao nhất tô xanh, thấp nhất tô đỏ).</li></ul>`],
+      ['', 'Từng câu: câu nào cần giảng lại?', `<ul>
+        <li>Thanh <b>xanh</b> là đáp án đúng, thanh <b>cam</b> là phương án sai được chọn nhiều nhất – chỗ học sinh hay hiểu nhầm. Câu dưới 40% đúng có viền đỏ.</li>
+        <li>Chọn <b>Câu khó nhất lên đầu</b> để thấy ngay các câu cần giảng lại.</li>
+        <li>Câu gần như cả lớp sai: kiểm tra lại đáp án đã nhập (Thiết lập › Sửa đợt).</li>
+        <li><b>⬇ Xuất Excel phân tích</b> để lưu hoặc báo cáo tổ.</li></ul>`]] },
+    tLs: { t: 'Hướng dẫn trang Lịch sử', s: [
+      ['', 'Tìm lại đợt đã chấm xong', `<ul>
+        <li>Đợt đã bấm <b>✓ Chấm xong</b> nằm ở đây. Chọn <b>Năm học</b>, rồi chọn một <b>Đợt kiểm tra</b> để xem bảng từng lớp.</li>
+        <li>Mỗi đợt: <b>⬇ Excel cả đợt</b>, <b>⬇ Ảnh cả đợt</b>, <b>📂 Mở lại</b> (đưa về Đang chấm để chấm thêm, sửa), <b>🗑 Xoá đợt</b>.</li></ul>`],
+      ['', 'Giải phóng bộ nhớ, sao lưu', `<ul>
+        <li>Ảnh bài chiếm nhiều bộ nhớ. <b>🖼 Xoá ảnh, giữ điểm</b>: bỏ ảnh nhưng điểm và bài làm vẫn còn. Nên tải ảnh (.zip) trước nếu cần giữ.</li>
+        <li><b>💾 Sao lưu cả năm học</b>: file gồm lớp, đáp án, điểm mọi đợt (không kèm ảnh). Khôi phục ở Thiết lập › ⚙ Tuỳ chọn.</li></ul>`]] },
+    cam: { t: 'Hướng dẫn chụp', s: [
+      ['', 'Tự chụp hay Bấm nút chụp?', `<ul>
+        <li><b>Tự chụp</b>: phiếu phẳng, đủ sáng, chấm cả lớp. Góc phiếu vào khung là app tự chụp.</li>
+        <li><b>Bấm nút chụp</b>: phiếu nhàu, cong, chỗ tối, tờ A4 chưa cắt, hoặc Tự chụp mãi không bắt. Khung xanh hiện thì bấm nút tròn.</li></ul>`],
+      ['', 'App không bắt được phiếu', `<ul>
+        <li>Lùi điện thoại ra cho thấy <b>đủ 4 ô vuông đen</b>, giữ máy song song mặt giấy.</li>
+        <li><b>Chạm màn hình</b> để lấy nét; tối thì bật <b>🔦 Đèn</b>; tránh bóng tay đè lên phiếu.</li>
+        <li>Vẫn không được: chuyển <b>Bấm nút chụp</b>, chụp rồi chạm 4 góc trên ảnh.</li></ul>`],
+      ['', 'Sau khi chụp', `<ul><li>App hiện bài: kiểm tra học sinh, mã đề, câu vàng/đỏ, bấm <b>✔ Lưu</b>. Camera tự bật lại; đặt tờ mới đè lên là chấm tiếp.</li>
+        <li>Bấm <b>✕ Tắt</b> để thoát camera.</li></ul>`]] }
+  };
+  function openHelp(k) {
+    const h = HELP[k]; if (!h) return;
+    const seg = k === 'tSet' ? SEG : '';
+    let first = true;
+    $('#helpBody').innerHTML = `<h3>❓ ${h.t}</h3><p class="help">Bấm vào mục thầy cô đang cần.</p>` + h.s.map(([g, t, b]) => {
+      const op = first && (!seg || g === seg); if (op) first = false;
+      return `<details class="hs" ${op ? 'open' : ''}><summary>${t}</summary><div>${b}</div></details>`;
+    }).join('');
+    $('#helpModal').classList.add('show'); $('#helpModal .im').scrollTop = 0;
+  }
+  document.addEventListener('click', e => {
+    const b = e.target.closest('[data-help]'); if (b) { e.preventDefault(); return openHelp(b.dataset.help); }
+    if (e.target.id === 'helpModal' || e.target.closest('[data-hclose]')) $('#helpModal').classList.remove('show');
+  });
 
   window.__app = { activate, newDot, finishDot, openEditor, goSet, loadDots, openDots: n => openDots(n), doneDots: n => doneDots(n), blankCur, saveKeysText, ask, cam: () => cam, checkStorage, renderHistory, parseClsRows, histAll, renderAnalysis, questions, S: () => S, R: () => R, score, flags, readImage, makeRec, parseKeys, keysToText, parseLong, readXlsx, drawResult };
 })();

@@ -5,7 +5,7 @@ v = json.load(open('version.json', encoding='utf-8'))
 s = s.replace('<script>/*VER*/</script>', '<script>window.APP_VER = ' + json.dumps(v, ensure_ascii=False) + ';</script>', 1)
 parts = {'CORE': 'core.js', 'TPL': 'templates.js', 'APP': 'app.js'}
 import os
-app = open('app.js', encoding='utf-8').read().replace('/*SYNC*/', open('sync.js', encoding='utf-8').read(), 1)
+app = open('app.js', encoding='utf-8').read().replace('/*SYNC*/', open('sync.js', encoding='utf-8').read(), 1).replace('/*HELP*/', open('help.js', encoding='utf-8').read(), 1)
 fb = json.load(open('firebase-config.json', encoding='utf-8')) if os.path.exists('firebase-config.json') else None
 s = s.replace('<script>/*FBCFG*/</script>', '<script>window.FB_CFG = ' + json.dumps(fb) + ';</script>', 1)
 for k, f in parts.items():

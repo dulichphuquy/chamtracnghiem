@@ -80,6 +80,11 @@ const ok = (c, m) => { console.log((c ? 'OK  ' : 'FAIL') + ' ' + m); if (!c) pro
   // ---- đổi năm học ----
   await p.click('nav button[data-tab=tSet]'); await p.click('#setSeg [data-seg=dot]');
   ok((await p.$$eval('#stNam option', o => o.map(x => x.value))).includes('__new'), 'ô Năm học có "＋ Năm học khác…"');
+  // hướng dẫn riêng từng trang
+  for (const tb of ['tSet', 'tCham', 'tKq', 'tPt', 'tLs']) {
+    await p.click('nav button[data-tab=' + tb + ']'); await p.click('#' + tb + ' .hlp');
+    const hv = await vis('#helpModal.show') && (await p.$$('#helpBody details')).length > 0; await p.click('#helpModal .imx'); ok(hv, 'nút ❓ Hướng dẫn trang ' + tb);
+  }
   ok(!errs.length, 'không lỗi JS ' + errs.join(' | '));
   await b.close();
 })();

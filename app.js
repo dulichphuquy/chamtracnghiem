@@ -641,7 +641,7 @@
       try { this.ic = window.ImageCapture ? new ImageCapture(tr) : null; } catch (e) { this.ic = null; }
       this.loop();
     },
-    paintTarget() { $('#camTpl').textContent = this.keyMode ? '📝 Chụp phiếu đáp án · ' + shortTpl(S.tpl) + ' · ' + Object.keys(keysOf(S.tpl)).length + ' mã đã có' : (S.ten || '') + ' · lớp ' + (S.cur || '?') + (this.target ? ` · chấm lại: còn ${this.target.left.size}/${this.target.n} em` : ''); },
+    paintTarget() { $('#camTpl').textContent = this.keyMode ? '📝 Chụp phiếu đáp án · ' + shortTpl(S.tpl) + ' · ' + (Object.keys(keysOf(S.tpl)).length ? 'đã có mã ' + Object.keys(keysOf(S.tpl)).map(pad3).join(', ') : 'chưa có mã nào') : (S.ten || '') + ' · lớp ' + (S.cur || '?') + (this.target ? ` · chấm lại: còn ${this.target.left.size}/${this.target.n} em` : ''); },
     stop() {
       this.on = false; this.target = null; this.keyMode = false; this.zoom = null; $('#btnTorch').textContent = '🔦 Đèn'; $('#btnTorch').classList.remove('pulse'); if (this.stream) this.stream.getTracks().forEach(t => t.stop()); this.stream = null; this.torch = false;
       $('#camBox').classList.remove('on'); document.body.classList.remove('camon'); $('#btnCam').textContent = '📷 Bật camera chấm nhanh';
@@ -659,7 +659,7 @@
     loop() {
       if (!this.on) return;
       const v = $('#video'), manual = (S.camMode || 'auto') === 'manual';
-      if (!cur && !this.busy && v.videoWidth) {
+      if (!cur && !this.busy && v.videoWidth && !document.querySelector('#helpModal.show')) {
         const w = 640, h = Math.round(v.videoHeight / v.videoWidth * 640);
         const cv = this.small || (this.small = document.createElement('canvas')); cv.width = w; cv.height = h;
         const ctx = cv.getContext('2d', { willReadFrequently: true }); ctx.drawImage(v, 0, 0, w, h);
@@ -779,7 +779,7 @@
       const c = await ask(`<h3>Phiếu đáp án ${ma != null ? 'mã ' + pad3(ma) : '<span class="bad">– chưa đọc được mã đề</span>'}</h3>` + keyPreview(k) +
         (k.bad.length ? `<p class="help bad">Chưa rõ (tô mờ, tô 2 ô): ${esc(k.bad.join(', '))} – ghi dấu ?. Tô đậm lại rồi chụp lại, hoặc lưu rồi sửa trong ô nhập đáp án.</p>` : '') +
         (ma == null ? '<p class="help bad">Tô đủ 3 chữ số mã đề trên phiếu đáp án rồi chụp lại.</p>' : old ? '<p class="help">Mã này đã có đáp án – lưu sẽ thay bằng phiếu vừa chụp.</p>' : '') +
-        '<p class="help">Câu bỏ trống ở cuối mỗi phần được hiểu là đề không có câu đó.</p>',
+        '<p class="help">Câu bỏ trống ở cuối mỗi phần được hiểu là đề không có câu đó.</p>' + (() => { const h = Object.keys(keysOf(S.tpl)).filter(x => x !== String(ma)); return h.length ? `<p class="help">Đợt đã có đáp án ${h.length} mã: <b>${h.map(pad3).join(', ')}</b>. Lưu xong đưa phiếu mã tiếp theo vào khung; đủ các mã thì bấm Xong.</p>` : '<p class="help">Lưu xong đưa phiếu đáp án mã tiếp theo vào khung; đủ các mã thì bấm Xong.</p>'; })(),
         ma != null ? ['✔ Lưu đáp án mã ' + pad3(ma), '📷 Chụp lại', 'Xong, tắt camera'] : ['📷 Chụp lại', 'Tắt camera']);
       if (ma != null && c === 0) {
         const b0 = diemNow(); keysOf(S.tpl)[ma] = { p1: k.p1, p2: k.p2, p3: k.p3 }; const ac = autoCounts(keysOf(S.tpl)); saveCfg(); renderSetup(); renderResults();
@@ -2436,5 +2436,6 @@
   // mở app: nạp danh sách đợt; chưa có đợt nào thì mở Thiết lập; sang năm học mới thì hỏi chép lớp
   loadDots().then(async () => { await ensureActive(); renderAll(); if (blankCur() && !openDots(S.nam).length) goSet('dot'); askNewYear(); });
 /*SYNC*/
+  /*HELP*/
   window.__app = { activate, newDot, finishDot, openEditor, goSet, loadDots, openDots: n => openDots(n), doneDots: n => doneDots(n), blankCur, saveKeysText, ask, cam: () => cam, checkStorage, renderHistory, parseClsRows, histAll, renderAnalysis, questions, S: () => S, R: () => R, score, flags, readImage, makeRec, parseKeys, keysToText, parseLong, readXlsx, drawResult };
 })();

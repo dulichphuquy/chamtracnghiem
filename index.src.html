@@ -194,6 +194,15 @@
   .hr { display:flex; align-items:center; gap:6px; padding:6px 2px; border-bottom:1px solid #f1f5f4; font-size:14px; } .hr .n { flex:1; min-width:0; overflow:hidden; text-overflow:ellipsis; white-space:nowrap; } .hr .d { flex:0 0 auto; font-weight:800; } .hr button { flex:0 0 auto; border:1px solid var(--line); background:#fff; border-radius:8px; padding:5px 8px; font-size:13px; } .hr.w { background:#fff7e6; } .hr.e { background:#fdecee; } .hr input { width:auto; transform:scale(1.25); }
   #askModal { position:fixed; inset:0; background:rgba(15,23,42,.6); z-index:62; display:none; align-items:center; justify-content:center; padding:16px; } #askModal.show { display:flex; } #askBody h3 { margin:0 0 8px; } #askBody .askb { margin-top:10px; } #askBody .kp { font-family:ui-monospace,Menlo,Consolas,monospace; font-size:13px; background:#f1f7f5; border-radius:8px; padding:6px 8px; word-break:break-all; }
   #askBody button.danger { background:#fee2e2; color:#991b1b; }
+  /* hướng dẫn riêng từng trang */
+  .hlp { display:block; margin:0 0 8px auto; border:1px solid #99d5cc; background:#ecfdf8; color:#0f766e; border-radius:18px; padding:6px 14px; font-size:14px; font-weight:600; }
+  #helpModal { position:fixed; inset:0; background:rgba(15,23,42,.6); z-index:70; display:none; align-items:center; justify-content:center; padding:16px; } #helpModal.show { display:flex; }
+  #helpModal .im { max-width:520px; } #helpBody .hs { border:1px solid #e2e8f0; border-radius:10px; margin:8px 0; background:#fff; }
+  #helpBody .hs summary { padding:10px 12px; font-weight:700; color:#0f3f3a; cursor:pointer; } #helpBody .hs[open] summary { border-bottom:1px solid #e2e8f0; background:#f0fdfa; border-radius:10px 10px 0 0; }
+  #helpBody .hs > div { padding:4px 12px 8px; font-size:15px; line-height:1.5; } #helpBody li { margin:6px 0; font-size:15px; } #helpBody ol, #helpBody ul { padding-left:20px; margin:6px 0; }
+  #helpBody .ht { border-collapse:collapse; width:100%; font-size:14px; margin:6px 0; } #helpBody .ht td, #helpBody .ht th { border:1px solid #e2e8f0; padding:6px; vertical-align:top; text-align:left; } #helpBody .ht th { background:#f1f5f9; }
+  #helpBody code { background:#f1f5f9; padding:1px 4px; border-radius:4px; }
+  #btnCamHelp { position:absolute; right:10px; bottom:calc(64px + env(safe-area-inset-bottom)); background:rgba(0,0,0,.55); color:#fff; border:0; border-radius:20px; padding:10px 14px; font-weight:700; font-size:15px; display:none; } #camBox.on #btnCamHelp { display:block; }
 </style>
 </head>
 <body>
@@ -206,6 +215,7 @@
 
 
 <section class="tab show" id="tCham">
+  <button class="hlp" data-help="tCham">❓ Hướng dẫn</button>
   <div class="card">
     <div class="row"><label style="flex:0 0 38%">1. Năm học <select id="chNam"></select></label><label>2. Đợt chấm <select id="chDot"></select></label></div>
     <label>3. Lớp <select id="chCls"></select></label>
@@ -216,12 +226,6 @@
     <button class="big" id="btnCam">📷 Bật camera chấm nhanh</button>
     <div class="row camopt"><label>Nét tô của học sinh <select id="optInk"><option value="normal">Mặc định</option><option value="light">Nhạt (bút chì)</option><option value="vlight">Rất nhạt</option></select></label>
       <label>Tự chụp chốt khi <select id="optHold"><option value="200">Nhanh: thấy phiếu đứng yên là chụp</option><option value="500">Giữ yên 0,5 giây</option><option value="1000">Giữ yên 1 giây</option><option value="2000">Giữ yên 2 giây</option></select></label></div>
-    <details class="sub"><summary>Cách chụp cho nhanh và đúng</summary><ul class="help">
-      <li>Đặt phiếu trên mặt phẳng, đủ sáng. Đưa điện thoại sao cho thấy <b>đủ 4 ô vuông đen</b>. Chế độ <b>Tự chụp</b>: góc phiếu vào khung là app tự lấy nét, tự chụp. Chế độ <b>Bấm nút chụp</b>: khung xanh hiện thì bấm nút tròn.</li>
-      <li>Chụp xong app hiện bài để thầy cô kiểm tra, bấm <b>Lưu</b> mới lưu; lưu xong camera tự chấm tờ tiếp theo (đặt tờ mới đè lên cũng được). Mỗi học sinh chỉ giữ 1 bài.</li>
-      <li><b>Chạm vào màn hình camera</b> để lấy nét chỗ đó; tối thì nút 🔦 Đèn nhấp nháy gợi ý bật. Tờ A4 chưa cắt rời: đưa <b>phiếu cần chấm vào giữa màn hình</b>.</li>
-      <li>App không tìm được 4 ô vuông (giấy nhàu, góc bị che): chuyển sang <b>Bấm nút chụp</b>, chụp rồi <b>chạm 4 góc</b> trên ảnh.</li>
-    </ul></details>
   </div>
   <div class="card" id="chDoneBox"><h3>Các lớp đã chấm trong đợt này</h3><div id="chDone"></div></div>
   <div class="card">
@@ -233,6 +237,7 @@
 </section>
 
 <section class="tab" id="tKq">
+  <button class="hlp" data-help="tKq">❓ Hướng dẫn</button>
   <div class="card"><label>Đợt chấm <select id="rsDot" class="dotSel"></select></label><div class="row"><label>Lớp <select id="rsCls"></select></label><label id="rsSubL" style="display:none">Lọc <select id="rsSub"></select></label></div><div id="rsSum" class="help"></div></div>
   <div class="card"><h3>Rà soát lỗi</h3><div id="rsErr"></div><button class="big sec" id="btnDedup" style="display:none"></button></div>
   <div class="card"><table id="rsTable"><thead><tr><th>STT</th><th>Họ tên</th><th>Mã</th><th>Đúng</th><th>Điểm</th><th></th></tr></thead><tbody></tbody></table>
@@ -246,6 +251,7 @@
 </section>
 
 <section class="tab" id="tPt">
+  <button class="hlp" data-help="tPt">❓ Hướng dẫn</button>
   <div class="card"><label>Đợt chấm <select id="ptDot" class="dotSel"></select></label><div class="row"><label>Lớp <select id="ptCls"></select></label><label>Mã đề <select id="ptMa"></select></label></div>
     <label>Thứ tự câu <select id="ptSort"><option value="so">Theo số câu</option><option value="kho">Câu khó nhất lên đầu</option></select></label>
     <button class="big sec" id="btnPtXlsx">⬇ Xuất Excel phân tích</button>
@@ -254,6 +260,7 @@
 </section>
 
 <section class="tab" id="tLs">
+  <button class="hlp" data-help="tLs">❓ Hướng dẫn</button>
   <div class="card"><h3>Lịch sử chấm</h3>
     <div class="row"><label style="flex:0 0 40%">Năm học <select id="lsNam"></select></label><label>Đợt kiểm tra <select id="lsDot"></select></label></div>
     <p class="help">Đợt đã bấm <b>✓ Chấm xong</b> nằm ở đây. Đợt chưa chấm xong nằm ở <a href="#" data-go="tSet">Thiết lập › Đợt chấm</a>.</p>
@@ -262,6 +269,7 @@
   <div id="lsOut"></div>
 </section>
 <section class="tab" id="tSet">
+  <button class="hlp" data-help="tSet">❓ Hướng dẫn</button>
   <div class="seg" id="setSeg"><button data-seg="dot" class="on">📋 Đợt chấm</button><button data-seg="lop">👥 Lớp &amp; danh sách</button></div>
   <div id="segDot">
     <div id="dotHome">
@@ -352,7 +360,7 @@
   </details>
 </section>
 
-<div id="camBox"><video id="video" playsinline muted autoplay></video><canvas id="overlay"></canvas><button id="btnTorch" style="display:none">🔦 Đèn</button><div id="focusRing"></div><div id="camMode"><button data-cm="auto">Tự chụp</button><button data-cm="manual">Bấm nút chụp</button></div><button id="btnShot" aria-label="Chụp"></button><div id="camTpl"></div><div id="camHit"></div><div id="camMsg">Đưa phiếu vào khung</div><button id="btnCamOff" aria-label="Tắt camera">✕ Tắt</button></div>
+<div id="camBox"><video id="video" playsinline muted autoplay></video><canvas id="overlay"></canvas><button id="btnTorch" style="display:none">🔦 Đèn</button><div id="focusRing"></div><div id="camMode"><button data-cm="auto">Tự chụp</button><button data-cm="manual">Bấm nút chụp</button></div><button id="btnShot" aria-label="Chụp"></button><div id="camTpl"></div><div id="camHit"></div><div id="camMsg">Đưa phiếu vào khung</div><button id="btnCamHelp" data-help="cam" >❓ Hướng dẫn</button><button id="btnCamOff" aria-label="Tắt camera">✕ Tắt</button></div>
 <div id="askModal"><div class="im"><div id="askBody"></div></div></div>
 <div id="rv"><div class="panel">
   <div id="rvName"></div><div id="rvScore"></div>
@@ -366,6 +374,7 @@
   <div id="rvHint" class="help">Sửa câu: chạm ô câu đó trong bảng đáp án rồi chọn A/B/C/D (hoặc chạm thẳng vào ô tròn trên ảnh, phóng to bằng 2 ngón hoặc nút ＋). Câu sửa tay có dấu ✎.</div></details>
   <div class="bar"><button id="rvSkip">Bỏ qua</button><button id="rvRetake" style="display:none">📷 Chụp lại</button><button id="rvDl">Tải ảnh</button><button id="rvSave">✔ Lưu</button></div>
 </div></div>
+<div id="helpModal"><div class="im"><button class="imx" data-hclose aria-label="Đóng">✕</button><div id="helpBody"></div><button class="big sec" data-hclose style="margin-top:10px">Đã hiểu</button></div></div>
 <div id="acctModal"><div class="im"><button class="imx" data-ac="close" aria-label="Đóng">✕</button><div id="acBody"></div></div></div>
 <div id="instModal"><div class="im"><button class="imx" data-im="close" aria-label="Đóng">✕</button><div id="imBody"></div></div><div id="imArrow">⬇</div></div>
 <div id="cornerPick"><canvas id="cpCanvas"></canvas><div class="bar2"><span id="cpMsg"></span><button class="big sec" id="cpUndo" style="flex:0 0 80px">↶</button><button class="big sec" id="cpCancel" style="flex:0 0 80px">Huỷ</button></div></div>
