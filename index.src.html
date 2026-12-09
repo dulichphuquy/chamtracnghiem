@@ -204,6 +204,9 @@
   #helpBody code { background:#f1f5f9; padding:1px 4px; border-radius:4px; }
   #btnCamHelp { position:absolute; right:10px; bottom:calc(64px + env(safe-area-inset-bottom)); background:rgba(0,0,0,.55); color:#fff; border:0; border-radius:20px; padding:10px 14px; font-weight:700; font-size:15px; display:none; } #camBox.on #btnCamHelp { display:block; }
   #rv.key .rvWho, #rv.key #rvHelp, #rv.key #rvDl { display:none; }
+  #rvKeyMa { display:none; align-items:center; gap:10px; margin:8px 0 0; flex-wrap:wrap; } #rv.key #rvKeyMa { display:flex; }
+  #rvKeyMa label { display:flex; align-items:center; gap:8px; font-weight:700; margin:0; } #rvKeyMaIn { width:92px; font-size:24px; font-weight:800; text-align:center; letter-spacing:4px; padding:6px; border:2px solid #0f766e; border-radius:10px; }
+  #rvKeyMa.bad #rvKeyMaIn { border-color:#e11d2e; background:#fef2f2; } #rvKeyMa .help { flex:1; min-width:150px; margin:0; }
 </style>
 </head>
 <body>
@@ -366,6 +369,7 @@
 <div id="rv"><div class="panel">
   <div id="rvName"></div><div id="rvScore"></div>
   <div id="rvZoom"><canvas id="rvCanvas"></canvas><div class="zb"><button data-z="in" aria-label="Phóng to">＋</button><button data-z="out" aria-label="Thu nhỏ">－</button><button data-z="fit" aria-label="Vừa khung">⤢</button></div></div>
+  <div id="rvKeyMa"><label>Mã đề <input id="rvKeyMaIn" type="text" inputmode="numeric" maxlength="3" autocomplete="off"></label><span class="help">Đọc sai thì gõ lại 3 số, hoặc chạm ô mã đề trên ảnh.</span></div>
   <div id="rvGrid"></div><div id="rvPick"></div>
   <div class="row rvWho"><label>Học sinh <select id="rvStt"></select></label><label style="flex:0 0 110px">Mã đề <select id="rvMa"></select></label></div>
   <div id="rvFlags"></div>

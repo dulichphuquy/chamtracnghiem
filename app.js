@@ -440,6 +440,7 @@
   function renderKeyReview() {
     const rec = cur.rec, e = eff(rec), k = keyFromRead(e), ma = e.ma, old = ma != null && keysOf(rec.tpl)[ma];
     const have = Object.keys(keysOf(rec.tpl)).filter(x => x !== String(ma));
+    const mi = $('#rvKeyMaIn'); if (document.activeElement !== mi) mi.value = ma != null ? pad3(ma) : ''; $('#rvKeyMa').classList.toggle('bad', ma == null);
     $('#rvName').innerHTML = '📝 Phiếu đáp án ' + (ma != null ? 'mã ' + pad3(ma) : '<span class="bad">– chưa đọc được mã đề</span>');
     $('#rvScore').innerHTML = '<small>' + [k.p1.length ? 'TN ' + k.p1.length + ' câu' : '', k.p2 ? 'Đ/S ' + k.p2.length / 4 + ' câu' : '', k.p3.length ? 'TL ngắn ' + k.p3.length + ' câu' : ''].filter(Boolean).join(' · ') + (have.length ? ' · đợt đã có mã ' + have.map(pad3).join(', ') : '') + '</small>';
     const fl = [];
@@ -595,6 +596,10 @@
     }
     closeReview(); if (isNew) maybeAskDone();
   }
+  $('#rvKeyMaIn').addEventListener('input', e => { // sửa mã đề phiếu đáp án bằng bàn phím số
+    if (!cur || !cur.rec.isKey) return; const v = e.target.value.replace(/\D/g, '').slice(0, 3); e.target.value = v;
+    cur.rec.ov.ma = v.length === 3 ? +v : null; cur.rec.ov.maOk = true; renderReview();
+  });
   function saveKeyRec(rec) {
     const e = eff(rec), k = keyFromRead(e), ma = e.ma; if (ma == null) return;
     const b0 = diemNow(); keysOf(S.tpl)[ma] = { p1: k.p1, p2: k.p2, p3: k.p3 }; const ac = autoCounts(keysOf(S.tpl)); saveCfg(); renderSetup(); renderResults();
