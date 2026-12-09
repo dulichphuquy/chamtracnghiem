@@ -886,6 +886,7 @@
     toast('Đã tải phiếu – chèn vào Word, đặt Width 18 cm (giữ tỉ lệ). Xem hướng dẫn bên dưới.');
   };
   // ---- xem trước mẫu phiếu: hình 1 phiếu ngay dưới ô chọn + khung xem tất cả mẫu để chọn ----
+  const LEG_IMG = '/*LEGIMG*/', BO25_IMG = '/*BO25IMG*/'; // ảnh phiếu Bộ nhúng sẵn lúc build (chạy cả khi không có mạng)
   const TPL_USE = {
     tn20_4: 'Kiểm tra 15 phút, đề tối đa 20 câu trắc nghiệm. 4 phiếu/tờ A4, tiết kiệm giấy.',
     tn40_3: 'Kiểm tra 1 tiết, giữa kì chỉ có trắc nghiệm, tối đa 40 câu.',
@@ -901,8 +902,9 @@
     return a.join(' + ') + ' · ' + (tp.sbd ? 'SBD ' + tp.sbd.length + ' số' : 'STT ' + tp.stt.length + ' số') + ' · mã đề 3 số' + (tp.lop && tp.lop.length ? ' · mã lớp ' + tp.lop.length + ' số' : '') + ' · ' + (tp.per || 1) + ' phiếu/A4';
   }
   function tplThumb(id) { // SVG 1 phiếu, cắt sát 4 ô góc, co theo khung
-    const tp = TPL.get(id); if (isLeg(tp) || !tp.corner || !tp.corner.pts) return '<div class="tpNo">Phiếu cũ in trong đề – không có hình xem trước</div>';
-    if (tp.official) return '<img src="tai_ve/phieu_bo25_xem.png" alt="Phiếu chuẩn của Bộ" loading="lazy">'; // phiếu Bộ: ảnh dựng sẵn từ PDF
+    const tp = TPL.get(id); if (isLeg(tp)) return '<img src="' + LEG_IMG + '" alt="Phiếu 20 câu cũ">';
+    if (!tp.corner || !tp.corner.pts) return '<div class="tpNo">Chưa có hình xem trước</div>';
+    if (tp.official) return '<img src="' + BO25_IMG + '" alt="Phiếu chuẩn của Bộ">'; // phiếu Bộ: ảnh dựng sẵn từ PDF
     const c = tp.corner, h2 = c.size / 2, m = 3, x0 = Math.max(0, c.pts[0][0] - h2 - m), y0 = Math.max(0, c.pts[0][1] - h2 - m), x1 = Math.min(tp.W, c.pts[2][0] + h2 + m), y1 = Math.min(tp.H, c.pts[2][1] + h2 + m);
     return TPL.svg(tp, {}).replace(/viewBox="[^"]*" width="[^"]*" height="[^"]*"/, 'viewBox="' + x0 + ' ' + y0 + ' ' + (x1 - x0) + ' ' + (y1 - y0) + '" preserveAspectRatio="xMidYMid meet"');
   }
