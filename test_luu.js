@@ -8,9 +8,9 @@ const ok = (c, m) => { console.log((c ? 'OK  ' : 'FAIL') + ' ' + m); if (!c) pro
   const ctx = await b.newContext({ viewport: { width: 414, height: 896 }, permissions: ['camera'] }); const p = await ctx.newPage();
   const errs = [], dlg = []; p.on('pageerror', e => errs.push(e.message)); p.on('dialog', d => { dlg.push(d.message()); d.accept(); });
   await p.goto('file://' + html); await p.waitForTimeout(300); await p.evaluate(() => document.querySelector('[data-inst=later]')?.click());
-  await p.evaluate(() => document.querySelectorAll('details').forEach(d => d.open = true));
+  await p.evaluate(() => window.__app.openEditor(null, true));
   await p.fill('#stTen', 'KT'); await p.press('#stTen', 'Tab'); await p.selectOption('#stTpl', 'tn20_4');
-  await p.fill('#keysTxt', '305|DCCACCDBCCABCDAAAAAA'); await p.click('#btnSaveKeys');
+  await p.fill('#keysTxt', '305|DCCACCDBCCABCDAAAAAA'); await p.click('#btnSaveKeys'); await p.click('#btnEdSave'); await p.evaluate(() => { document.querySelector('#addBox').open = true; });
   await p.fill('#newCls', '10A2'); await p.fill('#newList', Array.from({ length: 40 }, (_, i) => (i + 1) + '\tHS ' + (i + 1)).join('\n')); await p.click('#btnAddCls');
   ok(await p.evaluate(() => window.__app.S().autoSave === false), 'mặc định tắt lưu nhanh');
   const n = () => p.evaluate(() => window.__app.R().length);

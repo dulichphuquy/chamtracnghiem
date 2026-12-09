@@ -38,7 +38,7 @@ async function device(b, name, dev) {
 const st = p => p.evaluate(() => { const S = window.__app.S(); return { ten: S.ten, nam: S.nam, cls: Object.keys(S.classes).sort(), keys: Object.keys(S.keysBy[S.tpl] || {}).length, R: window.__app.R().length, dot: S.dotId }; });
 const hist = p => p.evaluate(async () => (await window.__app.histAll()).map(d => [d.ten, d.R.length]));
 async function login(p, e, pw) { await p.click('#acct'); await p.fill('#acEmail', e); await p.fill('#acPw', pw); await p.click('[data-ac=in]'); await p.waitForTimeout(500); }
-async function addCls(p, name, n) { await p.evaluate(() => { document.querySelector('#acctModal').classList.remove('show'); document.querySelectorAll('details').forEach(d => d.open = true); }); await p.fill('#newCls', name); await p.fill('#newList', Array.from({ length: n }, (_, i) => (i + 1) + '\tHS ' + name + ' ' + (i + 1)).join('\n')); await p.click('#btnAddCls'); await p.waitForTimeout(150); }
+async function addCls(p, name, n) { await p.evaluate(() => document.querySelector('#acctModal').classList.remove('show')); await p.click('nav button[data-tab=tSet]'); await p.click('#setSeg [data-seg=lop]'); await p.evaluate(() => document.querySelector('#addBox').open = true); await p.fill('#newCls', name); await p.fill('#newList', Array.from({ length: n }, (_, i) => (i + 1) + '\tHS ' + name + ' ' + (i + 1)).join('\n')); await p.click('#btnAddCls'); await p.waitForTimeout(150); }
 const until = (p, fn, arg, t) => p.waitForFunction(fn, arg, { timeout: t || 20000, polling: 300 }).then(() => true, () => false);
 (async () => {
   const b = await chromium.launch();
@@ -52,13 +52,15 @@ const until = (p, fn, arg, t) => p.waitForFunction(fn, arg, { timeout: t || 2000
   await shot(pc, 's3_makhoiphuc');
   const rc = (await pc.textContent('.rc')).trim(); ok(/^[A-Z2-9]{4}(-[A-Z2-9]{4}){4}$/.test(rc), 'hiện mã khôi phục ' + rc);
   await pc.click('[data-ac=rcdone]'); ok(await pc.isVisible('#acRcOk'), 'phải xác nhận đã cất mã'); await pc.check('#acRcOk'); await pc.click('[data-ac=rcdone]');
-  await pc.fill('#stTen', 'KT 15p lần 2').catch(() => { }); await pc.evaluate(() => { document.querySelector('#acctModal').classList.remove('show'); document.querySelectorAll('details').forEach(d => d.open = true); });
+  await pc.evaluate(() => document.querySelector('#acctModal').classList.remove('show'));
+  await pc.click('nav button[data-tab=tSet]'); await pc.click('#setSeg [data-seg=dot]'); await pc.click('#btnNewDot'); await pc.waitForTimeout(200);
   await pc.fill('#stTen', 'KT 15p lần 2'); await pc.press('#stTen', 'Tab'); await pc.selectOption('#stTpl', 'tn20_4');
   const dir = path.join(imgRoot, 'tn20_4'), files = fs.readdirSync(dir).filter(f => f.endsWith('.jpg')).sort();
   const mas = [...new Set(files.map(f => JSON.parse(fs.readFileSync(path.join(dir, f.replace('.jpg', '.json')))).ma))];
-  await pc.fill('#keysTxt', mas.map(m => m + '|ABCDABCDABCDABCDABCD').join('\n')); await pc.click('#btnSaveKeys');
+  await pc.fill('#keysTxt', mas.map(m => m + '|ABCDABCDABCDABCDABCD').join('\n')); await pc.click('#btnSaveKeys'); await pc.click('#btnEdSave'); await pc.waitForTimeout(300);
   await addCls(pc, '10A2', 40);
-  ok(await until(pc, () => window.__sync.SY.st === 'ok' && !window.__sync.SY.busy, null), 'máy tính đồng bộ lên xong');
+  await pc.waitForTimeout(300); await pc.evaluate(() => window.__sync.syncNow());
+  ok(await until(pc, () => window.__sync.SY.st === 'ok' && !window.__sync.SY.busy && !window.__sync.SY.timer || window.__sync.SY.st === 'ok' && !window.__sync.SY.busy && window.__sync.SY.last > 0, null), 'máy tính đồng bộ lên xong');
   const blob = [...DB.values()].join(' ');
   ok(DB.size >= 3 && !/10A2|HS 10A2|KT 15p|ABCDABCD/.test(blob), `máy chủ chỉ có dữ liệu đã mã hoá (${DB.size} mục, không thấy tên lớp/học sinh/đáp án)`);
   console.log('    trạng thái tài khoản:', (await pc.textContent('#acct')).trim() || 'ảnh đại diện', await pc.evaluate(() => document.querySelector('#acct .sd').className));
@@ -71,7 +73,7 @@ const until = (p, fn, arg, t) => p.waitForFunction(fn, arg, { timeout: t || 2000
   ok(/không đúng/.test(await ph.textContent('#acBody')), 'sai mật khẩu đồng bộ: báo lỗi');
   await ph.fill('#acSp', 'matkhau1'); await ph.click('[data-ac=unlock]');
   ok(await until(ph, () => window.__app.S().classes['10A2'] && window.__app.S().ten === 'KT 15p lần 2', null), 'điện thoại nhận lớp 10A2, tên đợt, đáp án từ máy tính');
-  ok(await until(ph, () => /Đồng bộ thành công/.test(document.querySelector('#acBody').textContent), null) && /1 lớp/.test(await ph.textContent('#acBody')), 'mở khoá xong: báo đồng bộ thành công và máy có gì');
+  { const okk = await until(ph, () => /Đồng bộ thành công/.test(document.querySelector('#acBody').textContent), null), tx = await ph.textContent('#acBody'); ok(okk && /1 lớp/.test(tx), 'mở khoá xong: báo đồng bộ thành công và máy có gì – ' + (tx.match(/✓[^.]*.[^.]*./) || [''])[0]); }
   ok(await until(ph, () => document.querySelectorAll('#acBody .devs .dv').length === 2, null) && /máy này/.test(await ph.textContent('#acBody .devs')) && /Máy tính|Máy Linux|Máy Mac/.test(await ph.textContent('#acBody .devs')) && /iPhone/.test(await ph.textContent('#acBody .devs')), 'danh sách máy đang đồng bộ: điện thoại + máy tính');
   ok(!/iPhone|Máy tính/.test([...DB.values()].join(' ')), 'tên máy cũng được mã hoá trên máy chủ');
   console.log('    ' + (await ph.textContent('#acBody .devs')).replace(/\s+/g, ' ').trim());
@@ -89,16 +91,17 @@ const until = (p, fn, arg, t) => p.waitForFunction(fn, arg, { timeout: t || 2000
   const all = ['10A2', '10A3', '10A4'];
   ok(await until(pc, a => JSON.stringify(Object.keys(window.__app.S().classes).sort()) === JSON.stringify(a), all, 30000) && await until(ph, a => JSON.stringify(Object.keys(window.__app.S().classes).sort()) === JSON.stringify(a), all, 30000), 'có mạng lại: hai máy đều có đủ 10A2, 10A3, 10A4');
   // sửa cùng lúc tên học sinh khác nhau ở 2 máy
-  // điện thoại "Xong đợt" → máy tính: đợt cũ vào lịch sử
-  await ph.evaluate(() => { document.querySelector('#st1').open = true; window.__app.renderHistory && 0; });
-  await ph.click('nav button[data-tab=tSet]'); await ph.evaluate(() => document.querySelector('#st1').open = true); await ph.click('#btnNewDot'); await ph.waitForTimeout(300);
-  await ph.fill('#stTen', 'KT giữa kì'); await ph.press('#stTen', 'Tab');
-  ok(await until(pc, () => window.__app.S().ten === 'KT giữa kì' && window.__app.R().length === 0, null, 30000), 'điện thoại tạo đợt mới → máy tính chuyển theo');
-  ok(await until(pc, () => window.__app.histAll().then(h => h.length === 1 && h[0].R.length === 8), null, 20000), 'máy tính: đợt cũ (8 bài) nằm trong Lịch sử');
+  // điện thoại tạo đợt mới → máy tính thấy đợt đó trong Đang chấm/Chưa chấm, nhưng vẫn giữ đợt máy tính đang mở
+  const id1 = await ph.evaluate(() => window.__app.S().dotId);
+  await ph.evaluate(() => window.__app.newDot({ ten: 'KT giữa kì', tpl: 'tn20_4' }));
+  ok(await until(pc, () => window.__app.loadDots().then(() => window.__app.openDots(window.__app.S().nam).some(d => d.ten === 'KT giữa kì')), null, 30000) && await pc.evaluate(i => window.__app.S().dotId === i && window.__app.R().length === 8, id1), 'điện thoại tạo đợt mới → máy tính thấy đợt mới, vẫn giữ đợt đang chấm (8 bài)');
+  // điện thoại chấm xong đợt 1 → máy tính: đợt 1 vào Lịch sử, máy tính tự mở đợt còn lại
+  await ph.evaluate(i => window.__app.finishDot(i), id1);
+  ok(await until(pc, () => window.__app.S().ten === 'KT giữa kì' && window.__app.R().length === 0, null, 30000), 'điện thoại chấm xong đợt 1 → máy tính tự chuyển sang đợt còn đang chấm');
+  ok(await until(pc, () => window.__app.histAll().then(h => h.filter(d => d.done !== false).length === 1 && h.find(d => d.done !== false).R.length === 8), null, 20000), 'máy tính: đợt cũ (8 bài) nằm trong Lịch sử');
   // máy tính xoá đợt cũ → điện thoại cũng mất
-  const oldId = await pc.evaluate(async () => (await window.__app.histAll())[0].id);
-  await pc.click('nav button[data-tab=tLs]'); await pc.waitForTimeout(400); await pc.click(`[data-ls=del][data-id="${oldId}"]`);
-  ok(await until(ph, () => window.__app.histAll().then(h => h.length === 0), null, 30000), 'máy tính xoá đợt cũ → điện thoại cũng xoá');
+  await pc.click('nav button[data-tab=tLs]'); await pc.waitForTimeout(400); await pc.selectOption('#lsDot', id1).catch(() => { }); await pc.waitForTimeout(300); await pc.click(`[data-ls=del][data-id="${id1}"]`);
+  ok(await until(ph, () => window.__app.histAll().then(h => !h.some(d => d.done !== false)), null, 30000), 'máy tính xoá đợt cũ → điện thoại cũng xoá');
   // máy thứ 3: quên mật khẩu đồng bộ, dùng mã khôi phục
   const tb = await device(b, 'Tablet', devices['iPad Mini']);
   await login(tb, 'thay@test.vn', '123456');

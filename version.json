@@ -1,14 +1,16 @@
 {
- "version": "2.7.2",
+ "version": "2.8.0",
  "date": "09/12/2026",
  "notes": [
+  "Thiết lập chia 2 phần: Đợt chấm (Chưa chấm / Đang chấm, mỗi đợt có Sửa, Xoá, Chấm xong) và Lớp & danh sách (tick lớp cho từng đợt). Nhiều đợt chấm song song, mỗi đợt đáp án và điểm riêng.",
+  "Tạo đợt: tên, mẫu phiếu, điểm từng phần theo mẫu (tổng vượt thang 10 thì chặn), đáp án gõ/tải file/CHỤP PHIẾU ĐÁP ÁN, sao chép từ đợt cũ. Đáp án thiếu hoặc lỗi thì chưa cho chấm.",
+  "Chấm bài chọn Năm → Đợt → Lớp; cuối trang có 'Các lớp đã chấm': xem theo tên, lọc Cần xem lại / Chưa có bài, chấm lại cả lớp hoặc tick nhiều em để chụp lại, xoá bài.",
+  "Sửa đáp án đợt đã có bài: app tự chấm lại và báo bao nhiêu em đổi điểm. Mã đề không có trong đợt được báo đỏ.",
+  "Chấm đủ các lớp app hỏi 'Chấm xong?'; đợt đã xong chuyển sang Lịch sử (chọn Năm, Đợt; xem từng lớp, Excel, ảnh, Mở lại).",
+  "Excel cả đợt: trang Tổng hợp + mỗi lớp 1 trang + Phân tích câu; ảnh cả đợt mỗi lớp 1 thư mục. Nút Dọn bài trùng.",
+  "Năm học tự tính (sang năm mới từ 1/8), lần đầu năm mới hỏi chép lớp năm trước.",
   "Chụp xong luôn hiện bài để thầy cô xem – chỉ khi bấm Lưu mới lưu (cả Tự chụp lẫn Bấm nút chụp).",
   "Mỗi học sinh chỉ 1 bài: lưu trùng học sinh thì app hỏi thay bài cũ hay không, không còn nhiều bài, nhiều ảnh cho cùng một em.",
-  "Lưu xong camera tự bật lại; đặt tờ mới đè lên tờ cũ là app tự chụp tiếp, tờ cũ để yên không bị chụp lại.",
-  "Tự chụp nhanh hơn: thấy 3 góc là chụp, góc thứ 4 kiểm tra trên ảnh lớn.",
-  "Màn hình xem bài: bảng đáp án lớn ngay dưới ảnh (xanh đúng, đỏ sai, vàng chưa chắc); chạm vào câu để sửa A/B/C/D. Chú thích màu thu vào nút ❓.",
-  "Excel bảng điểm: ô đáp án tô xanh (đúng), đỏ (sai, tô nhiều ô), cam (bỏ trống).",
-  "iPhone/điện thoại: lưu ảnh bài chấm và file qua bảng chia sẻ (vào Ảnh, Tệp, gửi Zalo) – sửa lỗi file tải về không mở được.",
-  "Lưu nhanh (tự lưu không xem) nay tắt mặc định, bật trong Tuỳ chọn camera nếu cần."
+  "Lưu xong camera tự bật lại; đặt tờ mới đè lên tờ cũ là app tự chụp tiếp, tờ cũ để yên không bị chụp lại."
  ]
 }
