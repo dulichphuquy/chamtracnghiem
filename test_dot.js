@@ -73,9 +73,10 @@ const ok = (c, m) => { console.log((c ? 'OK  ' : 'FAIL') + ' ' + m); if (!c) pro
   // ---- chụp phiếu đáp án ----
   await mkDot('KT có chụp đáp án', null);
   await A(() => window.__app.openEditor(window.__app.S().dotId, false)); await p.waitForTimeout(300);
-  await p.click('#btnKeyCam'); await p.waitForSelector('#askModal.show', { timeout: 20000 }).catch(() => { });
-  const kt = await p.textContent('#askBody').catch(() => ''); ok(/mã 305/.test(kt), 'chụp phiếu đáp án: đọc được mã 305 – ' + kt.slice(0, 80));
-  await p.click('#askBody [data-ask="0"]'); await p.waitForTimeout(300); await A(() => window.__cam.stop());
+  await p.click('#btnKeyCam'); await p.waitForSelector('#rv.show.key', { timeout: 20000 }).catch(() => { });
+  const kt = await p.textContent('#rvName').catch(() => ''); ok(/mã 305/.test(kt) && await vis('#rvCanvas') && (await p.$$('#rvGrid button')).length >= 15, 'chụp phiếu đáp án: hiện ảnh + bảng đáp án, mã 305 – ' + kt);
+  ok(!(await A(() => (window.__app.S().keysBy.tn20_4 || {})[305])), 'chưa bấm Lưu thì chưa lưu đáp án');
+  await p.click('#rvSave'); await p.waitForTimeout(300); await A(() => window.__cam.stop());
   ok(await A(() => (window.__app.S().keysBy.tn20_4 || {})[305] && window.__app.S().keysBy.tn20_4[305].p1.length >= 15), 'lưu đáp án mã 305 từ phiếu chụp: ' + await A(() => JSON.stringify((window.__app.S().keysBy.tn20_4 || {})[305])));
   // ---- đổi năm học ----
   await p.click('nav button[data-tab=tSet]'); await p.click('#setSeg [data-seg=dot]');

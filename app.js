@@ -218,7 +218,7 @@
       max: round2(n1 * P.d1 + nq * P.d2 + n3 * P.d3), units };
   }
   function score(rec) {
-    const e = eff(rec), keys = keysOf(rec.tpl), K = e.ma != null ? keys[e.ma] : null, P = ptsOf(rec.tpl);
+    const e = eff(rec), keys = rec.isKey ? {} : keysOf(rec.tpl), K = e.ma != null ? keys[e.ma] : null, P = ptsOf(rec.tpl);
     const g = grade(e, K, P);
     // gợi ý tô nhầm mã đề: chấm thử với mọi mã
     let maGoiY = null;
@@ -295,6 +295,7 @@
       if (it.state === 'doubt') { yellow(bs); if (it.key >= 0) circle(bs[it.key], '#e11d2e'); seen(); return; }
       if (it.state === 'multi' && !it.fixed) seen();
       if (it.light && !it.fixed) lightBox(bs);
+      if (rec.isKey) { if (it.state === 'ok' && bs[it.pick]) circle(bs[it.pick], '#12a34a'); return; } // phiếu đáp án: khoanh xanh ô đã đọc làm đáp án
       if (it.key < 0) return;
       if (it.correct) circle(bs[it.key], '#12a34a');
       else if (it.state === 'ok') { circle(bs[it.key], '#e11d2e'); if (!it.fixed) seen(); } // câu sai: vòng đỏ đáp án đúng + vòng xanh dương nét đứt ô học sinh chọn
@@ -306,6 +307,7 @@
       if (s.hasKey && i >= s.n3) return;
       const bs = [].concat(...tp.p3[i]);
       if (it.state === 'doubt') return yellow(bs);
+      if (rec.isKey) { if (it.state === 'ok') { const [x, y, w, h] = boxOf(bs); c.strokeStyle = '#12a34a'; c.lineWidth = lw * 1.3; c.strokeRect(x, y, w, h); } return; }
       if (it.key == null) return;
       const [x, y, w, h] = boxOf(bs);
       c.strokeStyle = it.correct ? '#12a34a' : '#e11d2e'; c.lineWidth = lw * 1.3; c.strokeRect(x, y, w, h);
@@ -315,10 +317,11 @@
     // STT, mã đề: khoanh xanh dương ô đọc được
     const e = s.e;
     const digits = (cols, v) => { if (v == null) return; String(v).padStart(cols.length, '0').slice(-cols.length).split('').forEach((d, i) => { if (v >= Math.pow(10, cols.length - i - 1) || i === cols.length - 1) circle(cols[i][+d], '#2563eb', lw); }); };
-    if (tp.sbd && rec.read.sbd != null) String(rec.read.sbd).split('').forEach((d, i) => tp.sbd[i] && circle(tp.sbd[i][+d], '#2563eb', lw)); else digits(tp.sbd || tp.stt, e.stt);
+    if (rec.isKey) { /* phiếu đáp án: không cần STT */ } else if (tp.sbd && rec.read.sbd != null) String(rec.read.sbd).split('').forEach((d, i) => tp.sbd[i] && circle(tp.sbd[i][+d], '#2563eb', lw)); else digits(tp.sbd || tp.stt, e.stt);
     if (tp.lop && tp.lop.length && rec.read.lop != null) digits(tp.lop, rec.read.lop);
     if (isLeg(tp)) { const i = tp.fixedCodes.indexOf(e.ma); if (i >= 0) circle(tp.ma[i], '#2563eb', lw); }
     else if (e.ma != null) String(e.ma).padStart(3, '0').split('').forEach((d, i) => circle(tp.ma[i][+d], '#2563eb', lw));
+    if (rec.isKey) return;
     const label = fmt(s.diem) + ' điểm (' + s.rightTxt + ')';
     if (isLeg(tp)) { c.font = 'bold 30px sans-serif'; c.fillStyle = '#e11d2e'; c.textAlign = 'right'; c.fillText(label, W - 50, 34); return; }
     // mẫu mới: ghi điểm ở dải trống giữa 2 ô góc dưới
@@ -415,6 +418,8 @@
   function renderReview() {
     const { rec, base } = cur;
     drawResult($('#rvCanvas'), base, rec);
+    $('#rv').classList.toggle('key', !!rec.isKey); if (!rec.isKey) { $('#rvSave').disabled = false; $('#rvSave').textContent = '✔ Lưu'; }
+    if (rec.isKey) return renderKeyReview();
     const s = score(rec), f = flags(rec);
     const nm = s.e.stt != null ? nameOf(rec.cls, s.e.stt) : null;
     const stR = s.e.stt != null ? stuOf(rec.cls, s.e.stt) : null;
@@ -432,6 +437,21 @@
       tick();
     }
   }
+  function renderKeyReview() {
+    const rec = cur.rec, e = eff(rec), k = keyFromRead(e), ma = e.ma, old = ma != null && keysOf(rec.tpl)[ma];
+    const have = Object.keys(keysOf(rec.tpl)).filter(x => x !== String(ma));
+    $('#rvName').innerHTML = '📝 Phiếu đáp án ' + (ma != null ? 'mã ' + pad3(ma) : '<span class="bad">– chưa đọc được mã đề</span>');
+    $('#rvScore').innerHTML = '<small>' + [k.p1.length ? 'TN ' + k.p1.length + ' câu' : '', k.p2 ? 'Đ/S ' + k.p2.length / 4 + ' câu' : '', k.p3.length ? 'TL ngắn ' + k.p3.length + ' câu' : ''].filter(Boolean).join(' · ') + (have.length ? ' · đợt đã có mã ' + have.map(pad3).join(', ') : '') + '</small>';
+    const fl = [];
+    if (ma == null) fl.push([1, 'Chưa đọc được mã đề: tô đủ 3 chữ số mã đề rồi chụp lại, hoặc chạm ô mã đề trên ảnh để sửa.']);
+    if (k.bad.length) fl.push([1, 'Chưa rõ (tô mờ, tô 2 ô): ' + k.bad.join(', ') + '. Chạm câu đó trong bảng để chọn đáp án đúng.']);
+    if (old) fl.push([0, 'Mã ' + pad3(ma) + ' đã có đáp án – Lưu sẽ thay bằng phiếu này.']);
+    fl.push([0, 'Câu bỏ trống ở cuối mỗi phần được hiểu là đề không có câu đó.']);
+    $('#rvFlags').innerHTML = fl.map(([b, t]) => `<div class="flag ${b ? 'blk' : ''}">${b ? '⚠' : 'ℹ'} ${esc(t)}</div>`).join('');
+    renderGrid(score(rec));
+    $('#rvSkip').textContent = 'Xong, tắt camera'; $('#rvRetake').style.display = ''; $('#rvAuto').textContent = '';
+    $('#rvSave').textContent = ma != null ? '✔ Lưu mã ' + pad3(ma) : '✔ Lưu'; $('#rvSave').disabled = ma == null;
+  }
   // Bảng đáp án lớn dưới ảnh: mỗi câu 1 ô (chữ HS chọn, màu đúng/sai/chưa chắc); chạm ô → hàng nút A B C D to để sửa
   function renderGrid(s) {
     const tp = TPL.get(cur.rec.tpl), cells = [];
@@ -446,7 +466,7 @@
       return `<button data-g="${c.id}" class="${cls}${sel === c.id ? ' sel' : ''}"><small>${c.lb}${it.fixed ? ' ✎' : ''}</small><b>${esc(c.p3 ? c.L[0] : txt(it, c.L))}</b>${wrong}</button>`; }).join('');
     const c = cells.find(x => x.id === sel);
     if (!c || c.p3) { $('#rvPick').innerHTML = c ? '<span>Trả lời ngắn: chạm vào ô số trên ảnh để sửa từng chữ số.</span>' : ''; return; }
-    $('#rvPick').innerHTML = `<span>Câu ${c.lb}: chọn ô học sinh đã tô</span>` + [...c.L].map((l, j) => `<button data-v="${j}" class="${c.it.state === 'ok' && c.it.pick === j ? 'on' : ''}${c.it.key === j ? ' k' : ''}">${l}</button>`).join('') + `<button data-v="-1" style="font-size:14px">Bỏ trống</button>`;
+    $('#rvPick').innerHTML = `<span>Câu ${c.lb}: ${cur.rec.isKey ? 'chọn đáp án đúng' : 'chọn ô học sinh đã tô'}</span>` + [...c.L].map((l, j) => `<button data-v="${j}" class="${c.it.state === 'ok' && c.it.pick === j ? 'on' : ''}${c.it.key === j ? ' k' : ''}">${l}</button>`).join('') + `<button data-v="-1" style="font-size:14px">Bỏ trống</button>`;
   }
   $('#rvGrid').addEventListener('click', e => { const b = e.target.closest('[data-g]'); if (!b || !cur) return; stopAuto(); cur.gsel = cur.gsel === b.dataset.g ? null : b.dataset.g; renderGrid(score(cur.rec)); });
   $('#rvPick').addEventListener('click', e => {
@@ -568,16 +588,23 @@
   async function doSave() {
     if (!cur) return;
     const { rec, base, isNew } = cur; stopAuto();
+    if (rec.isKey) return saveKeyRec(rec);
     if (isNew) {
       const ok = await saveRec(rec, base, false); if (ok === null) return;
       const s = score(rec); toast('Đã lưu: ' + (nameOf(rec.cls, s.e.stt) || 'STT ' + s.e.stt) + ' – ' + fmt(s.diem) + ' điểm');
     }
     closeReview(); if (isNew) maybeAskDone();
   }
-  function closeReview() { stopAuto(); $('#rv').classList.remove('show'); const wasCam = cur && cur.fromCam, st = cur && eff(cur.rec).stt; cur = null; if (wasCam) { cam.armedAfterSave(); cam.doneStt = st; } }
+  function saveKeyRec(rec) {
+    const e = eff(rec), k = keyFromRead(e), ma = e.ma; if (ma == null) return;
+    const b0 = diemNow(); keysOf(S.tpl)[ma] = { p1: k.p1, p2: k.p2, p3: k.p3 }; const ac = autoCounts(keysOf(S.tpl)); saveCfg(); renderSetup(); renderResults();
+    const dd = doiDiem(b0); $('#keysMsg').innerHTML = `<b style="color:#12a34a">✔ Đã lưu đáp án mã ${pad3(ma)} từ phiếu chụp.</b>` + esc(ac) + esc(dd);
+    toast('Đã lưu mã ' + pad3(ma) + ' – đưa phiếu đáp án mã tiếp theo vào khung'); closeReview(); cam.paintTarget();
+  }
+  function closeReview() { stopAuto(); $('#rv').classList.remove('show', 'key'); $('#rvSave').disabled = false; $('#rvSave').textContent = '✔ Lưu'; const wasCam = cur && cur.fromCam, st = cur && (cur.rec.isKey ? eff(cur.rec).ma : eff(cur.rec).stt); cur = null; if (wasCam) { cam.armedAfterSave(); cam.doneStt = st; } }
   $('#rvSave').onclick = doSave;
   $('#rvRetake').onclick = () => { if (!cur) return; stopAuto(); $('#rv').classList.remove('show'); cur = null; cam.rearm(); $('#camMsg').textContent = 'Chụp lại: giữ phiếu trong khung…'; };
-  $('#rvSkip').onclick = () => { if (cur && !cur.isNew && confirm('Xoá bài này khỏi kết quả?')) { R = R.filter(x => x.id !== cur.rec.id); saveRes(); renderResults(); } closeReview(); };
+  $('#rvSkip').onclick = () => { if (cur && cur.rec.isKey) { closeReview(); cam.stop(); return; } if (cur && !cur.isNew && confirm('Xoá bài này khỏi kết quả?')) { R = R.filter(x => x.id !== cur.rec.id); saveRes(); renderResults(); } closeReview(); };
   $('#rvDl').onclick = () => $('#rvCanvas').toBlob(b => download(b, fileName(cur.rec) + '.jpg'), 'image/jpeg', .85);
   function fileName(rec) { const s = score(rec); const nm = nameOf(rec.cls, s.e.stt) || 'chua-ro'; return (rec.cls || '') + '_' + String(s.e.stt ?? 0).padStart(2, '0') + '_' + nm.replace(/\s+/g, '_'); }
 
@@ -773,20 +800,11 @@
       const rec = makeRec(res.read, S.cur, 'camera', S.tpl); openReview(rec, res.base, true); cur.fromCam = true; renderReview();
     },
     // phiếu đáp án thầy cô tô: đọc mã đề + đáp án từng câu → hỏi lưu vào đáp án của đợt
-    async onKey(res) {
-      const rd = res.read, k = keyFromRead(rd), ma = rd.ma, old = ma != null && keysOf(S.tpl)[ma];
-      beep(!k.bad.length && ma != null);
-      const c = await ask(`<h3>Phiếu đáp án ${ma != null ? 'mã ' + pad3(ma) : '<span class="bad">– chưa đọc được mã đề</span>'}</h3>` + keyPreview(k) +
-        (k.bad.length ? `<p class="help bad">Chưa rõ (tô mờ, tô 2 ô): ${esc(k.bad.join(', '))} – ghi dấu ?. Tô đậm lại rồi chụp lại, hoặc lưu rồi sửa trong ô nhập đáp án.</p>` : '') +
-        (ma == null ? '<p class="help bad">Tô đủ 3 chữ số mã đề trên phiếu đáp án rồi chụp lại.</p>' : old ? '<p class="help">Mã này đã có đáp án – lưu sẽ thay bằng phiếu vừa chụp.</p>' : '') +
-        '<p class="help">Câu bỏ trống ở cuối mỗi phần được hiểu là đề không có câu đó.</p>' + (() => { const h = Object.keys(keysOf(S.tpl)).filter(x => x !== String(ma)); return h.length ? `<p class="help">Đợt đã có đáp án ${h.length} mã: <b>${h.map(pad3).join(', ')}</b>. Lưu xong đưa phiếu mã tiếp theo vào khung; đủ các mã thì bấm Xong.</p>` : '<p class="help">Lưu xong đưa phiếu đáp án mã tiếp theo vào khung; đủ các mã thì bấm Xong.</p>'; })(),
-        ma != null ? ['✔ Lưu đáp án mã ' + pad3(ma), '📷 Chụp lại', 'Xong, tắt camera'] : ['📷 Chụp lại', 'Tắt camera']);
-      if (ma != null && c === 0) {
-        const b0 = diemNow(); keysOf(S.tpl)[ma] = { p1: k.p1, p2: k.p2, p3: k.p3 }; const ac = autoCounts(keysOf(S.tpl)); saveCfg(); renderSetup(); renderResults();
-        const dd = doiDiem(b0); $('#keysMsg').innerHTML = `<b style="color:#12a34a">✔ Đã lưu đáp án mã ${pad3(ma)} từ phiếu chụp.</b>` + esc(ac) + esc(dd);
-        toast('Đã lưu mã ' + pad3(ma) + ' – đưa phiếu đáp án mã tiếp theo vào khung'); this.armedAfterSave(); this.doneStt = ma; this.paintTarget();
-      } else if (c === (ma != null ? 1 : 0)) this.rearm();
-      else this.stop();
+    // phiếu đáp án thầy cô tô: hiện ảnh như chấm bài (khoanh ô đã tô, bảng đáp án chạm sửa), bấm Lưu mới lưu mã đề đó
+    onKey(res) {
+      const rec = makeRec(res.read, '', 'key', S.tpl); rec.isKey = true;
+      beep(res.read.ma != null && !keyFromRead(eff(rec)).bad.length);
+      openReview(rec, res.base, true); cur.fromCam = true; renderReview();
     },
     // vùng phiếu trên khung hình lớn, suy từ 4 góc thấy ở khung xem trước (+ lề 10%) – chỉ xử lý vùng này cho nhanh
     cropOf(f) {

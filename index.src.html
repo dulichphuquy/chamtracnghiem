@@ -203,6 +203,7 @@
   #helpBody .ht { border-collapse:collapse; width:100%; font-size:14px; margin:6px 0; } #helpBody .ht td, #helpBody .ht th { border:1px solid #e2e8f0; padding:6px; vertical-align:top; text-align:left; } #helpBody .ht th { background:#f1f5f9; }
   #helpBody code { background:#f1f5f9; padding:1px 4px; border-radius:4px; }
   #btnCamHelp { position:absolute; right:10px; bottom:calc(64px + env(safe-area-inset-bottom)); background:rgba(0,0,0,.55); color:#fff; border:0; border-radius:20px; padding:10px 14px; font-weight:700; font-size:15px; display:none; } #camBox.on #btnCamHelp { display:block; }
+  #rv.key .rvWho, #rv.key #rvHelp, #rv.key #rvDl { display:none; }
 </style>
 </head>
 <body>
@@ -366,7 +367,7 @@
   <div id="rvName"></div><div id="rvScore"></div>
   <div id="rvZoom"><canvas id="rvCanvas"></canvas><div class="zb"><button data-z="in" aria-label="Phóng to">＋</button><button data-z="out" aria-label="Thu nhỏ">－</button><button data-z="fit" aria-label="Vừa khung">⤢</button></div></div>
   <div id="rvGrid"></div><div id="rvPick"></div>
-  <div class="row"><label>Học sinh <select id="rvStt"></select></label><label style="flex:0 0 110px">Mã đề <select id="rvMa"></select></label></div>
+  <div class="row rvWho"><label>Học sinh <select id="rvStt"></select></label><label style="flex:0 0 110px">Mã đề <select id="rvMa"></select></label></div>
   <div id="rvFlags"></div>
   <div id="rvAuto"></div>
   <details id="rvHelp"><summary>❓ Chú thích màu và cách sửa</summary>
