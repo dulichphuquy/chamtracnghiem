@@ -66,7 +66,7 @@
   .camopt { margin-top:8px; } .camopt label { font-size:13px; }
   #cornerPick { position:fixed; inset:0; background:#000; z-index:40; display:none; flex-direction:column; padding-top:env(safe-area-inset-top); padding-bottom:env(safe-area-inset-bottom); } #cornerPick.show { display:flex; }
   #cornerPick canvas { flex:1; width:100%; min-height:0; object-fit:contain; touch-action:none; }
-  #cornerPick .bar2 { display:flex; gap:8px; padding:10px; background:#111; color:#fff; align-items:center; } #cornerPick .bar2 span { flex:1; font-size:14px; }
+  #cornerPick .bar2 { display:flex; gap:8px; padding:10px; background:#111; color:#fff; align-items:center; } #cornerPick .bar2 { flex-wrap:wrap; } #cornerPick .bar2 span { flex:1 1 100%; font-size:14px; } #cornerPick .bar2 button { flex:1 1 0 !important; min-width:0; }
   #btnTorch.pulse { background:#f59e0b; animation:tpulse 1s infinite; } @keyframes tpulse { 50% { transform:scale(1.12); } }
   #focusRing { position:absolute; width:64px; height:64px; margin:-32px 0 0 -32px; border:2px solid #facc15; border-radius:8px; pointer-events:none; opacity:0; }
   #focusRing.show { animation:fring .9s ease-out; } @keyframes fring { 0% { opacity:1; transform:scale(1.4); } 40% { opacity:1; transform:scale(1); } 100% { opacity:0; transform:scale(1); } }
@@ -413,7 +413,7 @@
 <div id="helpModal"><div class="im"><button class="imx" data-hclose aria-label="Đóng">✕</button><div id="helpBody"></div><button class="big sec" data-hclose style="margin-top:10px">Đã hiểu</button></div></div>
 <div id="acctModal"><div class="im"><button class="imx" data-ac="close" aria-label="Đóng">✕</button><div id="acBody"></div></div></div>
 <div id="instModal"><div class="im"><button class="imx" data-im="close" aria-label="Đóng">✕</button><div id="imBody"></div></div><div id="imArrow">⬇</div></div>
-<div id="cornerPick"><canvas id="cpCanvas"></canvas><div class="bar2"><span id="cpMsg"></span><button class="big sec" id="cpUndo" style="flex:0 0 80px">↶</button><button class="big sec" id="cpCancel" style="flex:0 0 80px">Huỷ</button></div></div>
+<div id="cornerPick"><canvas id="cpCanvas"></canvas><div class="bar2"><span id="cpMsg"></span><button class="big sec" id="cpRot" title="Xoay ảnh 90°">⟳ Xoay</button><button class="big sec" id="cpUndo" style="flex:0 0 80px">↶</button><button class="big sec" id="cpCancel" style="flex:0 0 80px">Huỷ</button></div></div>
 <button id="shareNow"></button><div id="toast"></div>
 <script>/*VER*/</script>
 <script>/*FBCFG*/</script>

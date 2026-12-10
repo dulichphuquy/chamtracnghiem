@@ -843,7 +843,7 @@
     // chọn 4 góc bằng tay trên ảnh vừa chụp
     async pick(frame) {
       const pts = await pickCorners(frame); if (!pts) { this.rearm(); return; }
-      const [w, h] = [frame.width, frame.height], k = Math.min(1, 2600 / Math.max(w, h));
+      frame = pickCorners.frame; const [w, h] = [frame.width, frame.height], k = Math.min(1, 2600 / Math.max(w, h));
       const res = readImage(frame, Math.round(w * k), Math.round(h * k), S.tpl, pts.map(p => [p[0] * k, p[1] * k]));
       if (!res.ok) { toast('Vẫn không đọc được: ' + res.reason, 1); this.rearm(); return; }
       if (this.keyMode) return this.onKey(res);
@@ -986,10 +986,12 @@
     return new Promise(done => {
       const box = $('#cornerPick'), cv = $('#cpCanvas'), pts = [], names = ['trên trái', 'trên phải', 'dưới phải', 'dưới trái'];
       cv.width = frame.width; cv.height = frame.height; const c = cv.getContext('2d');
-      const draw = () => { c.drawImage(frame, 0, 0); const r = Math.max(8, frame.width / 80); c.lineWidth = r / 3;
+      const draw = () => { cv.width === frame.width && cv.height === frame.height || (cv.width = frame.width, cv.height = frame.height); c.drawImage(frame, 0, 0); const r = Math.max(8, frame.width / 80); c.lineWidth = r / 3;
         pts.forEach((p, i) => { c.beginPath(); c.arc(p[0], p[1], r, 0, 7); c.fillStyle = 'rgba(34,197,94,.6)'; c.fill(); c.strokeStyle = '#22c55e'; c.stroke(); });
         if (pts.length > 1) { c.beginPath(); pts.forEach((p, i) => i ? c.lineTo(p[0], p[1]) : c.moveTo(p[0], p[1])); if (pts.length === 4) c.closePath(); c.strokeStyle = '#22c55e'; c.stroke(); }
-        $('#cpMsg').textContent = pts.length < 4 ? `Chạm vào ${TPL.get(S.tpl).dash ? 'vạch đen ở' : 'tâm ô vuông đen'} góc ${names[pts.length]} (${pts.length + 1}/4)` : 'Đang đọc…'; };
+        $('#cpMsg').textContent = pts.length < 4 ? `Chạm vào ${TPL.get(S.tpl).dash ? 'vạch đen ở' : 'tâm ô vuông đen'} góc ${names[pts.length]} của phiếu (${pts.length + 1}/4)${pts.length ? '' : ' – phiếu nằm ngang thì bấm ⟳ Xoay cho đứng thẳng trước'}` : 'Đang đọc…'; };
+      // phiếu scan nằm ngang/ngược: xoay ảnh 90° cho đứng thẳng rồi mới chạm góc
+      $('#cpRot').onclick = () => { const r = document.createElement('canvas'); r.width = frame.height; r.height = frame.width; const g = r.getContext('2d'); g.translate(r.width, 0); g.rotate(Math.PI / 2); g.drawImage(frame, 0, 0); frame = r; pts.length = 0; draw(); };
       // hút vào tâm ô vuông đen gần chỗ chạm (chạm lệch vài mm vẫn đúng)
       const AR = TPL.get(S.tpl).dash ? 4.5 : 1.8; // phiếu Bộ: vạch đen dài ~2,7 lần bề ngang
       const snap = (x, y) => { try {
@@ -1008,7 +1010,7 @@
           const cx = sx / n + x0, cy = sy / n + y0, sc = n / (1 + Math.hypot(cx - x, cy - y) / r * 3);
           if (!best || sc > best.sc) best = { sc, p: [cx, cy] }; }
         return best ? best.p : [x, y]; } catch (e) { return [x, y]; } };
-      const end = v => { box.classList.remove('show'); cv.onclick = null; $('#cpCancel').onclick = null; $('#cpUndo').onclick = null; done(v); };
+      const end = v => { box.classList.remove('show'); cv.onclick = null; $('#cpCancel').onclick = null; $('#cpUndo').onclick = null; $('#cpRot').onclick = null; pickCorners.frame = frame; done(v); };
       cv.onclick = ev => { const b = cv.getBoundingClientRect(), sc = Math.min(b.width / cv.width, b.height / cv.height), ox = (b.width - cv.width * sc) / 2, oy = (b.height - cv.height * sc) / 2;
         const x = (ev.clientX - b.left - ox) / sc, y = (ev.clientY - b.top - oy) / sc; if (x < 0 || y < 0 || x > cv.width || y > cv.height) return;
         pts.push(snap(x, y)); draw(); if (pts.length === 4) setTimeout(() => end(pts), 150); };
@@ -1082,7 +1084,7 @@
     if (b.dataset.fl === 'see') { $('#helpBody').innerHTML = `<h3>${esc(f.file.name)}</h3><p class="help bad">Lý do: ${esc(f.why)}</p><p class="help">Thường do ảnh nghiêng mạnh, mất góc, mờ, hoặc không phải mẫu phiếu đang chọn. Bấm ✋ Chọn 4 góc để chạm vào 4 góc phiếu.</p><img src="${cv.toDataURL('image/jpeg', .7)}" style="max-width:100%;border:1px solid #ccc">`; $('#helpModal').classList.add('show'); $('#helpModal .im').scrollTop = 0; return; }
     if (!ready()) return;
     const pts = await pickCorners(cv); if (!pts) return;
-    const res = readImage(cv, cv.width, cv.height, S.tpl, pts); if (!res.ok) return toast('Vẫn không đọc được: ' + res.reason, 1);
+    const fr = pickCorners.frame, res = readImage(fr, fr.width, fr.height, S.tpl, pts); if (!res.ok) return toast('Vẫn không đọc được: ' + res.reason, 1);
     FAILS.splice(FAILS.indexOf(f), 1); renderFails();
     const rec = makeRec(res.read, S.cur, f.file.name, S.tpl); openReview(rec, res.base, true);
   });

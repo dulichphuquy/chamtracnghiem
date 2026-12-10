@@ -66,7 +66,7 @@
   .camopt { margin-top:8px; } .camopt label { font-size:13px; }
   #cornerPick { position:fixed; inset:0; background:#000; z-index:40; display:none; flex-direction:column; padding-top:env(safe-area-inset-top); padding-bottom:env(safe-area-inset-bottom); } #cornerPick.show { display:flex; }
   #cornerPick canvas { flex:1; width:100%; min-height:0; object-fit:contain; touch-action:none; }
-  #cornerPick .bar2 { display:flex; gap:8px; padding:10px; background:#111; color:#fff; align-items:center; } #cornerPick .bar2 span { flex:1; font-size:14px; }
+  #cornerPick .bar2 { display:flex; gap:8px; padding:10px; background:#111; color:#fff; align-items:center; } #cornerPick .bar2 { flex-wrap:wrap; } #cornerPick .bar2 span { flex:1 1 100%; font-size:14px; } #cornerPick .bar2 button { flex:1 1 0 !important; min-width:0; }
   #btnTorch.pulse { background:#f59e0b; animation:tpulse 1s infinite; } @keyframes tpulse { 50% { transform:scale(1.12); } }
   #focusRing { position:absolute; width:64px; height:64px; margin:-32px 0 0 -32px; border:2px solid #facc15; border-radius:8px; pointer-events:none; opacity:0; }
   #focusRing.show { animation:fring .9s ease-out; } @keyframes fring { 0% { opacity:1; transform:scale(1.4); } 40% { opacity:1; transform:scale(1); } 100% { opacity:0; transform:scale(1); } }
@@ -413,9 +413,9 @@
 <div id="helpModal"><div class="im"><button class="imx" data-hclose aria-label="Đóng">✕</button><div id="helpBody"></div><button class="big sec" data-hclose style="margin-top:10px">Đã hiểu</button></div></div>
 <div id="acctModal"><div class="im"><button class="imx" data-ac="close" aria-label="Đóng">✕</button><div id="acBody"></div></div></div>
 <div id="instModal"><div class="im"><button class="imx" data-im="close" aria-label="Đóng">✕</button><div id="imBody"></div></div><div id="imArrow">⬇</div></div>
-<div id="cornerPick"><canvas id="cpCanvas"></canvas><div class="bar2"><span id="cpMsg"></span><button class="big sec" id="cpUndo" style="flex:0 0 80px">↶</button><button class="big sec" id="cpCancel" style="flex:0 0 80px">Huỷ</button></div></div>
+<div id="cornerPick"><canvas id="cpCanvas"></canvas><div class="bar2"><span id="cpMsg"></span><button class="big sec" id="cpRot" title="Xoay ảnh 90°">⟳ Xoay</button><button class="big sec" id="cpUndo" style="flex:0 0 80px">↶</button><button class="big sec" id="cpCancel" style="flex:0 0 80px">Huỷ</button></div></div>
 <button id="shareNow"></button><div id="toast"></div>
-<script>window.APP_VER = {"version": "2.9.0", "date": "10/12/2026", "notes": ["Thiết lập điểm: Thang điểm, Điểm trắc nghiệm, Điểm tự luận đưa lên đầu; mỗi phần có ô Tổng phần tự tính, app báo khi tổng các phần thiếu hoặc vượt điểm trắc nghiệm.", "Thanh tiến trình khi chấm ảnh scan (số ảnh, phần trăm, thời gian còn lại).", "Màn hình xem bài: lý do cần xem (trùng SBD với ảnh nào, chưa rõ SBD, tô nhiều ô…) hiện ngay dưới tên, chạm ↓ Sửa để tới chỗ sửa.", "Bài trùng SBD: mở bài là thấy đủ các bài cùng SBD, ảnh cắt vùng SBD + mã đề để so, gõ SBD đúng ngay tại bài đọc sai; ảnh scan 2 lần có nút Xoá bản thừa.", "Sửa lỗi: gõ tên đợt xong chạm ngay ô điểm thì lần chạm bị mất; mục Thêm lớp chỉ hiện ở Lớp & danh sách.", "Rà soát đi theo thứ tự: bài chưa rõ học sinh, bài trùng, mã đề, rồi tô nhiều ô; báo rõ số bài từng loại. Trang Kết quả xếp bài có thể chấm sai lên đầu, kèm lý do dưới tên.", "Chấm ảnh scan không sót bài: mọi bài đều có một dòng ở Chấm bài – bài chưa đọc được SBD mỗi bài một dòng, em có 2 bài thì hiện cả 2. Lọc Chưa rõ học sinh, Bài trùng, ✎ Đã sửa tay.", "Ô Sửa SBD ở màn hình bài: gõ SBD (hoặc vài chữ trong tên) rồi chạm đúng em để gán bài.", "Trả lời ngắn: chạm ô TL trong bảng, gõ số (vd 600, -1,5) để sửa.", "Ảnh scan không đọc được: hiện danh sách kèm lý do, Xem ảnh, ✋ Chọn 4 góc bằng tay để chấm.", "▶ Rà soát lần lượt: mở từng bài cần xem, Lưu xong sang bài tiếp; nút ‹ Bài trước / Bài tiếp › khi xem bài.", "Dấu ✎ ở bài đã sửa tay (danh sách và cột Sửa tay trong Excel)."]};</script>
+<script>window.APP_VER = {"version": "2.9.0", "date": "10/12/2026", "notes": ["Thiết lập điểm: Thang điểm, Điểm trắc nghiệm, Điểm tự luận đưa lên đầu; mỗi phần có ô Tổng phần tự tính, app báo khi tổng các phần thiếu hoặc vượt điểm trắc nghiệm.", "Thanh tiến trình khi chấm ảnh scan (số ảnh, phần trăm, thời gian còn lại).", "Màn hình xem bài: lý do cần xem (trùng SBD với ảnh nào, chưa rõ SBD, tô nhiều ô…) hiện ngay dưới tên, chạm ↓ Sửa để tới chỗ sửa.", "Bài trùng SBD: mở bài là thấy đủ các bài cùng SBD, ảnh cắt vùng SBD + mã đề để so, gõ SBD đúng ngay tại bài đọc sai; ảnh scan 2 lần có nút Xoá bản thừa.", "Chọn 4 góc bằng tay: có nút ⟳ Xoay ảnh cho phiếu scan nằm ngang; chạm theo góc ảnh cũng đọc được (app tự nhận chiều phiếu).", "Sửa lỗi: gõ tên đợt xong chạm ngay ô điểm thì lần chạm bị mất; mục Thêm lớp chỉ hiện ở Lớp & danh sách.", "Rà soát đi theo thứ tự: bài chưa rõ học sinh, bài trùng, mã đề, rồi tô nhiều ô; báo rõ số bài từng loại. Trang Kết quả xếp bài có thể chấm sai lên đầu, kèm lý do dưới tên.", "Chấm ảnh scan không sót bài: mọi bài đều có một dòng ở Chấm bài – bài chưa đọc được SBD mỗi bài một dòng, em có 2 bài thì hiện cả 2. Lọc Chưa rõ học sinh, Bài trùng, ✎ Đã sửa tay.", "Ô Sửa SBD ở màn hình bài: gõ SBD (hoặc vài chữ trong tên) rồi chạm đúng em để gán bài.", "Trả lời ngắn: chạm ô TL trong bảng, gõ số (vd 600, -1,5) để sửa.", "Ảnh scan không đọc được: hiện danh sách kèm lý do, Xem ảnh, ✋ Chọn 4 góc bằng tay để chấm.", "▶ Rà soát lần lượt: mở từng bài cần xem, Lưu xong sang bài tiếp; nút ‹ Bài trước / Bài tiếp › khi xem bài.", "Dấu ✎ ở bài đã sửa tay (danh sách và cột Sửa tay trong Excel)."]};</script>
 <script>window.FB_CFG = {"apiKey": "AIzaSyB8pBfDivN8_-N2dc6qM7ILHuBWnb4uuAU", "authDomain": "cham-trac-nghiem-1d9ec.firebaseapp.com", "projectId": "cham-trac-nghiem-1d9ec", "storageBucket": "cham-trac-nghiem-1d9ec.firebasestorage.app", "messagingSenderId": "395939554139", "appId": "1:395939554139:web:0bc28530e2dde2bd7d707e"};</script>
 <script id="sCore">
 /* Lõi nhận dạng phiếu trả lời 20 câu – không phụ thuộc thư viện.
@@ -950,9 +950,13 @@
     if (!best || best.sc < 25) return null;
     return best;
   }
+  // 4 góc chạm tay → 4 chiều xoay × 2 chiều chạm (xuôi/ngược kim đồng hồ)
+  function cornerOrders(p) { const o = []; for (const q of [p, p.slice().reverse()]) for (let r = 0; r < 4; r++) o.push([0, 1, 2, 3].map(k => q[(k + r) % 4])); return o; }
   function processDash(img, tp, opt) {
     let H, pts;
-    if (opt.pts) { pts = opt.pts; H = homography(tp.corner.pts, pts); if (!H) return { ok: false, reason: 'Không tính được phối cảnh' }; }
+    if (opt.pts) { // chạm tay 4 góc: phiếu có thể nằm ngang/ngược (scan xoay) và thầy cô chạm theo góc của ảnh → thử cả 8 cách xếp, lấy cách khớp vạch đen nhất
+      let b = null; for (const q of cornerOrders(opt.pts)) { const H1 = homography(tp.corner.pts, q); if (!H1) continue; const sc = dashScore(img, H1, tp); if (!b || sc > b.sc) b = { sc, H: H1, pts: q }; }
+      if (!b) return { ok: false, reason: 'Không tính được phối cảnh' }; H = b.H; pts = b.pts; }
     else { const f = findDashSheet(img, tp); if (!f) return { ok: false, reason: 'Không thấy đủ các vạch đen ở 4 góc và mép phiếu' }; H = f.H; pts = f.pts; }
     // tinh chỉnh: tìm lại từng vạch đen quanh chỗ dự đoán rồi tính phối cảnh theo cả 58 vạch
     const pxmm = Math.hypot(...[0, 1].map(i => apply(H, 100, 150)[i] - apply(H, 101, 150)[i]));
@@ -977,9 +981,11 @@
   function processT(img, tp, opt) {
     opt = opt || {};
     if (tp.dash) return processDash(img, tp, opt);
-    if (opt.pts) { // thầy cô tự chạm 4 góc khi app không tìm được
-      const H = homography(tp.corner.pts, opt.pts); if (!H) return { ok: false, reason: 'Không tính được phối cảnh' };
-      return readT(img, tp, H, opt.pts);
+    if (opt.pts) { // thầy cô tự chạm 4 góc khi app không tìm được (phiếu có thể nằm ngang/ngược: thử 8 cách xếp góc)
+      let b = null; for (const q of cornerOrders(opt.pts)) { const H = homography(tp.corner.pts, q); if (!H) continue;
+        const sc = tp.marks ? markScore(img, H, tp) : regionDark(img, H, tp.title) - regionDark(img, H, tp.blankTitle); if (!b || sc > b.sc) b = { sc, H, q }; }
+      if (!b) return { ok: false, reason: 'Không tính được phối cảnh' };
+      return readT(img, tp, b.H, b.q);
     }
     const ds = downscale(img, 900), g = tplGeom(tp);
     const m = findMarkers(ds.img, { ratio: g.ratio, rel: g.rel, all4: true, maxAreaRatio: tp.legacy ? 3 : 2.2, multi: tp.marks ? 40 : 0 });
@@ -2209,7 +2215,7 @@
     // chọn 4 góc bằng tay trên ảnh vừa chụp
     async pick(frame) {
       const pts = await pickCorners(frame); if (!pts) { this.rearm(); return; }
-      const [w, h] = [frame.width, frame.height], k = Math.min(1, 2600 / Math.max(w, h));
+      frame = pickCorners.frame; const [w, h] = [frame.width, frame.height], k = Math.min(1, 2600 / Math.max(w, h));
       const res = readImage(frame, Math.round(w * k), Math.round(h * k), S.tpl, pts.map(p => [p[0] * k, p[1] * k]));
       if (!res.ok) { toast('Vẫn không đọc được: ' + res.reason, 1); this.rearm(); return; }
       if (this.keyMode) return this.onKey(res);
@@ -2352,10 +2358,12 @@
     return new Promise(done => {
       const box = $('#cornerPick'), cv = $('#cpCanvas'), pts = [], names = ['trên trái', 'trên phải', 'dưới phải', 'dưới trái'];
       cv.width = frame.width; cv.height = frame.height; const c = cv.getContext('2d');
-      const draw = () => { c.drawImage(frame, 0, 0); const r = Math.max(8, frame.width / 80); c.lineWidth = r / 3;
+      const draw = () => { cv.width === frame.width && cv.height === frame.height || (cv.width = frame.width, cv.height = frame.height); c.drawImage(frame, 0, 0); const r = Math.max(8, frame.width / 80); c.lineWidth = r / 3;
         pts.forEach((p, i) => { c.beginPath(); c.arc(p[0], p[1], r, 0, 7); c.fillStyle = 'rgba(34,197,94,.6)'; c.fill(); c.strokeStyle = '#22c55e'; c.stroke(); });
         if (pts.length > 1) { c.beginPath(); pts.forEach((p, i) => i ? c.lineTo(p[0], p[1]) : c.moveTo(p[0], p[1])); if (pts.length === 4) c.closePath(); c.strokeStyle = '#22c55e'; c.stroke(); }
-        $('#cpMsg').textContent = pts.length < 4 ? `Chạm vào ${TPL.get(S.tpl).dash ? 'vạch đen ở' : 'tâm ô vuông đen'} góc ${names[pts.length]} (${pts.length + 1}/4)` : 'Đang đọc…'; };
+        $('#cpMsg').textContent = pts.length < 4 ? `Chạm vào ${TPL.get(S.tpl).dash ? 'vạch đen ở' : 'tâm ô vuông đen'} góc ${names[pts.length]} của phiếu (${pts.length + 1}/4)${pts.length ? '' : ' – phiếu nằm ngang thì bấm ⟳ Xoay cho đứng thẳng trước'}` : 'Đang đọc…'; };
+      // phiếu scan nằm ngang/ngược: xoay ảnh 90° cho đứng thẳng rồi mới chạm góc
+      $('#cpRot').onclick = () => { const r = document.createElement('canvas'); r.width = frame.height; r.height = frame.width; const g = r.getContext('2d'); g.translate(r.width, 0); g.rotate(Math.PI / 2); g.drawImage(frame, 0, 0); frame = r; pts.length = 0; draw(); };
       // hút vào tâm ô vuông đen gần chỗ chạm (chạm lệch vài mm vẫn đúng)
       const AR = TPL.get(S.tpl).dash ? 4.5 : 1.8; // phiếu Bộ: vạch đen dài ~2,7 lần bề ngang
       const snap = (x, y) => { try {
@@ -2374,7 +2382,7 @@
           const cx = sx / n + x0, cy = sy / n + y0, sc = n / (1 + Math.hypot(cx - x, cy - y) / r * 3);
           if (!best || sc > best.sc) best = { sc, p: [cx, cy] }; }
         return best ? best.p : [x, y]; } catch (e) { return [x, y]; } };
-      const end = v => { box.classList.remove('show'); cv.onclick = null; $('#cpCancel').onclick = null; $('#cpUndo').onclick = null; done(v); };
+      const end = v => { box.classList.remove('show'); cv.onclick = null; $('#cpCancel').onclick = null; $('#cpUndo').onclick = null; $('#cpRot').onclick = null; pickCorners.frame = frame; done(v); };
       cv.onclick = ev => { const b = cv.getBoundingClientRect(), sc = Math.min(b.width / cv.width, b.height / cv.height), ox = (b.width - cv.width * sc) / 2, oy = (b.height - cv.height * sc) / 2;
         const x = (ev.clientX - b.left - ox) / sc, y = (ev.clientY - b.top - oy) / sc; if (x < 0 || y < 0 || x > cv.width || y > cv.height) return;
         pts.push(snap(x, y)); draw(); if (pts.length === 4) setTimeout(() => end(pts), 150); };
@@ -2448,7 +2456,7 @@
     if (b.dataset.fl === 'see') { $('#helpBody').innerHTML = `<h3>${esc(f.file.name)}</h3><p class="help bad">Lý do: ${esc(f.why)}</p><p class="help">Thường do ảnh nghiêng mạnh, mất góc, mờ, hoặc không phải mẫu phiếu đang chọn. Bấm ✋ Chọn 4 góc để chạm vào 4 góc phiếu.</p><img src="${cv.toDataURL('image/jpeg', .7)}" style="max-width:100%;border:1px solid #ccc">`; $('#helpModal').classList.add('show'); $('#helpModal .im').scrollTop = 0; return; }
     if (!ready()) return;
     const pts = await pickCorners(cv); if (!pts) return;
-    const res = readImage(cv, cv.width, cv.height, S.tpl, pts); if (!res.ok) return toast('Vẫn không đọc được: ' + res.reason, 1);
+    const fr = pickCorners.frame, res = readImage(fr, fr.width, fr.height, S.tpl, pts); if (!res.ok) return toast('Vẫn không đọc được: ' + res.reason, 1);
     FAILS.splice(FAILS.indexOf(f), 1); renderFails();
     const rec = makeRec(res.read, S.cur, f.file.name, S.tpl); openReview(rec, res.base, true);
   });
@@ -4534,7 +4542,7 @@
         <li>Bấm <b>▶ Rà soát lần lượt</b>: app mở từng bài cần xem. Sửa xong bấm <b>Lưu</b> là sang bài tiếp; hoặc dùng <b>‹ Bài trước / Bài tiếp ›</b>.</li>
         <li><b>Không đọc được SBD</b> (em không tô hoặc tô sai): gõ SBD ghi trên phiếu (hoặc vài chữ trong tên) vào ô <b>Sửa SBD</b>, chạm đúng em để gán bài.</li>
         <li><b>Trả lời ngắn</b> đọc sai: chạm ô TL trong bảng, gõ số (vd 600, -1,5; nút ± đổi dấu) rồi bấm ✔.</li>
-        <li><b>Ảnh không đọc được</b> hiện ngay dưới nút chọn ảnh, kèm lý do: <b>Xem</b> ảnh, <b>✋ Chọn 4 góc</b> (chạm 4 vạch góc phiếu) để chấm, hoặc <b>Bỏ</b>. Danh sách này mất khi tải lại trang – chọn lại ảnh là được.</li>
+        <li><b>Ảnh không đọc được</b> hiện ngay dưới nút chọn ảnh, kèm lý do: <b>Xem</b> ảnh, <b>✋ Chọn 4 góc</b> (chạm 4 vạch góc phiếu; phiếu scan nằm ngang thì bấm <b>⟳ Xoay</b> cho đứng thẳng trước) để chấm, hoặc <b>Bỏ</b>. Danh sách này mất khi tải lại trang – chọn lại ảnh là được.</li>
         <li>Một em có 2 bài (tô trùng SBD với bạn): mở bài trùng, khung đỏ dưới tên hiện <b>đủ các bài cùng SBD</b> kèm ảnh cắt vùng SBD và mã đề. So số tô trên phiếu, bài nào app đọc sai thì gõ SBD đúng ở bài đó rồi bấm <b>Đổi</b> – bài còn lại hết trùng.</li>
         <li>Hai ảnh giống hệt nhau (phiếu bị scan 2 lần): app ghi rõ và có nút <b>🗑 Xoá bản thừa</b>.</li></ul>`],
       ['', 'Chấm lại, xem lại bài đã chấm', `<ul>

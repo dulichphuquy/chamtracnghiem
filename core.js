@@ -530,9 +530,13 @@
     if (!best || best.sc < 25) return null;
     return best;
   }
+  // 4 góc chạm tay → 4 chiều xoay × 2 chiều chạm (xuôi/ngược kim đồng hồ)
+  function cornerOrders(p) { const o = []; for (const q of [p, p.slice().reverse()]) for (let r = 0; r < 4; r++) o.push([0, 1, 2, 3].map(k => q[(k + r) % 4])); return o; }
   function processDash(img, tp, opt) {
     let H, pts;
-    if (opt.pts) { pts = opt.pts; H = homography(tp.corner.pts, pts); if (!H) return { ok: false, reason: 'Không tính được phối cảnh' }; }
+    if (opt.pts) { // chạm tay 4 góc: phiếu có thể nằm ngang/ngược (scan xoay) và thầy cô chạm theo góc của ảnh → thử cả 8 cách xếp, lấy cách khớp vạch đen nhất
+      let b = null; for (const q of cornerOrders(opt.pts)) { const H1 = homography(tp.corner.pts, q); if (!H1) continue; const sc = dashScore(img, H1, tp); if (!b || sc > b.sc) b = { sc, H: H1, pts: q }; }
+      if (!b) return { ok: false, reason: 'Không tính được phối cảnh' }; H = b.H; pts = b.pts; }
     else { const f = findDashSheet(img, tp); if (!f) return { ok: false, reason: 'Không thấy đủ các vạch đen ở 4 góc và mép phiếu' }; H = f.H; pts = f.pts; }
     // tinh chỉnh: tìm lại từng vạch đen quanh chỗ dự đoán rồi tính phối cảnh theo cả 58 vạch
     const pxmm = Math.hypot(...[0, 1].map(i => apply(H, 100, 150)[i] - apply(H, 101, 150)[i]));
@@ -557,9 +561,11 @@
   function processT(img, tp, opt) {
     opt = opt || {};
     if (tp.dash) return processDash(img, tp, opt);
-    if (opt.pts) { // thầy cô tự chạm 4 góc khi app không tìm được
-      const H = homography(tp.corner.pts, opt.pts); if (!H) return { ok: false, reason: 'Không tính được phối cảnh' };
-      return readT(img, tp, H, opt.pts);
+    if (opt.pts) { // thầy cô tự chạm 4 góc khi app không tìm được (phiếu có thể nằm ngang/ngược: thử 8 cách xếp góc)
+      let b = null; for (const q of cornerOrders(opt.pts)) { const H = homography(tp.corner.pts, q); if (!H) continue;
+        const sc = tp.marks ? markScore(img, H, tp) : regionDark(img, H, tp.title) - regionDark(img, H, tp.blankTitle); if (!b || sc > b.sc) b = { sc, H, q }; }
+      if (!b) return { ok: false, reason: 'Không tính được phối cảnh' };
+      return readT(img, tp, b.H, b.q);
     }
     const ds = downscale(img, 900), g = tplGeom(tp);
     const m = findMarkers(ds.img, { ratio: g.ratio, rel: g.rel, all4: true, maxAreaRatio: tp.legacy ? 3 : 2.2, multi: tp.marks ? 40 : 0 });
