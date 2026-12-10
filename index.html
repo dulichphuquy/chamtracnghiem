@@ -287,6 +287,7 @@
     <button class="big sec" id="btnXlsx">⬇ Excel lớp này</button>
     <button class="big sec" id="btnImgsDot">⬇ Ảnh bài cả đợt (.zip, mỗi lớp 1 thư mục)</button>
     <button class="big sec" id="btnImgs">⬇ Tải ảnh bài lớp này (.zip)</button></div>
+  <div class="card" id="doneCard" style="display:none"><h3>Kết thúc đợt chấm</h3><p class="help">Chấm xong tất cả các lớp của đợt thì bấm nút dưới. App tóm tắt để thầy cô kiểm tra lần cuối rồi mới chuyển đợt vào <b>Lịch sử</b> (vẫn xem, xuất Excel, mở lại được).</p><button class="big" id="btnDotDone">✓ Chấm xong đợt</button></div>
 </section>
 
 <section class="tab" id="tPt">
@@ -423,7 +424,7 @@
 <div id="instModal"><div class="im"><button class="imx" data-im="close" aria-label="Đóng">✕</button><div id="imBody"></div></div><div id="imArrow">⬇</div></div>
 <div id="cornerPick"><canvas id="cpCanvas"></canvas><div class="bar2"><span id="cpMsg"></span><button class="big sec" id="cpRot" title="Xoay ảnh 90°">⟳ Xoay</button><button class="big sec" id="cpUndo" style="flex:0 0 80px">↶</button><button class="big sec" id="cpCancel" style="flex:0 0 80px">Huỷ</button></div></div>
 <button id="shareNow"></button><div id="toast"></div>
-<script>window.APP_VER = {"version": "2.9.2", "date": "10/12/2026", "notes": ["Tải ảnh bài (.zip) với danh sách kì thi chung: ảnh chia thư mục theo lớp thật của học sinh (10A1, 10A2…), bài chưa rõ học sinh ở thư mục riêng. Excel cả đợt vẫn có mỗi lớp thật một trang.", "Phổ điểm (Phân tích) có 2 kiểu xem, thầy cô chọn: Từng mức 0,25 (mặc định, mỗi mức điểm một cột) hoặc 10 khoảng. Chạm vào cột để xem số bài. Excel có cả hai bảng phổ điểm."]};</script>
+<script>window.APP_VER = {"version": "2.9.2", "date": "10/12/2026", "notes": ["Tải ảnh bài (.zip) với danh sách kì thi chung: ảnh chia thư mục theo lớp thật của học sinh (10A1, 10A2…), bài chưa rõ học sinh ở thư mục riêng. Excel cả đợt vẫn có mỗi lớp thật một trang.", "Phổ điểm (Phân tích) có 2 kiểu xem, thầy cô chọn: Từng mức 0,25 (mặc định, mỗi mức điểm một cột) hoặc 10 khoảng. Chạm vào cột để xem số bài. Excel có cả hai bảng phổ điểm.", "Nút \"Chấm xong\" đổi tên thành \"✓ Chấm xong đợt\". Có thêm nút này ở cuối tab Kết quả; bấm vào app tóm tắt (em chưa có bài, vắng, bài còn cần rà soát) và hỏi lại trước khi chuyển đợt vào Lịch sử."]};</script>
 <script>window.FB_CFG = {"apiKey": "AIzaSyB8pBfDivN8_-N2dc6qM7ILHuBWnb4uuAU", "authDomain": "cham-trac-nghiem-1d9ec.firebaseapp.com", "projectId": "cham-trac-nghiem-1d9ec", "storageBucket": "cham-trac-nghiem-1d9ec.firebasestorage.app", "messagingSenderId": "395939554139", "appId": "1:395939554139:web:0bc28530e2dde2bd7d707e"};</script>
 <script id="sCore">
 /* Lõi nhận dạng phiếu trả lời 20 câu – không phụ thuộc thư viện.
@@ -2537,6 +2538,7 @@
   // ---------------- KẾT QUẢ ----------------
   let filter = '';
   function renderResults() {
+    $('#doneCard').style.display = R.length && S.dotId && openDots().some(x => x.id === S.dotId) ? '' : 'none';
     // lớp của đợt: các lớp đã tick + lớp có bài; nhiều lớp thì có "Tất cả lớp"
     const opts = [...new Set(S.lops.filter(c => S.classes[c]).concat(R.map(r => r.cls)).filter(Boolean))];
     const v0 = $('#rsCls').value, cls = opts.includes(v0) || (v0 === ALL && opts.length > 1) ? v0 : opts.includes(S.cur) ? S.cur : opts[0] || '';
@@ -3033,8 +3035,7 @@
     if (act === 'edit') return openEditor(id, false);
     if (act === 'lop') { await activate(id); setSeg('lop'); renderSetup(); window.scrollTo(0, 0); return; }
     if (act === 'done') {
-      if ((await ask(`<h3>Chấm xong đợt "${esc(d.ten)}"?</h3><p class="help">${d.R.length} bài · ${lopsOf(d).map(esc).join(', ')}. Đợt chuyển vào <b>Lịch sử</b>; vẫn xem, xuất Excel, tải ảnh và mở lại được.</p>`, ['✓ Chấm xong đợt', 'Huỷ'])) !== 0) return;
-      await finishDot(id); return toast('Đợt "' + d.ten + '" đã vào Lịch sử');
+      return askDone(d);
     }
     if (act === 'del') {
       const n = d.R.length, c = await ask(`<h3>Xoá đợt "${esc(d.ten)}"?</h3>` + (n ? `<p class="help bad">Đợt có <b>${n} bài</b> đã chấm. Xoá là mất cả điểm và ảnh, không lấy lại được. Nên tải Excel trước, hoặc bấm ✓ Chấm xong đợt để cất vào Lịch sử.</p>` : '<p class="help">Đợt chưa có bài nào.</p>'),
@@ -3861,6 +3862,29 @@
     await commitSwitch();
   }
   async function ensureActive() { if (!blankCur()) return; await loadDots(); const d = latestOpen(S.nam); if (d) await activate(d.id); }
+  // tóm tắt đợt trước khi chấm xong: số bài, em chưa có bài, vắng, bài còn cần rà soát, ảnh chưa định vị
+  function doneSummary(d) {
+    return withDot(d, () => {
+      let chua = 0, vang = 0; const ls = lopsOf(d);
+      ls.forEach(c => { const st = students(c), got = new Set(R.filter(r => r.cls === c).map(r => eff(r).stt)), v = (S.vang && S.vang[c]) || [];
+        st.forEach(x => { if (v.includes(x.stt)) vang++; else if (!got.has(x.stt)) chua++; }); });
+      const look = R.filter(r => lookK(flags(r)) < 99).length, fail = FAILS.filter(f => f.dot === d.id).length;
+      return { n: R.length, ls, chua, vang, look, fail };
+    });
+  }
+  async function askDone(d) {
+    const x = doneSummary(d), li = (t, bad) => `<li${bad ? ' class="bad"' : ''}>${t}</li>`;
+    const c = await ask(`<h3>Chấm xong đợt "${esc(d.ten)}"?</h3><ul class="help">` +
+      li(`<b>${x.n}</b> bài · lớp ${x.ls.map(esc).join(', ') || '(chưa chọn)'}`) +
+      li(x.chua ? `Còn <b>${x.chua}</b> em chưa có bài` : 'Mọi học sinh đã có bài', x.chua) + (x.vang ? li(`<b>${x.vang}</b> em vắng`) : '') +
+      li(x.look ? `Còn <b>${x.look}</b> bài trong Rà soát lỗi` : 'Rà soát lỗi: không còn bài nào', x.look) +
+      (x.fail ? li(`Còn <b>${x.fail}</b> ảnh chưa định vị được`, 1) : '') +
+      `</ul><p class="help">Đợt chuyển vào <b>Lịch sử</b>: vẫn xem, xuất Excel, tải ảnh. Cần chấm tiếp hay sửa thì vào Lịch sử bấm Mở lại.</p>`, ['✓ Chấm xong đợt', 'Chưa, chấm tiếp']);
+    if (c !== 0) return;
+    if (d.id === S.dotId && cam.on) cam.stop();
+    const t = d.ten; await finishDot(d.id); toast('Đợt "' + t + '" đã vào Lịch sử');
+  }
+  $('#btnDotDone').onclick = () => { const d = openDots().find(x => x.id === S.dotId); if (d) askDone(d); };
   async function finishDot(id) {
     if (id === S.dotId) { await stash(true); return afterRemoveCur(); }
     const d = histCache.find(x => x.id === id); if (!d) return; d.done = true; d.saved = Date.now(); await histPut(d); await loadDots(); renderAll();
@@ -4753,7 +4777,8 @@
         <li>Đề có tự luận (trắc nghiệm dưới 10 điểm): trang Tong hop có cột vàng <b>Điểm tự luận</b> để thầy cô điền, cột <b>Tổng</b> và trang Thống kê tự tính lại.</li>
         <li>Cột <b>Nhắc học sinh</b> ghi câu em tô nhiều ô, bỏ trống, tô nhạt, tẩy chưa sạch, để nhắc trước kì thi sau.</li>
         <li><b>Excel lớp này</b>: chỉ lớp đang chọn. Ô đáp án tô xanh (đúng), đỏ (sai, tô nhiều ô), cam (bỏ trống).</li>
-        <li><b>Ảnh bài</b>: file .zip, cả đợt thì mỗi lớp một thư mục. Danh sách kì thi chung (có cột Lớp) thì ảnh chia theo lớp thật của học sinh (10A1, 10A2…), bài chưa rõ học sinh ở thư mục riêng; Excel cũng có trang Ca khoi và mỗi lớp thật một trang. Trên iPhone, chọn Lưu vào Tệp hoặc gửi Zalo ở bảng chia sẻ.</li></ul>`]] },
+        <li><b>Ảnh bài</b>: file .zip, cả đợt thì mỗi lớp một thư mục. Danh sách kì thi chung (có cột Lớp) thì ảnh chia theo lớp thật của học sinh (10A1, 10A2…), bài chưa rõ học sinh ở thư mục riêng; Excel cũng có trang Ca khoi và mỗi lớp thật một trang. Trên iPhone, chọn Lưu vào Tệp hoặc gửi Zalo ở bảng chia sẻ.</li></ul>`],
+      ['', 'Chấm xong đợt', `<ul><li>Cuối trang có nút <b>✓ Chấm xong đợt</b>. Bấm vào, app tóm tắt: số bài, em chưa có bài, em vắng, bài còn trong Rà soát lỗi, ảnh chưa định vị được. Bấm <b>✓ Chấm xong đợt</b> để chuyển đợt vào Lịch sử, hoặc <b>Chưa, chấm tiếp</b> để đóng lại.</li><li>Chấm mỗi ngày một lớp thì cứ để đợt mở, chấm hết các lớp rồi mới bấm. Lỡ bấm nhầm: vào Lịch sử bấm Mở lại.</li></ul>`]] },
     tPt: { t: 'Hướng dẫn trang Phân tích', s: [
       ['', 'Đọc trang phân tích', `<ul>
         <li>Chọn <b>Đợt</b>, <b>Lớp</b> (hoặc Tất cả lớp) và <b>Mã đề</b>. Đầu trang là số bài, điểm trung bình, cao nhất, thấp nhất, tỉ lệ đạt; tiếp theo là phổ điểm và xếp loại.</li>

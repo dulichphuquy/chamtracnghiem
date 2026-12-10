@@ -1115,6 +1115,7 @@
   // ---------------- KẾT QUẢ ----------------
   let filter = '';
   function renderResults() {
+    $('#doneCard').style.display = R.length && S.dotId && openDots().some(x => x.id === S.dotId) ? '' : 'none';
     // lớp của đợt: các lớp đã tick + lớp có bài; nhiều lớp thì có "Tất cả lớp"
     const opts = [...new Set(S.lops.filter(c => S.classes[c]).concat(R.map(r => r.cls)).filter(Boolean))];
     const v0 = $('#rsCls').value, cls = opts.includes(v0) || (v0 === ALL && opts.length > 1) ? v0 : opts.includes(S.cur) ? S.cur : opts[0] || '';
@@ -1611,8 +1612,7 @@
     if (act === 'edit') return openEditor(id, false);
     if (act === 'lop') { await activate(id); setSeg('lop'); renderSetup(); window.scrollTo(0, 0); return; }
     if (act === 'done') {
-      if ((await ask(`<h3>Chấm xong đợt "${esc(d.ten)}"?</h3><p class="help">${d.R.length} bài · ${lopsOf(d).map(esc).join(', ')}. Đợt chuyển vào <b>Lịch sử</b>; vẫn xem, xuất Excel, tải ảnh và mở lại được.</p>`, ['✓ Chấm xong đợt', 'Huỷ'])) !== 0) return;
-      await finishDot(id); return toast('Đợt "' + d.ten + '" đã vào Lịch sử');
+      return askDone(d);
     }
     if (act === 'del') {
       const n = d.R.length, c = await ask(`<h3>Xoá đợt "${esc(d.ten)}"?</h3>` + (n ? `<p class="help bad">Đợt có <b>${n} bài</b> đã chấm. Xoá là mất cả điểm và ảnh, không lấy lại được. Nên tải Excel trước, hoặc bấm ✓ Chấm xong đợt để cất vào Lịch sử.</p>` : '<p class="help">Đợt chưa có bài nào.</p>'),
@@ -2439,6 +2439,29 @@
     await commitSwitch();
   }
   async function ensureActive() { if (!blankCur()) return; await loadDots(); const d = latestOpen(S.nam); if (d) await activate(d.id); }
+  // tóm tắt đợt trước khi chấm xong: số bài, em chưa có bài, vắng, bài còn cần rà soát, ảnh chưa định vị
+  function doneSummary(d) {
+    return withDot(d, () => {
+      let chua = 0, vang = 0; const ls = lopsOf(d);
+      ls.forEach(c => { const st = students(c), got = new Set(R.filter(r => r.cls === c).map(r => eff(r).stt)), v = (S.vang && S.vang[c]) || [];
+        st.forEach(x => { if (v.includes(x.stt)) vang++; else if (!got.has(x.stt)) chua++; }); });
+      const look = R.filter(r => lookK(flags(r)) < 99).length, fail = FAILS.filter(f => f.dot === d.id).length;
+      return { n: R.length, ls, chua, vang, look, fail };
+    });
+  }
+  async function askDone(d) {
+    const x = doneSummary(d), li = (t, bad) => `<li${bad ? ' class="bad"' : ''}>${t}</li>`;
+    const c = await ask(`<h3>Chấm xong đợt "${esc(d.ten)}"?</h3><ul class="help">` +
+      li(`<b>${x.n}</b> bài · lớp ${x.ls.map(esc).join(', ') || '(chưa chọn)'}`) +
+      li(x.chua ? `Còn <b>${x.chua}</b> em chưa có bài` : 'Mọi học sinh đã có bài', x.chua) + (x.vang ? li(`<b>${x.vang}</b> em vắng`) : '') +
+      li(x.look ? `Còn <b>${x.look}</b> bài trong Rà soát lỗi` : 'Rà soát lỗi: không còn bài nào', x.look) +
+      (x.fail ? li(`Còn <b>${x.fail}</b> ảnh chưa định vị được`, 1) : '') +
+      `</ul><p class="help">Đợt chuyển vào <b>Lịch sử</b>: vẫn xem, xuất Excel, tải ảnh. Cần chấm tiếp hay sửa thì vào Lịch sử bấm Mở lại.</p>`, ['✓ Chấm xong đợt', 'Chưa, chấm tiếp']);
+    if (c !== 0) return;
+    if (d.id === S.dotId && cam.on) cam.stop();
+    const t = d.ten; await finishDot(d.id); toast('Đợt "' + t + '" đã vào Lịch sử');
+  }
+  $('#btnDotDone').onclick = () => { const d = openDots().find(x => x.id === S.dotId); if (d) askDone(d); };
   async function finishDot(id) {
     if (id === S.dotId) { await stash(true); return afterRemoveCur(); }
     const d = histCache.find(x => x.id === id); if (!d) return; d.done = true; d.saved = Date.now(); await histPut(d); await loadDots(); renderAll();
