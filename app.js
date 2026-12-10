@@ -1220,7 +1220,8 @@
       const rowOf = st => { const x = byStt[st.stt], a = [st.stt, st.sbd, st.ten, st.lop || '', st.phong || ''];
         return x ? a.concat(line(x)) : a.concat(none(vang.includes(st.stt) ? 'Vắng' : 'Chưa có bài')); };
       const all = students(cls), lops = [...new Set(all.map(x => x.lop).filter(Boolean))].sort((a, b) => a.localeCompare(b, 'vi', { numeric: true }));
-      const extra = sc.filter(x => !stuOf(cls, x.s.e.stt)).map(x => [x.s.e.stt ?? '', x.r.read.sbd || '', '(không có trong danh sách)', '', ''].concat(line(x)));
+      const extra = sc.filter(x => !stuOf(cls, x.s.e.stt) || byStt[x.s.e.stt] !== x).map(x => { const st = stuOf(cls, x.s.e.stt);
+        return st ? [st.stt, st.sbd, st.ten + ' (bài trùng)', st.lop || '', st.phong || ''].concat(line(x)) : [x.s.e.stt ?? '', x.r.read.sbd || '', x.r.read.sbd ? '(SBD không có trong danh sách)' : '(chưa đọc được SBD)', '', ''].concat(line(x)); });
       const sn = t => t.replace(/[\[\]:*?\/\\]/g, '-').slice(0, 31);
       const sheets = [{ name: 'Ca khoi', rows: [hd, ...all.map(rowOf), ...extra], hd: 1, fc: 3 }].concat(lops.map(l => ({ name: sn('Lop ' + l), rows: [hd, ...all.filter(x => x.lop === l).sort(byName).map(rowOf)], hd: 1, fc: 3 })));
       return { rows: sheets[0].rows, sheets, tl, tnMax };
@@ -1230,7 +1231,7 @@
       const x = byStt[st.stt];
       rows.push([st.stt, st.ten, cls].concat(x ? line(x) : none(vang.includes(st.stt) ? 'Vắng' : 'Chưa có bài')));
     });
-    sc.filter(x => !students(cls).some(st => st.stt === x.s.e.stt)).forEach(x => rows.push([x.s.e.stt ?? '', '(không có trong danh sách)', cls].concat(line(x))));
+    sc.filter(x => !stuOf(cls, x.s.e.stt) || byStt[x.s.e.stt] !== x).forEach(x => { const st = stuOf(cls, x.s.e.stt); rows.push([x.s.e.stt ?? '', st ? st.ten + ' (bài trùng)' : '(không có trong danh sách)', cls].concat(line(x))); });
     return { rows, tl, tnMax };
   }
   const fnSafe = s => String(s).replace(/[^\p{L}\d]+/gu, '_');
@@ -1620,11 +1621,18 @@
     renderChDone();
   }
   // ---- Chấm bài › Các lớp đã chấm trong đợt: thu gọn từng lớp; Xem & sửa mở danh sách theo tên ----
+  // mọi bài của lớp đều có dòng: em có 2 bài trở lên (trùng SBD/STT) hiện cả các bài cũ; mỗi bài chưa rõ học sinh một dòng riêng
   function stuRows(c) {
-    const by = new Map(); R.filter(r => r.cls === c).sort((a, b) => a.t - b.t).forEach(r => by.set(eff(r).stt, r));
-    const v = (S.vang && S.vang[c]) || [];
-    const rows = students(c).map(st => { const r = by.get(st.stt); by.delete(st.stt); return { st, r, s: r ? score(r) : null, f: r ? flags(r) : [], vang: v.includes(st.stt) }; });
-    by.forEach((r, k) => rows.push({ st: { stt: k, ten: '(không có trong danh sách)' }, r, s: score(r), f: flags(r), extra: true }));
+    const by = new Map(), lost = [];
+    R.filter(r => r.cls === c).sort((a, b) => a.t - b.t).forEach(r => { const k = eff(r).stt; if (k == null || !stuOf(c, k)) return lost.push(r); (by.get(k) || by.set(k, []).get(k)).push(r); });
+    const v = (S.vang && S.vang[c]) || [], one = (st, r, o) => Object.assign({ st, r, s: score(r), f: flags(r) }, o);
+    const rows = [];
+    students(c).forEach(st => { const L = by.get(st.stt) || [];
+      if (!L.length) return rows.push({ st, r: null, s: null, f: [], vang: v.includes(st.stt) });
+      rows.push(one(st, L[L.length - 1], { vang: v.includes(st.stt), nb: L.length }));
+      L.slice(0, -1).reverse().forEach(r => rows.push(one(st, r, { dupOld: true }))); });
+    lost.forEach(r => { const k = eff(r).stt, sb = r.read && r.read.sbd;
+      rows.push(one({ stt: k, ten: k != null ? '(STT ' + k + ' không có trong danh sách)' : isExam(c) ? (sb ? '(SBD ' + sb + ' không có trong danh sách)' : '(chưa đọc được SBD)') : '(chưa đọc được STT)' }, r, { extra: true })); });
     return rows;
   }
   const needLook = x => x.f.some(f => BLOCK.includes(f[0]) || f[0] === 'multi');
@@ -1633,15 +1641,16 @@
     $('#chDoneBox').style.display = lops.length ? '' : 'none'; if (!lops.length) return;
     if (XV && !lops.includes(XV.cls)) XV = null;
     $('#chDone').innerHTML = lops.map(c => {
-      const rows = stuRows(c), has = rows.filter(x => x.r), ds = has.map(x => x.s.diem), nx = has.filter(needLook).length, chua = rows.filter(x => !x.r && !x.vang).length, open = XV && XV.cls === c;
-      const head = `<div class="ch"><b>${esc(c)}</b><span class="m">${has.filter(x => !x.extra).length}/${students(c).length} bài${ds.length ? ' · TB ' + fmt(ds.reduce((a, b) => a + b, 0) / ds.length) : ''}${nx ? ` · <span class="bad">⚠ ${nx} cần xem</span>` : ''}</span><button data-xv="${esc(c)}">${open ? 'Thu gọn' : 'Xem &amp; sửa'}</button></div>`;
+      const rows = stuRows(c), has = rows.filter(x => x.r), main = has.filter(x => !x.extra && !x.dupOld), ds = main.map(x => x.s.diem), nx = has.filter(needLook).length, chua = rows.filter(x => !x.r && !x.vang).length, open = XV && XV.cls === c;
+      const nGan = has.filter(x => x.extra).length, nDup = has.filter(x => x.dupOld).length;
+      const head = `<div class="ch"><b>${esc(c)}</b><span class="m">${main.length}/${students(c).length} em${has.length !== main.length ? ' · ' + has.length + ' bài' : ''}${ds.length ? ' · TB ' + fmt(ds.reduce((a, b) => a + b, 0) / ds.length) : ''}${nx ? ` · <span class="bad">⚠ ${nx} cần xem</span>` : ''}${nGan ? ` · <span class="bad">${nGan} bài chưa rõ học sinh</span>` : ''}${nDup ? ` · <span class="bad">${nDup} bài trùng</span>` : ''}</span><button data-xv="${esc(c)}">${open ? 'Thu gọn' : 'Xem &amp; sửa'}</button></div>`;
       if (!open) return `<div class="cl">${head}</div>`;
-      const f = XV.f, pk = XV.pick, list = rows.filter(x => f === 'xem' ? x.r && needLook(x) : f === 'chua' ? !x.r && !x.vang : true);
+      const f = XV.f, pk = XV.pick, list = rows.filter(x => f === 'xem' ? x.r && (needLook(x) || x.extra || x.dupOld) : f === 'chua' ? !x.r && !x.vang : true);
       return `<div class="cl">${head}<div class="bd"><button class="big sec" data-xa="all">↻ Chấm lại cả lớp</button>
         <div>${[['all', 'Tất cả', rows.length], ['xem', 'Cần xem lại', nx], ['chua', 'Chưa có bài', chua]].map(([k, t, n]) => `<button class="chip ${f === k ? 'sel' : ''}" data-xf="${k}">${t}: <b>${n}</b></button>`).join('')}<button class="chip ${pk ? 'sel' : ''}" data-xa="pick">☑ Chọn nhiều em</button></div>
         ${pk ? `<div class="acts"><button class="go" data-xa="redo" ${pk.size ? '' : 'disabled'}>📷 Chấm lại ${pk.size} em</button><button class="del" data-xa="delm" ${pk.size ? '' : 'disabled'}>🗑 Xoá bài ${pk.size} em</button></div>` : ''}
-        ${list.map(x => { const k = x.st.stt; return `<div class="hr ${x.r && x.f.some(q => BLOCK.includes(q[0])) ? 'e' : x.r && needLook(x) ? 'w' : ''}">${pk && k != null ? `<input type="checkbox" data-xk="${k}" ${pk.has(k) ? 'checked' : ''}>` : ''}<span class="n">${k ?? '?'}. ${esc(x.st.ten)}${x.vang ? ' <span class="muted">· vắng</span>' : ''}</span>` +
-          (x.r ? `<span class="d">${fmt(x.s.diem)}</span><button data-xo="${x.r.id}">Xem</button>${k != null ? `<button data-xr="${k}">Chấm lại</button>` : ''}` : x.vang ? `<button data-xu="${k}">Bỏ vắng</button>` : `<button data-xr="${k}">Chấm</button><button data-xn="${k}">Vắng</button>`) + '</div>'; }).join('') || '<p class="help">Không có em nào.</p>'}</div></div>`;
+        ${list.map(x => { const k = x.st.stt, sub = x.dupOld || x.extra; return `<div class="hr ${x.r && x.f.some(q => BLOCK.includes(q[0])) ? 'e' : x.r && needLook(x) ? 'w' : ''}">${pk && k != null && !sub ? `<input type="checkbox" data-xk="${k}" ${pk.has(k) ? 'checked' : ''}>` : ''}<span class="n">${x.dupOld ? '<span class="bad">↳ bài trùng (chụp/scan trước)</span>' : (x.extra ? '' : (k ?? '?') + '. ') + esc(x.st.ten) + (x.nb > 1 ? ` <span class="bad">· ${x.nb} bài</span>` : '')}${x.vang ? ' <span class="muted">· vắng</span>' : ''}${sub && x.r.src && x.r.src !== 'camera' ? ` <small class="muted">${esc(x.r.src)}</small>` : ''}</span>` +
+          (x.r ? `<span class="d">${fmt(x.s.diem)}</span><button data-xo="${x.r.id}">Xem</button>${k != null && !sub ? `<button data-xr="${k}">Chấm lại</button>` : ''}` : x.vang ? `<button data-xu="${k}">Bỏ vắng</button>` : `<button data-xr="${k}">Chấm</button><button data-xn="${k}">Vắng</button>`) + '</div>'; }).join('') || '<p class="help">Không có em nào.</p>'}</div></div>`;
     }).join('');
   }
   async function openRec(rec) {
@@ -2304,10 +2313,7 @@
   }
   function lsClass(d, c) { // danh sách học sinh + điểm của 1 lớp trong đợt đã xong
     return withDot(d, () => {
-      const by = new Map(); R.filter(r => r.cls === c).forEach(r => by.set(eff(r).stt, r));
-      const rows = students(c).map(st => { const r = by.get(st.stt); by.delete(st.stt); return `<div class="hr"><span class="n">${st.stt}. ${esc(st.ten)}</span><span class="d">${r ? fmt(score(r).diem) : '<span class="muted">' + ((S.vang[c] || []).includes(st.stt) ? 'vắng' : '–') + '</span>'}</span></div>`; });
-      by.forEach((r, k) => rows.push(`<div class="hr"><span class="n">${k ?? '?'}. (không có trong danh sách)</span><span class="d">${fmt(score(r).diem)}</span></div>`));
-      return rows.join('');
+      return stuRows(c).map(x => `<div class="hr"><span class="n">${x.dupOld ? '<span class="bad">↳ bài trùng</span>' : (x.extra ? '' : x.st.stt + '. ') + esc(x.st.ten)}</span><span class="d">${x.r ? fmt(x.s.diem) : '<span class="muted">' + (x.vang ? 'vắng' : '–') + '</span>'}</span></div>`).join('');
     });
   }
   $('#lsNam').onchange = () => { $('#lsDot').value = ''; LSV = ''; renderHistory(); };
