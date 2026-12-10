@@ -34,6 +34,11 @@
   label { display:block; margin:6px 0; font-weight:600; font-size:14px; }
   label small { font-weight:400; color:#64748b; display:block; }
   .row { display:flex; gap:8px; align-items:center; } .row > * { flex:1; }
+  .prog { height:12px; background:#e3efec; border-radius:6px; overflow:hidden; margin:6px 0 4px; } .prog i { display:block; height:100%; background:linear-gradient(90deg,#0f766e,#14b8a6); border-radius:6px; transition:width .2s; }
+  .progT { display:flex; justify-content:space-between; gap:8px; font-size:13px; color:#475569; flex-wrap:wrap; }
+  .ptTop, .ptRow { align-items:flex-end; } .ptTop label, .ptRow label { min-width:0; }
+  .ptTop { background:#effaf7; border:1px solid #99d5c9; border-radius:10px; padding:8px; margin-bottom:6px; }
+  .ptSum { min-height:44px; border:1px dashed #99d5c9; border-radius:8px; background:#f6fbfa; display:flex; align-items:center; justify-content:center; font-size:15px; margin-top:4px; }
   .key input { font-family:ui-monospace, Menlo, Consolas, monospace; letter-spacing:2px; text-transform:uppercase; }
   .bad { color:var(--red); } .muted { color:#94a3b8; }
   #camBox { position:relative; background:#000; border-radius:12px; overflow:hidden; display:none; }
@@ -61,7 +66,7 @@
   .camopt { margin-top:8px; } .camopt label { font-size:13px; }
   #cornerPick { position:fixed; inset:0; background:#000; z-index:40; display:none; flex-direction:column; padding-top:env(safe-area-inset-top); padding-bottom:env(safe-area-inset-bottom); } #cornerPick.show { display:flex; }
   #cornerPick canvas { flex:1; width:100%; min-height:0; object-fit:contain; touch-action:none; }
-  #cornerPick .bar2 { display:flex; gap:8px; padding:10px; background:#111; color:#fff; align-items:center; } #cornerPick .bar2 span { flex:1; font-size:14px; }
+  #cornerPick .bar2 { display:flex; gap:8px; padding:10px; background:#111; color:#fff; align-items:center; } #cornerPick .bar2 { flex-wrap:wrap; } #cornerPick .bar2 span { flex:1 1 100%; font-size:14px; } #cornerPick .bar2 button { flex:1 1 0 !important; min-width:0; }
   #btnTorch.pulse { background:#f59e0b; animation:tpulse 1s infinite; } @keyframes tpulse { 50% { transform:scale(1.12); } }
   #focusRing { position:absolute; width:64px; height:64px; margin:-32px 0 0 -32px; border:2px solid #facc15; border-radius:8px; pointer-events:none; opacity:0; }
   #focusRing.show { animation:fring .9s ease-out; } @keyframes fring { 0% { opacity:1; transform:scale(1.4); } 40% { opacity:1; transform:scale(1); } 100% { opacity:0; transform:scale(1); } }
@@ -74,6 +79,25 @@
   #rvGrid button small { display:block; font-size:11px; color:#64748b; } #rvGrid button b { font-size:19px; }
   #rvGrid .g { background:#ecfdf3; border-color:#86efac; } #rvGrid .r { background:#fef2f2; border-color:#fca5a5; } #rvGrid .y { background:#fff7d6; border-color:#facc15; } #rvGrid .sel { outline:3px solid var(--pri); }
   #rvGrid .r b { color:#b91c1c; } #rvGrid .g b { color:#15803d; } #rvGrid i { font-style:normal; font-size:11px; color:#b91c1c; display:block; }
+  #rvWhy { margin:4px 0 6px; } #rvWhy a { display:block; background:#fdecee; border:1px solid #f5b5bd; color:#b91c1c; border-radius:8px; padding:6px 10px; font-size:14px; text-decoration:none; } #rvWhy a.w { background:#fff7e6; border-color:#f5c26b; color:#92400e; }
+  @keyframes blink { 0%,100% { background:transparent; } 50% { background:#fff3b0; } } #rvFlags.blink { animation:blink .6s 2; border-radius:8px; }
+  #rvDup:empty { display:none; } #rvDup { border:2px solid #f5b5bd; background:#fff; border-radius:10px; padding:8px; margin:0 0 8px; } #rvDup .dupH { color:#b91c1c; font-weight:700; } #rvDup .help { margin:2px 0 6px; }
+  .dupR { display:flex; gap:8px; align-items:flex-start; padding:6px 0; border-top:1px solid #f1e4e6; font-size:14px; } .dupR.me { background:#fff7e6; border-radius:8px; padding:6px; }
+  .dupR img { width:48%; max-width:260px; border:1px solid var(--line); border-radius:6px; flex:0 0 auto; } .dupI { flex:1; min-width:0; }
+  .dupF { display:flex; gap:6px; margin-top:6px; } .dupF input { flex:1; min-width:0; padding:7px; } .dupF button, .dupB button { border:1px solid var(--line); background:#fff; border-radius:8px; padding:6px 10px; font-weight:700; }
+  .dupB { display:flex; gap:6px; flex-wrap:wrap; margin-top:6px; } .dupB button.del { color:#b91c1c; }
+  .rsBox { border:2px solid #f5b5bd; border-radius:12px; padding:8px; margin:6px 0 10px; background:#fff; } .rsBox.ok { border-color:#99d5c9; background:#effaf7; color:#0f766e; font-weight:700; }
+  .rsH { font-size:14px; margin:0 0 6px; } .rsT { display:flex; width:100%; align-items:center; gap:8px; border:1px solid var(--line); background:#fff; border-radius:10px; padding:10px 12px; margin:4px 0; font-size:15px; text-align:left; }
+  .rsT span { flex:1; font-weight:700; } .rsT.red span { color:#b91c1c; } .rsT.yel span { color:#92400e; } .rsT.sel { background:#fdf2f3; } .rsT i { font-style:normal; color:#94a3b8; }
+  .rsL { padding:4px 0 8px 6px; border-left:3px solid #f5b5bd; margin:0 0 6px 6px; } .rsI { border-bottom:1px solid #f1e4e6; padding:8px 4px; font-size:14px; }
+  .rsC { display:block; max-width:100%; border:1px solid var(--line); border-radius:6px; margin:6px 0; min-height:20px; } .rsQ { display:flex; flex-direction:column; gap:2px; } .rsQ .rsC { max-width:100%; height:44px; width:auto; } .rsC.rsId { max-width:240px; }
+  .rsAB { display:flex; gap:4px; align-items:center; flex-wrap:wrap; } .rsAB { flex-wrap:nowrap; } .rsAB b { font-size:13px; white-space:nowrap; } .rsAB button { min-width:38px; padding:0 6px; min-height:40px; border:1px solid var(--line); background:#fff; border-radius:8px; font-weight:800; } .rsAB button.on { background:#fde68a; border-color:#f59e0b; }
+  #rvNav { display:flex; align-items:center; gap:8px; margin:0 0 8px; } #rvNav span { flex:1; text-align:center; font-size:14px; color:var(--mut,#666); } #rvNav button { min-height:44px; padding:0 14px; border-radius:10px; border:1px solid var(--line); background:#fff; font-weight:700; font-size:15px; } #rvNav button:disabled { opacity:.35; } #rvNav button.x { color:#b91c1c; }
+  .rvFind { margin:4px 0 8px; } .rvFind label { display:block; font-size:14px; } .rvFind input { width:100%; min-height:46px; font-size:18px; padding:0 10px; border-radius:10px; border:1px solid var(--line); margin-top:4px; box-sizing:border-box; } .rvFind.need input { border:2px solid #e11d2e; background:#fff5f5; }
+  #rvFindR { display:flex; flex-direction:column; gap:4px; margin-top:4px; font-size:14px; } #rvFindR:empty { display:none; } #rvFindR button { text-align:left; min-height:42px; padding:4px 10px; border-radius:8px; border:1px solid var(--line); background:#fff; font-size:15px; }
+  #rvPick .tlIn { display:flex; gap:6px; width:100%; } #rvPick .tlIn input { flex:1; min-width:0; min-height:50px; font-size:22px; font-weight:800; text-align:center; border-radius:10px; border:2px solid var(--pri); }
+  #rvPick .tlIn button { flex:0 0 auto; min-width:50px; font-size:17px; padding:0 8px; }
+  #upFails .hr { gap:6px; } #upFails .hr button { flex:0 0 auto; } #upMsg .big { margin-top:8px; }
   #rvPick { display:flex; gap:6px; flex-wrap:wrap; margin:4px 0 8px; } #rvPick:empty { display:none; } #rvPick span { width:100%; font-size:14px; }
   #rvPick button { flex:1; min-width:54px; min-height:50px; font-size:20px; font-weight:800; border-radius:10px; border:1px solid var(--line); background:#fff; } #rvPick button.on { background:var(--pri); color:#fff; } #rvPick button.k { border:2px solid var(--grn); }
   #rvHelp summary { font-size:14px; color:#475569; padding:6px 0; }
@@ -191,7 +215,7 @@
   .banner { background:#ecfdf5; border:1px solid #a7f3d0; border-radius:10px; padding:8px 10px; font-size:14px; margin:8px 0; } .banner:empty { display:none; } .banner.bad { background:#fef2f2; border-color:#fca5a5; color:#991b1b; }
   .lr { display:flex; align-items:center; gap:6px; padding:8px 4px; border-bottom:1px solid #eef2f1; } .lr label.sw { flex:1; margin:0; font-weight:700; } .lr .m { font-size:13px; color:#64748b; } .lr button { flex:0 0 auto; border:1px solid var(--line); background:#f8fafc; border-radius:8px; padding:6px 9px; font-size:13px; } .lr button.x { color:#b91c1c; } .lr.on { background:#f0fdf9; }
   .cl { border:1px solid var(--line); border-radius:10px; margin:8px 0; } .cl > .ch { display:flex; align-items:center; gap:8px; padding:9px 10px; } .cl > .ch b { flex:1; } .cl > .ch button { border:1px solid #99d5c9; background:#fff; color:var(--pri); border-radius:8px; padding:6px 10px; font-weight:700; } .cl .bd { border-top:1px solid var(--line); padding:8px 10px; }
-  .hr { display:flex; align-items:center; gap:6px; padding:6px 2px; border-bottom:1px solid #f1f5f4; font-size:14px; } .hr .n { flex:1; min-width:0; overflow:hidden; text-overflow:ellipsis; white-space:nowrap; } .hr .d { flex:0 0 auto; font-weight:800; } .hr button { flex:0 0 auto; border:1px solid var(--line); background:#fff; border-radius:8px; padding:5px 8px; font-size:13px; } .hr.w { background:#fff7e6; } .hr.e { background:#fdecee; } .hr input { width:auto; transform:scale(1.25); }
+  .hr { display:flex; align-items:center; gap:6px; padding:6px 2px; border-bottom:1px solid #f1f5f4; font-size:14px; } .hr .n { flex:1; min-width:0; overflow:hidden; text-overflow:ellipsis; white-space:nowrap; } .hr .d { flex:0 0 auto; font-weight:800; } .hr .n small { white-space:normal; display:block; } .hr button { flex:0 0 auto; border:1px solid var(--line); background:#fff; border-radius:8px; padding:5px 8px; font-size:13px; } .hr.w { background:#fff7e6; } .hr.e { background:#fdecee; } .hr input { width:auto; transform:scale(1.25); }
   #askModal { position:fixed; inset:0; background:rgba(15,23,42,.6); z-index:62; display:none; align-items:center; justify-content:center; padding:16px; } #askModal.show { display:flex; } #askBody h3 { margin:0 0 8px; } #askBody .askb { margin-top:10px; } #askBody .kp { font-family:ui-monospace,Menlo,Consolas,monospace; font-size:13px; background:#f1f7f5; border-radius:8px; padding:6px 8px; word-break:break-all; }
   #askBody button.danger { background:#fee2e2; color:#991b1b; }
   /* hướng dẫn riêng từng trang */
@@ -245,6 +269,7 @@
     <button class="big sec" onclick="document.getElementById('fileIn').click()">🖼 Chọn ảnh bài làm (nhiều ảnh)</button>
     <input type="file" id="fileIn" accept="image/*" multiple hidden>
     <div id="upMsg" class="help">Ảnh scan được chấm liền một mạch, không dừng; bài có lỗi được gom vào mục Rà soát lỗi (tab Kết quả).</div>
+    <div id="upFails"></div>
   </div>
 </section>
 
@@ -342,7 +367,6 @@
     <div id="stList" class="help"></div>
     <div id="maLopBox" class="row" style="align-items:center"><label style="flex:1">Mã lớp tô trên phiếu <small>(2 số, VD 02 = 10A2 – app báo khi gặp bài lớp khác)</small></label><input id="stMaLop" type="number" inputmode="numeric" min="0" max="99" placeholder="VD 02" style="flex:0 0 90px"></div>
     <div id="clsView"></div><div id="clsEdit"></div></div>
-    </div>
     <div class="card">
     <details class="sub" id="addBox"><summary>➕ Thêm lớp</summary>
     <div id="copyBox"></div>
@@ -376,10 +400,14 @@
 <div id="camBox"><video id="video" playsinline muted autoplay></video><canvas id="overlay"></canvas><button id="btnTorch" style="display:none">🔦 Đèn</button><div id="focusRing"></div><div id="camMode"><button data-cm="auto">Tự chụp</button><button data-cm="manual">Bấm nút chụp</button></div><button id="btnShot" aria-label="Chụp"></button><div id="camTpl"></div><div id="camHit"></div><div id="camMsg">Đưa phiếu vào khung</div><button id="btnCamHelp" data-help="cam" >❓ Hướng dẫn</button><button id="btnCamOff" aria-label="Tắt camera">✕ Tắt</button></div>
 <div id="askModal"><div class="im"><div id="askBody"></div></div></div>
 <div id="rv"><div class="panel">
+  <div id="rvNav" style="display:none"></div>
   <div id="rvName"></div><div id="rvScore"></div>
+  <div id="rvWhy"></div>
+  <div id="rvDup"></div>
   <div id="rvZoom"><canvas id="rvCanvas"></canvas><div class="zb"><button data-z="in" aria-label="Phóng to">＋</button><button data-z="out" aria-label="Thu nhỏ">－</button><button data-z="fit" aria-label="Vừa khung">⤢</button></div></div>
   <div id="rvKeyMa"><label>Mã đề <input id="rvKeyMaIn" type="text" inputmode="numeric" maxlength="3" autocomplete="off"></label><span class="help">Đọc sai thì gõ lại 3 số, hoặc chạm ô mã đề trên ảnh.</span></div>
   <div id="rvGrid"></div><div id="rvPick"></div>
+  <div class="rvFind rvWho"><label id="rvFindL">Sửa SBD <input id="rvFind" type="text" autocomplete="off" enterkeyhint="search"></label><div id="rvFindR"></div></div>
   <div class="row rvWho"><label>Học sinh <select id="rvStt"></select></label><label style="flex:0 0 110px">Mã đề <select id="rvMa"></select></label></div>
   <div id="rvFlags"></div>
   <div id="rvAuto"></div>
@@ -391,9 +419,9 @@
 <div id="helpModal"><div class="im"><button class="imx" data-hclose aria-label="Đóng">✕</button><div id="helpBody"></div><button class="big sec" data-hclose style="margin-top:10px">Đã hiểu</button></div></div>
 <div id="acctModal"><div class="im"><button class="imx" data-ac="close" aria-label="Đóng">✕</button><div id="acBody"></div></div></div>
 <div id="instModal"><div class="im"><button class="imx" data-im="close" aria-label="Đóng">✕</button><div id="imBody"></div></div><div id="imArrow">⬇</div></div>
-<div id="cornerPick"><canvas id="cpCanvas"></canvas><div class="bar2"><span id="cpMsg"></span><button class="big sec" id="cpUndo" style="flex:0 0 80px">↶</button><button class="big sec" id="cpCancel" style="flex:0 0 80px">Huỷ</button></div></div>
+<div id="cornerPick"><canvas id="cpCanvas"></canvas><div class="bar2"><span id="cpMsg"></span><button class="big sec" id="cpRot" title="Xoay ảnh 90°">⟳ Xoay</button><button class="big sec" id="cpUndo" style="flex:0 0 80px">↶</button><button class="big sec" id="cpCancel" style="flex:0 0 80px">Huỷ</button></div></div>
 <button id="shareNow"></button><div id="toast"></div>
-<script>window.APP_VER = {"version": "2.8.0", "date": "09/12/2026", "notes": ["Thiết lập chia 2 phần: Đợt chấm (Chưa chấm / Đang chấm, mỗi đợt có Sửa, Xoá, Chấm xong) và Lớp & danh sách (tick lớp cho từng đợt). Nhiều đợt chấm song song, mỗi đợt đáp án và điểm riêng.", "Tạo đợt: tên, mẫu phiếu, điểm từng phần theo mẫu (tổng vượt thang 10 thì chặn), đáp án gõ/tải file/CHỤP PHIẾU ĐÁP ÁN, sao chép từ đợt cũ. Đáp án thiếu hoặc lỗi thì chưa cho chấm.", "Chấm bài chọn Năm → Đợt → Lớp; cuối trang có 'Các lớp đã chấm': xem theo tên, lọc Cần xem lại / Chưa có bài, chấm lại cả lớp hoặc tick nhiều em để chụp lại, xoá bài.", "Sửa đáp án đợt đã có bài: app tự chấm lại và báo bao nhiêu em đổi điểm. Mã đề không có trong đợt được báo đỏ.", "Chấm đủ các lớp app hỏi 'Chấm xong?'; đợt đã xong chuyển sang Lịch sử (chọn Năm, Đợt; xem từng lớp, Excel, ảnh, Mở lại).", "Excel cả đợt: Tổng hợp (số câu đúng, điểm từng phần, cột vàng Điểm tự luận + Tổng tự cộng), Thống kê theo lớp, Cần xem lại (cột Đã xem), mỗi lớp 1 trang, Đáp án + cách tính, Phân tích câu; cột Nhắc học sinh ghi câu tô nhiều ô, bỏ trống, tô nhạt. Ảnh cả đợt mỗi lớp 1 thư mục. Nút Dọn bài trùng.", "Danh sách kì thi: file mẫu 5 cột (STT, SBD, Họ và tên, Lớp, Phòng thi); file của trường có cột Các môn thì app hỏi chấm môn nào và chỉ giữ các phòng thi môn đó.", "Năm học tự tính (sang năm mới từ 1/8), lần đầu năm mới hỏi chép lớp năm trước.", "Chụp xong luôn hiện bài để thầy cô xem – chỉ khi bấm Lưu mới lưu (cả Tự chụp lẫn Bấm nút chụp).", "Mỗi học sinh chỉ 1 bài: lưu trùng học sinh thì app hỏi thay bài cũ hay không, không còn nhiều bài, nhiều ảnh cho cùng một em.", "Lưu xong camera tự bật lại; đặt tờ mới đè lên tờ cũ là app tự chụp tiếp, tờ cũ để yên không bị chụp lại."]};</script>
+<script>window.APP_VER = {"version": "2.9.0", "date": "10/12/2026", "notes": ["Khung Rà soát lỗi theo loại (Chấm bài): mỗi loại lỗi một mục kèm số bài; chạm vào để sửa ngay tại chỗ (ảnh cắt câu + A B C D, Giữ nguyên, gõ SBD); mục xong tự ẩn.", "Thiết lập điểm: Thang điểm, Điểm trắc nghiệm, Điểm tự luận đưa lên đầu; mỗi phần có ô Tổng phần tự tính, app báo khi tổng các phần thiếu hoặc vượt điểm trắc nghiệm.", "Thanh tiến trình khi chấm ảnh scan (số ảnh, phần trăm, thời gian còn lại).", "Màn hình xem bài: lý do cần xem (trùng SBD với ảnh nào, chưa rõ SBD, tô nhiều ô…) hiện ngay dưới tên, chạm ↓ Sửa để tới chỗ sửa.", "Bài trùng SBD: mở bài là thấy đủ các bài cùng SBD, ảnh cắt vùng SBD + mã đề để so, gõ SBD đúng ngay tại bài đọc sai; ảnh scan 2 lần có nút Xoá bản thừa.", "Chọn 4 góc bằng tay: có nút ⟳ Xoay ảnh cho phiếu scan nằm ngang; chạm lệch vài mm vẫn đọc được (app tự dò vạch đen quanh chỗ chạm và tự nhận chiều phiếu).", "Màn hình xem bài có nút ✕ Đóng. Chọn lại ảnh đã chấm: app hỏi bỏ qua hay chấm lại thay bài cũ (không còn thành 2 bài); bài lỡ chấm 2 lần từ cùng một ảnh có nút xoá một lần.", "Sửa lỗi: gõ tên đợt xong chạm ngay ô điểm thì lần chạm bị mất; mục Thêm lớp chỉ hiện ở Lớp & danh sách.", "Rà soát đi theo thứ tự: bài chưa rõ học sinh, bài trùng, mã đề, rồi tô nhiều ô; báo rõ số bài từng loại. Trang Kết quả xếp bài có thể chấm sai lên đầu, kèm lý do dưới tên.", "Chấm ảnh scan không sót bài: mọi bài đều có một dòng ở Chấm bài – bài chưa đọc được SBD mỗi bài một dòng, em có 2 bài thì hiện cả 2. Lọc Chưa rõ học sinh, Bài trùng, ✎ Đã sửa tay.", "Ô Sửa SBD ở màn hình bài: gõ SBD (hoặc vài chữ trong tên) rồi chạm đúng em để gán bài.", "Trả lời ngắn: chạm ô TL trong bảng, gõ số (vd 600, -1,5) để sửa.", "Ảnh scan không đọc được: hiện danh sách kèm lý do, Xem ảnh, ✋ Chọn 4 góc bằng tay để chấm.", "▶ Rà soát lần lượt: mở từng bài cần xem, Lưu xong sang bài tiếp; nút ‹ Bài trước / Bài tiếp › khi xem bài.", "Dấu ✎ ở bài đã sửa tay (danh sách và cột Sửa tay trong Excel)."]};</script>
 <script>window.FB_CFG = {"apiKey": "AIzaSyB8pBfDivN8_-N2dc6qM7ILHuBWnb4uuAU", "authDomain": "cham-trac-nghiem-1d9ec.firebaseapp.com", "projectId": "cham-trac-nghiem-1d9ec", "storageBucket": "cham-trac-nghiem-1d9ec.firebasestorage.app", "messagingSenderId": "395939554139", "appId": "1:395939554139:web:0bc28530e2dde2bd7d707e"};</script>
 <script id="sCore">
 /* Lõi nhận dạng phiếu trả lời 20 câu – không phụ thuộc thư viện.
@@ -901,6 +929,7 @@
     const b = adaptiveBinary(d, Math.max(15, (Math.min(w, h) / 10) | 1), 14);
     const all = components(b, w, h, 5, w * h * 0.002);
     let cands = all.filter(c => { const L = Math.max(c.bw, c.bh), S = Math.min(c.bw, c.bh), fill = c.area / (c.bw * c.bh); return S >= 2 && L / S > 1.6 && L / S < 5 && fill > 0.55; });
+    if (opt && opt.blobs === 'full') return cands.map(c => [c.cx * ds.s + (ds.s - 1) / 2, c.cy * ds.s + (ds.s - 1) / 2]);
     if (opt && opt.blobs) return cands;
     if (cands.length < 4) return null;
     // 4 vạch ngoài cùng theo 4 hướng chéo (mỗi hướng lấy 3 ứng viên) → thử mọi bộ và 4 chiều xoay, chấm điểm bằng cả 58 vạch
@@ -928,9 +957,25 @@
     if (!best || best.sc < 25) return null;
     return best;
   }
+  // 4 góc chạm tay → thử 4 chiều xoay
+  // giữ đúng chiều kim đồng hồ như góc mẫu (chạm ngược chiều thì đảo lại) – không thử chiều lật gương: vạch mép phiếu gần đối xứng nên ảnh lật vẫn có thể "khớp"
+  function cornerOrders(p) {
+    const area = p.reduce((s, a, i) => { const b = p[(i + 1) % 4]; return s + a[0] * b[1] - b[0] * a[1]; }, 0), q = area < 0 ? p.slice().reverse() : p;
+    return [0, 1, 2, 3].map(r => [0, 1, 2, 3].map(k => q[(k + r) % 4]));
+  }
   function processDash(img, tp, opt) {
     let H, pts;
-    if (opt.pts) { pts = opt.pts; H = homography(tp.corner.pts, pts); if (!H) return { ok: false, reason: 'Không tính được phối cảnh' }; }
+    if (opt.pts) { // chạm tay 4 góc: phiếu có thể nằm ngang/ngược (scan xoay) và thầy cô chạm theo góc của ảnh → thử 4 chiều xoay, lấy chiều khớp vạch đen nhất
+      // chạm lệch vài mm (hoặc hút nhầm vạch bên cạnh) vẫn đọc được: mỗi góc thử chỗ chạm + 4 vạch đen gần nhất, chấm bằng các vạch mép phiếu
+      const bl = findDashSheet(img, tp, { blobs: 'full' }) || [], quick = { timing: tp.timing.filter((_, i) => i < 4 || i % 5 === 0), dash: tp.dash };
+      const P = opt.pts, diag = Math.hypot(P[2][0] - P[0][0], P[2][1] - P[0][1]) || 1, rad = diag * 0.06;
+      const near = p => [p].concat(bl.map(c => [c, Math.hypot(c[0] - p[0], c[1] - p[1])]).filter(x => x[1] < rad).sort((a, c) => a[1] - c[1]).slice(0, 4).map(x => x[0]));
+      const top = [];
+      for (const q of cornerOrders(P)) { const N = q.map(near);
+        for (const a of N[0]) for (const b2 of N[1]) for (const c of N[2]) for (const d of N[3]) { const H1 = homography(tp.corner.pts, [a, b2, c, d]); if (!H1) continue;
+          const sc = dashScore(img, H1, quick); if (top.length < 6 || sc > top[top.length - 1].sc) { top.push({ sc, H: H1, pts: [a, b2, c, d] }); top.sort((x, y) => y.sc - x.sc); if (top.length > 6) top.pop(); } } }
+      let b = null; for (const t of top) { const sc = dashScore(img, t.H, tp); if (!b || sc > b.sc) b = Object.assign(t, { sc }); }
+      if (!b) return { ok: false, reason: 'Không tính được phối cảnh' }; H = b.H; pts = b.pts; }
     else { const f = findDashSheet(img, tp); if (!f) return { ok: false, reason: 'Không thấy đủ các vạch đen ở 4 góc và mép phiếu' }; H = f.H; pts = f.pts; }
     // tinh chỉnh: tìm lại từng vạch đen quanh chỗ dự đoán rồi tính phối cảnh theo cả 58 vạch
     const pxmm = Math.hypot(...[0, 1].map(i => apply(H, 100, 150)[i] - apply(H, 101, 150)[i]));
@@ -955,9 +1000,11 @@
   function processT(img, tp, opt) {
     opt = opt || {};
     if (tp.dash) return processDash(img, tp, opt);
-    if (opt.pts) { // thầy cô tự chạm 4 góc khi app không tìm được
-      const H = homography(tp.corner.pts, opt.pts); if (!H) return { ok: false, reason: 'Không tính được phối cảnh' };
-      return readT(img, tp, H, opt.pts);
+    if (opt.pts) { // thầy cô tự chạm 4 góc khi app không tìm được (phiếu có thể nằm ngang/ngược: thử 4 chiều xoay)
+      let b = null; for (const q of cornerOrders(opt.pts)) { const H = homography(tp.corner.pts, q); if (!H) continue;
+        const sc = tp.marks ? markScore(img, H, tp) : regionDark(img, H, tp.title) - regionDark(img, H, tp.blankTitle); if (!b || sc > b.sc) b = { sc, H, q }; }
+      if (!b) return { ok: false, reason: 'Không tính được phối cảnh' };
+      return readT(img, tp, b.H, b.q);
     }
     const ds = downscale(img, 900), g = tplGeom(tp);
     const m = findMarkers(ds.img, { ratio: g.ratio, rel: g.rel, all4: true, maxAreaRatio: tp.legacy ? 3 : 2.2, multi: tp.marks ? 40 : 0 });
@@ -1348,6 +1395,8 @@
   const $ = s => document.querySelector(s), $$ = s => Array.from(document.querySelectorAll(s));
   const LET = 'ABCD', DS = 'ĐS', LEG = 'tn20_cu', ALL = '__all__';
   const round2 = x => Math.round(x * 100) / 100;
+  // chỉ vẽ lại khi nội dung đổi: tránh mất lần chạm của thầy cô khi ô vừa rời (vd gõ tên đợt xong chạm ô điểm) làm vẽ lại cả khung
+  const setH = (el, h) => { if (el._h !== h) { el.innerHTML = h; el._h = h; } };
   const MUC = [0.2, 0.25, 0.5, 0.75, 1];                 // mức điểm mỗi câu
   const BO = [0, 0.1, 0.25, 0.5, 1];                      // Đ/S theo Bộ: đúng 0–4 ý (nhân điểm tối đa câu)
   const PTS0 = { tn20_cu: { d1: 0.5 }, tn20_4: { d1: 0.5 }, tn40_3: { d1: 0.25 }, p3_2: { d1: 0.25, d2: 1, d3: 0.25 },
@@ -1532,6 +1581,8 @@
     const p1 = rd.p1.map((a, i) => ov.p1 && ov.p1[i] !== undefined ? fx(ov.p1[i]) : a);
     const p2 = (rd.p2 || []).map((q, i) => q.map((a, j) => ov.p2 && ov.p2[i * 4 + j] !== undefined ? fx(ov.p2[i * 4 + j]) : a));
     const p3 = (rd.p3 || []).map((q, k) => {
+      const t = ov.p3s && ov.p3s[k]; // thầy cô gõ thẳng số trả lời ngắn
+      if (t !== undefined && t !== null) return t === '' ? { state: 'blank', str: '', cols: q.cols, fixed: true } : { state: /^-?\d+(,\d+)?$/.test(t) ? 'ok' : 'invalid', str: t, cols: q.cols, fixed: true };
       const o = ov.p3 && ov.p3[k]; if (!o) return q;
       const cols = q.cols.map((c, j) => o[j] !== undefined ? fx(o[j]) : c);
       return Object.assign({ cols, fixed: true }, OMR.p3String(cols, tp.p3[k]));
@@ -1583,7 +1634,7 @@
     const ex = isExam(rec.cls), tp = TPL.get(rec.tpl);
     if (e.stt == null) f.push(['stt', rec.read.sbdLa && !(rec.ov && rec.ov.stt !== undefined) ? 'SBD ' + rec.read.sbd + ' không có trong danh sách' : ex && tp.sbd ? 'Không đọc được SBD' : 'Không đọc được STT']);
     else if (!nameOf(rec.cls, e.stt)) f.push(['stt', 'STT ' + e.stt + ' không có trong danh sách lớp']);
-    else if (R.some(o => o.id !== rec.id && o.cls === rec.cls && eff(o).stt === e.stt)) f.push(['dup', 'Trùng STT ' + e.stt + ' với bài khác']);
+    else { const o = R.find(o => o.id !== rec.id && o.cls === rec.cls && eff(o).stt === e.stt); if (o) { const st = students(rec.cls).find(x => x.stt === e.stt), src = o.src === 'camera' ? 'bài chụp lúc ' + new Date(o.t).toLocaleTimeString('vi-VN', { hour: '2-digit', minute: '2-digit' }) : 'ảnh ' + o.src; f.push(['dup', (ex && st && st.sbd ? 'Trùng SBD ' + st.sbd : 'Trùng STT ' + e.stt) + ' với ' + src]); } }
     if (cam.target && cam.target.cls === rec.cls && e.stt != null && !cam.target.left.has(e.stt) && R.every(o => o.id !== rec.id)) f.push(['ngoai', (nameOf(rec.cls, e.stt) || 'STT ' + e.stt) + ' không nằm trong số em đang chấm lại']);
     if (e.ma == null && !s.maGoiY) f.push(['ma', 'Không đọc được mã đề']);
     else if (!s.hasKey) f.push(['ma', 'Mã đề ' + pad3(e.ma) + ' không có trong đợt "' + (S.ten || '') + '" (đợt có mã ' + (Object.keys(keysOf(rec.tpl)).map(pad3).join(', ') || '–') + ')']);
@@ -1606,12 +1657,14 @@
     s.i1.forEach((x, i) => { if (i >= s.n1 && s.hasKey) return; if (x.state === 'doubt') dq.push(i + 1); if (x.state === 'multi') mq.push(i + 1); if (x.light && !x.fixed) lq.push(i + 1); });
     s.i2.forEach((q, i) => { if (!q.has && s.hasKey) return; q.items.forEach((x, j) => { const l = 'II.' + (i + 1) + 'abcd'[j]; if (x.state === 'doubt') dq.push(l); if (x.state === 'multi') mq.push(l); if (x.light && !x.fixed) lq.push(l); }); });
     s.i3.forEach((x, i) => { if (i >= s.n3 && s.hasKey) return; const l = 'III.' + (i + 1); if (x.state === 'doubt') dq.push(l); if (x.state === 'multi' || x.state === 'invalid') mq.push(l); });
-    if (dq.length) f.push(['doubt', 'Câu nghi ngờ (tô mờ/tẩy): ' + dq.join(', ')]);
+    if (dq.length && !(rec.ov && rec.ov.doubtOk)) f.push(['doubt', 'Câu nghi ngờ (tô mờ/tẩy): ' + dq.join(', ')]);
     if (mq.length && !(rec.ov && rec.ov.multiOk)) f.push(['multi', 'Tô nhiều ô / tô sai dạng: câu ' + mq.join(', ')]);
     if (lq.length) f.push(['light', 'Tô nhạt, máy đã nhận (khung vàng nhạt – thầy cô liếc lại): câu ' + lq.join(', ')]);
     return f;
   }
   const BLOCK = ['stt', 'dup', 'ma', 'maNham', 'doubt', 'lop', 'phong'];
+  const LOOK = [['stt', 'chưa rõ học sinh'], ['dup', 'trùng'], ['ma', 'lỗi mã đề'], ['maNham', 'nghi nhầm mã đề'], ['lop', 'lớp khác'], ['phong', 'lẫn phòng'], ['multi', 'tô nhiều ô'], ['doubt', 'tô mờ/tẩy']];
+  function lookK(f) { const i = LOOK.findIndex(([k]) => f.some(x => x[0] === k)); return i < 0 ? 99 : i; }
 
   // ---------------- VẼ ẢNH KẾT QUẢ ----------------
   const scaleOf = tp => tp.unit === 'px' ? 0.5 : 6; // ảnh nắn lưu: phiếu cũ 1/2 px gốc; mẫu mới 6 px/mm
@@ -1761,7 +1814,7 @@
     renderReview();
   }
   function renderReview() {
-    const { rec, base } = cur;
+    const { rec, base } = cur; renderNav();
     drawResult($('#rvCanvas'), base, rec);
     $('#rv').classList.toggle('key', !!rec.isKey); if (!rec.isKey) { $('#rvSave').disabled = false; $('#rvSave').textContent = '✔ Lưu'; }
     if (rec.isKey) return renderKeyReview();
@@ -1772,8 +1825,14 @@
     $('#rvScore').innerHTML = '<b>' + fmt(s.diem) + '</b><small> điểm · ' + esc(s.rightTxt) + ' · mã ' + (s.e.ma != null ? pad3(s.e.ma) : '?') + '</small>';
     const opts = students(rec.cls).map(x => `<option value="${x.stt}" ${x.stt === s.e.stt ? 'selected' : ''}>${x.sbd ? esc(x.sbd) + ' · ' : x.stt + '. '}${esc(x.ten)}${x.lop ? ' · ' + esc(x.lop) : ''}</option>`).join('');
     $('#rvStt').innerHTML = '<option value="">– chọn học sinh –</option>' + opts;
+    { const ex = isExam(rec.cls), fi = $('#rvFind'); fi.placeholder = ex ? 'Gõ SBD hoặc tên học sinh' : 'Gõ STT hoặc tên học sinh'; $('#rvFindL').firstChild.textContent = ex ? 'Sửa SBD ' : 'Tìm học sinh ';
+      if (document.activeElement !== fi) { fi.value = ''; $('#rvFindR').innerHTML = s.e.stt == null ? `<span class="bad">${ex ? 'Chưa đọc được SBD – gõ SBD trên phiếu (hoặc tên) để gán bài cho đúng em.' : 'Chưa đọc được STT – gõ STT hoặc tên.'}</span>` : ''; }
+      $('#rvFind').closest('.rvFind').classList.toggle('need', s.e.stt == null); }
     $('#rvMa').innerHTML = '<option value="">–</option>' + Object.keys(keysOf(rec.tpl)).map(m => `<option value="${m}" ${+m === s.e.ma ? 'selected' : ''}>${pad3(m)}</option>`).join('');
-    $('#rvFlags').innerHTML = f.length ? f.map(([k, t]) => `<div class="flag ${BLOCK.includes(k) ? 'blk' : ''}">⚠ ${esc(t)}${k === 'maNham' ? ` <button data-act="doiMa" data-ma="${s.maGoiY}">${s.e.ma == null ? 'Dùng mã' : 'Đổi sang'} ${pad3(s.maGoiY)}</button>${s.e.ma == null ? '' : ' <button data-act="giuMa">Giữ</button>'}` : ''}${k === 'multi' ? ' <button data-act="multiOk">Đã xem</button>' : ''}${k === 'dup' ? ' <button data-act="dupRep">Thay bài cũ bằng bài này</button> <button data-act="dupStt">Sửa STT</button>' : ''}${k === 'lop' ? (clsOfMaLop(rec.read.lop) ? ` <button data-act="moveCls" data-cls="${esc(clsOfMaLop(rec.read.lop))}">Chuyển sang ${esc(clsOfMaLop(rec.read.lop))}</button>` : '') + ` <button data-act="lopOk">Giữ ở ${esc(rec.cls)}</button>` : ''}${k === 'lopGan' ? ` <button data-act="ganLop">Gán mã ${pad2(rec.read.lop)} = ${esc(rec.cls)}</button>` : ''}${k === 'phong' ? ' <button data-act="phongOk">Vẫn chấm</button>' : ''}${k === 'stt' && isExam(rec.cls) ? ' <button data-act="dupStt">Chọn học sinh</button>' : ''}</div>`).join('') : '<div class="okmsg">✔ Không có lỗi</div>';
+    // lý do cần xem hiện ngay dưới tên (không phải cuộn xuống dưới bảng mới thấy); chạm để tới chỗ sửa
+    $('#rvWhy').innerHTML = f.length ? `<a href="#" data-why class="${f.some(([k]) => BLOCK.includes(k)) ? '' : 'w'}">⚠ ${f.map(([, t]) => esc(t.replace(/\s*\(.*?\)/, ''))).join(' · ')} <b>↓ Sửa</b></a>` : '';
+    $('#rvFlags').innerHTML = f.length ? f.map(([k, t]) => `<div class="flag ${BLOCK.includes(k) ? 'blk' : ''}">⚠ ${esc(t)}${k === 'maNham' ? ` <button data-act="doiMa" data-ma="${s.maGoiY}">${s.e.ma == null ? 'Dùng mã' : 'Đổi sang'} ${pad3(s.maGoiY)}</button>${s.e.ma == null ? '' : ' <button data-act="giuMa">Giữ</button>'}` : ''}${k === 'multi' ? ' <button data-act="multiOk">Đã xem</button>' : ''}${k === 'dup' ? ' <button data-act="dupRep">Thay bài cũ bằng bài này</button> <button data-act="dupStt">' + (isExam(rec.cls) ? 'Sửa SBD' : 'Sửa STT') + '</button>' : ''}${k === 'lop' ? (clsOfMaLop(rec.read.lop) ? ` <button data-act="moveCls" data-cls="${esc(clsOfMaLop(rec.read.lop))}">Chuyển sang ${esc(clsOfMaLop(rec.read.lop))}</button>` : '') + ` <button data-act="lopOk">Giữ ở ${esc(rec.cls)}</button>` : ''}${k === 'lopGan' ? ` <button data-act="ganLop">Gán mã ${pad2(rec.read.lop)} = ${esc(rec.cls)}</button>` : ''}${k === 'phong' ? ' <button data-act="phongOk">Vẫn chấm</button>' : ''}${k === 'stt' ? ` <button data-act="dupStt">${isExam(rec.cls) ? 'Gõ SBD' : 'Chọn học sinh'}</button>` : ''}${k === 'dup' ? '' : ''}</div>`).join('') : '<div class="okmsg">✔ Không có lỗi</div>';
+    renderDup(rec);
     renderGrid(s);
     $('#rvSkip').textContent = cur.isNew ? 'Bỏ qua' : 'Xoá bài'; $('#rvRetake').style.display = cur.isNew && cur.fromCam ? '' : 'none';
     clearTimeout(cur.auto); $('#rvAuto').textContent = '';
@@ -1811,11 +1870,24 @@
       const wrong = !c.p3 && it.key >= 0 && !it.correct ? `<i>ĐA ${c.L[it.key]}</i>` : c.p3 && it.key != null && !it.correct ? `<i>ĐA ${esc(it.key)}</i>` : '';
       return `<button data-g="${c.id}" class="${cls}${sel === c.id ? ' sel' : ''}"><small>${c.lb}${it.fixed ? ' ✎' : ''}</small><b>${esc(c.p3 ? c.L[0] : txt(it, c.L))}</b>${wrong}</button>`; }).join('');
     const c = cells.find(x => x.id === sel);
-    if (!c || c.p3) { $('#rvPick').innerHTML = c ? '<span>Trả lời ngắn: chạm vào ô số trên ảnh để sửa từng chữ số.</span>' : ''; return; }
+    if (c && c.p3) { const k = +c.id.split(':')[1], it = c.it;
+      $('#rvPick').innerHTML = `<span>Trả lời ngắn câu ${k + 1}: gõ số học sinh đã tô${it.key != null ? ' (đáp án ' + esc(it.key) + ')' : ''}</span><div class="tlIn"><button data-tl="sign" aria-label="Đổi dấu">±</button><input id="rvTl" type="text" inputmode="decimal" autocomplete="off" value="${esc(it.state === 'blank' ? '' : it.str || '')}" placeholder="vd 600 hoặc -1,5"><button data-tl="ok" class="on">✔</button><button data-tl="blank">Trống</button>${cur.rec.ov && cur.rec.ov.p3s && cur.rec.ov.p3s[k] !== undefined ? '<button data-tl="img">Theo ảnh</button>' : ''}</div>`;
+      const inp = $('#rvTl'); setTimeout(() => { try { inp.focus(); inp.select(); } catch (e) { } }, 30); inp.onkeydown = ev => { if (ev.key === 'Enter') { ev.preventDefault(); setTl('ok'); } }; return; }
+    if (!c) { $('#rvPick').innerHTML = ''; return; }
     $('#rvPick').innerHTML = `<span>Câu ${c.lb}: ${cur.rec.isKey ? 'chọn đáp án đúng' : 'chọn ô học sinh đã tô'}</span>` + [...c.L].map((l, j) => `<button data-v="${j}" class="${c.it.state === 'ok' && c.it.pick === j ? 'on' : ''}${c.it.key === j ? ' k' : ''}">${l}</button>`).join('') + `<button data-v="-1" style="font-size:14px">Bỏ trống</button>`;
   }
   $('#rvGrid').addEventListener('click', e => { const b = e.target.closest('[data-g]'); if (!b || !cur) return; stopAuto(); cur.gsel = cur.gsel === b.dataset.g ? null : b.dataset.g; renderGrid(score(cur.rec)); });
+  function setTl(a) { // trả lời ngắn: lưu số thầy cô gõ (dấu chấm hay phẩy đều được)
+    if (!cur || !cur.gsel) return; const k = +cur.gsel.split(':')[1], ov = cur.rec.ov = cur.rec.ov || {}, inp = $('#rvTl');
+    if (a === 'sign') { const v = inp.value.trim(); inp.value = v.startsWith('-') ? v.slice(1) : '-' + v; inp.focus(); return; }
+    ov.p3s = ov.p3s || {};
+    if (a === 'img') delete ov.p3s[k];
+    else if (a === 'blank') ov.p3s[k] = '';
+    else { const v = inp.value.trim().replace(/\s+/g, '').replace('.', ',').replace(/[−–]/g, '-'); if (v && !/^-?\d+(,\d+)?$/.test(v)) { toast('Chỉ gõ số, vd 600 hoặc -1,5', 1); return; } ov.p3s[k] = v; }
+    cur.gsel = null; afterEdit();
+  }
   $('#rvPick').addEventListener('click', e => {
+    const t = e.target.closest('[data-tl]'); if (t) return setTl(t.dataset.tl);
     const b = e.target.closest('[data-v]'); if (!b || !cur || !cur.gsel) return; const v = +b.dataset.v, [k, i, j] = cur.gsel.split(':').map((x, n) => n ? +x : x), ov = cur.rec.ov = cur.rec.ov || {};
     if (k === 'p1') (ov.p1 = ov.p1 || {})[i] = v; else if (k === 'p2') (ov.p2 = ov.p2 || {})[i * 4 + j] = v;
     cur.gsel = null; afterEdit();
@@ -1885,13 +1957,29 @@
     const ov = rec.ov = rec.ov || {}, e = eff(rec);
     if (h.k === 'p1') { ov.p1 = ov.p1 || {}; const a = e.p1[h.i]; ov.p1[h.i] = a.state === 'ok' && a.pick === h.j ? -1 : h.j; }
     else if (h.k === 'p2') { ov.p2 = ov.p2 || {}; const a = e.p2[h.i][h.j]; ov.p2[h.i * 4 + h.j] = a.state === 'ok' && a.pick === h.v ? -1 : h.v; }
-    else if (h.k === 'p3') { ov.p3 = ov.p3 || {}; const o = ov.p3[h.i] = ov.p3[h.i] || {}; const a = e.p3[h.i].cols[h.c]; o[h.c] = a.state === 'ok' && a.pick === h.d ? -1 : h.d; }
+    else if (h.k === 'p3') { if (ov.p3s) delete ov.p3s[h.i]; ov.p3 = ov.p3 || {}; const o = ov.p3[h.i] = ov.p3[h.i] || {}; const a = e.p3[h.i].cols[h.c]; o[h.c] = a.state === 'ok' && a.pick === h.d ? -1 : h.d; }
     else if (h.k === 'stt') ov.stt = setDigit(e.stt, (tp.sbd || tp.stt).length, h.c, h.d);
     else if (h.k === 'ma') { ov.ma = setDigit(e.ma, 3, h.c, h.d); ov.maOk = true; }
     else if (h.k === 'maL') { ov.ma = tp.fixedCodes[h.i]; ov.maOk = true; }
     afterEdit();
   });
   function afterEdit() { if (!cur.isNew) persist(cur.rec); renderReview(); }
+  // tìm học sinh: gõ SBD/STT (số) hoặc một phần họ tên → chạm để gán bài
+  function findStu(cls, q) {
+    q = String(q || '').trim(); if (!q) return [];
+    const L = students(cls), d = onlyDg(q);
+    if (/^\d+$/.test(q)) { const ex = isExam(cls);
+      if (ex) { const hit = findSbd(cls, d); const pre = L.filter(x => x.sbd && onlyDg(x.sbd).includes(d)); return hit ? [hit].concat(pre.filter(x => x !== hit)) : pre; }
+      return L.filter(x => String(x.stt) === d).concat(L.filter(x => String(x.stt).startsWith(d) && String(x.stt) !== d)); }
+    const n = t => t.toLowerCase().normalize('NFD').replace(/[\u0300-\u036f]/g, '').replace(/đ/g, 'd');
+    const w = n(q).split(/\s+/); return L.filter(x => { const t = n(x.ten); return w.every(v => t.includes(v)); });
+  }
+  $('#rvFind').addEventListener('input', e => {
+    if (!cur) return; stopAuto(); const L = findStu(cur.rec.cls, e.target.value).slice(0, 6);
+    $('#rvFindR').innerHTML = !e.target.value.trim() ? '' : L.length ? L.map(x => `<button data-fs="${x.stt}">${x.sbd ? esc(x.sbd) + ' · ' : x.stt + '. '}${esc(x.ten)}${x.lop ? ' · ' + esc(x.lop) : ''}${x.phong ? ' · P' + esc(x.phong) : ''}</button>`).join('') : '<span class="bad">Không có trong danh sách</span>';
+  });
+  $('#rvFind').addEventListener('keydown', e => { if (e.key === 'Enter') { e.preventDefault(); const b = $('#rvFindR [data-fs]'); if (b) b.click(); } });
+  $('#rvFindR').addEventListener('click', e => { const b = e.target.closest('[data-fs]'); if (!b || !cur) return; cur.rec.ov.stt = +b.dataset.fs; $('#rvFind').value = ''; $('#rvFind').blur(); afterEdit(); toast('Đã gán bài cho ' + (nameOf(cur.rec.cls, +b.dataset.fs) || '')); });
   $('#rvStt').addEventListener('change', e => { stopAuto(); cur.rec.ov.stt = e.target.value ? +e.target.value : null; afterEdit(); });
   $('#rvMa').addEventListener('change', e => { stopAuto(); cur.rec.ov.ma = e.target.value ? +e.target.value : null; cur.rec.ov.maOk = true; afterEdit(); });
   $('#rvFlags').addEventListener('click', e => {
@@ -1903,7 +1991,7 @@
     if (b.dataset.act === 'phongOk') cur.rec.ov.phongOk = true;
     if (b.dataset.act === 'ganLop') { const L = cur.rec.read.lop, o = clsOfMaLop(L); if (o && o !== cur.rec.cls && !confirm(`Mã ${pad2(L)} đang gán cho lớp ${o}. Chuyển mã này sang lớp ${cur.rec.cls}?`)) return; if (o) delete maLopMap()[o]; maLopMap()[cur.rec.cls] = L; saveCfg(); renderSetup(); toast(`Đã gán mã lớp ${pad2(L)} = ${cur.rec.cls}`); }
     if (b.dataset.act === 'moveCls') { const t = b.dataset.cls; if (!S.classes[t]) return; cur.rec.cls = t; if (!S.lops.includes(t)) { S.lops.push(t); saveCfg(); } toast('Đã chuyển bài sang lớp ' + t + (cur.isNew ? ' – bấm Lưu' : '')); }
-    if (b.dataset.act === 'dupStt') { $('#rvStt').focus(); $('#rvStt').scrollIntoView({ block: 'center' }); return; }
+    if (b.dataset.act === 'dupStt') { $('#rvFind').scrollIntoView({ block: 'center' }); $('#rvFind').focus(); return; }
     if (b.dataset.act === 'dupRep') { const st = eff(cur.rec).stt, old = R.filter(o => o.id !== cur.rec.id && o.cls === cur.rec.cls && eff(o).stt === st);
       if (!confirm('Xoá ' + old.length + ' bài cũ cùng STT ' + st + ' và giữ bài này?')) return;
       R = R.filter(o => !old.includes(o)); imgDel(old.map(o => o.id)); saveRes(); renderResults(); toast('Đã thay bài cũ – bấm Lưu để lưu bài này'); }
@@ -1939,7 +2027,10 @@
       const ok = await saveRec(rec, base, false); if (ok === null) return;
       const s = score(rec); toast('Đã lưu: ' + (nameOf(rec.cls, s.e.stt) || 'STT ' + s.e.stt) + ' – ' + fmt(s.diem) + ' điểm');
     }
+    const nv = !isNew && cur.navTit === 'rà soát' && cur.nav, tit = cur.navTit, nx = nv ? R.find(x => x.id === nv[nv.indexOf(rec.id) + 1]) : null;
     closeReview(); if (isNew) maybeAskDone();
+    if (nx) openRec(nx, nv).then(() => { if (cur) { cur.navTit = tit; renderNav(); } }); // đang rà soát: Lưu xong sang bài tiếp
+    else if (nv) { toast('✔ Đã xem hết ' + nv.length + ' bài'); maybeAskDone(); }
   }
   $('#rvKeyMaIn').addEventListener('input', e => { // sửa mã đề phiếu đáp án bằng bàn phím số
     if (!cur || !cur.rec.isKey) return; const v = e.target.value.replace(/\D/g, '').slice(0, 3); e.target.value = v;
@@ -2143,8 +2234,10 @@
     // chọn 4 góc bằng tay trên ảnh vừa chụp
     async pick(frame) {
       const pts = await pickCorners(frame); if (!pts) { this.rearm(); return; }
-      const [w, h] = [frame.width, frame.height], k = Math.min(1, 2600 / Math.max(w, h));
-      const res = readImage(frame, Math.round(w * k), Math.round(h * k), S.tpl, pts.map(p => [p[0] * k, p[1] * k]));
+      frame = pickCorners.frame; const [w, h] = [frame.width, frame.height], k = Math.min(1, 2600 / Math.max(w, h));
+      // hút vào tâm vạch có thể bắt nhầm vạch bên cạnh → không đọc được thì thử đúng chỗ thầy cô chạm
+      let res = readImage(frame, Math.round(w * k), Math.round(h * k), S.tpl, pts.map(p => [p[0] * k, p[1] * k]));
+      if (!res.ok) { const r2 = readImage(frame, Math.round(w * k), Math.round(h * k), S.tpl, pickCorners.raw.map(p => [p[0] * k, p[1] * k])); if (r2.ok) res = r2; }
       if (!res.ok) { toast('Vẫn không đọc được: ' + res.reason, 1); this.rearm(); return; }
       if (this.keyMode) return this.onKey(res);
       const rec = makeRec(res.read, S.cur, 'camera', S.tpl); openReview(rec, res.base, true); cur.fromCam = true; renderReview();
@@ -2284,12 +2377,14 @@
   // ---- chạm 4 góc bằng tay ----
   function pickCorners(frame) {
     return new Promise(done => {
-      const box = $('#cornerPick'), cv = $('#cpCanvas'), pts = [], names = ['trên trái', 'trên phải', 'dưới phải', 'dưới trái'];
+      const box = $('#cornerPick'), cv = $('#cpCanvas'), pts = [], raw = [], names = ['trên trái', 'trên phải', 'dưới phải', 'dưới trái'];
       cv.width = frame.width; cv.height = frame.height; const c = cv.getContext('2d');
-      const draw = () => { c.drawImage(frame, 0, 0); const r = Math.max(8, frame.width / 80); c.lineWidth = r / 3;
+      const draw = () => { cv.width === frame.width && cv.height === frame.height || (cv.width = frame.width, cv.height = frame.height); c.drawImage(frame, 0, 0); const r = Math.max(8, frame.width / 80); c.lineWidth = r / 3;
         pts.forEach((p, i) => { c.beginPath(); c.arc(p[0], p[1], r, 0, 7); c.fillStyle = 'rgba(34,197,94,.6)'; c.fill(); c.strokeStyle = '#22c55e'; c.stroke(); });
         if (pts.length > 1) { c.beginPath(); pts.forEach((p, i) => i ? c.lineTo(p[0], p[1]) : c.moveTo(p[0], p[1])); if (pts.length === 4) c.closePath(); c.strokeStyle = '#22c55e'; c.stroke(); }
-        $('#cpMsg').textContent = pts.length < 4 ? `Chạm vào ${TPL.get(S.tpl).dash ? 'vạch đen ở' : 'tâm ô vuông đen'} góc ${names[pts.length]} (${pts.length + 1}/4)` : 'Đang đọc…'; };
+        $('#cpMsg').textContent = pts.length < 4 ? `Chạm vào ${TPL.get(S.tpl).dash ? 'vạch đen ở' : 'tâm ô vuông đen'} góc ${names[pts.length]} của phiếu (${pts.length + 1}/4)${pts.length ? '' : ' – phiếu nằm ngang thì bấm ⟳ Xoay cho đứng thẳng trước'}` : 'Đang đọc…'; };
+      // phiếu scan nằm ngang/ngược: xoay ảnh 90° cho đứng thẳng rồi mới chạm góc
+      $('#cpRot').onclick = () => { const r = document.createElement('canvas'); r.width = frame.height; r.height = frame.width; const g = r.getContext('2d'); g.translate(r.width, 0); g.rotate(Math.PI / 2); g.drawImage(frame, 0, 0); frame = r; pts.length = 0; raw.length = 0; draw(); };
       // hút vào tâm ô vuông đen gần chỗ chạm (chạm lệch vài mm vẫn đúng)
       const AR = TPL.get(S.tpl).dash ? 4.5 : 1.8; // phiếu Bộ: vạch đen dài ~2,7 lần bề ngang
       const snap = (x, y) => { try {
@@ -2308,11 +2403,11 @@
           const cx = sx / n + x0, cy = sy / n + y0, sc = n / (1 + Math.hypot(cx - x, cy - y) / r * 3);
           if (!best || sc > best.sc) best = { sc, p: [cx, cy] }; }
         return best ? best.p : [x, y]; } catch (e) { return [x, y]; } };
-      const end = v => { box.classList.remove('show'); cv.onclick = null; $('#cpCancel').onclick = null; $('#cpUndo').onclick = null; done(v); };
+      const end = v => { box.classList.remove('show'); cv.onclick = null; $('#cpCancel').onclick = null; $('#cpUndo').onclick = null; $('#cpRot').onclick = null; pickCorners.frame = frame; pickCorners.raw = raw.slice(); done(v); };
       cv.onclick = ev => { const b = cv.getBoundingClientRect(), sc = Math.min(b.width / cv.width, b.height / cv.height), ox = (b.width - cv.width * sc) / 2, oy = (b.height - cv.height * sc) / 2;
         const x = (ev.clientX - b.left - ox) / sc, y = (ev.clientY - b.top - oy) / sc; if (x < 0 || y < 0 || x > cv.width || y > cv.height) return;
-        pts.push(snap(x, y)); draw(); if (pts.length === 4) setTimeout(() => end(pts), 150); };
-      $('#cpUndo').onclick = () => { pts.pop(); draw(); }; $('#cpCancel').onclick = () => end(null);
+        pts.push(snap(x, y)); raw.push([x, y]); draw(); if (pts.length === 4) setTimeout(() => end(pts), 150); };
+      $('#cpUndo').onclick = () => { pts.pop(); raw.pop(); draw(); }; $('#cpCancel').onclick = () => end(null);
       box.classList.add('show'); draw();
     });
   }
@@ -2343,22 +2438,59 @@
   // ---------------- TẢI ẢNH SCAN ----------------
   $('#fileIn').addEventListener('change', async e => {
     if (!ready()) { e.target.value = ''; return; }
-    const files = Array.from(e.target.files); e.target.value = '';
-    let ok = 0; const bad = [];
+    let files = Array.from(e.target.files); e.target.value = '';
+    { const old = files.filter(f => R.some(r => r.src === f.name && r.cls === S.cur));
+      if (old.length) {
+        const c = await ask(`<h3>${old.length} ảnh đã chấm rồi</h3><p class="help">Trong ${files.length} ảnh vừa chọn có <b>${old.length} ảnh</b> trùng tên với ảnh đã chấm của lớp ${esc(S.cur)} trong đợt này (vd ${esc(old[0].name)}). Chấm lại sẽ thành 2 bài cho cùng một em.</p>`,
+          [`Bỏ qua ${old.length} ảnh đã chấm` + (files.length > old.length ? `, chỉ chấm ${files.length - old.length} ảnh mới` : ''), `↻ Chấm lại ${old.length} ảnh, thay bài cũ`, 'Huỷ']);
+        if (c === 0) files = files.filter(f => !old.includes(f));
+        else if (c === 1) { const ids = R.filter(r => r.cls === S.cur && old.some(f => f.name === r.src)).map(r => r.id); R = R.filter(r => !ids.includes(r.id)); await imgDel(ids); saveRes(); }
+        else return;
+        if (!files.length) { $('#upMsg').textContent = 'Không có ảnh mới để chấm.'; return; }
+      } }
+    let ok = 0; const bad = [], t0 = Date.now(); FAILS = FAILS.filter(f => !files.some(x => x.name === f.file.name));
     for (let i = 0; i < files.length; i++) {
-      $('#upMsg').textContent = `Đang chấm ${i + 1}/${files.length}…`;
+      { const pc = Math.round(i / files.length * 100), el = (Date.now() - t0) / 1000, left = i ? Math.round(el / i * (files.length - i)) : null;
+        $('#upMsg').innerHTML = `<div class="prog"><i style="width:${pc}%"></i></div><div class="progT"><span>Đang chấm ảnh <b>${i + 1}</b>/${files.length} · đọc được ${ok}${bad.length ? ` · <span class="bad">lỗi ${bad.length}</span>` : ''}</span><span>${pc}%${left != null ? ` · còn ~${left < 60 ? left + ' giây' : Math.ceil(left / 60) + ' phút'}` : ''}</span></div>`; if (!i) $('#upMsg').scrollIntoView({ block: 'nearest' }); }
       const img = await blobToImg(files[i]);
-      if (!img) { bad.push(files[i].name); continue; }
+      if (!img) { bad.push(files[i].name); FAILS.push({ file: files[i], why: 'không mở được ảnh' }); continue; }
       let w = img.naturalWidth, h = img.naturalHeight; const k = Math.min(1, 2600 / Math.max(w, h)); w = Math.round(w * k); h = Math.round(h * k);
       const res = readImage(img, w, h, S.tpl); URL.revokeObjectURL(img.src);
-      if (!res.ok) { bad.push(files[i].name + ' (' + res.reason + ')'); continue; }
+      if (!res.ok) { bad.push(files[i].name + ' (' + res.reason + ')'); FAILS.push({ file: files[i], why: res.reason }); continue; }
       const rec = makeRec(res.read, S.cur, files[i].name, S.tpl);
       await idbPut(rec.id, await canvasToBlob(res.base, .8));
       R.push(rec); ok++;
       await new Promise(r => setTimeout(r, 0));
     }
-    saveRes(); renderAll(); maybeAskDone();
-    $('#upMsg').innerHTML = `Đã chấm ${ok} ảnh.` + (bad.length ? ` <span class="bad">Không đọc được ${bad.length} ảnh: ${esc(bad.join(', '))}</span>` : '') + ' Xem mục <b>Kết quả</b> để rà soát lỗi.';
+    saveRes(); renderAll();
+    const rq = S.cur ? reviewQueue(S.cur) : [], nq = rq.length;
+    $('#upMsg').innerHTML = `Đã chấm <b>${ok}</b>/${files.length} ảnh.` + (bad.length ? ` <span class="bad">${bad.length} ảnh không đọc được (danh sách bên dưới).</span>` : '') + (nq ? ` <span class="bad">${nq} bài cần xem lại: ${lookSum(rq)}.</span><button class="big go" data-up="rsb">⚠ Mở khung Rà soát lỗi</button>` : ' ✔ Không có bài nào cần xem lại.');
+    renderFails(); if (!nq && !bad.length) maybeAskDone();
+  });
+
+  // ảnh scan không đọc được: giữ trong phiên làm việc để xem lý do, chọn 4 góc bằng tay hoặc bỏ
+  let FAILS = [];
+  function renderFails() {
+    const el = $('#upFails'); if (!el) return;
+    el.innerHTML = FAILS.length ? '<p class="help"><b>Ảnh không đọc được</b> – bấm Xem để biết lý do; chọn 4 góc bằng tay để chấm:</p>' + FAILS.map((f, i) => `<div class="hr e"><span class="n">${esc(f.file.name)}<br><small class="bad">${esc(f.why)}</small></span><button data-fl="see" data-i="${i}">Xem</button><button class="go" data-fl="pick" data-i="${i}">✋ Chọn 4 góc</button><button data-fl="drop" data-i="${i}">Bỏ</button></div>`).join('') : '';
+  }
+  async function failToCanvas(f) {
+    const img = await blobToImg(f.file); if (!img) return null; const k = Math.min(1, 2600 / Math.max(img.naturalWidth, img.naturalHeight)), c = document.createElement('canvas');
+    c.width = Math.round(img.naturalWidth * k); c.height = Math.round(img.naturalHeight * k); c.getContext('2d').drawImage(img, 0, 0, c.width, c.height); URL.revokeObjectURL(img.src); return c;
+  }
+  $('#tCham').addEventListener('click', async e => {
+    const u = e.target.closest('[data-up]'); if (u && S.cur) { XV = { cls: S.cur, f: 'all', pick: null }; renderChDone(); const el = $('#chDone .rsBox'); if (el) el.scrollIntoView({ block: 'start', behavior: 'smooth' }); return; }
+    const b = e.target.closest('[data-fl]'); if (!b) return; const f = FAILS[+b.dataset.i]; if (!f) return;
+    if (b.dataset.fl === 'drop') { FAILS.splice(+b.dataset.i, 1); return renderFails(); }
+    const cv = await failToCanvas(f); if (!cv) return toast('Không mở được ảnh này', 1);
+    if (b.dataset.fl === 'see') { $('#helpBody').innerHTML = `<h3>${esc(f.file.name)}</h3><p class="help bad">Lý do: ${esc(f.why)}</p><p class="help">Thường do ảnh nghiêng mạnh, mất góc, mờ, hoặc không phải mẫu phiếu đang chọn. Bấm ✋ Chọn 4 góc để chạm vào 4 góc phiếu.</p><img src="${cv.toDataURL('image/jpeg', .7)}" style="max-width:100%;border:1px solid #ccc">`; $('#helpModal').classList.add('show'); $('#helpModal .im').scrollTop = 0; return; }
+    if (!ready()) return;
+    const pts = await pickCorners(cv); if (!pts) return;
+    const fr = pickCorners.frame; let res = readImage(fr, fr.width, fr.height, S.tpl, pts);
+    if (!res.ok) { const r2 = readImage(fr, fr.width, fr.height, S.tpl, pickCorners.raw); if (r2.ok) res = r2; }
+    if (!res.ok) return toast('Vẫn không đọc được: ' + res.reason, 1);
+    FAILS.splice(FAILS.indexOf(f), 1); renderFails();
+    const rec = makeRec(res.read, S.cur, f.file.name, S.tpl); openReview(rec, res.base, true);
   });
 
   // ---------------- KẾT QUẢ ----------------
@@ -2377,13 +2509,14 @@
     const subF = exR ? $('#rsSub').value : '', inSub = st => !subF || (st && (subF[0] === 'L' ? st.lop === subF.slice(2) : String(st.phong) === subF.slice(2)));
     const list = R.filter(r => clsL.includes(r.cls) && (!subF || inSub(stuOf(cls, eff(r).stt))));
     const sc = list.map(r => ({ r, s: score(r), f: flags(r) }));
-    const types = [['stt', 'STT lỗi / không có trong danh sách'], ['dup', 'Trùng STT'], ['ma', 'Mã đề lỗi'], ['maNham', 'Nghi tô nhầm mã đề'], ['doubt', 'Câu nghi ngờ (tô mờ, tẩy)'], ['multi', 'Tô nhiều ô (cần xem)'], ['lop', 'Bài lớp khác'], ['phong', 'Lẫn phòng']].filter(([k]) => !['lop', 'phong'].includes(k) || sc.some(x => x.f.some(f => f[0] === k)));
+    const types = [['stt', exR ? 'SBD lỗi / không có trong danh sách' : 'STT lỗi / không có trong danh sách'], ['dup', exR ? 'Trùng SBD' : 'Trùng STT'], ['ma', 'Mã đề lỗi'], ['maNham', 'Nghi tô nhầm mã đề'], ['doubt', 'Câu nghi ngờ (tô mờ, tẩy)'], ['multi', 'Tô nhiều ô (cần xem)'], ['lop', 'Bài lớp khác'], ['phong', 'Lẫn phòng']].filter(([k]) => !['lop', 'phong'].includes(k) || sc.some(x => x.f.some(f => f[0] === k)));
     const cnt = {}; types.forEach(([k]) => cnt[k] = sc.filter(x => x.f.some(f => f[0] === k)).length);
     const doneBy = {}; sc.forEach(x => (doneBy[x.r.cls] = doneBy[x.r.cls] || new Set()).add(x.s.e.stt));
     const vangOf = c => (S.vang && S.vang[c]) || [];
     const chua = [].concat(...clsL.map(c => students(c).filter(x => inSub(x) && !(doneBy[c] && doneBy[c].has(x.stt)) && !vangOf(c).includes(x.stt)).map(x => Object.assign({ c }, x))));
     const tong = types.reduce((a, [k]) => a + (BLOCK.includes(k) ? cnt[k] : 0), 0);
-    $('#rsErr').innerHTML = types.map(([k, t]) => `<button class="chip ${cnt[k] ? (BLOCK.includes(k) ? 'red' : 'yel') : ''} ${filter === k ? 'sel' : ''}" data-f="${k}">${t}: <b>${cnt[k]}</b></button>`).join('') +
+    const nLook = sc.filter(x => needLook(x)).length;
+    $('#rsErr').innerHTML = (nLook ? `<p class="help bad">⚠ Còn <b>${nLook}</b> bài cần xem (${types.filter(([k]) => cnt[k]).map(([k]) => cnt[k] + ' ' + lookName(k, exR).toLowerCase()).join(' · ')}). <a href="#" data-gors="1">Rà soát ở Chấm bài ›</a></p>` : '') + (filter && filter !== 'chua' ? `<button class="chip sel" data-f="${filter}">Đang lọc: ${esc((types.find(([k]) => k === filter) || [, filter])[1])}</button>` : '') +
       `<button class="chip ${chua.length ? 'yel' : ''} ${filter === 'chua' ? 'sel' : ''}" data-f="chua">Chưa có bài: <b>${chua.length}</b></button>` +
       (filter ? '<button class="chip" data-f="">✕ Bỏ lọc</button>' : '') +
       `<div class="done ${tong ? '' : 'ok'}">${tong ? 'Còn ' + tong + ' lỗi phải xử lý trước khi hoàn tất' : '✔ Đã rà soát xong lỗi – có thể xuất điểm'}</div>`;
@@ -2394,8 +2527,9 @@
     const nmL = (c, stt) => { const st = stuOf(c, stt); return (st ? esc(st.ten) + (st.sbd ? ` <small class="muted">${esc(st.lop || '')}${st.phong ? ' · P' + esc(st.phong) : ''}</small>` : '') : '—') + (all ? ` <small class="muted">${esc(c)}</small>` : ''); };
     let rows;
     if (filter === 'chua') rows = chua.map(x => `<tr><td>${x.stt}</td><td>${nmL(x.c, x.stt)}</td><td colspan="3" class="muted">chưa có bài</td><td><button data-vang="${x.stt}" data-c="${esc(x.c)}">Vắng</button></td></tr>`).join('');
-    else rows = sc.filter(x => !filter || x.f.some(f => f[0] === filter)).sort((a, b) => cmpVi(a.r.cls, b.r.cls) || (a.s.e.stt ?? 999) - (b.s.e.stt ?? 999))
-      .map(x => `<tr data-id="${x.r.id}" class="${x.f.some(f => BLOCK.includes(f[0])) ? 'err' : x.f.length ? 'warn' : ''}"><td>${x.s.e.stt ?? '?'}</td><td>${nmL(x.r.cls, x.s.e.stt)}</td><td>${x.s.e.ma != null ? pad3(x.s.e.ma) : '?'}</td><td>${esc(x.s.rightTxt)}</td><td><b>${fmt(x.s.diem)}</b></td><td>${x.f.length ? '⚠' : '✔'}</td></tr>`).join('');
+    // bài có thể chấm sai (lỗi chặn, tô nhiều ô) xếp lên đầu, kèm lý do ngắn dưới tên; sau đó bài chỉ cần liếc; cuối cùng bài ổn
+    else rows = sc.filter(x => !filter || x.f.some(f => f[0] === filter)).sort((a, b) => rankF(a) - rankF(b) || cmpVi(a.r.cls, b.r.cls) || (a.s.e.stt ?? 999) - (b.s.e.stt ?? 999))
+      .map(x => `<tr data-id="${x.r.id}" class="${needLook(x) ? 'err' : x.f.length ? 'warn' : ''}"><td>${x.s.e.stt ?? '?'}</td><td>${nmL(x.r.cls, x.s.e.stt)}${needLook(x) ? '<br><small class="bad">' + esc(x.f.filter(f => BLOCK.includes(f[0]) || f[0] === 'multi').map(f => f[1].replace(/\s*\(.*?\)/, '')).join(' · ')) + '</small>' : ''}</td><td>${x.s.e.ma != null ? pad3(x.s.e.ma) : '?'}</td><td>${esc(x.s.rightTxt)}</td><td><b>${fmt(x.s.diem)}</b></td><td>${x.f.length ? '⚠' : '✔'}</td></tr>`).join('');
     $('#rsTable tbody').innerHTML = rows || '<tr><td colspan="6" class="muted">Không có bài</td></tr>';
     // dọn bài trùng (một học sinh có nhiều bài – bản cũ chụp lại nhiều lần)
     const dg = dupGroups(); $('#btnDedup').style.display = dg.length ? '' : 'none'; $('#btnDedup').textContent = `🧹 Dọn bài trùng: ${dg.length} em có nhiều bài (xem trước khi xoá)`;
@@ -2426,12 +2560,13 @@
     const ids = new Set(dg.flatMap(g => g.slice(1).map(r => r.id)));
     R = R.filter(r => !ids.has(r.id)); await imgDel([...ids]); saveRes(); renderAll(); toast('Đã xoá ' + ids.size + ' bài trùng');
   };
-  $('#rsErr').addEventListener('click', e => { const b = e.target.closest('[data-f]'); if (!b) return; filter = b.dataset.f; renderResults(); });
+  $('#rsErr').addEventListener('click', e => { const g = e.target.closest('[data-gors]'); if (g) { e.preventDefault(); const c = S.cur || S.lops.find(x => R.some(r => r.cls === x)); document.querySelector('nav button[data-tab=tCham]').click(); if (c) { XV = { cls: c, f: 'all', pick: null }; renderChDone(); setTimeout(() => { const el = $('#chDone .rsBox'); if (el) el.scrollIntoView({ block: 'start', behavior: 'smooth' }); }, 50); } return; }
+    const b = e.target.closest('[data-f]'); if (!b) return; filter = b.dataset.f; renderResults(); });
   $('#rsTable').addEventListener('click', async e => {
     const v = e.target.closest('[data-vang]');
     if (v) { const cls = v.dataset.c; S.vang = S.vang || {}; (S.vang[cls] = S.vang[cls] || []).push(+v.dataset.vang); saveCfg(); renderAll(); maybeAskDone(); return; }
     const tr = e.target.closest('tr[data-id]'); if (!tr) return;
-    const rec = R.find(x => x.id === tr.dataset.id); if (rec) openRec(rec);
+    const rec = R.find(x => x.id === tr.dataset.id); if (rec) openRec(rec, [...$('#rsTable').querySelectorAll('tr[data-id]')].map(x => x.dataset.id));
   });
   $('#rsCls').addEventListener('change', () => { $('#rsSub').value = ''; renderResults(); });
   $('#rsSub').addEventListener('change', renderResults);
@@ -2541,12 +2676,12 @@
     const multi = nq || n3, tnMax = tnMaxOf(sc), tl = opt.tl && tnMax > 0 && tnMax < 10 - 1e-9, tlMax = round2(10 - tnMax);
     const partH = multi ? [].concat(n1 ? ['P.I số câu đúng (/' + n1 + ')', 'Điểm P.I'] : [], Array.from({ length: nq }, (_, i) => 'Đ/S câu ' + (i + 1) + ' số ý đúng (/4)'), nq ? ['Điểm Đ/S'] : [], n3 ? ['TLN số câu đúng (/' + n3 + ')', 'Điểm TLN'] : [])
       : ['Số câu đúng (/' + n1 + ')'];
-    const midH = ['Mã đề'].concat(partH, tl ? ['Điểm TN (/' + fmt(tnMax) + ')', 'Điểm tự luận (/' + fmt(tlMax) + ')', 'Tổng (/10)'] : ['Điểm'], ['Ghi chú', 'Nhắc học sinh', 'Ảnh']);
+    const midH = ['Mã đề'].concat(partH, tl ? ['Điểm TN (/' + fmt(tnMax) + ')', 'Điểm tự luận (/' + fmt(tlMax) + ')', 'Tổng (/10)'] : ['Điểm'], ['Ghi chú', 'Nhắc học sinh', 'Ảnh', 'Sửa tay']);
     const qH = opt.q ? [].concat(Array.from({ length: n1 }, (_, i) => 'C' + (i + 1)), [].concat(...Array.from({ length: nq }, (_, i) => 'abcd'.split('').map(l => 'Đ/S ' + (i + 1) + l))), Array.from({ length: n3 }, (_, i) => 'TL' + (i + 1))) : [];
     const TONG = { f: 'IF([Điểm tự luận]{r}="","",[Điểm TN]{r}+[Điểm tự luận]{r})', v: '' };
     const line = x => {
       const s = x.s, parts = multi ? [].concat(n1 ? [s.r1, s.d1] : [], Array.from({ length: nq }, (_, i) => s.i2[i] && s.i2[i].has ? s.i2[i].right : ''), nq ? [s.d2] : [], n3 ? [s.r3, s.d3] : []) : [s.r1];
-      const base = [pad3(s.e.ma ?? '')].concat(parts, [s.diem], tl ? [{ v: '', s: 'y' }, TONG] : [], [flags(x.r).map(f => f[1]).join('; '), hsNote(x.r, s), fileName(x.r) + '.jpg']);
+      const base = [pad3(s.e.ma ?? '')].concat(parts, [s.diem], tl ? [{ v: '', s: 'y' }, TONG] : [], [flags(x.r).map(f => f[1]).join('; '), hsNote(x.r, s), fileName(x.r) + '.jpg', edited(x.r) ? '✎ có' : '']);
       if (!opt.q) return base;
       const col3 = (it, v) => it.key == null || it.key < 0 ? v : { v, s: it.correct ? 'g' : it.state === 'blank' ? 'o' : 'r' }; // đúng xanh · sai đỏ · bỏ trống cam
       const a1 = Array.from({ length: n1 }, (_, i) => { const it = s.i1[i]; if (!it) return ''; const c = cellP(it); return col3(it, c === null ? LET[it.pick] : c); });
@@ -2564,7 +2699,8 @@
       const rowOf = st => { const x = byStt[st.stt], a = [st.stt, st.sbd, st.ten, st.lop || '', st.phong || ''];
         return x ? a.concat(line(x)) : a.concat(none(vang.includes(st.stt) ? 'Vắng' : 'Chưa có bài')); };
       const all = students(cls), lops = [...new Set(all.map(x => x.lop).filter(Boolean))].sort((a, b) => a.localeCompare(b, 'vi', { numeric: true }));
-      const extra = sc.filter(x => !stuOf(cls, x.s.e.stt)).map(x => [x.s.e.stt ?? '', x.r.read.sbd || '', '(không có trong danh sách)', '', ''].concat(line(x)));
+      const extra = sc.filter(x => !stuOf(cls, x.s.e.stt) || byStt[x.s.e.stt] !== x).map(x => { const st = stuOf(cls, x.s.e.stt);
+        return st ? [st.stt, st.sbd, st.ten + ' (bài trùng)', st.lop || '', st.phong || ''].concat(line(x)) : [x.s.e.stt ?? '', x.r.read.sbd || '', x.r.read.sbd ? '(SBD không có trong danh sách)' : '(chưa đọc được SBD)', '', ''].concat(line(x)); });
       const sn = t => t.replace(/[\[\]:*?\/\\]/g, '-').slice(0, 31);
       const sheets = [{ name: 'Ca khoi', rows: [hd, ...all.map(rowOf), ...extra], hd: 1, fc: 3 }].concat(lops.map(l => ({ name: sn('Lop ' + l), rows: [hd, ...all.filter(x => x.lop === l).sort(byName).map(rowOf)], hd: 1, fc: 3 })));
       return { rows: sheets[0].rows, sheets, tl, tnMax };
@@ -2574,7 +2710,7 @@
       const x = byStt[st.stt];
       rows.push([st.stt, st.ten, cls].concat(x ? line(x) : none(vang.includes(st.stt) ? 'Vắng' : 'Chưa có bài')));
     });
-    sc.filter(x => !students(cls).some(st => st.stt === x.s.e.stt)).forEach(x => rows.push([x.s.e.stt ?? '', '(không có trong danh sách)', cls].concat(line(x))));
+    sc.filter(x => !stuOf(cls, x.s.e.stt) || byStt[x.s.e.stt] !== x).forEach(x => { const st = stuOf(cls, x.s.e.stt); rows.push([x.s.e.stt ?? '', st ? st.ten + ' (bài trùng)' : '(không có trong danh sách)', cls].concat(line(x))); });
     return { rows, tl, tnMax };
   }
   const fnSafe = s => String(s).replace(/[^\p{L}\d]+/gu, '_');
@@ -2688,18 +2824,23 @@
     const tp = TPL.get(S.tpl), cap = capOf(tp), P = ptsOf(S.tpl);
     const sel = (k, v) => `<select data-pt="${k}">` + MUC.map(m => `<option value="${m}" ${Math.abs(m - v) < 1e-9 ? 'selected' : ''}>${fmt(m)}</option>`).join('') + '</select>';
     const num = (k, v, max) => `<input type="number" inputmode="numeric" min="0" max="${max}" data-pt="${k}" value="${v ?? ''}" placeholder="theo đáp án">`;
-    let h = '<p class="help">Số câu từng phần của đề này: app dùng để kiểm tra đáp án nhập vào (mã nào thiếu/thừa câu sẽ báo đỏ) và tính tổng điểm.</p>';
-    h += `<div class="row"><label>Trắc nghiệm – số câu <small>tối đa ${cap.n1}</small>${num('c1', P.c1, cap.n1)}</label><label>Điểm mỗi câu <small>&nbsp;</small>${sel('d1', P.d1)}</label></div>`;
-    if (cap.n2) h += `<div class="row"><label>Đúng/Sai – số câu <small>tối đa ${cap.n2}</small>${num('c2', P.c2, cap.n2)}</label><label>Điểm tối đa mỗi câu <small>&nbsp;</small>${sel('d2', P.d2)}</label></div>` +
+    // 1) thang điểm + điểm trắc nghiệm / tự luận trước; 2) từng phần: số câu × điểm mỗi câu = tổng phần (tự tính); 3) đối chiếu tổng với điểm trắc nghiệm
+    const th = P.thang || 10, tn = P.tn != null ? Math.min(P.tn, th) : th, tl = round2(th - tn), pn = partN(S.tpl);
+    const dec = (k, v, t) => `<input type="number" inputmode="decimal" min="0" max="100" step="0.25" data-pt="${k}" value="${fmt(v).replace(',', '.')}"${t ? ` title="${t}"` : ''}>`;
+    const sum = (n, d) => `<label>Tổng phần <small>máy tự tính</small><div class="ptSum">${n == null ? '<span class="muted">–</span>' : '<span><b>' + fmt(n * d) + '</b> điểm</span>'}</div></label>`;
+    let h = `<div class="row ptTop"><label>Thang điểm <small>thường là 10</small>${dec('thang', th)}</label><label>Điểm trắc nghiệm <small>phần máy chấm</small>${dec('tn', tn)}</label><label>Điểm tự luận <small>thầy cô chấm tay</small>${dec('tl', tl)}</label></div>`;
+    h += '<p class="help">Số câu từng phần: app dùng để kiểm tra đáp án nhập vào (mã nào thiếu/thừa câu sẽ báo đỏ) và tính tổng điểm. Để trống thì lấy theo đáp án.</p>';
+    h += `<div class="row ptRow"><label>Phần I – số câu <small>Trắc nghiệm · tối đa ${cap.n1}</small>${num('c1', P.c1, cap.n1)}</label><label>Điểm mỗi câu <small>&nbsp;</small>${sel('d1', P.d1)}</label>${sum(pn[0], P.d1)}</div>`;
+    if (cap.n2) h += `<div class="row ptRow"><label>Phần II – số câu <small>Đúng/Sai · tối đa ${cap.n2}</small>${num('c2', P.c2, cap.n2)}</label><label>Điểm mỗi câu <small>tối đa</small>${sel('d2', P.d2)}</label>${sum(pn[1], P.d2)}</div>` +
       `<label>Cách tính Đ/S <select data-pt="d2mode"><option value="bo" ${P.d2mode === 'bo' ? 'selected' : ''}>Theo Bộ: đúng 1 ý 10% · 2 ý 25% · 3 ý 50% · 4 ý 100%</option><option value="deu" ${P.d2mode === 'deu' ? 'selected' : ''}>Chia đều cho 4 ý</option></select></label>`;
-    if (cap.n3) h += `<div class="row"><label>Trả lời ngắn – số câu <small>tối đa ${cap.n3}</small>${num('c3', P.c3, cap.n3)}</label><label>Điểm mỗi câu <small>&nbsp;</small>${sel('d3', P.d3)}</label></div>`;
-    // thang điểm (mặc định 10): tổng vượt thang thì không cho lưu đợt; thiếu thì chỉ nhắc (phần còn lại thường là tự luận)
-    const mx = renderPts.max = ptsMax(S.tpl), th = P.thang || 10;
-    h += `<div class="row"><label>Thang điểm <small>thường là 10</small><input type="number" inputmode="decimal" min="1" max="100" step="0.5" data-pt="thang" value="${th}"></label><span></span></div>`;
-    h += mx == null ? '<div class="banner" style="background:#fff7e6;border-color:#fcd9a0">Chưa đặt số câu – app sẽ lấy theo đáp án nhập vào.</div>' :
-      mx > th + 1e-9 ? `<div class="banner bad">Tổng điểm <b>${fmt(mx)}</b> vượt thang ${fmt(th)} – giảm số câu hoặc điểm mỗi câu (chưa lưu đợt được).</div>` :
-      mx < th - 1e-9 ? `<div class="banner" style="background:#fff7e6;border-color:#fcd9a0">Tổng trắc nghiệm <b>${fmt(mx)}</b>/${fmt(th)} điểm – phần còn lại (tự luận) thầy cô chấm tay.</div>` : `<div class="banner">✓ Tổng điểm <b>${fmt(mx)}</b> = thang ${fmt(th)}.</div>`;
-    $('#stPts').innerHTML = h;
+    if (cap.n3) h += `<div class="row ptRow"><label>Phần III – số câu <small>Trả lời ngắn · tối đa ${cap.n3}</small>${num('c3', P.c3, cap.n3)}</label><label>Điểm mỗi câu <small>&nbsp;</small>${sel('d3', P.d3)}</label>${sum(pn[2], P.d3)}</div>`;
+    // tổng các phần so với điểm trắc nghiệm: vượt thì không cho lưu đợt; thiếu thì nhắc
+    const mx = renderPts.max = ptsMax(S.tpl);
+    h += mx == null ? '<div class="banner" style="background:#fff7e6;border-color:#fcd9a0">Chưa đặt số câu và chưa có đáp án – app sẽ tính tổng khi có đáp án.</div>' :
+      mx > tn + 1e-9 ? `<div class="banner bad">Tổng các phần <b>${fmt(mx)}</b> điểm, <b>vượt</b> điểm trắc nghiệm ${fmt(tn)} thêm ${fmt(mx - tn)} – giảm số câu hoặc điểm mỗi câu (chưa lưu đợt được).</div>` :
+      mx < tn - 1e-9 ? `<div class="banner" style="background:#fff7e6;border-color:#fcd9a0">⚠ Tổng các phần <b>${fmt(mx)}</b> điểm, <b>còn thiếu ${fmt(tn - mx)}</b> so với điểm trắc nghiệm ${fmt(tn)} – kiểm tra lại số câu, điểm mỗi câu.</div>` :
+      `<div class="banner">✓ Tổng các phần <b>${fmt(mx)}</b> = điểm trắc nghiệm ${fmt(tn)}${tl > 0 ? ` · tự luận ${fmt(tl)} · thang ${fmt(th)}` : ''}.</div>`;
+    patchPts(h);
     // file tải về theo mẫu (tạo sẵn trong thư mục tai_ve/ bằng tai_ve.js + tai_ve.py)
     try { renderTplPrev(); } catch (err) { } // TPL_USE chưa khởi tạo lúc nạp đầu
     const leg = isLeg(tp); $('#tplFiles').style.display = leg ? 'none' : '';
@@ -2880,8 +3021,8 @@
     const ten = $('#stTen').value.trim(); S.ten = ten; saveCfg();
     if (!ten) { toast('Đặt tên đợt chấm, ví dụ "KT 15 phút lần 2"', 1); $('#stTen').focus(); return; }
     if (openDots(S.nam).concat(doneDots(S.nam)).some(d => d.id !== S.dotId && String(d.ten).trim().toLowerCase() === ten.toLowerCase())) { toast('Năm học ' + S.nam + ' đã có đợt tên "' + ten + '" – đặt tên khác', 1); $('#stTen').focus(); return; }
-    const mx = ptsMax(S.tpl), th = ptsOf(S.tpl).thang || 10;
-    if (mx != null && mx > th + 1e-9) { toast(`Tổng điểm ${fmt(mx)} vượt thang ${fmt(th)} – sửa số câu hoặc điểm mỗi câu`, 1); $('#stPts').scrollIntoView({ block: 'center' }); return; }
+    const mx = ptsMax(S.tpl), P0 = ptsOf(S.tpl), th = P0.tn != null ? Math.min(P0.tn, P0.thang || 10) : (P0.thang || 10);
+    if (mx != null && mx > th + 1e-9) { toast(`Tổng các phần ${fmt(mx)} vượt điểm trắc nghiệm ${fmt(th)} – sửa số câu hoặc điểm mỗi câu`, 1); $('#stPts').scrollIntoView({ block: 'center' }); return; }
     const E = EDD;
     if (!E.isNew && R.length && E.snap.ten && E.snap.ten !== ten) {
       const c = await ask(`<h3>Đổi tên đợt đã có bài?</h3><p class="help">Đợt "${esc(E.snap.ten)}" đã có ${R.length} bài chấm.</p>`, ['Đổi tên thành "' + esc(ten) + '"', '＋ Tạo đợt mới tên "' + esc(ten) + '", giữ đợt cũ', 'Huỷ']);
@@ -2923,7 +3064,7 @@
   $('#btnStartCham').onclick = () => { if (!S.lops.includes(S.cur)) S.cur = S.lops[0] || ''; saveCfg(); $('nav button[data-tab=tCham]').click(); window.scrollTo(0, 0); };
   function renderSetup() {
     $('#stNam').innerHTML = namOpts(S.nam); $('#chNam').innerHTML = namOpts(S.nam);
-    $('#stTpl').innerHTML = TPL.LIST.map(([id, nm]) => `<option value="${id}" ${id === S.tpl ? 'selected' : ''}>${esc(nm)}</option>`).join('');
+    setH($('#stTpl'), TPL.LIST.map(([id, nm]) => `<option value="${id}" ${id === S.tpl ? 'selected' : ''}>${esc(nm)}</option>`).join('')); $('#stTpl').value = S.tpl;
     if (document.activeElement !== $('#stTen')) $('#stTen').value = S.ten;
     $('#dotHome').style.display = EDD ? 'none' : ''; $('#dotEd').style.display = EDD ? '' : 'none';
     if (EDD) {
@@ -2964,46 +3105,193 @@
     renderChDone();
   }
   // ---- Chấm bài › Các lớp đã chấm trong đợt: thu gọn từng lớp; Xem & sửa mở danh sách theo tên ----
+  // mọi bài của lớp đều có dòng: em có 2 bài trở lên (trùng SBD/STT) hiện cả các bài cũ; mỗi bài chưa rõ học sinh một dòng riêng
   function stuRows(c) {
-    const by = new Map(); R.filter(r => r.cls === c).sort((a, b) => a.t - b.t).forEach(r => by.set(eff(r).stt, r));
-    const v = (S.vang && S.vang[c]) || [];
-    const rows = students(c).map(st => { const r = by.get(st.stt); by.delete(st.stt); return { st, r, s: r ? score(r) : null, f: r ? flags(r) : [], vang: v.includes(st.stt) }; });
-    by.forEach((r, k) => rows.push({ st: { stt: k, ten: '(không có trong danh sách)' }, r, s: score(r), f: flags(r), extra: true }));
+    const by = new Map(), lost = [];
+    R.filter(r => r.cls === c).sort((a, b) => a.t - b.t).forEach(r => { const k = eff(r).stt; if (k == null || !stuOf(c, k)) return lost.push(r); (by.get(k) || by.set(k, []).get(k)).push(r); });
+    const v = (S.vang && S.vang[c]) || [], one = (st, r, o) => Object.assign({ st, r, s: score(r), f: flags(r) }, o);
+    const rows = [];
+    students(c).forEach(st => { const L = by.get(st.stt) || [];
+      if (!L.length) return rows.push({ st, r: null, s: null, f: [], vang: v.includes(st.stt) });
+      rows.push(one(st, L[L.length - 1], { vang: v.includes(st.stt), nb: L.length }));
+      L.slice(0, -1).reverse().forEach(r => rows.push(one(st, r, { dupOld: true }))); });
+    lost.forEach(r => { const k = eff(r).stt, sb = r.read && r.read.sbd;
+      rows.push(one({ stt: k, ten: k != null ? '(STT ' + k + ' không có trong danh sách)' : isExam(c) ? (sb ? '(SBD ' + sb + ' không có trong danh sách)' : '(chưa đọc được SBD)') : '(chưa đọc được STT)' }, r, { extra: true })); });
     return rows;
   }
-  const needLook = x => x.f.some(f => BLOCK.includes(f[0]) || f[0] === 'multi');
+  const edited = r => { const o = r && r.ov; if (!o) return false; return ['p1', 'p2', 'p3', 'p3s'].some(k => o[k] && Object.keys(o[k]).length) || o.stt !== undefined || (o.ma !== undefined && o.ma !== (r.read || {}).ma); };
+  function needLook(x) { return x.f.some(f => BLOCK.includes(f[0]) || f[0] === 'multi'); }
+  function rankF(x) { return needLook(x) ? lookK(x.f) : x.f.length ? 100 : 200; }
   function renderChDone() {
     const lops = S.lops.filter(c => R.some(r => r.cls === c));
     $('#chDoneBox').style.display = lops.length ? '' : 'none'; if (!lops.length) return;
     if (XV && !lops.includes(XV.cls)) XV = null;
     $('#chDone').innerHTML = lops.map(c => {
-      const rows = stuRows(c), has = rows.filter(x => x.r), ds = has.map(x => x.s.diem), nx = has.filter(needLook).length, chua = rows.filter(x => !x.r && !x.vang).length, open = XV && XV.cls === c;
-      const head = `<div class="ch"><b>${esc(c)}</b><span class="m">${has.filter(x => !x.extra).length}/${students(c).length} bài${ds.length ? ' · TB ' + fmt(ds.reduce((a, b) => a + b, 0) / ds.length) : ''}${nx ? ` · <span class="bad">⚠ ${nx} cần xem</span>` : ''}</span><button data-xv="${esc(c)}">${open ? 'Thu gọn' : 'Xem &amp; sửa'}</button></div>`;
+      const rows = stuRows(c), has = rows.filter(x => x.r), main = has.filter(x => !x.extra && !x.dupOld), ds = main.map(x => x.s.diem), nx = has.filter(needLook).length, chua = rows.filter(x => !x.r && !x.vang).length, open = XV && XV.cls === c;
+      const nGan = has.filter(x => x.extra).length, nDup = has.filter(x => x.dupOld).length;
+      const head = `<div class="ch"><b>${esc(c)}</b><span class="m">${main.length}/${students(c).length} em${has.length !== main.length ? ' · ' + has.length + ' bài' : ''}${ds.length ? ' · TB ' + fmt(ds.reduce((a, b) => a + b, 0) / ds.length) : ''}${nx ? ` · <span class="bad">⚠ ${nx} cần xem</span>` : ''}${nGan ? ` · <span class="bad">${nGan} bài chưa rõ học sinh</span>` : ''}${nDup ? ` · <span class="bad">${nDup} bài trùng</span>` : ''}</span><button data-xv="${esc(c)}">${open ? 'Thu gọn' : 'Xem &amp; sửa'}</button></div>`;
       if (!open) return `<div class="cl">${head}</div>`;
-      const f = XV.f, pk = XV.pick, list = rows.filter(x => f === 'xem' ? x.r && needLook(x) : f === 'chua' ? !x.r && !x.vang : true);
-      return `<div class="cl">${head}<div class="bd"><button class="big sec" data-xa="all">↻ Chấm lại cả lớp</button>
-        <div>${[['all', 'Tất cả', rows.length], ['xem', 'Cần xem lại', nx], ['chua', 'Chưa có bài', chua]].map(([k, t, n]) => `<button class="chip ${f === k ? 'sel' : ''}" data-xf="${k}">${t}: <b>${n}</b></button>`).join('')}<button class="chip ${pk ? 'sel' : ''}" data-xa="pick">☑ Chọn nhiều em</button></div>
+      const f = XV.f, pk = XV.pick, list = rows.filter(x => f === 'xem' ? x.r && (needLook(x) || x.extra || x.dupOld) : f === 'chua' ? !x.r && !x.vang : f === 'gan' ? x.extra : f === 'trung' ? x.r && (x.dupOld || x.nb > 1) : f === 'sua' ? x.r && edited(x.r) : true);
+      const twice = sameFile(c);
+      return `<div class="cl">${head}<div class="bd">${twice.length ? `<div class="banner bad">${twice.length} bài bị chấm 2 lần từ cùng một ảnh (chọn lại ảnh đã chấm). <button class="big del" data-xa="dfile">🗑 Xoá ${twice.length} bản chấm lần 2, giữ bài đã sửa/chấm trước</button></div>` : ''}${rsBox(c)}<button class="big sec" data-xa="all">↻ Chấm lại cả lớp</button>
+        <div>${[['all', 'Tất cả', rows.length], ['xem', 'Cần xem lại', nx], ['gan', 'Chưa rõ học sinh', nGan], ['trung', 'Bài trùng', nDup], ['chua', 'Chưa có bài', chua], ['sua', '✎ Đã sửa tay', has.filter(x => edited(x.r)).length]].filter(([k, , n]) => n || ['all', 'xem', 'chua'].includes(k) || XV.f === k).map(([k, t, n]) => `<button class="chip ${f === k ? 'sel' : ''}" data-xf="${k}">${t}: <b>${n}</b></button>`).join('')}<button class="chip ${pk ? 'sel' : ''}" data-xa="pick">☑ Chọn nhiều em</button></div>
         ${pk ? `<div class="acts"><button class="go" data-xa="redo" ${pk.size ? '' : 'disabled'}>📷 Chấm lại ${pk.size} em</button><button class="del" data-xa="delm" ${pk.size ? '' : 'disabled'}>🗑 Xoá bài ${pk.size} em</button></div>` : ''}
-        ${list.map(x => { const k = x.st.stt; return `<div class="hr ${x.r && x.f.some(q => BLOCK.includes(q[0])) ? 'e' : x.r && needLook(x) ? 'w' : ''}">${pk && k != null ? `<input type="checkbox" data-xk="${k}" ${pk.has(k) ? 'checked' : ''}>` : ''}<span class="n">${k ?? '?'}. ${esc(x.st.ten)}${x.vang ? ' <span class="muted">· vắng</span>' : ''}</span>` +
-          (x.r ? `<span class="d">${fmt(x.s.diem)}</span><button data-xo="${x.r.id}">Xem</button>${k != null ? `<button data-xr="${k}">Chấm lại</button>` : ''}` : x.vang ? `<button data-xu="${k}">Bỏ vắng</button>` : `<button data-xr="${k}">Chấm</button><button data-xn="${k}">Vắng</button>`) + '</div>'; }).join('') || '<p class="help">Không có em nào.</p>'}</div></div>`;
+        ${list.map(x => { const k = x.st.stt, sub = x.dupOld || x.extra; return `<div class="hr ${x.r && x.f.some(q => BLOCK.includes(q[0])) ? 'e' : x.r && needLook(x) ? 'w' : ''}">${pk && k != null && !sub ? `<input type="checkbox" data-xk="${k}" ${pk.has(k) ? 'checked' : ''}>` : ''}<span class="n">${x.dupOld ? '<span class="bad">↳ bài trùng (chụp/scan trước)</span>' : (x.extra ? '' : (k ?? '?') + '. ') + esc(x.st.ten) + (x.nb > 1 ? ` <span class="bad">· ${x.nb} bài</span>` : '')}${x.vang ? ' <span class="muted">· vắng</span>' : ''}${sub && x.r.src && x.r.src !== 'camera' ? ` <small class="muted">${esc(x.r.src)}</small>` : ''}</span>` +
+          (x.r ? `<span class="d">${edited(x.r) ? '<small title="Đã sửa tay">✎ </small>' : ''}${fmt(x.s.diem)}</span><button data-xo="${x.r.id}">Xem</button>${k != null && !sub ? `<button data-xr="${k}">Chấm lại</button>` : ''}` : x.vang ? `<button data-xu="${k}">Bỏ vắng</button>` : `<button data-xr="${k}">Chấm</button><button data-xn="${k}">Vắng</button>`) + '</div>'; }).join('') || '<p class="help">Không có em nào.</p>'}</div></div>`;
     }).join('');
+    fillCrops();
   }
-  async function openRec(rec) {
+  // ---- RÀ SOÁT LỖI THEO LOẠI: mỗi loại 1 mục kèm số bài, chạm để mở danh sách bài loại đó, sửa nhanh tại chỗ; loại xong thì tự ẩn ----
+  const lookName = (k, ex) => ({ stt: 'Chưa rõ học sinh', dup: ex ? 'Trùng SBD' : 'Trùng STT', ma: 'Mã đề lỗi', maNham: 'Nghi tô nhầm mã đề', lop: 'Bài lớp khác', phong: 'Lẫn phòng', multi: 'Tô nhiều ô', doubt: 'Tô mờ / vết tẩy' })[k] || k;
+  function lookGroups(c) { const has = stuRows(c).filter(x => x.r); return LOOK.map(([k]) => ({ k, L: has.filter(x => x.f.some(f => f[0] === k)).map(x => x.r) })).filter(g => g.L.length); }
+  function rsBox(c) {
+    const G = lookGroups(c), ex = isExam(c);
+    if (!G.length) return '<div class="rsBox ok">✔ Rà soát lỗi: không còn bài nào cần xem</div>';
+    if (XV.rt && !G.some(g => g.k === XV.rt)) { const k = XV.rt; XV.rt = null; setTimeout(() => toast('✔ Xong mục ' + lookName(k, ex)), 0); }
+    const tot = new Set([].concat(...G.map(g => g.L.map(r => r.id)))).size;
+    return `<div class="rsBox"><div class="rsH">⚠ Rà soát lỗi – còn <b>${tot}</b> bài cần xem. Chạm từng mục để sửa:</div>` + G.map(g => { const op = XV.rt === g.k;
+      return `<button class="rsT ${BLOCK.includes(g.k) ? 'red' : 'yel'} ${op ? 'sel' : ''}" data-rt="${g.k}"><span>${esc(lookName(g.k, ex))}</span><b>${g.L.length} bài</b><i>${op ? '▾' : '›'}</i></button>` + (op ? rsList(c, g) : ''); }).join('') + '</div>';
+  }
+  function rsList(c, g) {
+    return `<div class="rsL"><button class="big go" data-xa="rsk" data-k="${g.k}">▶ Mở lần lượt ${g.L.length} bài (Lưu là sang bài tiếp)</button>` + g.L.map(r => rsItem(c, g.k, r)).join('') + '</div>';
+  }
+  function rsItem(c, k, r) {
+    const s = score(r), e = eff(r), nm = e.stt != null ? (nameOf(c, e.stt) || 'STT ' + e.stt) : 'Chưa rõ học sinh', f = flags(r).find(x => x[0] === k), ex = isExam(c);
+    let fix = '';
+    if (k === 'stt') fix = `<img class="rsC rsId" data-crop="${r.id}|id" alt=""><div class="dupF"><input data-rsf="${r.id}" inputmode="numeric" placeholder="Gõ ${ex ? 'SBD' : 'STT'} trên phiếu"><button data-rsok="${r.id}">Đổi</button></div>`;
+    if (k === 'multi' || k === 'doubt') fix = s.i1.map((x, i) => ({ x, i })).filter(({ x, i }) => !(s.hasKey && i >= s.n1) && !x.fixed && (x.state === 'multi' || x.state === 'doubt')).map(({ x, i }) =>
+      `<div class="rsQ"><img class="rsC" data-crop="${r.id}|q|${i}" alt=""><div class="rsAB"><b>Câu ${i + 1}</b>${'ABCD'.split('').map((L, j) => `<button data-rsp="${r.id}|${i}|${j}" class="${x.pick === j || x.pick2 === j ? 'on' : ''}">${L}</button>`).join('')}<button data-rsp="${r.id}|${i}|-1">Trống</button></div></div>`).join('');
+    const keep = k === 'multi' || k === 'doubt' ? `<button data-rskeep="${r.id}">Giữ nguyên như máy đọc</button>` : '';
+    return `<div class="rsI"><div><b>${esc(nm)}</b> <small class="muted">${esc(srcName(r))} · mã ${e.ma != null ? pad3(e.ma) : '?'} · ${fmt(s.diem)} điểm</small>${f ? `<br><small class="bad">${esc(f[1].replace(/\s*\(.*?\)/, ''))}</small>` : ''}</div>${fix}<div class="dupB"><button data-xo="${r.id}">Mở bài</button>${keep}</div></div>`;
+  }
+  // ảnh cắt (vùng SBD + mã đề, hoặc 1 câu phần I) cho danh sách rà soát
+  function cropRect(img, rec, a, maxW) {
+    const tp = TPL.get(rec.tpl), iw = img.naturalWidth || img.width, ih = img.naturalHeight || img.height, kx = iw / tp.W, ky = ih / tp.H;
+    const x0 = Math.max(0, a[0]), y0 = Math.max(0, a[1]), w = (Math.min(tp.W, a[2]) - x0) * kx, h = (Math.min(tp.H, a[3]) - y0) * ky, z = Math.min(1.5, maxW / w), c = document.createElement('canvas');
+    c.width = Math.round(w * z); c.height = Math.round(h * z); c.getContext('2d').drawImage(img, x0 * kx, y0 * ky, w, h, 0, 0, c.width, c.height); return c.toDataURL('image/jpeg', .85);
+  }
+  async function fillCrops() {
+    const L = [...document.querySelectorAll('#chDone img[data-crop]')]; if (!L.length) return; const cache = new Map();
+    for (const el of L) {
+      const [id, kind, qi] = el.dataset.crop.split('|'), r = R.find(x => x.id === id); if (!r) continue;
+      if (!cache.has(id)) { const b = await idbGet(id); cache.set(id, b ? await blobToImg(b) : null); }
+      const img = cache.get(id); if (!img || !el.isConnected) continue; const tp = TPL.get(r.tpl);
+      if (kind === 'id') el.src = cropId(img, r);
+      else { const bs = tp.p1[+qi]; if (!bs) continue; const rr = bs[0].r, xs = bs.map(b => b.x), ys = bs.map(b => b.y);
+        el.src = cropRect(img, r, [Math.min(...xs) - rr * 4.5, Math.min(...ys) - rr * 1.8, Math.max(...xs) + rr * 1.8, Math.max(...ys) + rr * 1.8], 260); }
+    }
+    cache.forEach(i => i && URL.revokeObjectURL(i.src));
+  }
+  function rsSetStt(r, q) {
+    q = onlyDg(q); if (!q) return toast('Gõ số trên phiếu', 1);
+    const ex = isExam(r.cls), L = students(r.cls), stu = ex ? L.find(x => onlyDg(x.sbd) === q) : L.find(x => x.stt === +q);
+    if (!stu) return toast((ex ? 'SBD ' : 'STT ') + q + ' không có trong danh sách', 1);
+    r.ov = r.ov || {}; r.ov.stt = stu.stt; persist(r); toast('Đã gán bài cho ' + stu.ten);
+  }
+  // ---- bài trùng SBD/STT: hiện đủ các bài cùng SBD ngay dưới tên, ảnh cắt vùng SBD + mã đề để so, sửa SBD tại chỗ ----
+  function dupGroup(rec) { const st = eff(rec).stt; return st == null ? [] : R.filter(o => o.id !== rec.id && o.cls === rec.cls && eff(o).stt === st); }
+  function idArea(tp) {
+    const bs = [...(tp.sbd || tp.stt || []).flat(), ...(tp.ma || []).flat()]; if (!bs.length) return null;
+    const p = bs[0].r * 2.4, xs = bs.map(b => b.x), ys = bs.map(b => b.y);
+    return [Math.max(0, Math.min(...xs) - p), Math.max(0, Math.min(...ys) - p * 1.6), Math.min(tp.W, Math.max(...xs) + p), Math.min(tp.H, Math.max(...ys) + p)];
+  }
+  function cropId(img, rec) {
+    const tp = TPL.get(rec.tpl), a = idArea(tp); if (!img || !a) return '';
+    const iw = img.naturalWidth || img.width, ih = img.naturalHeight || img.height, kx = iw / tp.W, ky = ih / tp.H;
+    const w = (a[2] - a[0]) * kx, h = (a[3] - a[1]) * ky, z = Math.min(1, 520 / w), c = document.createElement('canvas');
+    c.width = Math.round(w * z); c.height = Math.round(h * z); c.getContext('2d').drawImage(img, a[0] * kx, a[1] * ky, w, h, 0, 0, c.width, c.height);
+    return c.toDataURL('image/jpeg', .85);
+  }
+  const ansKey = r => { const e = eff(r); return JSON.stringify([e.ma, e.p1.map(x => x.pick), e.p2.map(q => q.map(x => x.pick)), e.p3.map(x => x.str)]); };
+  const srcName = r => r.src === 'camera' ? 'chụp camera ' + new Date(r.t).toLocaleTimeString('vi-VN', { hour: '2-digit', minute: '2-digit' }) : r.src === 'key' ? 'phiếu đáp án' : 'ảnh ' + r.src;
+  async function renderDup(rec) {
+    const el = $('#rvDup'), g = dupGroup(rec), tok = el._tok = {};
+    if (!g.length) { el.innerHTML = ''; return; }
+    const ex = isExam(rec.cls), st = stuOf(rec.cls, eff(rec).stt), all = [rec, ...g], k0 = ansKey(rec);
+    const imgs = await Promise.all(all.map(async r => r === rec ? cur.base : (async () => { const b = await idbGet(r.id); return b ? blobToImg(b) : null; })()));
+    if (el._tok !== tok) return;
+    const nm = ex ? 'SBD' : 'STT';
+    el.innerHTML = `<div class="dupH">⚠ Trùng ${nm} ${esc(ex && st && st.sbd ? st.sbd : String(eff(rec).stt))} – ${esc(st ? st.ten : '')}: <b>${all.length} bài</b></div>
+      <p class="help">So số tô trên phiếu với ${nm} app đọc. Bài nào đọc sai thì gõ ${nm} đúng ở bài đó – bài còn lại sẽ hết trùng.</p>` +
+      all.map((r, i) => { const same = r !== rec && ansKey(r) === k0, s = score(r), u = cropId(imgs[i], r); if (imgs[i] && r !== rec) URL.revokeObjectURL(imgs[i].src);
+        return `<div class="dupR ${r === rec ? 'me' : ''}">${u ? `<img src="${u}" alt="">` : '<div class="muted">(không còn ảnh)</div>'}<div class="dupI">
+          <b>${r === rec ? 'Bài đang xem' : 'Bài ' + (i + 1)}</b> · ${esc(srcName(r))} · mã ${s.e.ma != null ? pad3(s.e.ma) : '?'} · <b>${fmt(s.diem)}</b> điểm
+          ${same ? '<div class="bad">Giống hệt bài đang xem – có thể phiếu bị scan 2 lần</div>' : ''}
+          <div class="dupF"><input data-dsf="${r.id}" inputmode="numeric" placeholder="Gõ ${nm} đúng trên phiếu"><button data-dsok="${r.id}">Đổi</button></div>
+          <div class="dupB">${r !== rec && !cur.isNew ? `<button data-dopen="${r.id}">Mở bài này</button>` : ''}${same ? `<button class="del" data-ddel="${r.id}">🗑 Xoá bản thừa</button>` : ''}</div></div></div>`; }).join('');
+  }
+  function dupSet(id) {
+    const r = cur && (cur.rec.id === id ? cur.rec : R.find(x => x.id === id)); if (!r) return;
+    const inp = $(`#rvDup [data-dsf="${id}"]`), q = onlyDg(inp && inp.value); if (!q) { toast('Gõ số trên phiếu', 1); return inp && inp.focus(); }
+    const ex = isExam(r.cls), L = students(r.cls), stu = ex ? L.find(x => onlyDg(x.sbd) === q) : L.find(x => x.stt === +q);
+    if (!stu) { toast((ex ? 'SBD ' : 'STT ') + q + ' không có trong danh sách', 1); return; }
+    r.ov = r.ov || {}; r.ov.stt = stu.stt;
+    if (r === cur.rec) afterEdit(); else { persist(r); renderReview(); }
+    toast('Đã chuyển bài ' + srcName(r) + ' sang ' + stu.ten);
+  }
+  $('#rvDup').addEventListener('click', async e => {
+    const b = e.target.closest('button'); if (!b || !cur) return;
+    if (b.dataset.dsok) return dupSet(b.dataset.dsok);
+    if (b.dataset.dopen) { const r = R.find(x => x.id === b.dataset.dopen), nv = cur.nav, tit = cur.navTit; if (!r) return; closeReview(); return openRec(r, nv).then(() => { if (cur) { cur.navTit = tit; if (nv && !nv.includes(r.id)) cur.nav = null; renderNav(); } }); }
+    if (b.dataset.ddel) { const r = R.find(x => x.id === b.dataset.ddel); if (!r || !confirm('Xoá bài ' + srcName(r) + ' (bản scan thừa)?')) return;
+      R = R.filter(x => x.id !== r.id); await imgDel([r.id]); saveRes(); renderResults(); if (cur.nav) cur.nav = cur.nav.filter(x => x !== r.id); renderReview(); toast('Đã xoá bản thừa'); }
+  });
+  $('#rvDup').addEventListener('keydown', e => { if (e.key === 'Enter' && e.target.dataset.dsf) { e.preventDefault(); dupSet(e.target.dataset.dsf); } });
+  async function openRec(rec, nav) {
     const blob = await idbGet(rec.id), img = blob ? await blobToImg(blob) : null;
     if (!img) { toast('Không còn ảnh của bài này', 1); return; }
-    openReview(rec, img, false);
+    openReview(rec, img, false); if (nav && nav.length > 1) { cur.nav = nav; renderNav(); }
   }
+  // đi lần lượt các bài (danh sách đang lọc / các bài cần rà soát)
+  function renderNav() {
+    const el = $('#rvNav'), nv = cur && cur.nav, x = cur && !cur.isNew && !cur.rec.isKey ? '<button data-nav="x" class="x" title="Đóng, về danh sách">✕ Đóng</button>' : '';
+    if (!nv) { el.innerHTML = x ? x + '<span></span>' : ''; el.style.display = x ? '' : 'none'; return; }
+    const i = nv.indexOf(cur.rec.id); el.style.display = '';
+    el.innerHTML = x + `<button data-nav="-1" ${i <= 0 ? 'disabled' : ''}>‹ Trước</button><span>${i + 1}/${nv.length}${cur.navTit ? ' · ' + esc(cur.navTit) : ''}</span><button data-nav="1" ${i >= nv.length - 1 ? 'disabled' : ''}>Tiếp ›</button>`;
+  }
+  $('#rvWhy').addEventListener('click', e => { if (!e.target.closest('[data-why]')) return; e.preventDefault(); const f = $('#rvFlags'), n = $('#rvFind'); (n && n.closest('.rvFind').classList.contains('need') ? n.closest('.rvFind') : f).scrollIntoView({ behavior: 'smooth', block: 'center' }); f.classList.remove('blink'); void f.offsetWidth; f.classList.add('blink'); });
+  $('#rvNav').addEventListener('click', e => { const b = e.target.closest('[data-nav]'); if (!b || !cur) return;
+    if (b.dataset.nav === 'x') { closeReview(); renderAll(); return; } if (!cur.nav) return;
+    const nv = cur.nav, tit = cur.navTit, i = nv.indexOf(cur.rec.id) + +b.dataset.nav, rec = R.find(x => x.id === nv[i]); if (!rec) return;
+    closeReview(); openRec(rec, nv).then(() => { if (cur) { cur.navTit = tit; renderNav(); } }); });
+  // rà soát lần lượt mọi bài cần xem của một lớp (sau khi chấm ảnh scan, hoặc bấm ▶ Rà soát)
+  // thứ tự rà soát: bài chưa rõ học sinh / trùng (sửa SBD trước), rồi mã đề, rồi từng câu; bài trùng cùng SBD đứng cạnh nhau
+  // bài chấm từ cùng một tệp ảnh (cùng tên) hơn 1 lần: giữ 1 bài mỗi ảnh (ưu tiên bài đã sửa tay, rồi bài chấm trước), trả về id các bản thừa
+  function sameFile(c) {
+    const by = new Map(); R.forEach(r => { if (r.cls !== c || !r.src || r.src === 'camera' || r.src === 'key') return; (by.get(r.src) || by.set(r.src, []).get(r.src)).push(r); });
+    const out = []; by.forEach(L => { if (L.length < 2) return; L.sort((a, b) => (edited(b) ? 1 : 0) - (edited(a) ? 1 : 0) || a.t - b.t); L.slice(1).forEach(r => out.push(r.id)); }); return out;
+  }
+  function reviewQueue(c) {
+    return stuRows(c).filter(x => x.r && (needLook(x) || x.extra || x.dupOld)).map((x, i) => ({ id: x.r.id, k: lookK(flags(x.r)), stt: eff(x.r).stt ?? 1e9, i }))
+      .sort((a, b) => a.k - b.k || (a.k === 1 ? a.stt - b.stt : 0) || a.i - b.i).map(x => x.id);
+  }
+  // tóm tắt lý do: "2 trùng · 1 chưa rõ học sinh · 5 tô nhiều ô"
+  function lookSum(ids) {
+    const n = {}; ids.forEach(id => { const r = R.find(x => x.id === id); const k = r ? lookK(flags(r)) : 99; n[k] = (n[k] || 0) + 1; });
+    return Object.keys(n).sort((a, b) => a - b).map(k => n[k] + ' ' + (LOOK[k] ? LOOK[k][1] : 'khác')).join(' · ');
+  }
+  function startReview(c) { const q = reviewQueue(c); if (!q.length) return toast('Không còn bài nào cần rà soát', 0);
+    const rec = R.find(x => x.id === q[0]); openRec(rec, q).then(() => { if (cur) { cur.nav = q; cur.navTit = 'rà soát'; renderNav(); } }); }
+  $('#chDone').addEventListener('keydown', e => { const i = e.target.closest('[data-rsf]'); if (!i || e.key !== 'Enter') return; e.preventDefault(); const r = R.find(x => x.id === i.dataset.rsf); if (r) rsSetStt(r, i.value); });
   $('#chDone').addEventListener('click', async e => {
     const b = e.target.closest('button, input'); if (!b) return;
     if (b.dataset.xv != null) { XV = XV && XV.cls === b.dataset.xv ? null : { cls: b.dataset.xv, f: 'all', pick: null }; return renderChDone(); }
     if (!XV) return; const c = XV.cls;
     if (b.dataset.xf) { XV.f = b.dataset.xf; return renderChDone(); }
     if (b.dataset.xk != null) { const k = +b.dataset.xk; if (b.checked) XV.pick.add(k); else XV.pick.delete(k); return renderChDone(); }
-    if (b.dataset.xo) { const rec = R.find(r => r.id === b.dataset.xo); return rec && openRec(rec); }
+    if (b.dataset.xo) { const rec = R.find(r => r.id === b.dataset.xo); const nav = [...$('#chDone').querySelectorAll('button[data-xo]')].map(x => x.dataset.xo); return rec && openRec(rec, nav); }
+    if (b.dataset.xa === 'rs') return startReview(c);
     if (b.dataset.xr != null) return retake(c, [+b.dataset.xr]);
     if (b.dataset.xn != null) { S.vang = S.vang || {}; (S.vang[c] = S.vang[c] || []).push(+b.dataset.xn); saveCfg(); renderAll(); maybeAskDone(); return; }
     if (b.dataset.xu != null) { S.vang[c] = (S.vang[c] || []).filter(x => x !== +b.dataset.xu); saveCfg(); return renderAll(); }
+    if (b.dataset.rt) { XV.rt = XV.rt === b.dataset.rt ? null : b.dataset.rt; return renderChDone(); }
+    if (b.dataset.rsok) { const r = R.find(x => x.id === b.dataset.rsok), i = $(`#chDone [data-rsf="${b.dataset.rsok}"]`); return r && rsSetStt(r, i && i.value); }
+    if (b.dataset.rsp) { const [id, qi, j] = b.dataset.rsp.split('|'), r = R.find(x => x.id === id); if (!r) return; r.ov = r.ov || {}; r.ov.p1 = r.ov.p1 || {}; r.ov.p1[+qi] = +j; persist(r); return toast('Câu ' + (+qi + 1) + ': ' + (+j < 0 ? 'bỏ trống' : 'ABCD'[+j])); }
+    if (b.dataset.rskeep) { const r = R.find(x => x.id === b.dataset.rskeep); if (!r) return; r.ov = r.ov || {}; r.ov.multiOk = true; r.ov.doubtOk = true; persist(r); return; }
     const a = b.dataset.xa;
+    if (a === 'rsk') { const g = lookGroups(c).find(x => x.k === b.dataset.k); if (!g) return; const q = g.L.map(r => r.id); return openRec(g.L[0], q).then(() => { if (cur) { cur.nav = q; cur.navTit = 'rà soát'; renderNav(); } }); }
+    if (a === 'dfile') { const ids = sameFile(c); if (!ids.length || !confirm(`Xoá ${ids.length} bài chấm 2 lần từ cùng một ảnh? Mỗi ảnh giữ lại 1 bài (bài đã sửa tay, nếu không thì bài chấm trước).`)) return;
+      R = R.filter(r => !ids.includes(r.id)); await imgDel(ids); saveRes(); renderAll(); return toast('Đã xoá ' + ids.length + ' bài chấm 2 lần'); }
     if (a === 'pick') { XV.pick = XV.pick ? null : new Set(); return renderChDone(); }
     if (a === 'redo') return retake(c, [...XV.pick]);
     if (a === 'delm') {
@@ -3078,7 +3366,8 @@
     const P = S.ptsBy[S.tpl] = Object.assign({}, S.ptsBy[S.tpl] || {});
     const k = s.dataset.pt;
     if (/^c\d$/.test(k)) { const v = parseInt(s.value, 10), mx = +s.max; P[k] = isNaN(v) ? null : Math.max(0, Math.min(mx, v)); }
-    else if (k === 'thang') { const v = parseFloat(String(s.value).replace(',', '.')); P.thang = v > 0 ? v : 10; }
+    else if (k === 'thang') { const v = parseFloat(String(s.value).replace(',', '.')), tl0 = (P.thang || 10) - (P.tn != null ? P.tn : (P.thang || 10)); P.thang = v > 0 ? v : 10; P.tn = Math.max(0, round2(P.thang - tl0)); }
+    else if (k === 'tn' || k === 'tl') { const v = parseFloat(String(s.value).replace(',', '.')), th = P.thang || 10; if (isNaN(v) || v < 0) { renderPts(); return; } P.tn = round2(Math.min(th, k === 'tn' ? v : th - v)); }
     else P[k] = k === 'd2mode' ? s.value : parseFloat(s.value);
     saveCfg(); renderPts(); renderKeys(); renderResults();
   });
@@ -3542,6 +3831,27 @@
   }
   const dayVN = t => new Date(t).toLocaleDateString('vi-VN');
   // tổng điểm tối đa theo số câu đã đặt (hoặc theo đáp án) của một mẫu
+  // số câu từng phần: số đã đặt, không thì theo đáp án mã đầu tiên
+  // vẽ khung điểm: cùng cấu trúc thì chỉ cập nhật giá trị, ô tổng phần, dòng báo – không thay ô nhập (chạm sang ô khác không bị mất)
+  function patchPts(h) {
+    const el = $('#stPts'), t = document.createElement('div'); t.innerHTML = h;
+    const ks = x => [...x.querySelectorAll('[data-pt]')].map(n => n.dataset.pt).join() + '|' + x.children.length;
+    if (el._h === h) return;
+    if (!el._h || ks(el) !== ks(t)) { el.innerHTML = h; el._h = h; return; }
+    t.querySelectorAll('[data-pt]').forEach(n => {
+      const o = el.querySelector(`[data-pt="${n.dataset.pt}"]`);
+      if (o.tagName === 'SELECT') { if (o.innerHTML !== n.innerHTML) o.innerHTML = n.innerHTML; o.value = n.value; }
+      else if (o !== document.activeElement) { o.value = n.value; o.placeholder = n.placeholder; }
+    });
+    const tn = t.querySelectorAll('.ptSum, .banner, small'), on = el.querySelectorAll('.ptSum, .banner, small');
+    on.forEach((o, i) => { if (tn[i] && o.outerHTML !== tn[i].outerHTML) o.outerHTML = tn[i].outerHTML; });
+    el._h = h;
+  }
+  function partN(tpl) {
+    const cap = capOf(TPL.get(tpl)), P = ptsOf(tpl), k0 = Object.values(keysOf(tpl))[0] || null;
+    const fk = [k0 ? (k0.p1 || '').length : null, k0 ? Math.floor((k0.p2 || '').length / 4) : null, k0 ? (k0.p3 || []).length : null];
+    return [P.c1 ?? fk[0], cap.n2 ? P.c2 ?? fk[1] : 0, cap.n3 ? P.c3 ?? fk[2] : 0];
+  }
   function ptsMax(tpl) {
     const tp = TPL.get(tpl), cap = capOf(tp), P = ptsOf(tpl);
     if (P.c1 != null || P.c2 != null || P.c3 != null) return (P.c1 || 0) * P.d1 + (cap.n2 ? (P.c2 || 0) * P.d2 : 0) + (cap.n3 ? (P.c3 || 0) * P.d3 : 0);
@@ -3648,10 +3958,7 @@
   }
   function lsClass(d, c) { // danh sách học sinh + điểm của 1 lớp trong đợt đã xong
     return withDot(d, () => {
-      const by = new Map(); R.filter(r => r.cls === c).forEach(r => by.set(eff(r).stt, r));
-      const rows = students(c).map(st => { const r = by.get(st.stt); by.delete(st.stt); return `<div class="hr"><span class="n">${st.stt}. ${esc(st.ten)}</span><span class="d">${r ? fmt(score(r).diem) : '<span class="muted">' + ((S.vang[c] || []).includes(st.stt) ? 'vắng' : '–') + '</span>'}</span></div>`; });
-      by.forEach((r, k) => rows.push(`<div class="hr"><span class="n">${k ?? '?'}. (không có trong danh sách)</span><span class="d">${fmt(score(r).diem)}</span></div>`));
-      return rows.join('');
+      return stuRows(c).map(x => `<div class="hr"><span class="n">${x.dupOld ? '<span class="bad">↳ bài trùng</span>' : (x.extra ? '' : x.st.stt + '. ') + esc(x.st.ten)}</span><span class="d">${x.r ? fmt(x.s.diem) : '<span class="muted">' + (x.vang ? 'vắng' : '–') + '</span>'}</span></div>`).join('');
     });
   }
   $('#lsNam').onchange = () => { $('#lsDot').value = ''; LSV = ''; renderHistory(); };
@@ -4279,7 +4586,8 @@
         <li>Luôn mở <b>Bảng kiểm tra đáp án</b> để soát. Đáp án còn thiếu hoặc lỗi thì đợt vẫn lưu được nhưng <b>chưa cho chấm</b>.</li>
         <li>Sửa đáp án khi đã có bài: app tự chấm lại và báo bao nhiêu em đổi điểm.</li></ul>`],
       ['dot', 'Điểm từng phần và thang điểm', `<ul>
-        <li>Điểm mỗi câu theo từng phần của mẫu phiếu. Tổng điểm <b>vượt thang</b> (mặc định 10) thì không lưu được; <b>thiếu</b> thì app chỉ nhắc.</li>
+        <li>Đặt trước <b>Thang điểm</b> (thường 10), <b>Điểm trắc nghiệm</b> (phần máy chấm, vd 7) – app tự tính <b>Điểm tự luận</b> còn lại (vd 3), hoặc gõ điểm tự luận để app tính điểm trắc nghiệm.</li>
+        <li>Từng phần: số câu × điểm mỗi câu = ô <b>Tổng phần</b> (máy tự tính). Tổng các phần <b>vượt</b> điểm trắc nghiệm thì không lưu đợt được; <b>còn thiếu</b> thì app nhắc để thầy cô kiểm tra lại.</li>
         <li>Đợt sau giống đợt trước: dùng <b>Sao chép từ đợt cũ</b> để lấy mẫu, điểm, đáp án rồi sửa lại.</li>
         <li>Đợt đã có bài thì không đổi được mẫu phiếu (app chỉ giữ ảnh đã nắn theo mẫu cũ): app hỏi tạo đợt mới hay xoá bài.</li></ul>`],
       ['dot', 'In phiếu cho học sinh', `<ul><li>Trong khung tạo đợt, mở <b>Tải phiếu của mẫu này để in</b>: tải phiếu in A4 (PDF) để cắt phát cho học sinh, mẫu đề Word có sẵn phiếu ở cuối, hoặc 1 phiếu (ảnh PNG) để tự chèn vào đề.</li>
@@ -4326,9 +4634,19 @@
         <li><b>Bài lớp khác</b>: mã lớp trên phiếu khác lớp đang chấm – kiểm tra rồi chuyển lớp nếu cần.</li>
         <li><b>Trùng STT</b>: em này đã có bài, app hỏi thay bài cũ hay không. Mỗi em chỉ giữ 1 bài.</li>
         <li><b>Câu vàng</b> (tô mờ, vết tẩy) và <b>đỏ</b> (tô nhiều ô): chạm vào câu trong bảng đáp án để sửa trước khi Lưu.</li></ul>`],
+      ['', 'Chấm ảnh scan và rà soát', `<ul>
+        <li>Bấm <b>🖼 Chọn ảnh bài làm</b>, chọn cả thư mục ảnh scan. App chấm liền một mạch rồi báo: chấm được bao nhiêu ảnh, bao nhiêu bài cần xem lại.</li>
+        <li>Bấm <b>▶ Rà soát lần lượt</b>: app mở từng bài cần xem. Sửa xong bấm <b>Lưu</b> là sang bài tiếp; hoặc dùng <b>‹ Bài trước / Bài tiếp ›</b>.</li>
+        <li><b>Không đọc được SBD</b> (em không tô hoặc tô sai): gõ SBD ghi trên phiếu (hoặc vài chữ trong tên) vào ô <b>Sửa SBD</b>, chạm đúng em để gán bài.</li>
+        <li><b>Trả lời ngắn</b> đọc sai: chạm ô TL trong bảng, gõ số (vd 600, -1,5; nút ± đổi dấu) rồi bấm ✔.</li>
+        <li><b>Ảnh không đọc được</b> hiện ngay dưới nút chọn ảnh, kèm lý do: <b>Xem</b> ảnh, <b>✋ Chọn 4 góc</b> (chạm 4 vạch góc phiếu; phiếu scan nằm ngang thì bấm <b>⟳ Xoay</b> cho đứng thẳng trước) để chấm, hoặc <b>Bỏ</b>. Danh sách này mất khi tải lại trang – chọn lại ảnh là được.</li>
+        <li><b>Khung Rà soát lỗi</b> (Chấm bài › Xem &amp; sửa): mỗi loại lỗi một mục kèm số bài, xếp theo thứ tự nên sửa (chưa rõ học sinh → trùng → mã đề → tô nhiều ô, tô mờ). Chạm mục để xem các bài: tô nhiều ô/tô mờ có ảnh cắt đúng câu và nút A B C D Trống để sửa ngay, hoặc <b>Giữ nguyên như máy đọc</b>; chưa rõ học sinh có ô gõ SBD. Mục nào xong thì tự ẩn. Nút <b>▶ Mở lần lượt</b> mở từng bài, Lưu là sang bài tiếp.</li>
+        <li>Một em có 2 bài (tô trùng SBD với bạn): mở bài trùng, khung đỏ dưới tên hiện <b>đủ các bài cùng SBD</b> kèm ảnh cắt vùng SBD và mã đề. So số tô trên phiếu, bài nào app đọc sai thì gõ SBD đúng ở bài đó rồi bấm <b>Đổi</b> – bài còn lại hết trùng.</li>
+        <li>Hai ảnh giống hệt nhau (phiếu bị scan 2 lần): app ghi rõ và có nút <b>🗑 Xoá bản thừa</b>.</li></ul>`],
       ['', 'Chấm lại, xem lại bài đã chấm', `<ul>
         <li>Cuối trang là <b>Các lớp đã chấm trong đợt này</b>. Bấm <b>Xem &amp; sửa</b> ở một lớp để mở danh sách theo tên.</li>
-        <li>Lọc <b>Cần xem lại</b> (bài có lỗi, tô nhiều ô) hoặc <b>Chưa có bài</b> (để biết em nào còn thiếu, đánh dấu Vắng).</li>
+        <li>Lọc <b>Cần xem lại</b> (bài có lỗi, tô nhiều ô), <b>Chưa rõ học sinh</b>, <b>Bài trùng</b>, <b>Chưa có bài</b> (để biết em nào còn thiếu, đánh dấu Vắng), <b>✎ Đã sửa tay</b>.</li>
+        <li>Mọi bài đều có một dòng; bài thầy cô đã sửa tay có dấu <b>✎</b> (Excel có cột Sửa tay).</li>
         <li>Từng em: <b>Xem</b> bài, <b>Chấm lại</b>. Nhiều em: <b>Chọn nhiều em</b>, tick rồi Chấm lại (camera đếm số em còn lại) hoặc Xoá bài.</li>
         <li><b>↻ Chấm lại cả lớp</b>: khi chấm nhầm đợt/lớp hoặc muốn chụp lại từ đầu.</li></ul>`]] },
     tKq: { t: 'Hướng dẫn trang Kết quả', s: [
@@ -4385,7 +4703,7 @@
     if (e.target.id === 'helpModal' || e.target.closest('[data-hclose]')) $('#helpModal').classList.remove('show');
   });
 
-  window.__app = { activate, newDot, finishDot, openEditor, goSet, loadDots, openDots: n => openDots(n), doneDots: n => doneDots(n), blankCur, saveKeysText, ask, cam: () => cam, checkStorage, renderHistory, parseClsRows, histAll, renderAnalysis, questions, S: () => S, R: () => R, score, flags, readImage, makeRec, parseKeys, keysToText, parseLong, readXlsx, drawResult };
+  window.__app = { startReview: c => startReview(c), activate, newDot, finishDot, openEditor, goSet, loadDots, openDots: n => openDots(n), doneDots: n => doneDots(n), blankCur, saveKeysText, ask, cam: () => cam, checkStorage, renderHistory, parseClsRows, histAll, renderAnalysis, questions, S: () => S, R: () => R, score, flags, readImage, makeRec, parseKeys, keysToText, parseLong, readXlsx, drawResult };
 })();
 
 </script>

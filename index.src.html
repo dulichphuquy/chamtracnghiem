@@ -34,6 +34,11 @@
   label { display:block; margin:6px 0; font-weight:600; font-size:14px; }
   label small { font-weight:400; color:#64748b; display:block; }
   .row { display:flex; gap:8px; align-items:center; } .row > * { flex:1; }
+  .prog { height:12px; background:#e3efec; border-radius:6px; overflow:hidden; margin:6px 0 4px; } .prog i { display:block; height:100%; background:linear-gradient(90deg,#0f766e,#14b8a6); border-radius:6px; transition:width .2s; }
+  .progT { display:flex; justify-content:space-between; gap:8px; font-size:13px; color:#475569; flex-wrap:wrap; }
+  .ptTop, .ptRow { align-items:flex-end; } .ptTop label, .ptRow label { min-width:0; }
+  .ptTop { background:#effaf7; border:1px solid #99d5c9; border-radius:10px; padding:8px; margin-bottom:6px; }
+  .ptSum { min-height:44px; border:1px dashed #99d5c9; border-radius:8px; background:#f6fbfa; display:flex; align-items:center; justify-content:center; font-size:15px; margin-top:4px; }
   .key input { font-family:ui-monospace, Menlo, Consolas, monospace; letter-spacing:2px; text-transform:uppercase; }
   .bad { color:var(--red); } .muted { color:#94a3b8; }
   #camBox { position:relative; background:#000; border-radius:12px; overflow:hidden; display:none; }
@@ -61,7 +66,7 @@
   .camopt { margin-top:8px; } .camopt label { font-size:13px; }
   #cornerPick { position:fixed; inset:0; background:#000; z-index:40; display:none; flex-direction:column; padding-top:env(safe-area-inset-top); padding-bottom:env(safe-area-inset-bottom); } #cornerPick.show { display:flex; }
   #cornerPick canvas { flex:1; width:100%; min-height:0; object-fit:contain; touch-action:none; }
-  #cornerPick .bar2 { display:flex; gap:8px; padding:10px; background:#111; color:#fff; align-items:center; } #cornerPick .bar2 span { flex:1; font-size:14px; }
+  #cornerPick .bar2 { display:flex; gap:8px; padding:10px; background:#111; color:#fff; align-items:center; } #cornerPick .bar2 { flex-wrap:wrap; } #cornerPick .bar2 span { flex:1 1 100%; font-size:14px; } #cornerPick .bar2 button { flex:1 1 0 !important; min-width:0; }
   #btnTorch.pulse { background:#f59e0b; animation:tpulse 1s infinite; } @keyframes tpulse { 50% { transform:scale(1.12); } }
   #focusRing { position:absolute; width:64px; height:64px; margin:-32px 0 0 -32px; border:2px solid #facc15; border-radius:8px; pointer-events:none; opacity:0; }
   #focusRing.show { animation:fring .9s ease-out; } @keyframes fring { 0% { opacity:1; transform:scale(1.4); } 40% { opacity:1; transform:scale(1); } 100% { opacity:0; transform:scale(1); } }
@@ -74,6 +79,25 @@
   #rvGrid button small { display:block; font-size:11px; color:#64748b; } #rvGrid button b { font-size:19px; }
   #rvGrid .g { background:#ecfdf3; border-color:#86efac; } #rvGrid .r { background:#fef2f2; border-color:#fca5a5; } #rvGrid .y { background:#fff7d6; border-color:#facc15; } #rvGrid .sel { outline:3px solid var(--pri); }
   #rvGrid .r b { color:#b91c1c; } #rvGrid .g b { color:#15803d; } #rvGrid i { font-style:normal; font-size:11px; color:#b91c1c; display:block; }
+  #rvWhy { margin:4px 0 6px; } #rvWhy a { display:block; background:#fdecee; border:1px solid #f5b5bd; color:#b91c1c; border-radius:8px; padding:6px 10px; font-size:14px; text-decoration:none; } #rvWhy a.w { background:#fff7e6; border-color:#f5c26b; color:#92400e; }
+  @keyframes blink { 0%,100% { background:transparent; } 50% { background:#fff3b0; } } #rvFlags.blink { animation:blink .6s 2; border-radius:8px; }
+  #rvDup:empty { display:none; } #rvDup { border:2px solid #f5b5bd; background:#fff; border-radius:10px; padding:8px; margin:0 0 8px; } #rvDup .dupH { color:#b91c1c; font-weight:700; } #rvDup .help { margin:2px 0 6px; }
+  .dupR { display:flex; gap:8px; align-items:flex-start; padding:6px 0; border-top:1px solid #f1e4e6; font-size:14px; } .dupR.me { background:#fff7e6; border-radius:8px; padding:6px; }
+  .dupR img { width:48%; max-width:260px; border:1px solid var(--line); border-radius:6px; flex:0 0 auto; } .dupI { flex:1; min-width:0; }
+  .dupF { display:flex; gap:6px; margin-top:6px; } .dupF input { flex:1; min-width:0; padding:7px; } .dupF button, .dupB button { border:1px solid var(--line); background:#fff; border-radius:8px; padding:6px 10px; font-weight:700; }
+  .dupB { display:flex; gap:6px; flex-wrap:wrap; margin-top:6px; } .dupB button.del { color:#b91c1c; }
+  .rsBox { border:2px solid #f5b5bd; border-radius:12px; padding:8px; margin:6px 0 10px; background:#fff; } .rsBox.ok { border-color:#99d5c9; background:#effaf7; color:#0f766e; font-weight:700; }
+  .rsH { font-size:14px; margin:0 0 6px; } .rsT { display:flex; width:100%; align-items:center; gap:8px; border:1px solid var(--line); background:#fff; border-radius:10px; padding:10px 12px; margin:4px 0; font-size:15px; text-align:left; }
+  .rsT span { flex:1; font-weight:700; } .rsT.red span { color:#b91c1c; } .rsT.yel span { color:#92400e; } .rsT.sel { background:#fdf2f3; } .rsT i { font-style:normal; color:#94a3b8; }
+  .rsL { padding:4px 0 8px 6px; border-left:3px solid #f5b5bd; margin:0 0 6px 6px; } .rsI { border-bottom:1px solid #f1e4e6; padding:8px 4px; font-size:14px; }
+  .rsC { display:block; max-width:100%; border:1px solid var(--line); border-radius:6px; margin:6px 0; min-height:20px; } .rsQ { display:flex; flex-direction:column; gap:2px; } .rsQ .rsC { max-width:100%; height:44px; width:auto; } .rsC.rsId { max-width:240px; }
+  .rsAB { display:flex; gap:4px; align-items:center; flex-wrap:wrap; } .rsAB { flex-wrap:nowrap; } .rsAB b { font-size:13px; white-space:nowrap; } .rsAB button { min-width:38px; padding:0 6px; min-height:40px; border:1px solid var(--line); background:#fff; border-radius:8px; font-weight:800; } .rsAB button.on { background:#fde68a; border-color:#f59e0b; }
+  #rvNav { display:flex; align-items:center; gap:8px; margin:0 0 8px; } #rvNav span { flex:1; text-align:center; font-size:14px; color:var(--mut,#666); } #rvNav button { min-height:44px; padding:0 14px; border-radius:10px; border:1px solid var(--line); background:#fff; font-weight:700; font-size:15px; } #rvNav button:disabled { opacity:.35; } #rvNav button.x { color:#b91c1c; }
+  .rvFind { margin:4px 0 8px; } .rvFind label { display:block; font-size:14px; } .rvFind input { width:100%; min-height:46px; font-size:18px; padding:0 10px; border-radius:10px; border:1px solid var(--line); margin-top:4px; box-sizing:border-box; } .rvFind.need input { border:2px solid #e11d2e; background:#fff5f5; }
+  #rvFindR { display:flex; flex-direction:column; gap:4px; margin-top:4px; font-size:14px; } #rvFindR:empty { display:none; } #rvFindR button { text-align:left; min-height:42px; padding:4px 10px; border-radius:8px; border:1px solid var(--line); background:#fff; font-size:15px; }
+  #rvPick .tlIn { display:flex; gap:6px; width:100%; } #rvPick .tlIn input { flex:1; min-width:0; min-height:50px; font-size:22px; font-weight:800; text-align:center; border-radius:10px; border:2px solid var(--pri); }
+  #rvPick .tlIn button { flex:0 0 auto; min-width:50px; font-size:17px; padding:0 8px; }
+  #upFails .hr { gap:6px; } #upFails .hr button { flex:0 0 auto; } #upMsg .big { margin-top:8px; }
   #rvPick { display:flex; gap:6px; flex-wrap:wrap; margin:4px 0 8px; } #rvPick:empty { display:none; } #rvPick span { width:100%; font-size:14px; }
   #rvPick button { flex:1; min-width:54px; min-height:50px; font-size:20px; font-weight:800; border-radius:10px; border:1px solid var(--line); background:#fff; } #rvPick button.on { background:var(--pri); color:#fff; } #rvPick button.k { border:2px solid var(--grn); }
   #rvHelp summary { font-size:14px; color:#475569; padding:6px 0; }
@@ -191,7 +215,7 @@
   .banner { background:#ecfdf5; border:1px solid #a7f3d0; border-radius:10px; padding:8px 10px; font-size:14px; margin:8px 0; } .banner:empty { display:none; } .banner.bad { background:#fef2f2; border-color:#fca5a5; color:#991b1b; }
   .lr { display:flex; align-items:center; gap:6px; padding:8px 4px; border-bottom:1px solid #eef2f1; } .lr label.sw { flex:1; margin:0; font-weight:700; } .lr .m { font-size:13px; color:#64748b; } .lr button { flex:0 0 auto; border:1px solid var(--line); background:#f8fafc; border-radius:8px; padding:6px 9px; font-size:13px; } .lr button.x { color:#b91c1c; } .lr.on { background:#f0fdf9; }
   .cl { border:1px solid var(--line); border-radius:10px; margin:8px 0; } .cl > .ch { display:flex; align-items:center; gap:8px; padding:9px 10px; } .cl > .ch b { flex:1; } .cl > .ch button { border:1px solid #99d5c9; background:#fff; color:var(--pri); border-radius:8px; padding:6px 10px; font-weight:700; } .cl .bd { border-top:1px solid var(--line); padding:8px 10px; }
-  .hr { display:flex; align-items:center; gap:6px; padding:6px 2px; border-bottom:1px solid #f1f5f4; font-size:14px; } .hr .n { flex:1; min-width:0; overflow:hidden; text-overflow:ellipsis; white-space:nowrap; } .hr .d { flex:0 0 auto; font-weight:800; } .hr button { flex:0 0 auto; border:1px solid var(--line); background:#fff; border-radius:8px; padding:5px 8px; font-size:13px; } .hr.w { background:#fff7e6; } .hr.e { background:#fdecee; } .hr input { width:auto; transform:scale(1.25); }
+  .hr { display:flex; align-items:center; gap:6px; padding:6px 2px; border-bottom:1px solid #f1f5f4; font-size:14px; } .hr .n { flex:1; min-width:0; overflow:hidden; text-overflow:ellipsis; white-space:nowrap; } .hr .d { flex:0 0 auto; font-weight:800; } .hr .n small { white-space:normal; display:block; } .hr button { flex:0 0 auto; border:1px solid var(--line); background:#fff; border-radius:8px; padding:5px 8px; font-size:13px; } .hr.w { background:#fff7e6; } .hr.e { background:#fdecee; } .hr input { width:auto; transform:scale(1.25); }
   #askModal { position:fixed; inset:0; background:rgba(15,23,42,.6); z-index:62; display:none; align-items:center; justify-content:center; padding:16px; } #askModal.show { display:flex; } #askBody h3 { margin:0 0 8px; } #askBody .askb { margin-top:10px; } #askBody .kp { font-family:ui-monospace,Menlo,Consolas,monospace; font-size:13px; background:#f1f7f5; border-radius:8px; padding:6px 8px; word-break:break-all; }
   #askBody button.danger { background:#fee2e2; color:#991b1b; }
   /* hướng dẫn riêng từng trang */
@@ -245,6 +269,7 @@
     <button class="big sec" onclick="document.getElementById('fileIn').click()">🖼 Chọn ảnh bài làm (nhiều ảnh)</button>
     <input type="file" id="fileIn" accept="image/*" multiple hidden>
     <div id="upMsg" class="help">Ảnh scan được chấm liền một mạch, không dừng; bài có lỗi được gom vào mục Rà soát lỗi (tab Kết quả).</div>
+    <div id="upFails"></div>
   </div>
 </section>
 
@@ -342,7 +367,6 @@
     <div id="stList" class="help"></div>
     <div id="maLopBox" class="row" style="align-items:center"><label style="flex:1">Mã lớp tô trên phiếu <small>(2 số, VD 02 = 10A2 – app báo khi gặp bài lớp khác)</small></label><input id="stMaLop" type="number" inputmode="numeric" min="0" max="99" placeholder="VD 02" style="flex:0 0 90px"></div>
     <div id="clsView"></div><div id="clsEdit"></div></div>
-    </div>
     <div class="card">
     <details class="sub" id="addBox"><summary>➕ Thêm lớp</summary>
     <div id="copyBox"></div>
@@ -376,10 +400,14 @@
 <div id="camBox"><video id="video" playsinline muted autoplay></video><canvas id="overlay"></canvas><button id="btnTorch" style="display:none">🔦 Đèn</button><div id="focusRing"></div><div id="camMode"><button data-cm="auto">Tự chụp</button><button data-cm="manual">Bấm nút chụp</button></div><button id="btnShot" aria-label="Chụp"></button><div id="camTpl"></div><div id="camHit"></div><div id="camMsg">Đưa phiếu vào khung</div><button id="btnCamHelp" data-help="cam" >❓ Hướng dẫn</button><button id="btnCamOff" aria-label="Tắt camera">✕ Tắt</button></div>
 <div id="askModal"><div class="im"><div id="askBody"></div></div></div>
 <div id="rv"><div class="panel">
+  <div id="rvNav" style="display:none"></div>
   <div id="rvName"></div><div id="rvScore"></div>
+  <div id="rvWhy"></div>
+  <div id="rvDup"></div>
   <div id="rvZoom"><canvas id="rvCanvas"></canvas><div class="zb"><button data-z="in" aria-label="Phóng to">＋</button><button data-z="out" aria-label="Thu nhỏ">－</button><button data-z="fit" aria-label="Vừa khung">⤢</button></div></div>
   <div id="rvKeyMa"><label>Mã đề <input id="rvKeyMaIn" type="text" inputmode="numeric" maxlength="3" autocomplete="off"></label><span class="help">Đọc sai thì gõ lại 3 số, hoặc chạm ô mã đề trên ảnh.</span></div>
   <div id="rvGrid"></div><div id="rvPick"></div>
+  <div class="rvFind rvWho"><label id="rvFindL">Sửa SBD <input id="rvFind" type="text" autocomplete="off" enterkeyhint="search"></label><div id="rvFindR"></div></div>
   <div class="row rvWho"><label>Học sinh <select id="rvStt"></select></label><label style="flex:0 0 110px">Mã đề <select id="rvMa"></select></label></div>
   <div id="rvFlags"></div>
   <div id="rvAuto"></div>
@@ -391,7 +419,7 @@
 <div id="helpModal"><div class="im"><button class="imx" data-hclose aria-label="Đóng">✕</button><div id="helpBody"></div><button class="big sec" data-hclose style="margin-top:10px">Đã hiểu</button></div></div>
 <div id="acctModal"><div class="im"><button class="imx" data-ac="close" aria-label="Đóng">✕</button><div id="acBody"></div></div></div>
 <div id="instModal"><div class="im"><button class="imx" data-im="close" aria-label="Đóng">✕</button><div id="imBody"></div></div><div id="imArrow">⬇</div></div>
-<div id="cornerPick"><canvas id="cpCanvas"></canvas><div class="bar2"><span id="cpMsg"></span><button class="big sec" id="cpUndo" style="flex:0 0 80px">↶</button><button class="big sec" id="cpCancel" style="flex:0 0 80px">Huỷ</button></div></div>
+<div id="cornerPick"><canvas id="cpCanvas"></canvas><div class="bar2"><span id="cpMsg"></span><button class="big sec" id="cpRot" title="Xoay ảnh 90°">⟳ Xoay</button><button class="big sec" id="cpUndo" style="flex:0 0 80px">↶</button><button class="big sec" id="cpCancel" style="flex:0 0 80px">Huỷ</button></div></div>
 <button id="shareNow"></button><div id="toast"></div>
 <script>/*VER*/</script>
 <script>/*FBCFG*/</script>

@@ -1,17 +1,21 @@
 {
- "version": "2.8.0",
- "date": "09/12/2026",
+ "version": "2.9.0",
+ "date": "10/12/2026",
  "notes": [
-  "Thiết lập chia 2 phần: Đợt chấm (Chưa chấm / Đang chấm, mỗi đợt có Sửa, Xoá, Chấm xong) và Lớp & danh sách (tick lớp cho từng đợt). Nhiều đợt chấm song song, mỗi đợt đáp án và điểm riêng.",
-  "Tạo đợt: tên, mẫu phiếu, điểm từng phần theo mẫu (tổng vượt thang 10 thì chặn), đáp án gõ/tải file/CHỤP PHIẾU ĐÁP ÁN, sao chép từ đợt cũ. Đáp án thiếu hoặc lỗi thì chưa cho chấm.",
-  "Chấm bài chọn Năm → Đợt → Lớp; cuối trang có 'Các lớp đã chấm': xem theo tên, lọc Cần xem lại / Chưa có bài, chấm lại cả lớp hoặc tick nhiều em để chụp lại, xoá bài.",
-  "Sửa đáp án đợt đã có bài: app tự chấm lại và báo bao nhiêu em đổi điểm. Mã đề không có trong đợt được báo đỏ.",
-  "Chấm đủ các lớp app hỏi 'Chấm xong?'; đợt đã xong chuyển sang Lịch sử (chọn Năm, Đợt; xem từng lớp, Excel, ảnh, Mở lại).",
-  "Excel cả đợt: Tổng hợp (số câu đúng, điểm từng phần, cột vàng Điểm tự luận + Tổng tự cộng), Thống kê theo lớp, Cần xem lại (cột Đã xem), mỗi lớp 1 trang, Đáp án + cách tính, Phân tích câu; cột Nhắc học sinh ghi câu tô nhiều ô, bỏ trống, tô nhạt. Ảnh cả đợt mỗi lớp 1 thư mục. Nút Dọn bài trùng.",
-  "Danh sách kì thi: file mẫu 5 cột (STT, SBD, Họ và tên, Lớp, Phòng thi); file của trường có cột Các môn thì app hỏi chấm môn nào và chỉ giữ các phòng thi môn đó.",
-  "Năm học tự tính (sang năm mới từ 1/8), lần đầu năm mới hỏi chép lớp năm trước.",
-  "Chụp xong luôn hiện bài để thầy cô xem – chỉ khi bấm Lưu mới lưu (cả Tự chụp lẫn Bấm nút chụp).",
-  "Mỗi học sinh chỉ 1 bài: lưu trùng học sinh thì app hỏi thay bài cũ hay không, không còn nhiều bài, nhiều ảnh cho cùng một em.",
-  "Lưu xong camera tự bật lại; đặt tờ mới đè lên tờ cũ là app tự chụp tiếp, tờ cũ để yên không bị chụp lại."
+  "Khung Rà soát lỗi theo loại (Chấm bài): mỗi loại lỗi một mục kèm số bài; chạm vào để sửa ngay tại chỗ (ảnh cắt câu + A B C D, Giữ nguyên, gõ SBD); mục xong tự ẩn.",
+  "Thiết lập điểm: Thang điểm, Điểm trắc nghiệm, Điểm tự luận đưa lên đầu; mỗi phần có ô Tổng phần tự tính, app báo khi tổng các phần thiếu hoặc vượt điểm trắc nghiệm.",
+  "Thanh tiến trình khi chấm ảnh scan (số ảnh, phần trăm, thời gian còn lại).",
+  "Màn hình xem bài: lý do cần xem (trùng SBD với ảnh nào, chưa rõ SBD, tô nhiều ô…) hiện ngay dưới tên, chạm ↓ Sửa để tới chỗ sửa.",
+  "Bài trùng SBD: mở bài là thấy đủ các bài cùng SBD, ảnh cắt vùng SBD + mã đề để so, gõ SBD đúng ngay tại bài đọc sai; ảnh scan 2 lần có nút Xoá bản thừa.",
+  "Chọn 4 góc bằng tay: có nút ⟳ Xoay ảnh cho phiếu scan nằm ngang; chạm lệch vài mm vẫn đọc được (app tự dò vạch đen quanh chỗ chạm và tự nhận chiều phiếu).",
+  "Màn hình xem bài có nút ✕ Đóng. Chọn lại ảnh đã chấm: app hỏi bỏ qua hay chấm lại thay bài cũ (không còn thành 2 bài); bài lỡ chấm 2 lần từ cùng một ảnh có nút xoá một lần.",
+  "Sửa lỗi: gõ tên đợt xong chạm ngay ô điểm thì lần chạm bị mất; mục Thêm lớp chỉ hiện ở Lớp & danh sách.",
+  "Rà soát đi theo thứ tự: bài chưa rõ học sinh, bài trùng, mã đề, rồi tô nhiều ô; báo rõ số bài từng loại. Trang Kết quả xếp bài có thể chấm sai lên đầu, kèm lý do dưới tên.",
+  "Chấm ảnh scan không sót bài: mọi bài đều có một dòng ở Chấm bài – bài chưa đọc được SBD mỗi bài một dòng, em có 2 bài thì hiện cả 2. Lọc Chưa rõ học sinh, Bài trùng, ✎ Đã sửa tay.",
+  "Ô Sửa SBD ở màn hình bài: gõ SBD (hoặc vài chữ trong tên) rồi chạm đúng em để gán bài.",
+  "Trả lời ngắn: chạm ô TL trong bảng, gõ số (vd 600, -1,5) để sửa.",
+  "Ảnh scan không đọc được: hiện danh sách kèm lý do, Xem ảnh, ✋ Chọn 4 góc bằng tay để chấm.",
+  "▶ Rà soát lần lượt: mở từng bài cần xem, Lưu xong sang bài tiếp; nút ‹ Bài trước / Bài tiếp › khi xem bài.",
+  "Dấu ✎ ở bài đã sửa tay (danh sách và cột Sửa tay trong Excel)."
  ]
 }
