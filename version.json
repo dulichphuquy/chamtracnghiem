@@ -7,6 +7,7 @@
   "Màn hình xem bài: lý do cần xem (trùng SBD với ảnh nào, chưa rõ SBD, tô nhiều ô…) hiện ngay dưới tên, chạm ↓ Sửa để tới chỗ sửa.",
   "Bài trùng SBD: mở bài là thấy đủ các bài cùng SBD, ảnh cắt vùng SBD + mã đề để so, gõ SBD đúng ngay tại bài đọc sai; ảnh scan 2 lần có nút Xoá bản thừa.",
   "Chọn 4 góc bằng tay: có nút ⟳ Xoay ảnh cho phiếu scan nằm ngang; chạm theo góc ảnh cũng đọc được (app tự nhận chiều phiếu).",
+  "Màn hình xem bài có nút ✕ Đóng. Chọn lại ảnh đã chấm: app hỏi bỏ qua hay chấm lại thay bài cũ (không còn thành 2 bài); bài lỡ chấm 2 lần từ cùng một ảnh có nút xoá một lần.",
   "Sửa lỗi: gõ tên đợt xong chạm ngay ô điểm thì lần chạm bị mất; mục Thêm lớp chỉ hiện ở Lớp & danh sách.",
   "Rà soát đi theo thứ tự: bài chưa rõ học sinh, bài trùng, mã đề, rồi tô nhiều ô; báo rõ số bài từng loại. Trang Kết quả xếp bài có thể chấm sai lên đầu, kèm lý do dưới tên.",
   "Chấm ảnh scan không sót bài: mọi bài đều có một dòng ở Chấm bài – bài chưa đọc được SBD mỗi bài một dòng, em có 2 bài thì hiện cả 2. Lọc Chưa rõ học sinh, Bài trùng, ✎ Đã sửa tay.",

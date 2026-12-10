@@ -1045,7 +1045,16 @@
   // ---------------- TẢI ẢNH SCAN ----------------
   $('#fileIn').addEventListener('change', async e => {
     if (!ready()) { e.target.value = ''; return; }
-    const files = Array.from(e.target.files); e.target.value = '';
+    let files = Array.from(e.target.files); e.target.value = '';
+    { const old = files.filter(f => R.some(r => r.src === f.name && r.cls === S.cur));
+      if (old.length) {
+        const c = await ask(`<h3>${old.length} ảnh đã chấm rồi</h3><p class="help">Trong ${files.length} ảnh vừa chọn có <b>${old.length} ảnh</b> trùng tên với ảnh đã chấm của lớp ${esc(S.cur)} trong đợt này (vd ${esc(old[0].name)}). Chấm lại sẽ thành 2 bài cho cùng một em.</p>`,
+          [`Bỏ qua ${old.length} ảnh đã chấm` + (files.length > old.length ? `, chỉ chấm ${files.length - old.length} ảnh mới` : ''), `↻ Chấm lại ${old.length} ảnh, thay bài cũ`, 'Huỷ']);
+        if (c === 0) files = files.filter(f => !old.includes(f));
+        else if (c === 1) { const ids = R.filter(r => r.cls === S.cur && old.some(f => f.name === r.src)).map(r => r.id); R = R.filter(r => !ids.includes(r.id)); await imgDel(ids); saveRes(); }
+        else return;
+        if (!files.length) { $('#upMsg').textContent = 'Không có ảnh mới để chấm.'; return; }
+      } }
     let ok = 0; const bad = [], t0 = Date.now(); FAILS = FAILS.filter(f => !files.some(x => x.name === f.file.name));
     for (let i = 0; i < files.length; i++) {
       { const pc = Math.round(i / files.length * 100), el = (Date.now() - t0) / 1000, left = i ? Math.round(el / i * (files.length - i)) : null;
@@ -1726,7 +1735,8 @@
       const head = `<div class="ch"><b>${esc(c)}</b><span class="m">${main.length}/${students(c).length} em${has.length !== main.length ? ' · ' + has.length + ' bài' : ''}${ds.length ? ' · TB ' + fmt(ds.reduce((a, b) => a + b, 0) / ds.length) : ''}${nx ? ` · <span class="bad">⚠ ${nx} cần xem</span>` : ''}${nGan ? ` · <span class="bad">${nGan} bài chưa rõ học sinh</span>` : ''}${nDup ? ` · <span class="bad">${nDup} bài trùng</span>` : ''}</span><button data-xv="${esc(c)}">${open ? 'Thu gọn' : 'Xem &amp; sửa'}</button></div>`;
       if (!open) return `<div class="cl">${head}</div>`;
       const f = XV.f, pk = XV.pick, list = rows.filter(x => f === 'xem' ? x.r && (needLook(x) || x.extra || x.dupOld) : f === 'chua' ? !x.r && !x.vang : f === 'gan' ? x.extra : f === 'trung' ? x.r && (x.dupOld || x.nb > 1) : f === 'sua' ? x.r && edited(x.r) : true);
-      return `<div class="cl">${head}<div class="bd"><button class="big sec" data-xa="all">↻ Chấm lại cả lớp</button>
+      const twice = sameFile(c);
+      return `<div class="cl">${head}<div class="bd">${twice.length ? `<div class="banner bad">${twice.length} bài bị chấm 2 lần từ cùng một ảnh (chọn lại ảnh đã chấm). <button class="big del" data-xa="dfile">🗑 Xoá ${twice.length} bản chấm lần 2, giữ bài đã sửa/chấm trước</button></div>` : ''}<button class="big sec" data-xa="all">↻ Chấm lại cả lớp</button>
         ${nx ? `<button class="big go" data-xa="rs">▶ Rà soát lần lượt ${nx} bài cần xem</button>` : ''}
         <div>${[['all', 'Tất cả', rows.length], ['xem', 'Cần xem lại', nx], ['gan', 'Chưa rõ học sinh', nGan], ['trung', 'Bài trùng', nDup], ['chua', 'Chưa có bài', chua], ['sua', '✎ Đã sửa tay', has.filter(x => edited(x.r)).length]].filter(([k, , n]) => n || ['all', 'xem', 'chua'].includes(k) || XV.f === k).map(([k, t, n]) => `<button class="chip ${f === k ? 'sel' : ''}" data-xf="${k}">${t}: <b>${n}</b></button>`).join('')}<button class="chip ${pk ? 'sel' : ''}" data-xa="pick">☑ Chọn nhiều em</button></div>
         ${pk ? `<div class="acts"><button class="go" data-xa="redo" ${pk.size ? '' : 'disabled'}>📷 Chấm lại ${pk.size} em</button><button class="del" data-xa="delm" ${pk.size ? '' : 'disabled'}>🗑 Xoá bài ${pk.size} em</button></div>` : ''}
@@ -1790,16 +1800,23 @@
   }
   // đi lần lượt các bài (danh sách đang lọc / các bài cần rà soát)
   function renderNav() {
-    const el = $('#rvNav'), nv = cur && cur.nav; if (!nv) { el.innerHTML = ''; el.style.display = 'none'; return; }
+    const el = $('#rvNav'), nv = cur && cur.nav, x = cur && !cur.isNew && !cur.rec.isKey ? '<button data-nav="x" class="x" title="Đóng, về danh sách">✕ Đóng</button>' : '';
+    if (!nv) { el.innerHTML = x ? x + '<span></span>' : ''; el.style.display = x ? '' : 'none'; return; }
     const i = nv.indexOf(cur.rec.id); el.style.display = '';
-    el.innerHTML = `<button data-nav="-1" ${i <= 0 ? 'disabled' : ''}>‹ Bài trước</button><span>${i + 1}/${nv.length}${cur.navTit ? ' · ' + esc(cur.navTit) : ''}</span><button data-nav="1" ${i >= nv.length - 1 ? 'disabled' : ''}>Bài tiếp ›</button>`;
+    el.innerHTML = x + `<button data-nav="-1" ${i <= 0 ? 'disabled' : ''}>‹ Trước</button><span>${i + 1}/${nv.length}${cur.navTit ? ' · ' + esc(cur.navTit) : ''}</span><button data-nav="1" ${i >= nv.length - 1 ? 'disabled' : ''}>Tiếp ›</button>`;
   }
   $('#rvWhy').addEventListener('click', e => { if (!e.target.closest('[data-why]')) return; e.preventDefault(); const f = $('#rvFlags'), n = $('#rvFind'); (n && n.closest('.rvFind').classList.contains('need') ? n.closest('.rvFind') : f).scrollIntoView({ behavior: 'smooth', block: 'center' }); f.classList.remove('blink'); void f.offsetWidth; f.classList.add('blink'); });
-  $('#rvNav').addEventListener('click', e => { const b = e.target.closest('[data-nav]'); if (!b || !cur || !cur.nav) return;
+  $('#rvNav').addEventListener('click', e => { const b = e.target.closest('[data-nav]'); if (!b || !cur) return;
+    if (b.dataset.nav === 'x') { closeReview(); renderAll(); return; } if (!cur.nav) return;
     const nv = cur.nav, tit = cur.navTit, i = nv.indexOf(cur.rec.id) + +b.dataset.nav, rec = R.find(x => x.id === nv[i]); if (!rec) return;
     closeReview(); openRec(rec, nv).then(() => { if (cur) { cur.navTit = tit; renderNav(); } }); });
   // rà soát lần lượt mọi bài cần xem của một lớp (sau khi chấm ảnh scan, hoặc bấm ▶ Rà soát)
   // thứ tự rà soát: bài chưa rõ học sinh / trùng (sửa SBD trước), rồi mã đề, rồi từng câu; bài trùng cùng SBD đứng cạnh nhau
+  // bài chấm từ cùng một tệp ảnh (cùng tên) hơn 1 lần: giữ 1 bài mỗi ảnh (ưu tiên bài đã sửa tay, rồi bài chấm trước), trả về id các bản thừa
+  function sameFile(c) {
+    const by = new Map(); R.forEach(r => { if (r.cls !== c || !r.src || r.src === 'camera' || r.src === 'key') return; (by.get(r.src) || by.set(r.src, []).get(r.src)).push(r); });
+    const out = []; by.forEach(L => { if (L.length < 2) return; L.sort((a, b) => (edited(b) ? 1 : 0) - (edited(a) ? 1 : 0) || a.t - b.t); L.slice(1).forEach(r => out.push(r.id)); }); return out;
+  }
   function reviewQueue(c) {
     return stuRows(c).filter(x => x.r && (needLook(x) || x.extra || x.dupOld)).map((x, i) => ({ id: x.r.id, k: lookK(flags(x.r)), stt: eff(x.r).stt ?? 1e9, i }))
       .sort((a, b) => a.k - b.k || (a.k === 1 ? a.stt - b.stt : 0) || a.i - b.i).map(x => x.id);
@@ -1823,6 +1840,8 @@
     if (b.dataset.xn != null) { S.vang = S.vang || {}; (S.vang[c] = S.vang[c] || []).push(+b.dataset.xn); saveCfg(); renderAll(); maybeAskDone(); return; }
     if (b.dataset.xu != null) { S.vang[c] = (S.vang[c] || []).filter(x => x !== +b.dataset.xu); saveCfg(); return renderAll(); }
     const a = b.dataset.xa;
+    if (a === 'dfile') { const ids = sameFile(c); if (!ids.length || !confirm(`Xoá ${ids.length} bài chấm 2 lần từ cùng một ảnh? Mỗi ảnh giữ lại 1 bài (bài đã sửa tay, nếu không thì bài chấm trước).`)) return;
+      R = R.filter(r => !ids.includes(r.id)); await imgDel(ids); saveRes(); renderAll(); return toast('Đã xoá ' + ids.length + ' bài chấm 2 lần'); }
     if (a === 'pick') { XV.pick = XV.pick ? null : new Set(); return renderChDone(); }
     if (a === 'redo') return retake(c, [...XV.pick]);
     if (a === 'delm') {
