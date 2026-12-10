@@ -2774,7 +2774,7 @@
     const mx = Math.max(1, ...groups.flatMap(g => bins.map(b => pct(g.filter(x => binOf(x.s.diem) === b).length, g.length))));
     h += '<h4>Phổ điểm' + (all ? ' (% học sinh mỗi lớp)' : '') + '</h4><div class="pho">' + bins.map(b => `<div class="pc"><div class="pbars">` +
       groups.map((g, k) => { const n = g.filter(x => binOf(x.s.diem) === b).length, p = pct(n, g.length); return `<i title="${n} HS" style="height:${p / mx * 100}%;background:${all ? COLS[k % COLS.length] : '#0f766e'}"><em>${all ? '' : n || ''}</em></i>`; }).join('') +
-      `</div><span>${fmt(b * THANG / 10)}</span></div>`).join('') + '</div>';
+      `</div><span title="Điểm từ ${fmt(b * THANG / 10)} đến dưới ${fmt((b + 1) * THANG / 10)}${b === 9 ? ' (gồm cả ' + fmt(THANG) + ')' : ''}">${fmt(b * THANG / 10)}<small>đến ${b === 9 ? fmt(THANG) : fmt((b + 1) * THANG / 10)}</small></span></div>`).join('') + '</div><p class="help">Mỗi cột là một khoảng điểm, ví dụ cột 1,4–2,1 gồm các bài từ 1,4 đến dưới 2,1; cột cuối gồm cả điểm tối đa.</p>';
     if (all) h += '<div class="qcls">' + D.clsList.map((c, k) => `<span><i style="background:${COLS[k % COLS.length]}"></i>${esc(c)}</span>`).join('') + '</div>';
     h += '<h4>Xếp loại</h4>' + XL().map(([l, f]) => bar(l, D.recs.filter(x => f(x.s.diem)).length, st.n)).join('');
     h += '</div>';
