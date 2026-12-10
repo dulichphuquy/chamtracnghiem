@@ -26,11 +26,11 @@ const ok = (c, m) => { console.log((c ? 'OK  ' : 'FAIL') + ' ' + m); if (!c) pro
   await p.click('#chDone [data-xv]'); await p.waitForTimeout(300);
   const nR = await p.evaluate(() => window.__app.R().length), shown = await p.$$eval('#chDone .hr button[data-xo]', a => a.length);
   ok(shown === nR, `mọi bài đều có dòng ở Chấm bài (${shown}/${nR})`);
-  const chips = (await p.textContent('#chDone .bd')).replace(/\s+/g, ' ').slice(0, 220); console.log('  ', chips);
+  const chips = (await p.textContent('#chDone .bd')).replace(/\s+/g, ' ').slice(0, 900); console.log('  ', chips);
   ok(/Chưa rõ học sinh: 1/.test(chips) && /Bài trùng: 1/.test(chips), 'chip Chưa rõ học sinh / Bài trùng');
   await p.locator('#chDone').scrollIntoViewIfNeeded(); await p.screenshot({ path: out + '3_danh-sach.png' });
   // rà soát lần lượt
-  await p.click('#chDone [data-xa=rs]'); await p.waitForTimeout(700);
+  await p.evaluate(() => window.__app.startReview(window.__app.S().cur)); await p.waitForTimeout(700);
   ok(await p.isVisible('#rv.show #rvNav button[data-nav]'), 'Rà soát: mở bài đầu, có ‹ Bài trước / Bài tiếp ›: ' + (await p.textContent('#rvNav')).replace(/\s+/g, ' '));
   // đi tới bài chưa rõ SBD
   for (let i = 0; i < 4; i++) { if (/Chưa rõ học sinh/.test(await p.textContent('#rvName'))) break; await p.click('#rvNav [data-nav="1"]'); await p.waitForTimeout(600); }

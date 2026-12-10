@@ -32,7 +32,7 @@ const step = async (name, fn) => { try { await fn(); console.log('OK  ', name); 
     console.log('  ', await T('#upMsg')); await p.locator('#upMsg').scrollIntoViewIfNeeded(); await shot(p, 'cham-xong'); await shot(p, 'cham-xong-ca-trang', true);
   });
   const ok = (c, m) => { console.log((c ? 'OK  ' : 'FAIL') + ' ' + m); if (!c) process.exitCode = 1; };
-  await p.click('[data-up=rs]'); await p.waitForTimeout(800);
+  await p.evaluate(() => window.__app.startReview(window.__app.S().cur)); await p.waitForTimeout(800);
   for (let i = 0; i < 6 && !(await p.isVisible('#rvDup .dupR')); i++) { await p.click('#rvNav [data-nav="1"]'); await p.waitForTimeout(700); }
   ok(await p.isVisible('#rvDup .dupR'), 'mở bài trùng: có khung nhóm trùng');
   console.log('  ', (await T('#rvDup')).slice(0, 300));

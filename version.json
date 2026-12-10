@@ -2,6 +2,7 @@
  "version": "2.9.0",
  "date": "10/12/2026",
  "notes": [
+  "Khung Rà soát lỗi theo loại (Chấm bài): mỗi loại lỗi một mục kèm số bài; chạm vào để sửa ngay tại chỗ (ảnh cắt câu + A B C D, Giữ nguyên, gõ SBD); mục xong tự ẩn.",
   "Thiết lập điểm: Thang điểm, Điểm trắc nghiệm, Điểm tự luận đưa lên đầu; mỗi phần có ô Tổng phần tự tính, app báo khi tổng các phần thiếu hoặc vượt điểm trắc nghiệm.",
   "Thanh tiến trình khi chấm ảnh scan (số ảnh, phần trăm, thời gian còn lại).",
   "Màn hình xem bài: lý do cần xem (trùng SBD với ảnh nào, chưa rõ SBD, tô nhiều ô…) hiện ngay dưới tên, chạm ↓ Sửa để tới chỗ sửa.",
