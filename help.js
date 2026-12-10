@@ -18,7 +18,8 @@
         <li>Luôn mở <b>Bảng kiểm tra đáp án</b> để soát. Đáp án còn thiếu hoặc lỗi thì đợt vẫn lưu được nhưng <b>chưa cho chấm</b>.</li>
         <li>Sửa đáp án khi đã có bài: app tự chấm lại và báo bao nhiêu em đổi điểm.</li></ul>`],
       ['dot', 'Điểm từng phần và thang điểm', `<ul>
-        <li>Điểm mỗi câu theo từng phần của mẫu phiếu. Tổng điểm <b>vượt thang</b> (mặc định 10) thì không lưu được; <b>thiếu</b> thì app chỉ nhắc.</li>
+        <li>Đặt trước <b>Thang điểm</b> (thường 10), <b>Điểm trắc nghiệm</b> (phần máy chấm, vd 7) – app tự tính <b>Điểm tự luận</b> còn lại (vd 3), hoặc gõ điểm tự luận để app tính điểm trắc nghiệm.</li>
+        <li>Từng phần: số câu × điểm mỗi câu = ô <b>Tổng phần</b> (máy tự tính). Tổng các phần <b>vượt</b> điểm trắc nghiệm thì không lưu đợt được; <b>còn thiếu</b> thì app nhắc để thầy cô kiểm tra lại.</li>
         <li>Đợt sau giống đợt trước: dùng <b>Sao chép từ đợt cũ</b> để lấy mẫu, điểm, đáp án rồi sửa lại.</li>
         <li>Đợt đã có bài thì không đổi được mẫu phiếu (app chỉ giữ ảnh đã nắn theo mẫu cũ): app hỏi tạo đợt mới hay xoá bài.</li></ul>`],
       ['dot', 'In phiếu cho học sinh', `<ul><li>Trong khung tạo đợt, mở <b>Tải phiếu của mẫu này để in</b>: tải phiếu in A4 (PDF) để cắt phát cho học sinh, mẫu đề Word có sẵn phiếu ở cuối, hoặc 1 phiếu (ảnh PNG) để tự chèn vào đề.</li>

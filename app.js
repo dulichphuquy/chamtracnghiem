@@ -1037,9 +1037,10 @@
   $('#fileIn').addEventListener('change', async e => {
     if (!ready()) { e.target.value = ''; return; }
     const files = Array.from(e.target.files); e.target.value = '';
-    let ok = 0; const bad = []; FAILS = FAILS.filter(f => !files.some(x => x.name === f.file.name));
+    let ok = 0; const bad = [], t0 = Date.now(); FAILS = FAILS.filter(f => !files.some(x => x.name === f.file.name));
     for (let i = 0; i < files.length; i++) {
-      $('#upMsg').textContent = `Đang chấm ${i + 1}/${files.length}…`;
+      { const pc = Math.round(i / files.length * 100), el = (Date.now() - t0) / 1000, left = i ? Math.round(el / i * (files.length - i)) : null;
+        $('#upMsg').innerHTML = `<div class="prog"><i style="width:${pc}%"></i></div><div class="progT"><span>Đang chấm ảnh <b>${i + 1}</b>/${files.length} · đọc được ${ok}${bad.length ? ` · <span class="bad">lỗi ${bad.length}</span>` : ''}</span><span>${pc}%${left != null ? ` · còn ~${left < 60 ? left + ' giây' : Math.ceil(left / 60) + ' phút'}` : ''}</span></div>`; if (!i) $('#upMsg').scrollIntoView({ block: 'nearest' }); }
       const img = await blobToImg(files[i]);
       if (!img) { bad.push(files[i].name); FAILS.push({ file: files[i], why: 'không mở được ảnh' }); continue; }
       let w = img.naturalWidth, h = img.naturalHeight; const k = Math.min(1, 2600 / Math.max(w, h)); w = Math.round(w * k); h = Math.round(h * k);
@@ -1407,17 +1408,22 @@
     const tp = TPL.get(S.tpl), cap = capOf(tp), P = ptsOf(S.tpl);
     const sel = (k, v) => `<select data-pt="${k}">` + MUC.map(m => `<option value="${m}" ${Math.abs(m - v) < 1e-9 ? 'selected' : ''}>${fmt(m)}</option>`).join('') + '</select>';
     const num = (k, v, max) => `<input type="number" inputmode="numeric" min="0" max="${max}" data-pt="${k}" value="${v ?? ''}" placeholder="theo đáp án">`;
-    let h = '<p class="help">Số câu từng phần của đề này: app dùng để kiểm tra đáp án nhập vào (mã nào thiếu/thừa câu sẽ báo đỏ) và tính tổng điểm.</p>';
-    h += `<div class="row"><label>Trắc nghiệm – số câu <small>tối đa ${cap.n1}</small>${num('c1', P.c1, cap.n1)}</label><label>Điểm mỗi câu <small>&nbsp;</small>${sel('d1', P.d1)}</label></div>`;
-    if (cap.n2) h += `<div class="row"><label>Đúng/Sai – số câu <small>tối đa ${cap.n2}</small>${num('c2', P.c2, cap.n2)}</label><label>Điểm tối đa mỗi câu <small>&nbsp;</small>${sel('d2', P.d2)}</label></div>` +
+    // 1) thang điểm + điểm trắc nghiệm / tự luận trước; 2) từng phần: số câu × điểm mỗi câu = tổng phần (tự tính); 3) đối chiếu tổng với điểm trắc nghiệm
+    const th = P.thang || 10, tn = P.tn != null ? Math.min(P.tn, th) : th, tl = round2(th - tn), pn = partN(S.tpl);
+    const dec = (k, v, t) => `<input type="number" inputmode="decimal" min="0" max="100" step="0.25" data-pt="${k}" value="${fmt(v).replace(',', '.')}"${t ? ` title="${t}"` : ''}>`;
+    const sum = (n, d) => `<label>Tổng phần <small>máy tự tính</small><div class="ptSum">${n == null ? '<span class="muted">–</span>' : '<span><b>' + fmt(n * d) + '</b> điểm</span>'}</div></label>`;
+    let h = `<div class="row ptTop"><label>Thang điểm <small>thường là 10</small>${dec('thang', th)}</label><label>Điểm trắc nghiệm <small>phần máy chấm</small>${dec('tn', tn)}</label><label>Điểm tự luận <small>thầy cô chấm tay</small>${dec('tl', tl)}</label></div>`;
+    h += '<p class="help">Số câu từng phần: app dùng để kiểm tra đáp án nhập vào (mã nào thiếu/thừa câu sẽ báo đỏ) và tính tổng điểm. Để trống thì lấy theo đáp án.</p>';
+    h += `<div class="row ptRow"><label>Phần I – số câu <small>Trắc nghiệm · tối đa ${cap.n1}</small>${num('c1', P.c1, cap.n1)}</label><label>Điểm mỗi câu <small>&nbsp;</small>${sel('d1', P.d1)}</label>${sum(pn[0], P.d1)}</div>`;
+    if (cap.n2) h += `<div class="row ptRow"><label>Phần II – số câu <small>Đúng/Sai · tối đa ${cap.n2}</small>${num('c2', P.c2, cap.n2)}</label><label>Điểm mỗi câu <small>tối đa</small>${sel('d2', P.d2)}</label>${sum(pn[1], P.d2)}</div>` +
       `<label>Cách tính Đ/S <select data-pt="d2mode"><option value="bo" ${P.d2mode === 'bo' ? 'selected' : ''}>Theo Bộ: đúng 1 ý 10% · 2 ý 25% · 3 ý 50% · 4 ý 100%</option><option value="deu" ${P.d2mode === 'deu' ? 'selected' : ''}>Chia đều cho 4 ý</option></select></label>`;
-    if (cap.n3) h += `<div class="row"><label>Trả lời ngắn – số câu <small>tối đa ${cap.n3}</small>${num('c3', P.c3, cap.n3)}</label><label>Điểm mỗi câu <small>&nbsp;</small>${sel('d3', P.d3)}</label></div>`;
-    // thang điểm (mặc định 10): tổng vượt thang thì không cho lưu đợt; thiếu thì chỉ nhắc (phần còn lại thường là tự luận)
-    const mx = renderPts.max = ptsMax(S.tpl), th = P.thang || 10;
-    h += `<div class="row"><label>Thang điểm <small>thường là 10</small><input type="number" inputmode="decimal" min="1" max="100" step="0.5" data-pt="thang" value="${th}"></label><span></span></div>`;
-    h += mx == null ? '<div class="banner" style="background:#fff7e6;border-color:#fcd9a0">Chưa đặt số câu – app sẽ lấy theo đáp án nhập vào.</div>' :
-      mx > th + 1e-9 ? `<div class="banner bad">Tổng điểm <b>${fmt(mx)}</b> vượt thang ${fmt(th)} – giảm số câu hoặc điểm mỗi câu (chưa lưu đợt được).</div>` :
-      mx < th - 1e-9 ? `<div class="banner" style="background:#fff7e6;border-color:#fcd9a0">Tổng trắc nghiệm <b>${fmt(mx)}</b>/${fmt(th)} điểm – phần còn lại (tự luận) thầy cô chấm tay.</div>` : `<div class="banner">✓ Tổng điểm <b>${fmt(mx)}</b> = thang ${fmt(th)}.</div>`;
+    if (cap.n3) h += `<div class="row ptRow"><label>Phần III – số câu <small>Trả lời ngắn · tối đa ${cap.n3}</small>${num('c3', P.c3, cap.n3)}</label><label>Điểm mỗi câu <small>&nbsp;</small>${sel('d3', P.d3)}</label>${sum(pn[2], P.d3)}</div>`;
+    // tổng các phần so với điểm trắc nghiệm: vượt thì không cho lưu đợt; thiếu thì nhắc
+    const mx = renderPts.max = ptsMax(S.tpl);
+    h += mx == null ? '<div class="banner" style="background:#fff7e6;border-color:#fcd9a0">Chưa đặt số câu và chưa có đáp án – app sẽ tính tổng khi có đáp án.</div>' :
+      mx > tn + 1e-9 ? `<div class="banner bad">Tổng các phần <b>${fmt(mx)}</b> điểm, <b>vượt</b> điểm trắc nghiệm ${fmt(tn)} thêm ${fmt(mx - tn)} – giảm số câu hoặc điểm mỗi câu (chưa lưu đợt được).</div>` :
+      mx < tn - 1e-9 ? `<div class="banner" style="background:#fff7e6;border-color:#fcd9a0">⚠ Tổng các phần <b>${fmt(mx)}</b> điểm, <b>còn thiếu ${fmt(tn - mx)}</b> so với điểm trắc nghiệm ${fmt(tn)} – kiểm tra lại số câu, điểm mỗi câu.</div>` :
+      `<div class="banner">✓ Tổng các phần <b>${fmt(mx)}</b> = điểm trắc nghiệm ${fmt(tn)}${tl > 0 ? ` · tự luận ${fmt(tl)} · thang ${fmt(th)}` : ''}.</div>`;
     $('#stPts').innerHTML = h;
     // file tải về theo mẫu (tạo sẵn trong thư mục tai_ve/ bằng tai_ve.js + tai_ve.py)
     try { renderTplPrev(); } catch (err) { } // TPL_USE chưa khởi tạo lúc nạp đầu
@@ -1599,8 +1605,8 @@
     const ten = $('#stTen').value.trim(); S.ten = ten; saveCfg();
     if (!ten) { toast('Đặt tên đợt chấm, ví dụ "KT 15 phút lần 2"', 1); $('#stTen').focus(); return; }
     if (openDots(S.nam).concat(doneDots(S.nam)).some(d => d.id !== S.dotId && String(d.ten).trim().toLowerCase() === ten.toLowerCase())) { toast('Năm học ' + S.nam + ' đã có đợt tên "' + ten + '" – đặt tên khác', 1); $('#stTen').focus(); return; }
-    const mx = ptsMax(S.tpl), th = ptsOf(S.tpl).thang || 10;
-    if (mx != null && mx > th + 1e-9) { toast(`Tổng điểm ${fmt(mx)} vượt thang ${fmt(th)} – sửa số câu hoặc điểm mỗi câu`, 1); $('#stPts').scrollIntoView({ block: 'center' }); return; }
+    const mx = ptsMax(S.tpl), P0 = ptsOf(S.tpl), th = P0.tn != null ? Math.min(P0.tn, P0.thang || 10) : (P0.thang || 10);
+    if (mx != null && mx > th + 1e-9) { toast(`Tổng các phần ${fmt(mx)} vượt điểm trắc nghiệm ${fmt(th)} – sửa số câu hoặc điểm mỗi câu`, 1); $('#stPts').scrollIntoView({ block: 'center' }); return; }
     const E = EDD;
     if (!E.isNew && R.length && E.snap.ten && E.snap.ten !== ten) {
       const c = await ask(`<h3>Đổi tên đợt đã có bài?</h3><p class="help">Đợt "${esc(E.snap.ten)}" đã có ${R.length} bài chấm.</p>`, ['Đổi tên thành "' + esc(ten) + '"', '＋ Tạo đợt mới tên "' + esc(ten) + '", giữ đợt cũ', 'Huỷ']);
@@ -1821,7 +1827,8 @@
     const P = S.ptsBy[S.tpl] = Object.assign({}, S.ptsBy[S.tpl] || {});
     const k = s.dataset.pt;
     if (/^c\d$/.test(k)) { const v = parseInt(s.value, 10), mx = +s.max; P[k] = isNaN(v) ? null : Math.max(0, Math.min(mx, v)); }
-    else if (k === 'thang') { const v = parseFloat(String(s.value).replace(',', '.')); P.thang = v > 0 ? v : 10; }
+    else if (k === 'thang') { const v = parseFloat(String(s.value).replace(',', '.')), tl0 = (P.thang || 10) - (P.tn != null ? P.tn : (P.thang || 10)); P.thang = v > 0 ? v : 10; P.tn = Math.max(0, round2(P.thang - tl0)); }
+    else if (k === 'tn' || k === 'tl') { const v = parseFloat(String(s.value).replace(',', '.')), th = P.thang || 10; if (isNaN(v) || v < 0) { renderPts(); return; } P.tn = round2(Math.min(th, k === 'tn' ? v : th - v)); }
     else P[k] = k === 'd2mode' ? s.value : parseFloat(s.value);
     saveCfg(); renderPts(); renderKeys(); renderResults();
   });
@@ -2285,6 +2292,12 @@
   }
   const dayVN = t => new Date(t).toLocaleDateString('vi-VN');
   // tổng điểm tối đa theo số câu đã đặt (hoặc theo đáp án) của một mẫu
+  // số câu từng phần: số đã đặt, không thì theo đáp án mã đầu tiên
+  function partN(tpl) {
+    const cap = capOf(TPL.get(tpl)), P = ptsOf(tpl), k0 = Object.values(keysOf(tpl))[0] || null;
+    const fk = [k0 ? (k0.p1 || '').length : null, k0 ? Math.floor((k0.p2 || '').length / 4) : null, k0 ? (k0.p3 || []).length : null];
+    return [P.c1 ?? fk[0], cap.n2 ? P.c2 ?? fk[1] : 0, cap.n3 ? P.c3 ?? fk[2] : 0];
+  }
   function ptsMax(tpl) {
     const tp = TPL.get(tpl), cap = capOf(tp), P = ptsOf(tpl);
     if (P.c1 != null || P.c2 != null || P.c3 != null) return (P.c1 || 0) * P.d1 + (cap.n2 ? (P.c2 || 0) * P.d2 : 0) + (cap.n3 ? (P.c3 || 0) * P.d3 : 0);
