@@ -71,13 +71,13 @@
         <li>Bấm <b>▶ Rà soát lần lượt</b>: app mở từng bài cần xem. Sửa xong bấm <b>Lưu</b> là sang bài tiếp; hoặc dùng <b>‹ Bài trước / Bài tiếp ›</b>.</li>
         <li><b>Không đọc được SBD</b> (em không tô hoặc tô sai): gõ SBD ghi trên phiếu (hoặc vài chữ trong tên) vào ô <b>Sửa SBD</b>, chạm đúng em để gán bài.</li>
         <li><b>Trả lời ngắn</b> đọc sai: chạm ô TL trong bảng, gõ số (vd 600, -1,5; nút ± đổi dấu) rồi bấm ✔.</li>
-        <li><b>Ảnh không đọc được</b> hiện ngay dưới nút chọn ảnh, kèm lý do: <b>Xem</b> ảnh, <b>✋ Chọn 4 góc</b> (chạm 4 vạch góc phiếu; phiếu scan nằm ngang thì bấm <b>⟳ Xoay</b> cho đứng thẳng trước) để chấm, hoặc <b>Bỏ</b>. Danh sách này mất khi tải lại trang – chọn lại ảnh là được.</li>
+        <li><b>Ảnh chưa định vị được</b> (app không tự tìm được 4 góc phiếu) hiện dưới nút chọn ảnh và là mục đầu trong khung <b>Rà soát lỗi</b>, kèm lý do: <b>Xem</b> ảnh, <b>✋ Chọn 4 góc</b> (chạm 4 vạch góc phiếu; phiếu scan nằm ngang thì bấm <b>⟳ Xoay</b> cho đứng thẳng trước) để chấm, hoặc <b>Bỏ</b>. Danh sách được lưu trên máy, tải lại trang vẫn còn; bài lưu xong thì ảnh tự ra khỏi danh sách.</li>
         <li><b>Khung Rà soát lỗi</b> (Chấm bài › Xem &amp; sửa): mỗi loại lỗi một mục kèm số bài, xếp theo thứ tự nên sửa (chưa rõ học sinh → trùng → mã đề → tô nhiều ô, tô mờ). Chạm mục để xem các bài: tô nhiều ô/tô mờ có ảnh cắt đúng câu và nút A B C D Trống để sửa ngay, hoặc <b>Giữ nguyên như máy đọc</b>; chưa rõ học sinh có ô gõ SBD. Mục nào xong thì tự ẩn. Nút <b>▶ Mở lần lượt</b> mở từng bài, Lưu là sang bài tiếp.</li>
         <li>Một em có 2 bài (tô trùng SBD với bạn): mở bài trùng, khung đỏ dưới tên hiện <b>đủ các bài cùng SBD</b> kèm ảnh cắt vùng SBD và mã đề. So số tô trên phiếu, bài nào app đọc sai thì gõ SBD đúng ở bài đó rồi bấm <b>Đổi</b> – bài còn lại hết trùng.</li>
         <li>Hai ảnh giống hệt nhau (phiếu bị scan 2 lần): app ghi rõ và có nút <b>🗑 Xoá bản thừa</b>.</li></ul>`],
       ['', 'Chấm lại, xem lại bài đã chấm', `<ul>
         <li>Cuối trang là <b>Các lớp đã chấm trong đợt này</b>. Bấm <b>Xem &amp; sửa</b> ở một lớp để mở danh sách theo tên.</li>
-        <li>Lọc <b>Cần xem lại</b> (bài có lỗi, tô nhiều ô), <b>Chưa rõ học sinh</b>, <b>Bài trùng</b>, <b>Chưa có bài</b> (để biết em nào còn thiếu, đánh dấu Vắng), <b>✎ Đã sửa tay</b>.</li>
+        <li>Lọc <b>Cần xem lại</b> (bài có lỗi, tô nhiều ô), <b>Chưa rõ học sinh</b>, <b>Bài trùng</b>, <b>Chưa có bài</b> (để biết em nào còn thiếu: <b>📷 Chấm</b> bằng camera, <b>📁 Ảnh</b> chọn ảnh scan của đúng em đó, hoặc đánh dấu Vắng), <b>✎ Đã sửa tay</b>.</li>
         <li>Mọi bài đều có một dòng; bài thầy cô đã sửa tay có dấu <b>✎</b> (Excel có cột Sửa tay).</li>
         <li>Từng em: <b>Xem</b> bài, <b>Chấm lại</b>. Nhiều em: <b>Chọn nhiều em</b>, tick rồi Chấm lại (camera đếm số em còn lại) hoặc Xoá bài.</li>
         <li><b>↻ Chấm lại cả lớp</b>: khi chấm nhầm đợt/lớp hoặc muốn chụp lại từ đầu.</li></ul>`]] },

@@ -630,10 +630,11 @@
   }
   async function doSave() {
     if (!cur) return;
-    const { rec, base, isNew } = cur; stopAuto();
+    const { rec, base, isNew, failId } = cur; stopAuto();
     if (rec.isKey) return saveKeyRec(rec);
     if (isNew) {
       const ok = await saveRec(rec, base, false); if (ok === null) return;
+      if (failId) { failDrop(FAILS.filter(f => f.id === failId)); renderFails(); }
       const s = score(rec); toast('Đã lưu: ' + (nameOf(rec.cls, s.e.stt) || 'STT ' + s.e.stt) + ' – ' + fmt(s.diem) + ' điểm');
     }
     const nv = !isNew && cur.navTit === 'rà soát' && cur.nav, tit = cur.navTit, nx = nv ? R.find(x => x.id === nv[nv.indexOf(rec.id) + 1]) : null;
@@ -1057,15 +1058,15 @@
         else return;
         if (!files.length) { $('#upMsg').textContent = 'Không có ảnh mới để chấm.'; return; }
       } }
-    let ok = 0; const bad = [], t0 = Date.now(); FAILS = FAILS.filter(f => !files.some(x => x.name === f.file.name));
+    let ok = 0; const bad = [], t0 = Date.now(); failDrop(FAILS.filter(f => f.cls === S.cur && files.some(x => x.name === f.name)));
     for (let i = 0; i < files.length; i++) {
       { const pc = Math.round(i / files.length * 100), el = (Date.now() - t0) / 1000, left = i ? Math.round(el / i * (files.length - i)) : null;
         $('#upMsg').innerHTML = `<div class="prog"><i style="width:${pc}%"></i></div><div class="progT"><span>Đang chấm ảnh <b>${i + 1}</b>/${files.length} · đọc được ${ok}${bad.length ? ` · <span class="bad">lỗi ${bad.length}</span>` : ''}</span><span>${pc}%${left != null ? ` · còn ~${left < 60 ? left + ' giây' : Math.ceil(left / 60) + ' phút'}` : ''}</span></div>`; if (!i) $('#upMsg').scrollIntoView({ block: 'nearest' }); }
       const img = await blobToImg(files[i]);
-      if (!img) { bad.push(files[i].name); FAILS.push({ file: files[i], why: 'không mở được ảnh' }); continue; }
+      if (!img) { bad.push(files[i].name); await failAdd(files[i], 'không mở được ảnh'); continue; }
       let w = img.naturalWidth, h = img.naturalHeight; const k = Math.min(1, 2600 / Math.max(w, h)); w = Math.round(w * k); h = Math.round(h * k);
       const res = readImage(img, w, h, S.tpl); URL.revokeObjectURL(img.src);
-      if (!res.ok) { bad.push(files[i].name + ' (' + res.reason + ')'); FAILS.push({ file: files[i], why: res.reason }); continue; }
+      if (!res.ok) { bad.push(files[i].name + ' (' + res.reason + ')'); await failAdd(files[i], res.reason); continue; }
       const rec = makeRec(res.read, S.cur, files[i].name, S.tpl);
       await idbPut(rec.id, await canvasToBlob(res.base, .8));
       R.push(rec); ok++;
@@ -1073,33 +1074,42 @@
     }
     saveRes(); renderAll();
     const rq = S.cur ? reviewQueue(S.cur) : [], nq = rq.length;
-    $('#upMsg').innerHTML = `Đã chấm <b>${ok}</b>/${files.length} ảnh.` + (bad.length ? ` <span class="bad">${bad.length} ảnh không đọc được (danh sách bên dưới).</span>` : '') + (nq ? ` <span class="bad">${nq} bài cần xem lại: ${lookSum(rq)}.</span><button class="big go" data-up="rsb">⚠ Mở khung Rà soát lỗi</button>` : ' ✔ Không có bài nào cần xem lại.');
+    $('#upMsg').innerHTML = `Đã chấm <b>${ok}</b>/${files.length} ảnh.` + (bad.length ? ` <span class="bad">${bad.length} ảnh chưa định vị được (có trong khung Rà soát lỗi).</span>` : '') + (nq ? ` <span class="bad">${nq} bài cần xem lại: ${lookSum(rq)}.</span>` : bad.length ? '' : ' ✔ Không có bài nào cần xem lại.') + (nq || bad.length ? '<button class="big go" data-up="rsb">⚠ Mở khung Rà soát lỗi</button>' : '');
     renderFails(); if (!nq && !bad.length) maybeAskDone();
   });
 
-  // ảnh scan không đọc được: giữ trong phiên làm việc để xem lý do, chọn 4 góc bằng tay hoặc bỏ
+  // ảnh scan không đọc được: lưu ảnh trên máy (IndexedDB) theo đợt + lớp, tải lại trang vẫn còn – xem lý do, chọn 4 góc bằng tay hoặc bỏ
   let FAILS = [];
+  const failSave = () => idbPut('fails_meta', JSON.stringify(FAILS));
+  idbGet('fails_meta').then(v => { try { const L = JSON.parse(v || '[]'); if (Array.isArray(L)) { FAILS = L.concat(FAILS.filter(f => !L.some(x => x.id === f.id))); renderFails(); } } catch (e) { } });
+  async function failAdd(file, why) {
+    const f = { id: 'fail_' + Date.now().toString(36) + Math.random().toString(36).slice(2, 6), name: file.name, why, cls: S.cur, dot: S.dotId, t: Date.now() };
+    await idbPut(f.id, file); FAILS.push(f); failSave();
+  }
+  function failDrop(L) { if (!L.length) return; const ids = L.map(f => f.id); FAILS = FAILS.filter(f => !ids.includes(f.id)); imgDel(ids); failSave(); }
+  const failsNow = () => FAILS.filter(f => f.dot === S.dotId && f.cls === S.cur);
+  const failRow = f => { const i = FAILS.indexOf(f); return `<div class="hr e"><span class="n">${esc(f.name)}<br><small class="bad">${esc(f.why)}</small></span><button data-fl="see" data-i="${i}">Xem</button><button class="go" data-fl="pick" data-i="${i}">✋ Chọn 4 góc</button><button data-fl="drop" data-i="${i}">Bỏ</button></div>`; };
   function renderFails() {
-    const el = $('#upFails'); if (!el) return;
-    el.innerHTML = FAILS.length ? '<p class="help"><b>Ảnh không đọc được</b> – bấm Xem để biết lý do; chọn 4 góc bằng tay để chấm:</p>' + FAILS.map((f, i) => `<div class="hr e"><span class="n">${esc(f.file.name)}<br><small class="bad">${esc(f.why)}</small></span><button data-fl="see" data-i="${i}">Xem</button><button class="go" data-fl="pick" data-i="${i}">✋ Chọn 4 góc</button><button data-fl="drop" data-i="${i}">Bỏ</button></div>`).join('') : '';
+    const el = $('#upFails'); if (!el) return; const L = failsNow();
+    el.innerHTML = L.length ? '<p class="help"><b>Ảnh chưa định vị được</b> (' + L.length + ') – app không tự tìm được 4 góc phiếu. Bấm Xem để biết lý do; ✋ Chọn 4 góc để định vị và chấm (ảnh được giữ trên máy đến khi lưu bài):</p>' + L.map(failRow).join('') : '';
+    try { if (XV && $('#chDone .rsBox')) renderChDone(); } catch (e) { } // khung Rà soát lỗi có mục ảnh chưa định vị được
   }
   async function failToCanvas(f) {
-    const img = await blobToImg(f.file); if (!img) return null; const k = Math.min(1, 2600 / Math.max(img.naturalWidth, img.naturalHeight)), c = document.createElement('canvas');
+    const bl = f.file || await idbGet(f.id), img = bl ? await blobToImg(bl) : null; if (!img) return null; const k = Math.min(1, 2600 / Math.max(img.naturalWidth, img.naturalHeight)), c = document.createElement('canvas');
     c.width = Math.round(img.naturalWidth * k); c.height = Math.round(img.naturalHeight * k); c.getContext('2d').drawImage(img, 0, 0, c.width, c.height); URL.revokeObjectURL(img.src); return c;
   }
   $('#tCham').addEventListener('click', async e => {
     const u = e.target.closest('[data-up]'); if (u && S.cur) { XV = { cls: S.cur, f: 'all', pick: null }; renderChDone(); const el = $('#chDone .rsBox'); if (el) el.scrollIntoView({ block: 'start', behavior: 'smooth' }); return; }
     const b = e.target.closest('[data-fl]'); if (!b) return; const f = FAILS[+b.dataset.i]; if (!f) return;
-    if (b.dataset.fl === 'drop') { FAILS.splice(+b.dataset.i, 1); return renderFails(); }
+    if (b.dataset.fl === 'drop') { failDrop([f]); return renderFails(); }
     const cv = await failToCanvas(f); if (!cv) return toast('Không mở được ảnh này', 1);
-    if (b.dataset.fl === 'see') { $('#helpBody').innerHTML = `<h3>${esc(f.file.name)}</h3><p class="help bad">Lý do: ${esc(f.why)}</p><p class="help">Thường do ảnh nghiêng mạnh, mất góc, mờ, hoặc không phải mẫu phiếu đang chọn. Bấm ✋ Chọn 4 góc để chạm vào 4 góc phiếu.</p><img src="${cv.toDataURL('image/jpeg', .7)}" style="max-width:100%;border:1px solid #ccc">`; $('#helpModal').classList.add('show'); $('#helpModal .im').scrollTop = 0; return; }
+    if (b.dataset.fl === 'see') { $('#helpBody').innerHTML = `<h3>${esc(f.name)}</h3><p class="help bad">Lý do: ${esc(f.why)}</p><p class="help">Thường do ảnh nghiêng mạnh, mất góc, mờ, hoặc không phải mẫu phiếu đang chọn. Bấm ✋ Chọn 4 góc để chạm vào 4 góc phiếu.</p><img src="${cv.toDataURL('image/jpeg', .7)}" style="max-width:100%;border:1px solid #ccc">`; $('#helpModal').classList.add('show'); $('#helpModal .im').scrollTop = 0; return; }
     if (!ready()) return;
     const pts = await pickCorners(cv); if (!pts) return;
     const fr = pickCorners.frame; let res = readImage(fr, fr.width, fr.height, S.tpl, pts);
     if (!res.ok) { const r2 = readImage(fr, fr.width, fr.height, S.tpl, pickCorners.raw); if (r2.ok) res = r2; }
     if (!res.ok) return toast('Vẫn không đọc được: ' + res.reason, 1);
-    FAILS.splice(FAILS.indexOf(f), 1); renderFails();
-    const rec = makeRec(res.read, S.cur, f.file.name, S.tpl); openReview(rec, res.base, true);
+    const rec = makeRec(res.read, S.cur, f.name, S.tpl); openReview(rec, res.base, true); cur.failId = f.id; // Lưu bài thì mới xoá khỏi danh sách ảnh lỗi
   });
 
   // ---------------- KẾT QUẢ ----------------
@@ -1746,7 +1756,7 @@
         <div>${[['all', 'Tất cả', rows.length], ['xem', 'Cần xem lại', nx], ['gan', 'Chưa rõ học sinh', nGan], ['trung', 'Bài trùng', nDup], ['chua', 'Chưa có bài', chua], ['sua', '✎ Đã sửa tay', has.filter(x => edited(x.r)).length]].filter(([k, , n]) => n || ['all', 'xem', 'chua'].includes(k) || XV.f === k).map(([k, t, n]) => `<button class="chip ${f === k ? 'sel' : ''}" data-xf="${k}">${t}: <b>${n}</b></button>`).join('')}<button class="chip ${pk ? 'sel' : ''}" data-xa="pick">☑ Chọn nhiều em</button></div>
         ${pk ? `<div class="acts"><button class="go" data-xa="redo" ${pk.size ? '' : 'disabled'}>📷 Chấm lại ${pk.size} em</button><button class="del" data-xa="delm" ${pk.size ? '' : 'disabled'}>🗑 Xoá bài ${pk.size} em</button></div>` : ''}
         ${list.map(x => { const k = x.st.stt, sub = x.dupOld || x.extra; return `<div class="hr ${x.r && x.f.some(q => BLOCK.includes(q[0])) ? 'e' : x.r && needLook(x) ? 'w' : ''}">${pk && k != null && !sub ? `<input type="checkbox" data-xk="${k}" ${pk.has(k) ? 'checked' : ''}>` : ''}<span class="n">${x.dupOld ? '<span class="bad">↳ bài trùng (chụp/scan trước)</span>' : (x.extra ? '' : (k ?? '?') + '. ') + esc(x.st.ten) + (x.nb > 1 ? ` <span class="bad">· ${x.nb} bài</span>` : '')}${x.vang ? ' <span class="muted">· vắng</span>' : ''}${sub && x.r.src && x.r.src !== 'camera' ? ` <small class="muted">${esc(x.r.src)}</small>` : ''}</span>` +
-          (x.r ? `<span class="d">${edited(x.r) ? '<small title="Đã sửa tay">✎ </small>' : ''}${fmt(x.s.diem)}</span><button data-xo="${x.r.id}">Xem</button>${k != null && !sub ? `<button data-xr="${k}">Chấm lại</button>` : ''}` : x.vang ? `<button data-xu="${k}">Bỏ vắng</button>` : `<button data-xr="${k}">Chấm</button><button data-xn="${k}">Vắng</button>`) + '</div>'; }).join('') || '<p class="help">Không có em nào.</p>'}</div></div>`;
+          (x.r ? `<span class="d">${edited(x.r) ? '<small title="Đã sửa tay">✎ </small>' : ''}${fmt(x.s.diem)}</span><button data-xo="${x.r.id}">Xem</button>${k != null && !sub ? `<button data-xr="${k}">Chấm lại</button>` : ''}` : x.vang ? `<button data-xu="${k}">Bỏ vắng</button>` : `<button data-xr="${k}" title="Chụp bằng camera">📷 Chấm</button><button data-xi="${k}" title="Chọn ảnh scan của em này">📁 Ảnh</button><button data-xn="${k}">Vắng</button>`) + '</div>'; }).join('') || '<p class="help">Không có em nào.</p>'}</div></div>`;
     }).join('');
     fillCrops();
   }
@@ -1754,11 +1764,13 @@
   const lookName = (k, ex) => ({ stt: 'Chưa rõ học sinh', dup: ex ? 'Trùng SBD' : 'Trùng STT', ma: 'Mã đề lỗi', maNham: 'Nghi tô nhầm mã đề', lop: 'Bài lớp khác', phong: 'Lẫn phòng', multi: 'Tô nhiều ô', doubt: 'Tô mờ / vết tẩy' })[k] || k;
   function lookGroups(c) { const has = stuRows(c).filter(x => x.r); return LOOK.map(([k]) => ({ k, L: has.filter(x => x.f.some(f => f[0] === k)).map(x => x.r) })).filter(g => g.L.length); }
   function rsBox(c) {
-    const G = lookGroups(c), ex = isExam(c);
-    if (!G.length) return '<div class="rsBox ok">✔ Rà soát lỗi: không còn bài nào cần xem</div>';
-    if (XV.rt && !G.some(g => g.k === XV.rt)) { const k = XV.rt; XV.rt = null; setTimeout(() => toast('✔ Xong mục ' + lookName(k, ex)), 0); }
-    const tot = new Set([].concat(...G.map(g => g.L.map(r => r.id)))).size;
-    return `<div class="rsBox"><div class="rsH">⚠ Rà soát lỗi – còn <b>${tot}</b> bài cần xem. Chạm từng mục để sửa:</div>` + G.map(g => { const op = XV.rt === g.k;
+    const G = lookGroups(c), ex = isExam(c), FL = FAILS.filter(f => f.dot === S.dotId && f.cls === c);
+    if (!G.length && !FL.length) return '<div class="rsBox ok">✔ Rà soát lỗi: không còn bài nào cần xem</div>';
+    if (XV.rt && !G.some(g => g.k === XV.rt) && !(XV.rt === 'fail' && FL.length)) { const k = XV.rt; XV.rt = null; setTimeout(() => toast('✔ Xong mục ' + (k === 'fail' ? 'Ảnh chưa định vị được' : lookName(k, ex))), 0); }
+    const tot = new Set([].concat(...G.map(g => g.L.map(r => r.id)))).size, opF = XV.rt === 'fail';
+    // ảnh app không tự định vị được: mục đầu tiên – thầy cô chọn 4 góc để chấm
+    const fl = FL.length ? `<button class="rsT red ${opF ? 'sel' : ''}" data-rt="fail"><span>Ảnh chưa định vị được</span><b>${FL.length} ảnh</b><i>${opF ? '▾' : '›'}</i></button>` + (opF ? `<div class="rsL"><p class="help">App không tự tìm được 4 góc phiếu. Bấm ✋ Chọn 4 góc, chạm 4 vạch đen ở góc phiếu (phiếu nằm ngang thì ⟳ Xoay trước) rồi Lưu.</p>${FL.map(failRow).join('')}</div>` : '') : '';
+    return `<div class="rsBox"><div class="rsH">⚠ Rà soát lỗi – còn ${[tot ? `<b>${tot}</b> bài cần xem` : '', FL.length ? `<b>${FL.length}</b> ảnh chưa định vị được` : ''].filter(Boolean).join(', ')}. Chạm từng mục để sửa:</div>` + fl + G.map(g => { const op = XV.rt === g.k;
       return `<button class="rsT ${BLOCK.includes(g.k) ? 'red' : 'yel'} ${op ? 'sel' : ''}" data-rt="${g.k}"><span>${esc(lookName(g.k, ex))}</span><b>${g.L.length} bài</b><i>${op ? '▾' : '›'}</i></button>` + (op ? rsList(c, g) : ''); }).join('') + '</div>';
   }
   function rsList(c, g) {
@@ -1767,7 +1779,7 @@
   function rsItem(c, k, r) {
     const s = score(r), e = eff(r), nm = e.stt != null ? (nameOf(c, e.stt) || 'STT ' + e.stt) : 'Chưa rõ học sinh', f = flags(r).find(x => x[0] === k), ex = isExam(c);
     let fix = '';
-    if (k === 'stt') fix = `<img class="rsC rsId" data-crop="${r.id}|id" alt=""><div class="dupF"><input data-rsf="${r.id}" inputmode="numeric" placeholder="Gõ ${ex ? 'SBD' : 'STT'} trên phiếu"><button data-rsok="${r.id}">Đổi</button></div>`;
+    if (k === 'stt') fix = `<img class="rsC rsHd" data-crop="${r.id}|hd" alt="" title="Chạm để phóng to"><div class="dupF"><input data-rsf="${r.id}" inputmode="numeric" placeholder="Gõ ${ex ? 'SBD' : 'STT'} trên phiếu"><button data-rsok="${r.id}">Đổi</button></div>`;
     if (k === 'multi' || k === 'doubt') fix = s.i1.map((x, i) => ({ x, i })).filter(({ x, i }) => !(s.hasKey && i >= s.n1) && !x.fixed && (x.state === 'multi' || x.state === 'doubt')).map(({ x, i }) =>
       `<div class="rsQ"><img class="rsC" data-crop="${r.id}|q|${i}" alt=""><div class="rsAB"><b>Câu ${i + 1}</b>${'ABCD'.split('').map((L, j) => `<button data-rsp="${r.id}|${i}|${j}" class="${x.pick === j || x.pick2 === j ? 'on' : ''}">${L}</button>`).join('')}<button data-rsp="${r.id}|${i}|-1">Trống</button></div></div>`).join('');
     const keep = k === 'multi' || k === 'doubt' ? `<button data-rskeep="${r.id}">Giữ nguyên như máy đọc</button>` : '';
@@ -1786,6 +1798,7 @@
       if (!cache.has(id)) { const b = await idbGet(id); cache.set(id, b ? await blobToImg(b) : null); }
       const img = cache.get(id); if (!img || !el.isConnected) continue; const tp = TPL.get(r.tpl);
       if (kind === 'id') el.src = cropId(img, r);
+      else if (kind === 'hd') { const ys = tp.p1.flat().map(b => b.y), r0 = tp.p1[0][0].r; el.src = cropRect(img, r, [0, 0, tp.W, Math.min(...ys) - r0 * 6], 1600); }
       else { const bs = tp.p1[+qi]; if (!bs) continue; const rr = bs[0].r, xs = bs.map(b => b.x), ys = bs.map(b => b.y);
         el.src = cropRect(img, r, [Math.min(...xs) - rr * 4.5, Math.min(...ys) - rr * 1.8, Math.max(...xs) + rr * 1.8, Math.max(...ys) + rr * 1.8], 260); }
     }
@@ -1883,6 +1896,7 @@
     const rec = R.find(x => x.id === q[0]); openRec(rec, q).then(() => { if (cur) { cur.nav = q; cur.navTit = 'rà soát'; renderNav(); } }); }
   $('#chDone').addEventListener('keydown', e => { const i = e.target.closest('[data-rsf]'); if (!i || e.key !== 'Enter') return; e.preventDefault(); const r = R.find(x => x.id === i.dataset.rsf); if (r) rsSetStt(r, i.value); });
   $('#chDone').addEventListener('click', async e => {
+    const zi = e.target.closest('img.rsHd, img.rsId'); if (zi && zi.src) { $('#helpBody').innerHTML = `<p class="help">Phần đầu phiếu – kéo ngang/dọc để xem, chụm 2 ngón để phóng to.</p><div style="overflow:auto"><img src="${zi.src}" style="width:180%;max-width:none;border:1px solid #ccc"></div>`; $('#helpModal').classList.add('show'); return; }
     const b = e.target.closest('button, input'); if (!b) return;
     if (b.dataset.xv != null) { XV = XV && XV.cls === b.dataset.xv ? null : { cls: b.dataset.xv, f: 'all', pick: null }; return renderChDone(); }
     if (!XV) return; const c = XV.cls;
@@ -1891,6 +1905,7 @@
     if (b.dataset.xo) { const rec = R.find(r => r.id === b.dataset.xo); const nav = [...$('#chDone').querySelectorAll('button[data-xo]')].map(x => x.dataset.xo); return rec && openRec(rec, nav); }
     if (b.dataset.xa === 'rs') return startReview(c);
     if (b.dataset.xr != null) return retake(c, [+b.dataset.xr]);
+    if (b.dataset.xi != null) return pickFileFor(c, +b.dataset.xi);
     if (b.dataset.xn != null) { S.vang = S.vang || {}; (S.vang[c] = S.vang[c] || []).push(+b.dataset.xn); saveCfg(); renderAll(); maybeAskDone(); return; }
     if (b.dataset.xu != null) { S.vang[c] = (S.vang[c] || []).filter(x => x !== +b.dataset.xu); saveCfg(); return renderAll(); }
     if (b.dataset.rt) { XV.rt = XV.rt === b.dataset.rt ? null : b.dataset.rt; return renderChDone(); }
@@ -1911,6 +1926,23 @@
     if (a === 'all') return redoClass(c);
   });
   // chấm lại một số em: camera đếm số em còn lại, phiếu của em đó thay bài cũ không cần hỏi
+  // chọn 1 ảnh scan cho đúng em (chưa có bài): đọc tự động, không được thì chọn 4 góc; bài gán cho em đó
+  function pickFileFor(cls, stt) {
+    if (!ready()) return; const inp = document.createElement('input'); inp.type = 'file'; inp.accept = 'image/*';
+    inp.onchange = async () => {
+      const file = inp.files[0]; if (!file) return; S.cur = cls; saveCfg();
+      const img = await blobToImg(file); if (!img) return toast('Không mở được ảnh', 1);
+      const k = Math.min(1, 2600 / Math.max(img.naturalWidth, img.naturalHeight)), c = document.createElement('canvas'); c.width = Math.round(img.naturalWidth * k); c.height = Math.round(img.naturalHeight * k);
+      c.getContext('2d').drawImage(img, 0, 0, c.width, c.height); URL.revokeObjectURL(img.src);
+      let res = readImage(c, c.width, c.height, S.tpl);
+      if (!res.ok) { toast('Chưa tự đọc được (' + res.reason + ') – chạm 4 góc phiếu', 1); const pts = await pickCorners(c); if (!pts) return; const fr = pickCorners.frame;
+        res = readImage(fr, fr.width, fr.height, S.tpl, pts); if (!res.ok) { const r2 = readImage(fr, fr.width, fr.height, S.tpl, pickCorners.raw); if (r2.ok) res = r2; } }
+      if (!res.ok) return toast('Vẫn không đọc được: ' + res.reason, 1);
+      const rec = makeRec(res.read, cls, file.name, S.tpl); if (rec.read.stt !== stt) rec.ov.stt = stt;
+      openReview(rec, res.base, true); const fm = FAILS.find(f => f.cls === cls && f.name === file.name); if (fm) cur.failId = fm.id; // Lưu bài thì mới xoá ảnh lỗi
+    };
+    inp.click();
+  }
   function retake(cls, stts) {
     stts = stts.filter(x => x != null && !isNaN(x)); if (!stts.length) return;
     S.cur = cls; saveCfg();

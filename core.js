@@ -498,9 +498,27 @@
     }
     return s / n;
   }
+  // đóng lỗ 3x3 (giãn rồi co): vạch đen in nhạt/lấm tấm (máy scan chấm điểm) bị thủng lỗ trắng → vẫn thành 1 khối đặc
+  function close3(b, w, h) {
+    const t = new Uint8Array(w * h), o = new Uint8Array(w * h);
+    for (let y = 1; y < h - 1; y++) for (let x = 1; x < w - 1; x++) { const i = y * w + x; t[i] = b[i] | b[i - 1] | b[i + 1] | b[i - w] | b[i + w] | b[i - w - 1] | b[i - w + 1] | b[i + w - 1] | b[i + w + 1]; }
+    for (let y = 1; y < h - 1; y++) for (let x = 1; x < w - 1; x++) { const i = y * w + x; o[i] = t[i] & t[i - 1] & t[i + 1] & t[i - w] & t[i + w] & t[i - w - 1] & t[i - w + 1] & t[i + w - 1] & t[i + w + 1]; }
+    return o;
+  }
+  function blur3(d) { // làm mờ 3x3: vạch in lấm tấm thành xám đều
+    const { w, h, g } = d, o = new Uint8ClampedArray(w * h);
+    for (let y = 0; y < h; y++) for (let x = 0; x < w; x++) { let s = 0, n = 0;
+      for (let j = -1; j <= 1; j++) for (let i = -1; i <= 1; i++) { const X = x + i, Y = y + j; if (X >= 0 && Y >= 0 && X < w && Y < h) { s += g[Y * w + X]; n++; } }
+      o[y * w + x] = s / n; }
+    return { w, h, g: o };
+  }
   function findDashSheet(img, tp, opt) {
+    const r = findDashSheet1(img, tp, opt, false);
+    return r || (opt && opt.blobs) ? r : findDashSheet1(img, tp, opt, true);
+  }
+  function findDashSheet1(img, tp, opt, closeHoles) {
     const ds = downscale(img, 1300), d = ds.img, w = d.w, h = d.h;
-    const b = adaptiveBinary(d, Math.max(15, (Math.min(w, h) / 10) | 1), 14);
+    let b = adaptiveBinary(closeHoles ? blur3(d) : d, Math.max(15, (Math.min(w, h) / 10) | 1), closeHoles ? 10 : 14); if (closeHoles) b = close3(b, w, h);
     const all = components(b, w, h, 5, w * h * 0.002);
     let cands = all.filter(c => { const L = Math.max(c.bw, c.bh), S = Math.min(c.bw, c.bh), fill = c.area / (c.bw * c.bh); return S >= 2 && L / S > 1.6 && L / S < 5 && fill > 0.55; });
     if (opt && opt.blobs === 'full') return cands.map(c => [c.cx * ds.s + (ds.s - 1) / 2, c.cy * ds.s + (ds.s - 1) / 2]);
@@ -509,6 +527,9 @@
     // 4 vạch ngoài cùng theo 4 hướng chéo (mỗi hướng lấy 3 ứng viên) → thử mọi bộ và 4 chiều xoay, chấm điểm bằng cả 58 vạch
     const dirs = [[1, 1], [-1, 1], [-1, -1], [1, -1]];
     const ext = dirs.map(([a, c]) => cands.slice().sort((p, q) => (a * p.cx + c * p.cy) - (a * q.cx + c * q.cy)).slice(0, 6));
+    // vạch góc in nhạt/lấm tấm có thể không thành khối: thêm điểm suy ra từ 3 góc kia (hình bình hành – ảnh scan gần như không méo phối cảnh)
+    const ext0 = ext.map(e => e[0]);
+    ext.forEach((e, k) => { const A = ext0[(k + 1) % 4], B = ext0[(k + 2) % 4], C = ext0[(k + 3) % 4]; e.push({ cx: A.cx + C.cx - B.cx, cy: A.cy + C.cy - B.cy, syn: true }); });
     // chấm nhanh bằng 14 vạch, giữ 6 bộ tốt nhất rồi chấm kỹ bằng cả 58 vạch
     const quick = { timing: tp.timing.filter((_, i) => i < 4 || i % 5 === 0), dash: tp.dash };
     const top = [];
@@ -550,7 +571,15 @@
           const sc = dashScore(img, H1, quick); if (top.length < 6 || sc > top[top.length - 1].sc) { top.push({ sc, H: H1, pts: [a, b2, c, d] }); top.sort((x, y) => y.sc - x.sc); if (top.length > 6) top.pop(); } } }
       let b = null; for (const t of top) { const sc = dashScore(img, t.H, tp); if (!b || sc > b.sc) b = Object.assign(t, { sc }); }
       if (!b) return { ok: false, reason: 'Không tính được phối cảnh' }; H = b.H; pts = b.pts; }
-    else { const f = findDashSheet(img, tp); if (!f) return { ok: false, reason: 'Không thấy đủ các vạch đen ở 4 góc và mép phiếu' }; H = f.H; pts = f.pts; }
+    else { // tự tìm: lần 1 như thường; không thấy hoặc đọc ra ô lệch (chọn nhầm góc) → lần 2 làm mờ + đóng lỗ (vạch in nhạt, lấm tấm khi scan)
+      let last = null;
+      for (const cl of [false, true]) { const f = findDashSheet1(img, tp, null, cl); if (!f) continue;
+        const r = dashFinish(img, tp, f.H); if (r.ok) return r; last = r; }
+      return last || { ok: false, reason: 'Không thấy đủ các vạch đen ở 4 góc và mép phiếu' };
+    }
+    return dashFinish(img, tp, H);
+  }
+  function dashFinish(img, tp, H) {
     // tinh chỉnh: tìm lại từng vạch đen quanh chỗ dự đoán rồi tính phối cảnh theo cả 58 vạch
     const pxmm = Math.hypot(...[0, 1].map(i => apply(H, 100, 150)[i] - apply(H, 101, 150)[i]));
     for (let it = 0; it < (typeof window !== 'undefined' && window.__noRefine ? 0 : 2); it++) {
