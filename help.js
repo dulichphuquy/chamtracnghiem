@@ -65,9 +65,17 @@
         <li><b>Bài lớp khác</b>: mã lớp trên phiếu khác lớp đang chấm – kiểm tra rồi chuyển lớp nếu cần.</li>
         <li><b>Trùng STT</b>: em này đã có bài, app hỏi thay bài cũ hay không. Mỗi em chỉ giữ 1 bài.</li>
         <li><b>Câu vàng</b> (tô mờ, vết tẩy) và <b>đỏ</b> (tô nhiều ô): chạm vào câu trong bảng đáp án để sửa trước khi Lưu.</li></ul>`],
+      ['', 'Chấm ảnh scan và rà soát', `<ul>
+        <li>Bấm <b>🖼 Chọn ảnh bài làm</b>, chọn cả thư mục ảnh scan. App chấm liền một mạch rồi báo: chấm được bao nhiêu ảnh, bao nhiêu bài cần xem lại.</li>
+        <li>Bấm <b>▶ Rà soát lần lượt</b>: app mở từng bài cần xem. Sửa xong bấm <b>Lưu</b> là sang bài tiếp; hoặc dùng <b>‹ Bài trước / Bài tiếp ›</b>.</li>
+        <li><b>Không đọc được SBD</b> (em không tô hoặc tô sai): gõ SBD ghi trên phiếu (hoặc vài chữ trong tên) vào ô <b>Sửa SBD</b>, chạm đúng em để gán bài.</li>
+        <li><b>Trả lời ngắn</b> đọc sai: chạm ô TL trong bảng, gõ số (vd 600, -1,5; nút ± đổi dấu) rồi bấm ✔.</li>
+        <li><b>Ảnh không đọc được</b> hiện ngay dưới nút chọn ảnh, kèm lý do: <b>Xem</b> ảnh, <b>✋ Chọn 4 góc</b> (chạm 4 vạch góc phiếu) để chấm, hoặc <b>Bỏ</b>. Danh sách này mất khi tải lại trang – chọn lại ảnh là được.</li>
+        <li>Một em có 2 bài (tô trùng SBD với bạn): lọc <b>Bài trùng</b>, mở bài sai rồi gõ đúng SBD, hoặc bấm <b>Thay bài cũ bằng bài này</b>.</li></ul>`],
       ['', 'Chấm lại, xem lại bài đã chấm', `<ul>
         <li>Cuối trang là <b>Các lớp đã chấm trong đợt này</b>. Bấm <b>Xem &amp; sửa</b> ở một lớp để mở danh sách theo tên.</li>
-        <li>Lọc <b>Cần xem lại</b> (bài có lỗi, tô nhiều ô) hoặc <b>Chưa có bài</b> (để biết em nào còn thiếu, đánh dấu Vắng).</li>
+        <li>Lọc <b>Cần xem lại</b> (bài có lỗi, tô nhiều ô), <b>Chưa rõ học sinh</b>, <b>Bài trùng</b>, <b>Chưa có bài</b> (để biết em nào còn thiếu, đánh dấu Vắng), <b>✎ Đã sửa tay</b>.</li>
+        <li>Mọi bài đều có một dòng; bài thầy cô đã sửa tay có dấu <b>✎</b> (Excel có cột Sửa tay).</li>
         <li>Từng em: <b>Xem</b> bài, <b>Chấm lại</b>. Nhiều em: <b>Chọn nhiều em</b>, tick rồi Chấm lại (camera đếm số em còn lại) hoặc Xoá bài.</li>
         <li><b>↻ Chấm lại cả lớp</b>: khi chấm nhầm đợt/lớp hoặc muốn chụp lại từ đầu.</li></ul>`]] },
     tKq: { t: 'Hướng dẫn trang Kết quả', s: [

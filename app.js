@@ -188,6 +188,8 @@
     const p1 = rd.p1.map((a, i) => ov.p1 && ov.p1[i] !== undefined ? fx(ov.p1[i]) : a);
     const p2 = (rd.p2 || []).map((q, i) => q.map((a, j) => ov.p2 && ov.p2[i * 4 + j] !== undefined ? fx(ov.p2[i * 4 + j]) : a));
     const p3 = (rd.p3 || []).map((q, k) => {
+      const t = ov.p3s && ov.p3s[k]; // thầy cô gõ thẳng số trả lời ngắn
+      if (t !== undefined && t !== null) return t === '' ? { state: 'blank', str: '', cols: q.cols, fixed: true } : { state: /^-?\d+(,\d+)?$/.test(t) ? 'ok' : 'invalid', str: t, cols: q.cols, fixed: true };
       const o = ov.p3 && ov.p3[k]; if (!o) return q;
       const cols = q.cols.map((c, j) => o[j] !== undefined ? fx(o[j]) : c);
       return Object.assign({ cols, fixed: true }, OMR.p3String(cols, tp.p3[k]));
@@ -417,7 +419,7 @@
     renderReview();
   }
   function renderReview() {
-    const { rec, base } = cur;
+    const { rec, base } = cur; renderNav();
     drawResult($('#rvCanvas'), base, rec);
     $('#rv').classList.toggle('key', !!rec.isKey); if (!rec.isKey) { $('#rvSave').disabled = false; $('#rvSave').textContent = '✔ Lưu'; }
     if (rec.isKey) return renderKeyReview();
@@ -428,8 +430,11 @@
     $('#rvScore').innerHTML = '<b>' + fmt(s.diem) + '</b><small> điểm · ' + esc(s.rightTxt) + ' · mã ' + (s.e.ma != null ? pad3(s.e.ma) : '?') + '</small>';
     const opts = students(rec.cls).map(x => `<option value="${x.stt}" ${x.stt === s.e.stt ? 'selected' : ''}>${x.sbd ? esc(x.sbd) + ' · ' : x.stt + '. '}${esc(x.ten)}${x.lop ? ' · ' + esc(x.lop) : ''}</option>`).join('');
     $('#rvStt').innerHTML = '<option value="">– chọn học sinh –</option>' + opts;
+    { const ex = isExam(rec.cls), fi = $('#rvFind'); fi.placeholder = ex ? 'Gõ SBD hoặc tên học sinh' : 'Gõ STT hoặc tên học sinh'; $('#rvFindL').firstChild.textContent = ex ? 'Sửa SBD ' : 'Tìm học sinh ';
+      if (document.activeElement !== fi) { fi.value = ''; $('#rvFindR').innerHTML = s.e.stt == null ? `<span class="bad">${ex ? 'Chưa đọc được SBD – gõ SBD trên phiếu (hoặc tên) để gán bài cho đúng em.' : 'Chưa đọc được STT – gõ STT hoặc tên.'}</span>` : ''; }
+      $('#rvFind').closest('.rvFind').classList.toggle('need', s.e.stt == null); }
     $('#rvMa').innerHTML = '<option value="">–</option>' + Object.keys(keysOf(rec.tpl)).map(m => `<option value="${m}" ${+m === s.e.ma ? 'selected' : ''}>${pad3(m)}</option>`).join('');
-    $('#rvFlags').innerHTML = f.length ? f.map(([k, t]) => `<div class="flag ${BLOCK.includes(k) ? 'blk' : ''}">⚠ ${esc(t)}${k === 'maNham' ? ` <button data-act="doiMa" data-ma="${s.maGoiY}">${s.e.ma == null ? 'Dùng mã' : 'Đổi sang'} ${pad3(s.maGoiY)}</button>${s.e.ma == null ? '' : ' <button data-act="giuMa">Giữ</button>'}` : ''}${k === 'multi' ? ' <button data-act="multiOk">Đã xem</button>' : ''}${k === 'dup' ? ' <button data-act="dupRep">Thay bài cũ bằng bài này</button> <button data-act="dupStt">Sửa STT</button>' : ''}${k === 'lop' ? (clsOfMaLop(rec.read.lop) ? ` <button data-act="moveCls" data-cls="${esc(clsOfMaLop(rec.read.lop))}">Chuyển sang ${esc(clsOfMaLop(rec.read.lop))}</button>` : '') + ` <button data-act="lopOk">Giữ ở ${esc(rec.cls)}</button>` : ''}${k === 'lopGan' ? ` <button data-act="ganLop">Gán mã ${pad2(rec.read.lop)} = ${esc(rec.cls)}</button>` : ''}${k === 'phong' ? ' <button data-act="phongOk">Vẫn chấm</button>' : ''}${k === 'stt' && isExam(rec.cls) ? ' <button data-act="dupStt">Chọn học sinh</button>' : ''}</div>`).join('') : '<div class="okmsg">✔ Không có lỗi</div>';
+    $('#rvFlags').innerHTML = f.length ? f.map(([k, t]) => `<div class="flag ${BLOCK.includes(k) ? 'blk' : ''}">⚠ ${esc(t)}${k === 'maNham' ? ` <button data-act="doiMa" data-ma="${s.maGoiY}">${s.e.ma == null ? 'Dùng mã' : 'Đổi sang'} ${pad3(s.maGoiY)}</button>${s.e.ma == null ? '' : ' <button data-act="giuMa">Giữ</button>'}` : ''}${k === 'multi' ? ' <button data-act="multiOk">Đã xem</button>' : ''}${k === 'dup' ? ' <button data-act="dupRep">Thay bài cũ bằng bài này</button> <button data-act="dupStt">Sửa STT</button>' : ''}${k === 'lop' ? (clsOfMaLop(rec.read.lop) ? ` <button data-act="moveCls" data-cls="${esc(clsOfMaLop(rec.read.lop))}">Chuyển sang ${esc(clsOfMaLop(rec.read.lop))}</button>` : '') + ` <button data-act="lopOk">Giữ ở ${esc(rec.cls)}</button>` : ''}${k === 'lopGan' ? ` <button data-act="ganLop">Gán mã ${pad2(rec.read.lop)} = ${esc(rec.cls)}</button>` : ''}${k === 'phong' ? ' <button data-act="phongOk">Vẫn chấm</button>' : ''}${k === 'stt' ? ` <button data-act="dupStt">${isExam(rec.cls) ? 'Gõ SBD' : 'Chọn học sinh'}</button>` : ''}${k === 'dup' ? '' : ''}</div>`).join('') : '<div class="okmsg">✔ Không có lỗi</div>';
     renderGrid(s);
     $('#rvSkip').textContent = cur.isNew ? 'Bỏ qua' : 'Xoá bài'; $('#rvRetake').style.display = cur.isNew && cur.fromCam ? '' : 'none';
     clearTimeout(cur.auto); $('#rvAuto').textContent = '';
@@ -467,11 +472,24 @@
       const wrong = !c.p3 && it.key >= 0 && !it.correct ? `<i>ĐA ${c.L[it.key]}</i>` : c.p3 && it.key != null && !it.correct ? `<i>ĐA ${esc(it.key)}</i>` : '';
       return `<button data-g="${c.id}" class="${cls}${sel === c.id ? ' sel' : ''}"><small>${c.lb}${it.fixed ? ' ✎' : ''}</small><b>${esc(c.p3 ? c.L[0] : txt(it, c.L))}</b>${wrong}</button>`; }).join('');
     const c = cells.find(x => x.id === sel);
-    if (!c || c.p3) { $('#rvPick').innerHTML = c ? '<span>Trả lời ngắn: chạm vào ô số trên ảnh để sửa từng chữ số.</span>' : ''; return; }
+    if (c && c.p3) { const k = +c.id.split(':')[1], it = c.it;
+      $('#rvPick').innerHTML = `<span>Trả lời ngắn câu ${k + 1}: gõ số học sinh đã tô${it.key != null ? ' (đáp án ' + esc(it.key) + ')' : ''}</span><div class="tlIn"><button data-tl="sign" aria-label="Đổi dấu">±</button><input id="rvTl" type="text" inputmode="decimal" autocomplete="off" value="${esc(it.state === 'blank' ? '' : it.str || '')}" placeholder="vd 600 hoặc -1,5"><button data-tl="ok" class="on">✔</button><button data-tl="blank">Trống</button>${cur.rec.ov && cur.rec.ov.p3s && cur.rec.ov.p3s[k] !== undefined ? '<button data-tl="img">Theo ảnh</button>' : ''}</div>`;
+      const inp = $('#rvTl'); setTimeout(() => { try { inp.focus(); inp.select(); } catch (e) { } }, 30); inp.onkeydown = ev => { if (ev.key === 'Enter') { ev.preventDefault(); setTl('ok'); } }; return; }
+    if (!c) { $('#rvPick').innerHTML = ''; return; }
     $('#rvPick').innerHTML = `<span>Câu ${c.lb}: ${cur.rec.isKey ? 'chọn đáp án đúng' : 'chọn ô học sinh đã tô'}</span>` + [...c.L].map((l, j) => `<button data-v="${j}" class="${c.it.state === 'ok' && c.it.pick === j ? 'on' : ''}${c.it.key === j ? ' k' : ''}">${l}</button>`).join('') + `<button data-v="-1" style="font-size:14px">Bỏ trống</button>`;
   }
   $('#rvGrid').addEventListener('click', e => { const b = e.target.closest('[data-g]'); if (!b || !cur) return; stopAuto(); cur.gsel = cur.gsel === b.dataset.g ? null : b.dataset.g; renderGrid(score(cur.rec)); });
+  function setTl(a) { // trả lời ngắn: lưu số thầy cô gõ (dấu chấm hay phẩy đều được)
+    if (!cur || !cur.gsel) return; const k = +cur.gsel.split(':')[1], ov = cur.rec.ov = cur.rec.ov || {}, inp = $('#rvTl');
+    if (a === 'sign') { const v = inp.value.trim(); inp.value = v.startsWith('-') ? v.slice(1) : '-' + v; inp.focus(); return; }
+    ov.p3s = ov.p3s || {};
+    if (a === 'img') delete ov.p3s[k];
+    else if (a === 'blank') ov.p3s[k] = '';
+    else { const v = inp.value.trim().replace(/\s+/g, '').replace('.', ',').replace(/[−–]/g, '-'); if (v && !/^-?\d+(,\d+)?$/.test(v)) { toast('Chỉ gõ số, vd 600 hoặc -1,5', 1); return; } ov.p3s[k] = v; }
+    cur.gsel = null; afterEdit();
+  }
   $('#rvPick').addEventListener('click', e => {
+    const t = e.target.closest('[data-tl]'); if (t) return setTl(t.dataset.tl);
     const b = e.target.closest('[data-v]'); if (!b || !cur || !cur.gsel) return; const v = +b.dataset.v, [k, i, j] = cur.gsel.split(':').map((x, n) => n ? +x : x), ov = cur.rec.ov = cur.rec.ov || {};
     if (k === 'p1') (ov.p1 = ov.p1 || {})[i] = v; else if (k === 'p2') (ov.p2 = ov.p2 || {})[i * 4 + j] = v;
     cur.gsel = null; afterEdit();
@@ -541,13 +559,29 @@
     const ov = rec.ov = rec.ov || {}, e = eff(rec);
     if (h.k === 'p1') { ov.p1 = ov.p1 || {}; const a = e.p1[h.i]; ov.p1[h.i] = a.state === 'ok' && a.pick === h.j ? -1 : h.j; }
     else if (h.k === 'p2') { ov.p2 = ov.p2 || {}; const a = e.p2[h.i][h.j]; ov.p2[h.i * 4 + h.j] = a.state === 'ok' && a.pick === h.v ? -1 : h.v; }
-    else if (h.k === 'p3') { ov.p3 = ov.p3 || {}; const o = ov.p3[h.i] = ov.p3[h.i] || {}; const a = e.p3[h.i].cols[h.c]; o[h.c] = a.state === 'ok' && a.pick === h.d ? -1 : h.d; }
+    else if (h.k === 'p3') { if (ov.p3s) delete ov.p3s[h.i]; ov.p3 = ov.p3 || {}; const o = ov.p3[h.i] = ov.p3[h.i] || {}; const a = e.p3[h.i].cols[h.c]; o[h.c] = a.state === 'ok' && a.pick === h.d ? -1 : h.d; }
     else if (h.k === 'stt') ov.stt = setDigit(e.stt, (tp.sbd || tp.stt).length, h.c, h.d);
     else if (h.k === 'ma') { ov.ma = setDigit(e.ma, 3, h.c, h.d); ov.maOk = true; }
     else if (h.k === 'maL') { ov.ma = tp.fixedCodes[h.i]; ov.maOk = true; }
     afterEdit();
   });
   function afterEdit() { if (!cur.isNew) persist(cur.rec); renderReview(); }
+  // tìm học sinh: gõ SBD/STT (số) hoặc một phần họ tên → chạm để gán bài
+  function findStu(cls, q) {
+    q = String(q || '').trim(); if (!q) return [];
+    const L = students(cls), d = onlyDg(q);
+    if (/^\d+$/.test(q)) { const ex = isExam(cls);
+      if (ex) { const hit = findSbd(cls, d); const pre = L.filter(x => x.sbd && onlyDg(x.sbd).includes(d)); return hit ? [hit].concat(pre.filter(x => x !== hit)) : pre; }
+      return L.filter(x => String(x.stt) === d).concat(L.filter(x => String(x.stt).startsWith(d) && String(x.stt) !== d)); }
+    const n = t => t.toLowerCase().normalize('NFD').replace(/[\u0300-\u036f]/g, '').replace(/đ/g, 'd');
+    const w = n(q).split(/\s+/); return L.filter(x => { const t = n(x.ten); return w.every(v => t.includes(v)); });
+  }
+  $('#rvFind').addEventListener('input', e => {
+    if (!cur) return; stopAuto(); const L = findStu(cur.rec.cls, e.target.value).slice(0, 6);
+    $('#rvFindR').innerHTML = !e.target.value.trim() ? '' : L.length ? L.map(x => `<button data-fs="${x.stt}">${x.sbd ? esc(x.sbd) + ' · ' : x.stt + '. '}${esc(x.ten)}${x.lop ? ' · ' + esc(x.lop) : ''}${x.phong ? ' · P' + esc(x.phong) : ''}</button>`).join('') : '<span class="bad">Không có trong danh sách</span>';
+  });
+  $('#rvFind').addEventListener('keydown', e => { if (e.key === 'Enter') { e.preventDefault(); const b = $('#rvFindR [data-fs]'); if (b) b.click(); } });
+  $('#rvFindR').addEventListener('click', e => { const b = e.target.closest('[data-fs]'); if (!b || !cur) return; cur.rec.ov.stt = +b.dataset.fs; $('#rvFind').value = ''; $('#rvFind').blur(); afterEdit(); toast('Đã gán bài cho ' + (nameOf(cur.rec.cls, +b.dataset.fs) || '')); });
   $('#rvStt').addEventListener('change', e => { stopAuto(); cur.rec.ov.stt = e.target.value ? +e.target.value : null; afterEdit(); });
   $('#rvMa').addEventListener('change', e => { stopAuto(); cur.rec.ov.ma = e.target.value ? +e.target.value : null; cur.rec.ov.maOk = true; afterEdit(); });
   $('#rvFlags').addEventListener('click', e => {
@@ -559,7 +593,7 @@
     if (b.dataset.act === 'phongOk') cur.rec.ov.phongOk = true;
     if (b.dataset.act === 'ganLop') { const L = cur.rec.read.lop, o = clsOfMaLop(L); if (o && o !== cur.rec.cls && !confirm(`Mã ${pad2(L)} đang gán cho lớp ${o}. Chuyển mã này sang lớp ${cur.rec.cls}?`)) return; if (o) delete maLopMap()[o]; maLopMap()[cur.rec.cls] = L; saveCfg(); renderSetup(); toast(`Đã gán mã lớp ${pad2(L)} = ${cur.rec.cls}`); }
     if (b.dataset.act === 'moveCls') { const t = b.dataset.cls; if (!S.classes[t]) return; cur.rec.cls = t; if (!S.lops.includes(t)) { S.lops.push(t); saveCfg(); } toast('Đã chuyển bài sang lớp ' + t + (cur.isNew ? ' – bấm Lưu' : '')); }
-    if (b.dataset.act === 'dupStt') { $('#rvStt').focus(); $('#rvStt').scrollIntoView({ block: 'center' }); return; }
+    if (b.dataset.act === 'dupStt') { $('#rvFind').scrollIntoView({ block: 'center' }); $('#rvFind').focus(); return; }
     if (b.dataset.act === 'dupRep') { const st = eff(cur.rec).stt, old = R.filter(o => o.id !== cur.rec.id && o.cls === cur.rec.cls && eff(o).stt === st);
       if (!confirm('Xoá ' + old.length + ' bài cũ cùng STT ' + st + ' và giữ bài này?')) return;
       R = R.filter(o => !old.includes(o)); imgDel(old.map(o => o.id)); saveRes(); renderResults(); toast('Đã thay bài cũ – bấm Lưu để lưu bài này'); }
@@ -595,7 +629,10 @@
       const ok = await saveRec(rec, base, false); if (ok === null) return;
       const s = score(rec); toast('Đã lưu: ' + (nameOf(rec.cls, s.e.stt) || 'STT ' + s.e.stt) + ' – ' + fmt(s.diem) + ' điểm');
     }
+    const nv = !isNew && cur.navTit === 'rà soát' && cur.nav, tit = cur.navTit, nx = nv ? R.find(x => x.id === nv[nv.indexOf(rec.id) + 1]) : null;
     closeReview(); if (isNew) maybeAskDone();
+    if (nx) openRec(nx, nv).then(() => { if (cur) { cur.navTit = tit; renderNav(); } }); // đang rà soát: Lưu xong sang bài tiếp
+    else if (nv) { toast('✔ Đã xem hết ' + nv.length + ' bài'); maybeAskDone(); }
   }
   $('#rvKeyMaIn').addEventListener('input', e => { // sửa mã đề phiếu đáp án bằng bàn phím số
     if (!cur || !cur.rec.isKey) return; const v = e.target.value.replace(/\D/g, '').slice(0, 3); e.target.value = v;
@@ -1000,21 +1037,46 @@
   $('#fileIn').addEventListener('change', async e => {
     if (!ready()) { e.target.value = ''; return; }
     const files = Array.from(e.target.files); e.target.value = '';
-    let ok = 0; const bad = [];
+    let ok = 0; const bad = []; FAILS = FAILS.filter(f => !files.some(x => x.name === f.file.name));
     for (let i = 0; i < files.length; i++) {
       $('#upMsg').textContent = `Đang chấm ${i + 1}/${files.length}…`;
       const img = await blobToImg(files[i]);
-      if (!img) { bad.push(files[i].name); continue; }
+      if (!img) { bad.push(files[i].name); FAILS.push({ file: files[i], why: 'không mở được ảnh' }); continue; }
       let w = img.naturalWidth, h = img.naturalHeight; const k = Math.min(1, 2600 / Math.max(w, h)); w = Math.round(w * k); h = Math.round(h * k);
       const res = readImage(img, w, h, S.tpl); URL.revokeObjectURL(img.src);
-      if (!res.ok) { bad.push(files[i].name + ' (' + res.reason + ')'); continue; }
+      if (!res.ok) { bad.push(files[i].name + ' (' + res.reason + ')'); FAILS.push({ file: files[i], why: res.reason }); continue; }
       const rec = makeRec(res.read, S.cur, files[i].name, S.tpl);
       await idbPut(rec.id, await canvasToBlob(res.base, .8));
       R.push(rec); ok++;
       await new Promise(r => setTimeout(r, 0));
     }
-    saveRes(); renderAll(); maybeAskDone();
-    $('#upMsg').innerHTML = `Đã chấm ${ok} ảnh.` + (bad.length ? ` <span class="bad">Không đọc được ${bad.length} ảnh: ${esc(bad.join(', '))}</span>` : '') + ' Xem mục <b>Kết quả</b> để rà soát lỗi.';
+    saveRes(); renderAll();
+    const nq = S.cur ? reviewQueue(S.cur).length : 0;
+    $('#upMsg').innerHTML = `Đã chấm <b>${ok}</b>/${files.length} ảnh.` + (bad.length ? ` <span class="bad">${bad.length} ảnh không đọc được (danh sách bên dưới).</span>` : '') + (nq ? ` <span class="bad">${nq} bài cần xem lại.</span><button class="big go" data-up="rs">▶ Rà soát lần lượt ${nq} bài</button>` : ' ✔ Không có bài nào cần xem lại.');
+    renderFails(); if (!nq && !bad.length) maybeAskDone();
+  });
+
+  // ảnh scan không đọc được: giữ trong phiên làm việc để xem lý do, chọn 4 góc bằng tay hoặc bỏ
+  let FAILS = [];
+  function renderFails() {
+    const el = $('#upFails'); if (!el) return;
+    el.innerHTML = FAILS.length ? '<p class="help"><b>Ảnh không đọc được</b> – bấm Xem để biết lý do; chọn 4 góc bằng tay để chấm:</p>' + FAILS.map((f, i) => `<div class="hr e"><span class="n">${esc(f.file.name)}<br><small class="bad">${esc(f.why)}</small></span><button data-fl="see" data-i="${i}">Xem</button><button class="go" data-fl="pick" data-i="${i}">✋ Chọn 4 góc</button><button data-fl="drop" data-i="${i}">Bỏ</button></div>`).join('') : '';
+  }
+  async function failToCanvas(f) {
+    const img = await blobToImg(f.file); if (!img) return null; const k = Math.min(1, 2600 / Math.max(img.naturalWidth, img.naturalHeight)), c = document.createElement('canvas');
+    c.width = Math.round(img.naturalWidth * k); c.height = Math.round(img.naturalHeight * k); c.getContext('2d').drawImage(img, 0, 0, c.width, c.height); URL.revokeObjectURL(img.src); return c;
+  }
+  $('#tCham').addEventListener('click', async e => {
+    const u = e.target.closest('[data-up]'); if (u && S.cur) return startReview(S.cur);
+    const b = e.target.closest('[data-fl]'); if (!b) return; const f = FAILS[+b.dataset.i]; if (!f) return;
+    if (b.dataset.fl === 'drop') { FAILS.splice(+b.dataset.i, 1); return renderFails(); }
+    const cv = await failToCanvas(f); if (!cv) return toast('Không mở được ảnh này', 1);
+    if (b.dataset.fl === 'see') { $('#helpBody').innerHTML = `<h3>${esc(f.file.name)}</h3><p class="help bad">Lý do: ${esc(f.why)}</p><p class="help">Thường do ảnh nghiêng mạnh, mất góc, mờ, hoặc không phải mẫu phiếu đang chọn. Bấm ✋ Chọn 4 góc để chạm vào 4 góc phiếu.</p><img src="${cv.toDataURL('image/jpeg', .7)}" style="max-width:100%;border:1px solid #ccc">`; $('#helpModal').classList.add('show'); $('#helpModal .im').scrollTop = 0; return; }
+    if (!ready()) return;
+    const pts = await pickCorners(cv); if (!pts) return;
+    const res = readImage(cv, cv.width, cv.height, S.tpl, pts); if (!res.ok) return toast('Vẫn không đọc được: ' + res.reason, 1);
+    FAILS.splice(FAILS.indexOf(f), 1); renderFails();
+    const rec = makeRec(res.read, S.cur, f.file.name, S.tpl); openReview(rec, res.base, true);
   });
 
   // ---------------- KẾT QUẢ ----------------
@@ -1087,7 +1149,7 @@
     const v = e.target.closest('[data-vang]');
     if (v) { const cls = v.dataset.c; S.vang = S.vang || {}; (S.vang[cls] = S.vang[cls] || []).push(+v.dataset.vang); saveCfg(); renderAll(); maybeAskDone(); return; }
     const tr = e.target.closest('tr[data-id]'); if (!tr) return;
-    const rec = R.find(x => x.id === tr.dataset.id); if (rec) openRec(rec);
+    const rec = R.find(x => x.id === tr.dataset.id); if (rec) openRec(rec, [...$('#rsTable').querySelectorAll('tr[data-id]')].map(x => x.dataset.id));
   });
   $('#rsCls').addEventListener('change', () => { $('#rsSub').value = ''; renderResults(); });
   $('#rsSub').addEventListener('change', renderResults);
@@ -1197,12 +1259,12 @@
     const multi = nq || n3, tnMax = tnMaxOf(sc), tl = opt.tl && tnMax > 0 && tnMax < 10 - 1e-9, tlMax = round2(10 - tnMax);
     const partH = multi ? [].concat(n1 ? ['P.I số câu đúng (/' + n1 + ')', 'Điểm P.I'] : [], Array.from({ length: nq }, (_, i) => 'Đ/S câu ' + (i + 1) + ' số ý đúng (/4)'), nq ? ['Điểm Đ/S'] : [], n3 ? ['TLN số câu đúng (/' + n3 + ')', 'Điểm TLN'] : [])
       : ['Số câu đúng (/' + n1 + ')'];
-    const midH = ['Mã đề'].concat(partH, tl ? ['Điểm TN (/' + fmt(tnMax) + ')', 'Điểm tự luận (/' + fmt(tlMax) + ')', 'Tổng (/10)'] : ['Điểm'], ['Ghi chú', 'Nhắc học sinh', 'Ảnh']);
+    const midH = ['Mã đề'].concat(partH, tl ? ['Điểm TN (/' + fmt(tnMax) + ')', 'Điểm tự luận (/' + fmt(tlMax) + ')', 'Tổng (/10)'] : ['Điểm'], ['Ghi chú', 'Nhắc học sinh', 'Ảnh', 'Sửa tay']);
     const qH = opt.q ? [].concat(Array.from({ length: n1 }, (_, i) => 'C' + (i + 1)), [].concat(...Array.from({ length: nq }, (_, i) => 'abcd'.split('').map(l => 'Đ/S ' + (i + 1) + l))), Array.from({ length: n3 }, (_, i) => 'TL' + (i + 1))) : [];
     const TONG = { f: 'IF([Điểm tự luận]{r}="","",[Điểm TN]{r}+[Điểm tự luận]{r})', v: '' };
     const line = x => {
       const s = x.s, parts = multi ? [].concat(n1 ? [s.r1, s.d1] : [], Array.from({ length: nq }, (_, i) => s.i2[i] && s.i2[i].has ? s.i2[i].right : ''), nq ? [s.d2] : [], n3 ? [s.r3, s.d3] : []) : [s.r1];
-      const base = [pad3(s.e.ma ?? '')].concat(parts, [s.diem], tl ? [{ v: '', s: 'y' }, TONG] : [], [flags(x.r).map(f => f[1]).join('; '), hsNote(x.r, s), fileName(x.r) + '.jpg']);
+      const base = [pad3(s.e.ma ?? '')].concat(parts, [s.diem], tl ? [{ v: '', s: 'y' }, TONG] : [], [flags(x.r).map(f => f[1]).join('; '), hsNote(x.r, s), fileName(x.r) + '.jpg', edited(x.r) ? '✎ có' : '']);
       if (!opt.q) return base;
       const col3 = (it, v) => it.key == null || it.key < 0 ? v : { v, s: it.correct ? 'g' : it.state === 'blank' ? 'o' : 'r' }; // đúng xanh · sai đỏ · bỏ trống cam
       const a1 = Array.from({ length: n1 }, (_, i) => { const it = s.i1[i]; if (!it) return ''; const c = cellP(it); return col3(it, c === null ? LET[it.pick] : c); });
@@ -1635,6 +1697,7 @@
       rows.push(one({ stt: k, ten: k != null ? '(STT ' + k + ' không có trong danh sách)' : isExam(c) ? (sb ? '(SBD ' + sb + ' không có trong danh sách)' : '(chưa đọc được SBD)') : '(chưa đọc được STT)' }, r, { extra: true })); });
     return rows;
   }
+  const edited = r => { const o = r && r.ov; if (!o) return false; return ['p1', 'p2', 'p3', 'p3s'].some(k => o[k] && Object.keys(o[k]).length) || o.stt !== undefined || (o.ma !== undefined && o.ma !== (r.read || {}).ma); };
   const needLook = x => x.f.some(f => BLOCK.includes(f[0]) || f[0] === 'multi');
   function renderChDone() {
     const lops = S.lops.filter(c => R.some(r => r.cls === c));
@@ -1645,26 +1708,41 @@
       const nGan = has.filter(x => x.extra).length, nDup = has.filter(x => x.dupOld).length;
       const head = `<div class="ch"><b>${esc(c)}</b><span class="m">${main.length}/${students(c).length} em${has.length !== main.length ? ' · ' + has.length + ' bài' : ''}${ds.length ? ' · TB ' + fmt(ds.reduce((a, b) => a + b, 0) / ds.length) : ''}${nx ? ` · <span class="bad">⚠ ${nx} cần xem</span>` : ''}${nGan ? ` · <span class="bad">${nGan} bài chưa rõ học sinh</span>` : ''}${nDup ? ` · <span class="bad">${nDup} bài trùng</span>` : ''}</span><button data-xv="${esc(c)}">${open ? 'Thu gọn' : 'Xem &amp; sửa'}</button></div>`;
       if (!open) return `<div class="cl">${head}</div>`;
-      const f = XV.f, pk = XV.pick, list = rows.filter(x => f === 'xem' ? x.r && (needLook(x) || x.extra || x.dupOld) : f === 'chua' ? !x.r && !x.vang : true);
+      const f = XV.f, pk = XV.pick, list = rows.filter(x => f === 'xem' ? x.r && (needLook(x) || x.extra || x.dupOld) : f === 'chua' ? !x.r && !x.vang : f === 'gan' ? x.extra : f === 'trung' ? x.r && (x.dupOld || x.nb > 1) : f === 'sua' ? x.r && edited(x.r) : true);
       return `<div class="cl">${head}<div class="bd"><button class="big sec" data-xa="all">↻ Chấm lại cả lớp</button>
-        <div>${[['all', 'Tất cả', rows.length], ['xem', 'Cần xem lại', nx], ['chua', 'Chưa có bài', chua]].map(([k, t, n]) => `<button class="chip ${f === k ? 'sel' : ''}" data-xf="${k}">${t}: <b>${n}</b></button>`).join('')}<button class="chip ${pk ? 'sel' : ''}" data-xa="pick">☑ Chọn nhiều em</button></div>
+        ${nx ? `<button class="big go" data-xa="rs">▶ Rà soát lần lượt ${nx} bài cần xem</button>` : ''}
+        <div>${[['all', 'Tất cả', rows.length], ['xem', 'Cần xem lại', nx], ['gan', 'Chưa rõ học sinh', nGan], ['trung', 'Bài trùng', nDup], ['chua', 'Chưa có bài', chua], ['sua', '✎ Đã sửa tay', has.filter(x => edited(x.r)).length]].filter(([k, , n]) => n || ['all', 'xem', 'chua'].includes(k) || XV.f === k).map(([k, t, n]) => `<button class="chip ${f === k ? 'sel' : ''}" data-xf="${k}">${t}: <b>${n}</b></button>`).join('')}<button class="chip ${pk ? 'sel' : ''}" data-xa="pick">☑ Chọn nhiều em</button></div>
         ${pk ? `<div class="acts"><button class="go" data-xa="redo" ${pk.size ? '' : 'disabled'}>📷 Chấm lại ${pk.size} em</button><button class="del" data-xa="delm" ${pk.size ? '' : 'disabled'}>🗑 Xoá bài ${pk.size} em</button></div>` : ''}
         ${list.map(x => { const k = x.st.stt, sub = x.dupOld || x.extra; return `<div class="hr ${x.r && x.f.some(q => BLOCK.includes(q[0])) ? 'e' : x.r && needLook(x) ? 'w' : ''}">${pk && k != null && !sub ? `<input type="checkbox" data-xk="${k}" ${pk.has(k) ? 'checked' : ''}>` : ''}<span class="n">${x.dupOld ? '<span class="bad">↳ bài trùng (chụp/scan trước)</span>' : (x.extra ? '' : (k ?? '?') + '. ') + esc(x.st.ten) + (x.nb > 1 ? ` <span class="bad">· ${x.nb} bài</span>` : '')}${x.vang ? ' <span class="muted">· vắng</span>' : ''}${sub && x.r.src && x.r.src !== 'camera' ? ` <small class="muted">${esc(x.r.src)}</small>` : ''}</span>` +
-          (x.r ? `<span class="d">${fmt(x.s.diem)}</span><button data-xo="${x.r.id}">Xem</button>${k != null && !sub ? `<button data-xr="${k}">Chấm lại</button>` : ''}` : x.vang ? `<button data-xu="${k}">Bỏ vắng</button>` : `<button data-xr="${k}">Chấm</button><button data-xn="${k}">Vắng</button>`) + '</div>'; }).join('') || '<p class="help">Không có em nào.</p>'}</div></div>`;
+          (x.r ? `<span class="d">${edited(x.r) ? '<small title="Đã sửa tay">✎ </small>' : ''}${fmt(x.s.diem)}</span><button data-xo="${x.r.id}">Xem</button>${k != null && !sub ? `<button data-xr="${k}">Chấm lại</button>` : ''}` : x.vang ? `<button data-xu="${k}">Bỏ vắng</button>` : `<button data-xr="${k}">Chấm</button><button data-xn="${k}">Vắng</button>`) + '</div>'; }).join('') || '<p class="help">Không có em nào.</p>'}</div></div>`;
     }).join('');
   }
-  async function openRec(rec) {
+  async function openRec(rec, nav) {
     const blob = await idbGet(rec.id), img = blob ? await blobToImg(blob) : null;
     if (!img) { toast('Không còn ảnh của bài này', 1); return; }
-    openReview(rec, img, false);
+    openReview(rec, img, false); if (nav && nav.length > 1) { cur.nav = nav; renderNav(); }
   }
+  // đi lần lượt các bài (danh sách đang lọc / các bài cần rà soát)
+  function renderNav() {
+    const el = $('#rvNav'), nv = cur && cur.nav; if (!nv) { el.innerHTML = ''; el.style.display = 'none'; return; }
+    const i = nv.indexOf(cur.rec.id); el.style.display = '';
+    el.innerHTML = `<button data-nav="-1" ${i <= 0 ? 'disabled' : ''}>‹ Bài trước</button><span>${i + 1}/${nv.length}${cur.navTit ? ' · ' + esc(cur.navTit) : ''}</span><button data-nav="1" ${i >= nv.length - 1 ? 'disabled' : ''}>Bài tiếp ›</button>`;
+  }
+  $('#rvNav').addEventListener('click', e => { const b = e.target.closest('[data-nav]'); if (!b || !cur || !cur.nav) return;
+    const nv = cur.nav, tit = cur.navTit, i = nv.indexOf(cur.rec.id) + +b.dataset.nav, rec = R.find(x => x.id === nv[i]); if (!rec) return;
+    closeReview(); openRec(rec, nv).then(() => { if (cur) { cur.navTit = tit; renderNav(); } }); });
+  // rà soát lần lượt mọi bài cần xem của một lớp (sau khi chấm ảnh scan, hoặc bấm ▶ Rà soát)
+  function reviewQueue(c) { return stuRows(c).filter(x => x.r && (needLook(x) || x.extra || x.dupOld)).map(x => x.r.id); }
+  function startReview(c) { const q = reviewQueue(c); if (!q.length) return toast('Không còn bài nào cần rà soát', 0);
+    const rec = R.find(x => x.id === q[0]); openRec(rec, q).then(() => { if (cur) { cur.nav = q; cur.navTit = 'rà soát'; renderNav(); } }); }
   $('#chDone').addEventListener('click', async e => {
     const b = e.target.closest('button, input'); if (!b) return;
     if (b.dataset.xv != null) { XV = XV && XV.cls === b.dataset.xv ? null : { cls: b.dataset.xv, f: 'all', pick: null }; return renderChDone(); }
     if (!XV) return; const c = XV.cls;
     if (b.dataset.xf) { XV.f = b.dataset.xf; return renderChDone(); }
     if (b.dataset.xk != null) { const k = +b.dataset.xk; if (b.checked) XV.pick.add(k); else XV.pick.delete(k); return renderChDone(); }
-    if (b.dataset.xo) { const rec = R.find(r => r.id === b.dataset.xo); return rec && openRec(rec); }
+    if (b.dataset.xo) { const rec = R.find(r => r.id === b.dataset.xo); const nav = [...$('#chDone').querySelectorAll('button[data-xo]')].map(x => x.dataset.xo); return rec && openRec(rec, nav); }
+    if (b.dataset.xa === 'rs') return startReview(c);
     if (b.dataset.xr != null) return retake(c, [+b.dataset.xr]);
     if (b.dataset.xn != null) { S.vang = S.vang || {}; (S.vang[c] = S.vang[c] || []).push(+b.dataset.xn); saveCfg(); renderAll(); maybeAskDone(); return; }
     if (b.dataset.xu != null) { S.vang[c] = (S.vang[c] || []).filter(x => x !== +b.dataset.xu); saveCfg(); return renderAll(); }
