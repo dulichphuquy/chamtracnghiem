@@ -1,10 +1,9 @@
 {
- "version": "2.9.1",
+ "version": "2.9.2",
  "date": "10/12/2026",
  "notes": [
-  "Đọc được phiếu scan có vạch đen ở góc in nhạt, lấm tấm (trước đây báo \"Không thấy đủ các vạch đen\" hoặc \"Phiếu bị cong, nhăn\"): thử với 97 phiếu thật, đọc được cả 97.",
-  "Ảnh app không tự định vị được được giữ lại trên máy trong danh sách \"Ảnh chưa định vị được\" (cũng là mục đầu của khung Rà soát lỗi): tải lại trang vẫn còn, chọn 4 góc để chấm, lưu bài xong ảnh tự ra khỏi danh sách.",
-  "Dòng \"Chưa có bài\" có thêm nút 📁 Ảnh: chọn ảnh scan của đúng em đó, app tự đọc (không được thì chọn 4 góc), bài gán luôn cho em.",
-  "Rà soát mục Chưa rõ học sinh: ảnh cắt cả phần đầu phiếu (họ tên, lớp, SBD viết tay, ô SBD), chạm vào để phóng to."
+  "Tải ảnh bài (.zip) với danh sách kì thi chung: ảnh chia thư mục theo lớp thật của học sinh (10A1, 10A2…), bài chưa rõ học sinh ở thư mục riêng. Excel cả đợt vẫn có mỗi lớp thật một trang.",
+  "Phổ điểm (Phân tích) có 2 kiểu xem, thầy cô chọn: Từng mức 0,25 (mặc định, mỗi mức điểm một cột) hoặc 10 khoảng. Chạm vào cột để xem số bài. Excel có cả hai bảng phổ điểm.",
+  "Nút \"Chấm xong\" đổi tên thành \"✓ Chấm xong đợt\". Có thêm nút này ở cuối tab Kết quả; bấm vào app tóm tắt (em chưa có bài, vắng, bài còn cần rà soát) và hỏi lại trước khi chuyển đợt vào Lịch sử."
  ]
 }

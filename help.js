@@ -9,8 +9,8 @@
         <li>App tự mở <b>👥 Lớp &amp; danh sách</b>: tick các lớp làm bài này, bấm <b>→ Bắt đầu chấm</b>.</li></ol>`],
       ['dot', 'Đợt chấm: Chưa chấm, Đang chấm, Chấm xong', `<ul>
         <li><b>Chưa chấm</b>: đợt đã tạo, chưa có bài nào. <b>Đang chấm</b>: đã có bài. Có thể mở nhiều đợt cùng lúc (VD khối 10 và khối 11 khác đề).</li>
-        <li>Mỗi đợt có nút <b>✏ Sửa</b> (tên, điểm, đáp án), <b>🗑 Xoá</b> và <b>✓ Chấm xong</b>.</li>
-        <li>Chấm đủ các lớp đã tick, app hỏi "Chấm xong?". Đợt chấm xong chuyển sang trang <b>Lịch sử</b>, vẫn mở lại được.</li></ul>`],
+        <li>Mỗi đợt có nút <b>✏ Sửa</b> (tên, điểm, đáp án), <b>🗑 Xoá</b> và <b>✓ Chấm xong đợt</b>.</li>
+        <li>Chấm đủ các lớp đã tick, app hỏi "Chấm xong đợt?". Đợt chấm xong chuyển sang trang <b>Lịch sử</b>, vẫn mở lại được.</li></ul>`],
       ['dot', 'Nhập đáp án: gõ, tải file hay chụp phiếu?', `<ul>
         <li><b>Gõ trực tiếp</b>: ít mã đề, mỗi dòng một mã đề, VD <code>101|ABCDABCD…</code>.</li>
         <li><b>📂 Tải file đáp án</b>: nhiều mã đề, đã có đáp án trong Excel. Bấm <b>⬇ Tải file mẫu</b> để có file đúng dạng.</li>
@@ -92,10 +92,12 @@
         <li>Đề có tự luận (trắc nghiệm dưới 10 điểm): trang Tong hop có cột vàng <b>Điểm tự luận</b> để thầy cô điền, cột <b>Tổng</b> và trang Thống kê tự tính lại.</li>
         <li>Cột <b>Nhắc học sinh</b> ghi câu em tô nhiều ô, bỏ trống, tô nhạt, tẩy chưa sạch, để nhắc trước kì thi sau.</li>
         <li><b>Excel lớp này</b>: chỉ lớp đang chọn. Ô đáp án tô xanh (đúng), đỏ (sai, tô nhiều ô), cam (bỏ trống).</li>
-        <li><b>Ảnh bài</b>: file .zip, cả đợt thì mỗi lớp một thư mục. Trên iPhone, chọn Lưu vào Tệp hoặc gửi Zalo ở bảng chia sẻ.</li></ul>`]] },
+        <li><b>Ảnh bài</b>: file .zip, cả đợt thì mỗi lớp một thư mục. Danh sách kì thi chung (có cột Lớp) thì ảnh chia theo lớp thật của học sinh (10A1, 10A2…), bài chưa rõ học sinh ở thư mục riêng; Excel cũng có trang Ca khoi và mỗi lớp thật một trang. Trên iPhone, chọn Lưu vào Tệp hoặc gửi Zalo ở bảng chia sẻ.</li></ul>`],
+      ['', 'Chấm xong đợt', `<ul><li>Cuối trang có nút <b>✓ Chấm xong đợt</b>. Bấm vào, app tóm tắt: số bài, em chưa có bài, em vắng, bài còn trong Rà soát lỗi, ảnh chưa định vị được. Bấm <b>✓ Chấm xong đợt</b> để chuyển đợt vào Lịch sử, hoặc <b>Chưa, chấm tiếp</b> để đóng lại.</li><li>Chấm mỗi ngày một lớp thì cứ để đợt mở, chấm hết các lớp rồi mới bấm. Lỡ bấm nhầm: vào Lịch sử bấm Mở lại.</li></ul>`]] },
     tPt: { t: 'Hướng dẫn trang Phân tích', s: [
       ['', 'Đọc trang phân tích', `<ul>
         <li>Chọn <b>Đợt</b>, <b>Lớp</b> (hoặc Tất cả lớp) và <b>Mã đề</b>. Đầu trang là số bài, điểm trung bình, cao nhất, thấp nhất, tỉ lệ đạt; tiếp theo là phổ điểm và xếp loại.</li>
+        <li><b>Phổ điểm</b> có 2 kiểu xem, bấm nút phía trên biểu đồ để đổi (máy nhớ lựa chọn): <b>Từng mức 0,25</b> – mỗi cột một mức điểm, thấy rõ từng điểm cụ thể (điểm lẻ như 4,35 tính vào mức 4,25); <b>10 khoảng</b> – gộp thành 10 khoảng đều nhau, gọn để so sánh. Chạm vào cột để xem số bài. File Excel có cả hai bảng và bảng từng điểm cụ thể.</li>
         <li>Chọn <b>Tất cả lớp</b> để có bảng <b>So sánh giữa các lớp</b> (lớp điểm TB cao nhất tô xanh, thấp nhất tô đỏ).</li></ul>`],
       ['', 'Từng câu: câu nào cần giảng lại?', `<ul>
         <li>Thanh <b>xanh</b> là đáp án đúng, thanh <b>cam</b> là phương án sai được chọn nhiều nhất – chỗ học sinh hay hiểu nhầm. Câu dưới 40% đúng có viền đỏ.</li>
@@ -104,7 +106,7 @@
         <li><b>⬇ Xuất Excel phân tích</b> để lưu hoặc báo cáo tổ.</li></ul>`]] },
     tLs: { t: 'Hướng dẫn trang Lịch sử', s: [
       ['', 'Tìm lại đợt đã chấm xong', `<ul>
-        <li>Đợt đã bấm <b>✓ Chấm xong</b> nằm ở đây. Chọn <b>Năm học</b>, rồi chọn một <b>Đợt kiểm tra</b> để xem bảng từng lớp.</li>
+        <li>Đợt đã bấm <b>✓ Chấm xong đợt</b> nằm ở đây. Chọn <b>Năm học</b>, rồi chọn một <b>Đợt kiểm tra</b> để xem bảng từng lớp.</li>
         <li>Mỗi đợt: <b>⬇ Excel cả đợt</b>, <b>⬇ Ảnh cả đợt</b>, <b>📂 Mở lại</b> (đưa về Đang chấm để chấm thêm, sửa), <b>🗑 Xoá đợt</b>.</li></ul>`],
       ['', 'Giải phóng bộ nhớ, sao lưu', `<ul>
         <li>Ảnh bài chiếm nhiều bộ nhớ. <b>🖼 Xoá ảnh, giữ điểm</b>: bỏ ảnh nhưng điểm và bài làm vẫn còn. Nên tải ảnh (.zip) trước nếu cần giữ.</li>

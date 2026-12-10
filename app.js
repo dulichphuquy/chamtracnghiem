@@ -1115,6 +1115,7 @@
   // ---------------- KẾT QUẢ ----------------
   let filter = '';
   function renderResults() {
+    $('#doneCard').style.display = R.length && S.dotId && openDots().some(x => x.id === S.dotId) ? '' : 'none';
     // lớp của đợt: các lớp đã tick + lớp có bài; nhiều lớp thì có "Tất cả lớp"
     const opts = [...new Set(S.lops.filter(c => S.classes[c]).concat(R.map(r => r.cls)).filter(Boolean))];
     const v0 = $('#rsCls').value, cls = opts.includes(v0) || (v0 === ALL && opts.length > 1) ? v0 : opts.includes(S.cur) ? S.cur : opts[0] || '';
@@ -1387,6 +1388,12 @@
       { f: `IFERROR(ROUND(AVERAGEIF(${T},">=0"),2),"")`, v: avg(ts) }, { f: `IF(COUNT(${T}),MAX(${T}),"")`, v: ts.length ? Math.max(...ts) : '' }, { f: `IF(COUNT(${T}),MIN(${T}),"")`, v: ts.length ? Math.min(...ts) : '' },
       S2('I', ts.filter(v => v >= h50 - 1e-9).length), S2('J', ts.filter(v => v >= h80 - 1e-9).length), S2('K', ts.filter(v => v < h35 - 1e-9).length)]
       .concat(TO ? [S2('L', 0), { f: `IFERROR(ROUND(AVERAGEIF(${TO},">=0"),2),"")`, v: '' }] : []));
+    // phổ điểm phần trắc nghiệm: 10 khoảng và từng mức 0,25 (công thức đếm theo cột điểm trang Tong hop)
+    { const cnt = (lo, hi, last) => ({ f: `COUNTIFS(${T},">=${round2(lo)}",${T},"${last ? '<=' : '<'}${round2(hi)}")`, v: ts.filter(v => v >= lo - 1e-9 && (last ? v <= hi + 1e-9 : v < hi - 1e-9)).length });
+      rows.push([''], ['Phổ điểm 10 khoảng', 'Số bài']);
+      for (let b = 0; b < 10; b++) rows.push([fmt(b * tnMax / 10) + (b === 9 ? ' đến ' + fmt(tnMax) : ' đến dưới ' + fmt((b + 1) * tnMax / 10)), cnt(b * tnMax / 10, (b + 1) * tnMax / 10, b === 9)]);
+      const L = Math.round(tnMax / .25); rows.push([''], ['Phổ điểm từng mức 0,25', 'Số bài']);
+      for (let b = 0; b <= L; b++) rows.push([b * .25, cnt(b * .25, b === L ? tnMax : (b + 1) * .25, b === L)]); }
     // học sinh chưa có bài / vắng (để nhắc thi bù)
     const ex = H.includes('SBD'), who = r => [r[iL], r[0]].concat(ex ? [r[H.indexOf('SBD')]] : [], [r[iN]], ex ? [r[H.indexOf('Phòng')]] : []);
     const nb = body.filter(r => r[iG] === 'Chưa có bài'), vg = body.filter(r => r[iG] === 'Vắng'), wh = ['Lớp', 'STT'].concat(ex ? ['SBD'] : [], ['Họ và tên'], ex ? ['Phòng'] : []);
@@ -1423,10 +1430,14 @@
   async function dotImgs(d, onlyCls) {
     const recs = (d.R || []).filter(r => !onlyCls || r.cls === onlyCls); if (!recs.length) return toast('Chưa có bài nào', 1);
     toast('Đang gói ảnh…'); const files = [], cv = document.createElement('canvas'), dir = c => String(c).replace(/[\\/:*?"<>|]+/g, '-');
+    // thư mục: mỗi lớp trong app 1 thư mục; danh sách kì thi chung (có cột Lớp) thì chia tiếp theo lớp thật của học sinh (10A1, 10A2…)
+    const many = !onlyCls && new Set(recs.map(r => r.cls)).size > 1;
     for (const r of recs) {
       const b = await idbGet(r.id), img = b ? await blobToImg(b) : null; if (!img) continue;
-      const nm = withDot(d, () => { drawResult(cv, img, r); return fileName(r); }); URL.revokeObjectURL(img.src);
-      files.push({ name: (onlyCls ? '' : dir(r.cls) + '/') + nm + '.jpg', data: new Uint8Array(await (await canvasToBlob(cv, .85)).arrayBuffer()) });
+      const [nm, lp] = withDot(d, () => { drawResult(cv, img, r); const st = isExam(r.cls) ? stuOf(r.cls, score(r).e.stt) : null;
+        return [fileName(r), isExam(r.cls) ? (st && st.lop ? dir(st.lop) : 'Chua ro hoc sinh') : null]; }); URL.revokeObjectURL(img.src);
+      const fd = (many || (!onlyCls && !lp) ? dir(r.cls) + '/' : '') + (lp ? lp + '/' : '');
+      files.push({ name: fd + nm + '.jpg', data: new Uint8Array(await (await canvasToBlob(cv, .85)).arrayBuffer()) });
     }
     if (!files.length) return toast('Không còn ảnh nào (ảnh đã xoá, chỉ giữ điểm)', 1);
     if (onlyCls && isPhone()) { const fs = files.map(f => new File([f.data], f.name, { type: 'image/jpeg' })); if (await shareFiles(fs, 'Ảnh bài chấm ' + onlyCls)) return; }
@@ -1586,7 +1597,7 @@
     const tags = (pr ? `<span class="tg r">⚠ ${esc(pr)}</span>` : `<span class="tg g">✓ ${nK} mã đề</span>`) +
       (ls.length ? ls.map(c => { const n = d.R.filter(r => r.cls === c).length; return `<span class="tg b">${esc(c)}${n ? ' · ' + n + ' bài' : ''}</span>`; }).join('') : '<span class="tg">chưa chọn lớp</span>');
     return `<div class="card dc open${d.act ? ' act' : ''}"><h3>${esc(d.ten)}${d.act ? ' <span class="tagnow">Đang mở</span>' : ''}<br><small>${esc(shortTpl(d.tpl))} · tạo ${dayVN(d.created)}${d.R.length ? ' · ' + d.R.length + ' bài' : ''}</small></h3><div>${tags}</div>
-      <div class="acts"><button class="go" data-dl="cham" data-id="${d.id}">▶ Chấm</button><button data-dl="edit" data-id="${d.id}">✎ Sửa</button><button data-dl="lop" data-id="${d.id}">👥 Lớp</button>${d.R.length ? `<button data-dl="done" data-id="${d.id}">✓ Chấm xong</button>` : ''}<button class="del" data-dl="del" data-id="${d.id}">🗑 Xoá</button></div></div>`;
+      <div class="acts"><button class="go" data-dl="cham" data-id="${d.id}">▶ Chấm</button><button data-dl="edit" data-id="${d.id}">✎ Sửa</button><button data-dl="lop" data-id="${d.id}">👥 Lớp</button>${d.R.length ? `<button data-dl="done" data-id="${d.id}">✓ Chấm xong đợt</button>` : ''}<button class="del" data-dl="del" data-id="${d.id}">🗑 Xoá</button></div></div>`;
   }
   function renderDotList() {
     const ds = openDots(S.nam), dang = ds.filter(d => d.R.length), chua = ds.filter(d => !d.R.length), nd = doneDots(S.nam).length;
@@ -1601,11 +1612,10 @@
     if (act === 'edit') return openEditor(id, false);
     if (act === 'lop') { await activate(id); setSeg('lop'); renderSetup(); window.scrollTo(0, 0); return; }
     if (act === 'done') {
-      if ((await ask(`<h3>Chấm xong đợt "${esc(d.ten)}"?</h3><p class="help">${d.R.length} bài · ${lopsOf(d).map(esc).join(', ')}. Đợt chuyển vào <b>Lịch sử</b>; vẫn xem, xuất Excel, tải ảnh và mở lại được.</p>`, ['✓ Chấm xong', 'Huỷ'])) !== 0) return;
-      await finishDot(id); return toast('Đợt "' + d.ten + '" đã vào Lịch sử');
+      return askDone(d);
     }
     if (act === 'del') {
-      const n = d.R.length, c = await ask(`<h3>Xoá đợt "${esc(d.ten)}"?</h3>` + (n ? `<p class="help bad">Đợt có <b>${n} bài</b> đã chấm. Xoá là mất cả điểm và ảnh, không lấy lại được. Nên tải Excel trước, hoặc bấm ✓ Chấm xong để cất vào Lịch sử.</p>` : '<p class="help">Đợt chưa có bài nào.</p>'),
+      const n = d.R.length, c = await ask(`<h3>Xoá đợt "${esc(d.ten)}"?</h3>` + (n ? `<p class="help bad">Đợt có <b>${n} bài</b> đã chấm. Xoá là mất cả điểm và ảnh, không lấy lại được. Nên tải Excel trước, hoặc bấm ✓ Chấm xong đợt để cất vào Lịch sử.</p>` : '<p class="help">Đợt chưa có bài nào.</p>'),
         n ? ['⬇ Tải Excel trước', '🗑 Xoá hẳn ' + n + ' bài', 'Huỷ'] : ['🗑 Xoá đợt', 'Huỷ']);
       if (n && c === 0) return dotBook(d);
       if (n ? c !== 1 : c !== 0) return;
@@ -2429,6 +2439,29 @@
     await commitSwitch();
   }
   async function ensureActive() { if (!blankCur()) return; await loadDots(); const d = latestOpen(S.nam); if (d) await activate(d.id); }
+  // tóm tắt đợt trước khi chấm xong: số bài, em chưa có bài, vắng, bài còn cần rà soát, ảnh chưa định vị
+  function doneSummary(d) {
+    return withDot(d, () => {
+      let chua = 0, vang = 0; const ls = lopsOf(d);
+      ls.forEach(c => { const st = students(c), got = new Set(R.filter(r => r.cls === c).map(r => eff(r).stt)), v = (S.vang && S.vang[c]) || [];
+        st.forEach(x => { if (v.includes(x.stt)) vang++; else if (!got.has(x.stt)) chua++; }); });
+      const look = R.filter(r => lookK(flags(r)) < 99).length, fail = FAILS.filter(f => f.dot === d.id).length;
+      return { n: R.length, ls, chua, vang, look, fail };
+    });
+  }
+  async function askDone(d) {
+    const x = doneSummary(d), li = (t, bad) => `<li${bad ? ' class="bad"' : ''}>${t}</li>`;
+    const c = await ask(`<h3>Chấm xong đợt "${esc(d.ten)}"?</h3><ul class="help">` +
+      li(`<b>${x.n}</b> bài · lớp ${x.ls.map(esc).join(', ') || '(chưa chọn)'}`) +
+      li(x.chua ? `Còn <b>${x.chua}</b> em chưa có bài` : 'Mọi học sinh đã có bài', x.chua) + (x.vang ? li(`<b>${x.vang}</b> em vắng`) : '') +
+      li(x.look ? `Còn <b>${x.look}</b> bài trong Rà soát lỗi` : 'Rà soát lỗi: không còn bài nào', x.look) +
+      (x.fail ? li(`Còn <b>${x.fail}</b> ảnh chưa định vị được`, 1) : '') +
+      `</ul><p class="help">Đợt chuyển vào <b>Lịch sử</b>: vẫn xem, xuất Excel, tải ảnh. Cần chấm tiếp hay sửa thì vào Lịch sử bấm Mở lại.</p>`, ['✓ Chấm xong đợt', 'Chưa, chấm tiếp']);
+    if (c !== 0) return;
+    if (d.id === S.dotId && cam.on) cam.stop();
+    const t = d.ten; await finishDot(d.id); toast('Đợt "' + t + '" đã vào Lịch sử');
+  }
+  $('#btnDotDone').onclick = () => { const d = openDots().find(x => x.id === S.dotId); if (d) askDone(d); };
   async function finishDot(id) {
     if (id === S.dotId) { await stash(true); return afterRemoveCur(); }
     const d = histCache.find(x => x.id === id); if (!d) return; d.done = true; d.saved = Date.now(); await histPut(d); await loadDots(); renderAll();
@@ -2512,7 +2545,7 @@
   async function maybeAskDone() {
     if (S.askedDone || !S.lops.length || !S.lops.every(lopFull)) return;
     S.askedDone = 1; saveCfg();
-    const c = await ask(`<h3>Đã đủ bài các lớp</h3><p class="help">Đợt <b>${esc(S.ten)}</b>: lớp ${S.lops.map(esc).join(', ')} đã có bài của mọi học sinh (trừ em vắng). Bấm <b>Chấm xong</b> để chuyển đợt vào Lịch sử – vẫn xem, xuất Excel và mở lại được. Còn chấm thêm lớp thì bấm Để sau.</p>`, ['✓ Chấm xong', 'Để sau']);
+    const c = await ask(`<h3>Đã đủ bài các lớp</h3><p class="help">Đợt <b>${esc(S.ten)}</b>: lớp ${S.lops.map(esc).join(', ')} đã có bài của mọi học sinh (trừ em vắng). Bấm <b>Chấm xong đợt</b> để chuyển đợt vào Lịch sử – vẫn xem, xuất Excel và mở lại được. Còn chấm thêm lớp thì bấm Để sau.</p>`, ['✓ Chấm xong đợt', 'Để sau']);
     if (c === 0) { if (cam.on) cam.stop(); const t = S.ten; await finishDot(S.dotId); toast('Đợt "' + t + '" đã vào Lịch sử'); }
   }
   // hộp hỏi nhiều lựa chọn (thay confirm): trả về số thứ tự nút, -1 nếu đóng
@@ -2706,6 +2739,14 @@
   const XL0 = [['Giỏi', 8, 99], ['Khá', 6.5, 8], ['TB', 5, 6.5], ['Yếu', 3.5, 5], ['Kém', -1, 3.5]];
   const XL = () => XL0.map(([l, a, b]) => [l + (a < 0 ? ' (< ' + fmt(b * THANG / 10) : b > 10 ? ' (≥ ' + fmt(a * THANG / 10) : ' (' + fmt(a * THANG / 10) + ' – ' + fmt(b * THANG / 10)) + ')', v => N10(v) >= a - 1e-9 && N10(v) < b - 1e-9]);
   const binOf = v => Math.max(0, Math.min(9, Math.floor(N10(v) + 1e-9))), binLab = b => fmt(b * THANG / 10) + '–' + fmt((b + 1) * THANG / 10);
+  // phổ điểm theo từng mức 0,25 (mặc định) hoặc 10 khoảng; lựa chọn lưu trên máy
+  const phoMode = () => { try { return localStorage.getItem('omr_pho') === 'k10' ? 'k10' : 'm25'; } catch (e) { return 'm25'; } };
+  const lv25 = v => Math.max(0, Math.min(Math.round(THANG / .25), Math.floor(v / .25 + 1e-9)));
+  const phoBins25 = () => ({ bins: Array.from({ length: Math.round(THANG / .25) + 1 }, (_, k) => k), of: lv25,
+    lab: b => Math.abs(b * .25 - Math.round(b * .25)) < 1e-9 ? fmt(b * .25) : '', tip: b => fmt(b * .25) + ' điểm' });
+  const phoBins10 = () => ({ bins: Array.from({ length: 10 }, (_, k) => k), of: binOf,
+    lab: b => `${fmt(b * THANG / 10)}<small>đến ${b === 9 ? fmt(THANG) : fmt((b + 1) * THANG / 10)}</small>`,
+    tip: b => 'Từ ' + fmt(b * THANG / 10) + (b === 9 ? ' đến ' + fmt(THANG) : ' đến dưới ' + fmt((b + 1) * THANG / 10)) });
   // Thống kê từng câu của một mã đề
   function questions(list, cls) {
     const K = keysOf(S.tpl)[$('#ptMa').value]; if (!K || !list.length) return [];
@@ -2764,13 +2805,19 @@
     THANG = Math.max(...D.recs.map(x => x.s.max)) || 10; const st = stat(D.recs.map(x => x.s.diem));
     let h = (THANG < 10 - 1e-9 ? `<p class="help">Phần trắc nghiệm tối đa <b>${fmt(THANG)}</b> điểm: phổ điểm, xếp loại và các mốc 5/8 điểm được quy theo tỉ lệ (vd ≥ 5 nghĩa là ≥ ${fmt(THANG / 2)} điểm).</p>` : '') + `<div class="card"><h3>Tổng quan ${all ? '– ' + D.clsList.length + ' lớp' : '– lớp ' + esc(D.clsSel)}</h3>
       <div class="kpi"><div><b>${st.n}</b>bài</div><div><b>${fmt(st.tb)}</b>điểm TB</div><div><b>${fmt(st.max)}</b>cao nhất</div><div><b>${fmt(st.min)}</b>thấp nhất</div><div><b>${pct(st.g5, st.n)}%</b>đạt ≥ ${fmt(THANG / 2)}</div></div>`;
-    // phổ điểm
-    const bins = Array.from({ length: 10 }, (_, k) => k);
+    // phổ điểm: 2 kiểu xem, thầy cô chọn (máy nhớ lựa chọn)
     const groups = all ? D.clsList.map(c => D.recs.filter(x => x.r.cls === c)) : [D.recs];
-    const mx = Math.max(1, ...groups.flatMap(g => bins.map(b => pct(g.filter(x => binOf(x.s.diem) === b).length, g.length))));
-    h += '<h4>Phổ điểm' + (all ? ' (% học sinh mỗi lớp)' : '') + '</h4><div class="pho">' + bins.map(b => `<div class="pc"><div class="pbars">` +
-      groups.map((g, k) => { const n = g.filter(x => binOf(x.s.diem) === b).length, p = pct(n, g.length); return `<i title="${n} HS" style="height:${p / mx * 100}%;background:${all ? COLS[k % COLS.length] : '#0f766e'}"><em>${all ? '' : n || ''}</em></i>`; }).join('') +
-      `</div><span>${fmt(b * THANG / 10)}</span></div>`).join('') + '</div>';
+    const m25 = phoMode() === 'm25', P = m25 ? phoBins25() : phoBins10();
+    const mx = Math.max(1, ...groups.flatMap(g => P.bins.map(b => pct(g.filter(x => P.of(x.s.diem) === b).length, g.length))));
+    const cw = m25 ? (all ? Math.max(12, groups.length * 3 + 3) : 11) : 0;
+    h += '<h4>Phổ điểm' + (all ? ' (% học sinh mỗi lớp)' : '') + '</h4><div class="phoSw">' + [['m25', 'Từng mức 0,25'], ['k10', '10 khoảng']].map(([k, l]) => `<button data-pho="${k}" class="${(m25 ? 'm25' : 'k10') === k ? 'on' : ''}">${l}</button>`).join('') + '</div>' +
+      `<div class="phoW"><div class="pho${m25 ? ' m25' : ''}"${m25 ? ` style="min-width:${P.bins.length * (cw + 2)}px"` : ''}>` + P.bins.map(b => {
+        const n0 = D.recs.filter(x => P.of(x.s.diem) === b).length;
+        return `<div class="pc" data-ph="${esc(P.tip(b))}: ${n0} bài${all && n0 ? ' (' + groups.map((g, k) => D.clsList[k] + ' ' + g.filter(x => P.of(x.s.diem) === b).length).filter(t => !/ 0$/.test(t)).join(', ') + ')' : ''}"><div class="pbars">` +
+        groups.map((g, k) => { const n = g.filter(x => P.of(x.s.diem) === b).length, p = pct(n, g.length); return `<i style="height:${p / mx * 100}%;background:${all ? COLS[k % COLS.length] : '#0f766e'}"><em>${all ? '' : n || ''}</em></i>`; }).join('') +
+        `</div><span>${P.lab(b)}</span></div>`; }).join('') + '</div></div>' +
+      (m25 ? '<p class="help">Mỗi cột là một mức điểm (bước 0,25), số trên cột là số bài. Chạm vào cột để xem số bài' + (all ? ' từng lớp' : '') + '. Điểm lẻ như 4,35 được tính vào mức 4,25. Phổ dài thì vuốt ngang để xem.</p>'
+        : `<p class="help">Mỗi cột là một khoảng điểm, ví dụ cột ${fmt(THANG * .2)} đến ${fmt(THANG * .3)} gồm các bài từ ${fmt(THANG * .2)} đến dưới ${fmt(THANG * .3)};`+' cột cuối gồm cả điểm tối đa. Chạm vào cột để xem số bài.</p>');
     if (all) h += '<div class="qcls">' + D.clsList.map((c, k) => `<span><i style="background:${COLS[k % COLS.length]}"></i>${esc(c)}</span>`).join('') + '</div>';
     h += '<h4>Xếp loại</h4>' + XL().map(([l, f]) => bar(l, D.recs.filter(x => f(x.s.diem)).length, st.n)).join('');
     h += '</div>';
@@ -2790,13 +2837,19 @@
     $('#ptOut').innerHTML = h;
   }
   ['#ptCls', '#ptMa', '#ptSort'].forEach(id => $(id).addEventListener('change', renderAnalysis));
+  $('#ptOut').addEventListener('click', e => {
+    const b = e.target.closest('[data-pho]'); if (b) { try { localStorage.setItem('omr_pho', b.dataset.pho); } catch (x) {} renderAnalysis(); return; }
+    const c = e.target.closest('[data-ph]'); if (c) toast(c.dataset.ph);
+  });
   $('#btnPtXlsx').onclick = () => {
     const D = ptData(); if (!D.recs.length) return toast('Chưa có bài để phân tích', 1);
     const all = D.clsSel === ALL, sheets = [];
     THANG = Math.max(...D.recs.map(x => x.s.max)) || 10; const st = stat(D.recs.map(x => x.s.diem));
     const t = [['Phân tích – ' + S.ten], ['Mẫu phiếu', tplName(S.tpl)], ['Lớp', all ? 'Tất cả: ' + D.clsList.join(', ') : D.clsSel], [''],
-      ['Số bài', st.n], ['Điểm TB', round2(st.tb)], ['Cao nhất', st.max], ['Thấp nhất', st.min], ['Điểm tối đa (phần trắc nghiệm)', THANG], ['Đạt ≥ ' + fmt(THANG / 2), st.g5], ['Đạt ≥ ' + fmt(THANG * .8), st.g8], [''], ['Phổ điểm', 'Số HS']];
+      ['Số bài', st.n], ['Điểm TB', round2(st.tb)], ['Cao nhất', st.max], ['Thấp nhất', st.min], ['Điểm tối đa (phần trắc nghiệm)', THANG], ['Đạt ≥ ' + fmt(THANG / 2), st.g5], ['Đạt ≥ ' + fmt(THANG * .8), st.g8], [''], ['Phổ điểm 10 khoảng', 'Số HS']];
     for (let b = 0; b < 10; b++) t.push([binLab(b), D.recs.filter(x => binOf(x.s.diem) === b).length]);
+    { const L = Math.round(THANG / .25); t.push([''], ['Phổ điểm từng mức 0,25', 'Số HS']); for (let b = 0; b <= L; b++) t.push([b * .25, D.recs.filter(x => lv25(x.s.diem) === b).length]);
+      const ds = [...new Set(D.recs.map(x => round2(x.s.diem)))].sort((a, b) => a - b); t.push([''], ['Từng điểm cụ thể', 'Số HS']); ds.forEach(v => t.push([v, D.recs.filter(x => Math.abs(round2(x.s.diem) - v) < 1e-9).length])); }
     t.push([''], ['Xếp loại', 'Số HS']); XL().forEach(([l, f]) => t.push([l, D.recs.filter(x => f(x.s.diem)).length]));
     sheets.push({ name: 'Tong quan', rows: t });
     if (all) sheets.push({ name: 'So sanh lop', rows: [['Lớp', 'Số bài', 'Điểm TB', 'Cao nhất', 'Thấp nhất', '% đạt ≥ ' + fmt(THANG / 2), '% đạt ≥ ' + fmt(THANG * .8)]].concat(D.clsList.map(c => { const s = stat(D.recs.filter(x => x.r.cls === c).map(x => x.s.diem)); return s ? [c, s.n, round2(s.tb), s.max, s.min, pct(s.g5, s.n), pct(s.g8, s.n)] : [c, 0]; })) });
