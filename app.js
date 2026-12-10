@@ -4,6 +4,8 @@
   const $ = s => document.querySelector(s), $$ = s => Array.from(document.querySelectorAll(s));
   const LET = 'ABCD', DS = 'ĐS', LEG = 'tn20_cu', ALL = '__all__';
   const round2 = x => Math.round(x * 100) / 100;
+  // chỉ vẽ lại khi nội dung đổi: tránh mất lần chạm của thầy cô khi ô vừa rời (vd gõ tên đợt xong chạm ô điểm) làm vẽ lại cả khung
+  const setH = (el, h) => { if (el._h !== h) { el.innerHTML = h; el._h = h; } };
   const MUC = [0.2, 0.25, 0.5, 0.75, 1];                 // mức điểm mỗi câu
   const BO = [0, 0.1, 0.25, 0.5, 1];                      // Đ/S theo Bộ: đúng 0–4 ý (nhân điểm tối đa câu)
   const PTS0 = { tn20_cu: { d1: 0.5 }, tn20_4: { d1: 0.5 }, tn40_3: { d1: 0.25 }, p3_2: { d1: 0.25, d2: 1, d3: 0.25 },
@@ -241,7 +243,7 @@
     const ex = isExam(rec.cls), tp = TPL.get(rec.tpl);
     if (e.stt == null) f.push(['stt', rec.read.sbdLa && !(rec.ov && rec.ov.stt !== undefined) ? 'SBD ' + rec.read.sbd + ' không có trong danh sách' : ex && tp.sbd ? 'Không đọc được SBD' : 'Không đọc được STT']);
     else if (!nameOf(rec.cls, e.stt)) f.push(['stt', 'STT ' + e.stt + ' không có trong danh sách lớp']);
-    else if (R.some(o => o.id !== rec.id && o.cls === rec.cls && eff(o).stt === e.stt)) f.push(['dup', 'Trùng STT ' + e.stt + ' với bài khác']);
+    else { const o = R.find(o => o.id !== rec.id && o.cls === rec.cls && eff(o).stt === e.stt); if (o) { const st = students(rec.cls).find(x => x.stt === e.stt), src = o.src === 'camera' ? 'bài chụp lúc ' + new Date(o.t).toLocaleTimeString('vi-VN', { hour: '2-digit', minute: '2-digit' }) : 'ảnh ' + o.src; f.push(['dup', (ex && st && st.sbd ? 'Trùng SBD ' + st.sbd : 'Trùng STT ' + e.stt) + ' với ' + src]); } }
     if (cam.target && cam.target.cls === rec.cls && e.stt != null && !cam.target.left.has(e.stt) && R.every(o => o.id !== rec.id)) f.push(['ngoai', (nameOf(rec.cls, e.stt) || 'STT ' + e.stt) + ' không nằm trong số em đang chấm lại']);
     if (e.ma == null && !s.maGoiY) f.push(['ma', 'Không đọc được mã đề']);
     else if (!s.hasKey) f.push(['ma', 'Mã đề ' + pad3(e.ma) + ' không có trong đợt "' + (S.ten || '') + '" (đợt có mã ' + (Object.keys(keysOf(rec.tpl)).map(pad3).join(', ') || '–') + ')']);
@@ -434,7 +436,9 @@
       if (document.activeElement !== fi) { fi.value = ''; $('#rvFindR').innerHTML = s.e.stt == null ? `<span class="bad">${ex ? 'Chưa đọc được SBD – gõ SBD trên phiếu (hoặc tên) để gán bài cho đúng em.' : 'Chưa đọc được STT – gõ STT hoặc tên.'}</span>` : ''; }
       $('#rvFind').closest('.rvFind').classList.toggle('need', s.e.stt == null); }
     $('#rvMa').innerHTML = '<option value="">–</option>' + Object.keys(keysOf(rec.tpl)).map(m => `<option value="${m}" ${+m === s.e.ma ? 'selected' : ''}>${pad3(m)}</option>`).join('');
-    $('#rvFlags').innerHTML = f.length ? f.map(([k, t]) => `<div class="flag ${BLOCK.includes(k) ? 'blk' : ''}">⚠ ${esc(t)}${k === 'maNham' ? ` <button data-act="doiMa" data-ma="${s.maGoiY}">${s.e.ma == null ? 'Dùng mã' : 'Đổi sang'} ${pad3(s.maGoiY)}</button>${s.e.ma == null ? '' : ' <button data-act="giuMa">Giữ</button>'}` : ''}${k === 'multi' ? ' <button data-act="multiOk">Đã xem</button>' : ''}${k === 'dup' ? ' <button data-act="dupRep">Thay bài cũ bằng bài này</button> <button data-act="dupStt">Sửa STT</button>' : ''}${k === 'lop' ? (clsOfMaLop(rec.read.lop) ? ` <button data-act="moveCls" data-cls="${esc(clsOfMaLop(rec.read.lop))}">Chuyển sang ${esc(clsOfMaLop(rec.read.lop))}</button>` : '') + ` <button data-act="lopOk">Giữ ở ${esc(rec.cls)}</button>` : ''}${k === 'lopGan' ? ` <button data-act="ganLop">Gán mã ${pad2(rec.read.lop)} = ${esc(rec.cls)}</button>` : ''}${k === 'phong' ? ' <button data-act="phongOk">Vẫn chấm</button>' : ''}${k === 'stt' ? ` <button data-act="dupStt">${isExam(rec.cls) ? 'Gõ SBD' : 'Chọn học sinh'}</button>` : ''}${k === 'dup' ? '' : ''}</div>`).join('') : '<div class="okmsg">✔ Không có lỗi</div>';
+    // lý do cần xem hiện ngay dưới tên (không phải cuộn xuống dưới bảng mới thấy); chạm để tới chỗ sửa
+    $('#rvWhy').innerHTML = f.length ? `<a href="#" data-why class="${f.some(([k]) => BLOCK.includes(k)) ? '' : 'w'}">⚠ ${f.map(([, t]) => esc(t.replace(/\s*\(.*?\)/, ''))).join(' · ')} <b>↓ Sửa</b></a>` : '';
+    $('#rvFlags').innerHTML = f.length ? f.map(([k, t]) => `<div class="flag ${BLOCK.includes(k) ? 'blk' : ''}">⚠ ${esc(t)}${k === 'maNham' ? ` <button data-act="doiMa" data-ma="${s.maGoiY}">${s.e.ma == null ? 'Dùng mã' : 'Đổi sang'} ${pad3(s.maGoiY)}</button>${s.e.ma == null ? '' : ' <button data-act="giuMa">Giữ</button>'}` : ''}${k === 'multi' ? ' <button data-act="multiOk">Đã xem</button>' : ''}${k === 'dup' ? ' <button data-act="dupRep">Thay bài cũ bằng bài này</button> <button data-act="dupStt">' + (isExam(rec.cls) ? 'Sửa SBD' : 'Sửa STT') + '</button>' : ''}${k === 'lop' ? (clsOfMaLop(rec.read.lop) ? ` <button data-act="moveCls" data-cls="${esc(clsOfMaLop(rec.read.lop))}">Chuyển sang ${esc(clsOfMaLop(rec.read.lop))}</button>` : '') + ` <button data-act="lopOk">Giữ ở ${esc(rec.cls)}</button>` : ''}${k === 'lopGan' ? ` <button data-act="ganLop">Gán mã ${pad2(rec.read.lop)} = ${esc(rec.cls)}</button>` : ''}${k === 'phong' ? ' <button data-act="phongOk">Vẫn chấm</button>' : ''}${k === 'stt' ? ` <button data-act="dupStt">${isExam(rec.cls) ? 'Gõ SBD' : 'Chọn học sinh'}</button>` : ''}${k === 'dup' ? '' : ''}</div>`).join('') : '<div class="okmsg">✔ Không có lỗi</div>';
     renderGrid(s);
     $('#rvSkip').textContent = cur.isNew ? 'Bỏ qua' : 'Xoá bài'; $('#rvRetake').style.display = cur.isNew && cur.fromCam ? '' : 'none';
     clearTimeout(cur.auto); $('#rvAuto').textContent = '';
@@ -1096,7 +1100,7 @@
     const subF = exR ? $('#rsSub').value : '', inSub = st => !subF || (st && (subF[0] === 'L' ? st.lop === subF.slice(2) : String(st.phong) === subF.slice(2)));
     const list = R.filter(r => clsL.includes(r.cls) && (!subF || inSub(stuOf(cls, eff(r).stt))));
     const sc = list.map(r => ({ r, s: score(r), f: flags(r) }));
-    const types = [['stt', 'STT lỗi / không có trong danh sách'], ['dup', 'Trùng STT'], ['ma', 'Mã đề lỗi'], ['maNham', 'Nghi tô nhầm mã đề'], ['doubt', 'Câu nghi ngờ (tô mờ, tẩy)'], ['multi', 'Tô nhiều ô (cần xem)'], ['lop', 'Bài lớp khác'], ['phong', 'Lẫn phòng']].filter(([k]) => !['lop', 'phong'].includes(k) || sc.some(x => x.f.some(f => f[0] === k)));
+    const types = [['stt', exR ? 'SBD lỗi / không có trong danh sách' : 'STT lỗi / không có trong danh sách'], ['dup', exR ? 'Trùng SBD' : 'Trùng STT'], ['ma', 'Mã đề lỗi'], ['maNham', 'Nghi tô nhầm mã đề'], ['doubt', 'Câu nghi ngờ (tô mờ, tẩy)'], ['multi', 'Tô nhiều ô (cần xem)'], ['lop', 'Bài lớp khác'], ['phong', 'Lẫn phòng']].filter(([k]) => !['lop', 'phong'].includes(k) || sc.some(x => x.f.some(f => f[0] === k)));
     const cnt = {}; types.forEach(([k]) => cnt[k] = sc.filter(x => x.f.some(f => f[0] === k)).length);
     const doneBy = {}; sc.forEach(x => (doneBy[x.r.cls] = doneBy[x.r.cls] || new Set()).add(x.s.e.stt));
     const vangOf = c => (S.vang && S.vang[c]) || [];
@@ -1424,7 +1428,7 @@
       mx > tn + 1e-9 ? `<div class="banner bad">Tổng các phần <b>${fmt(mx)}</b> điểm, <b>vượt</b> điểm trắc nghiệm ${fmt(tn)} thêm ${fmt(mx - tn)} – giảm số câu hoặc điểm mỗi câu (chưa lưu đợt được).</div>` :
       mx < tn - 1e-9 ? `<div class="banner" style="background:#fff7e6;border-color:#fcd9a0">⚠ Tổng các phần <b>${fmt(mx)}</b> điểm, <b>còn thiếu ${fmt(tn - mx)}</b> so với điểm trắc nghiệm ${fmt(tn)} – kiểm tra lại số câu, điểm mỗi câu.</div>` :
       `<div class="banner">✓ Tổng các phần <b>${fmt(mx)}</b> = điểm trắc nghiệm ${fmt(tn)}${tl > 0 ? ` · tự luận ${fmt(tl)} · thang ${fmt(th)}` : ''}.</div>`;
-    $('#stPts').innerHTML = h;
+    patchPts(h);
     // file tải về theo mẫu (tạo sẵn trong thư mục tai_ve/ bằng tai_ve.js + tai_ve.py)
     try { renderTplPrev(); } catch (err) { } // TPL_USE chưa khởi tạo lúc nạp đầu
     const leg = isLeg(tp); $('#tplFiles').style.display = leg ? 'none' : '';
@@ -1648,7 +1652,7 @@
   $('#btnStartCham').onclick = () => { if (!S.lops.includes(S.cur)) S.cur = S.lops[0] || ''; saveCfg(); $('nav button[data-tab=tCham]').click(); window.scrollTo(0, 0); };
   function renderSetup() {
     $('#stNam').innerHTML = namOpts(S.nam); $('#chNam').innerHTML = namOpts(S.nam);
-    $('#stTpl').innerHTML = TPL.LIST.map(([id, nm]) => `<option value="${id}" ${id === S.tpl ? 'selected' : ''}>${esc(nm)}</option>`).join('');
+    setH($('#stTpl'), TPL.LIST.map(([id, nm]) => `<option value="${id}" ${id === S.tpl ? 'selected' : ''}>${esc(nm)}</option>`).join('')); $('#stTpl').value = S.tpl;
     if (document.activeElement !== $('#stTen')) $('#stTen').value = S.ten;
     $('#dotHome').style.display = EDD ? 'none' : ''; $('#dotEd').style.display = EDD ? '' : 'none';
     if (EDD) {
@@ -1734,6 +1738,7 @@
     const i = nv.indexOf(cur.rec.id); el.style.display = '';
     el.innerHTML = `<button data-nav="-1" ${i <= 0 ? 'disabled' : ''}>‹ Bài trước</button><span>${i + 1}/${nv.length}${cur.navTit ? ' · ' + esc(cur.navTit) : ''}</span><button data-nav="1" ${i >= nv.length - 1 ? 'disabled' : ''}>Bài tiếp ›</button>`;
   }
+  $('#rvWhy').addEventListener('click', e => { if (!e.target.closest('[data-why]')) return; e.preventDefault(); const f = $('#rvFlags'), n = $('#rvFind'); (n && n.closest('.rvFind').classList.contains('need') ? n.closest('.rvFind') : f).scrollIntoView({ behavior: 'smooth', block: 'center' }); f.classList.remove('blink'); void f.offsetWidth; f.classList.add('blink'); });
   $('#rvNav').addEventListener('click', e => { const b = e.target.closest('[data-nav]'); if (!b || !cur || !cur.nav) return;
     const nv = cur.nav, tit = cur.navTit, i = nv.indexOf(cur.rec.id) + +b.dataset.nav, rec = R.find(x => x.id === nv[i]); if (!rec) return;
     closeReview(); openRec(rec, nv).then(() => { if (cur) { cur.navTit = tit; renderNav(); } }); });
@@ -2293,6 +2298,21 @@
   const dayVN = t => new Date(t).toLocaleDateString('vi-VN');
   // tổng điểm tối đa theo số câu đã đặt (hoặc theo đáp án) của một mẫu
   // số câu từng phần: số đã đặt, không thì theo đáp án mã đầu tiên
+  // vẽ khung điểm: cùng cấu trúc thì chỉ cập nhật giá trị, ô tổng phần, dòng báo – không thay ô nhập (chạm sang ô khác không bị mất)
+  function patchPts(h) {
+    const el = $('#stPts'), t = document.createElement('div'); t.innerHTML = h;
+    const ks = x => [...x.querySelectorAll('[data-pt]')].map(n => n.dataset.pt).join() + '|' + x.children.length;
+    if (el._h === h) return;
+    if (!el._h || ks(el) !== ks(t)) { el.innerHTML = h; el._h = h; return; }
+    t.querySelectorAll('[data-pt]').forEach(n => {
+      const o = el.querySelector(`[data-pt="${n.dataset.pt}"]`);
+      if (o.tagName === 'SELECT') { if (o.innerHTML !== n.innerHTML) o.innerHTML = n.innerHTML; o.value = n.value; }
+      else if (o !== document.activeElement) { o.value = n.value; o.placeholder = n.placeholder; }
+    });
+    const tn = t.querySelectorAll('.ptSum, .banner, small'), on = el.querySelectorAll('.ptSum, .banner, small');
+    on.forEach((o, i) => { if (tn[i] && o.outerHTML !== tn[i].outerHTML) o.outerHTML = tn[i].outerHTML; });
+    el._h = h;
+  }
   function partN(tpl) {
     const cap = capOf(TPL.get(tpl)), P = ptsOf(tpl), k0 = Object.values(keysOf(tpl))[0] || null;
     const fk = [k0 ? (k0.p1 || '').length : null, k0 ? Math.floor((k0.p2 || '').length / 4) : null, k0 ? (k0.p3 || []).length : null];

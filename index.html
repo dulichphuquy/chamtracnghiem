@@ -79,6 +79,8 @@
   #rvGrid button small { display:block; font-size:11px; color:#64748b; } #rvGrid button b { font-size:19px; }
   #rvGrid .g { background:#ecfdf3; border-color:#86efac; } #rvGrid .r { background:#fef2f2; border-color:#fca5a5; } #rvGrid .y { background:#fff7d6; border-color:#facc15; } #rvGrid .sel { outline:3px solid var(--pri); }
   #rvGrid .r b { color:#b91c1c; } #rvGrid .g b { color:#15803d; } #rvGrid i { font-style:normal; font-size:11px; color:#b91c1c; display:block; }
+  #rvWhy { margin:4px 0 6px; } #rvWhy a { display:block; background:#fdecee; border:1px solid #f5b5bd; color:#b91c1c; border-radius:8px; padding:6px 10px; font-size:14px; text-decoration:none; } #rvWhy a.w { background:#fff7e6; border-color:#f5c26b; color:#92400e; }
+  @keyframes blink { 0%,100% { background:transparent; } 50% { background:#fff3b0; } } #rvFlags.blink { animation:blink .6s 2; border-radius:8px; }
   #rvNav { display:flex; align-items:center; gap:8px; margin:0 0 8px; } #rvNav span { flex:1; text-align:center; font-size:14px; color:var(--mut,#666); } #rvNav button { min-height:44px; padding:0 14px; border-radius:10px; border:1px solid var(--line); background:#fff; font-weight:700; font-size:15px; } #rvNav button:disabled { opacity:.35; }
   .rvFind { margin:4px 0 8px; } .rvFind label { display:block; font-size:14px; } .rvFind input { width:100%; min-height:46px; font-size:18px; padding:0 10px; border-radius:10px; border:1px solid var(--line); margin-top:4px; box-sizing:border-box; } .rvFind.need input { border:2px solid #e11d2e; background:#fff5f5; }
   #rvFindR { display:flex; flex-direction:column; gap:4px; margin-top:4px; font-size:14px; } #rvFindR:empty { display:none; } #rvFindR button { text-align:left; min-height:42px; padding:4px 10px; border-radius:8px; border:1px solid var(--line); background:#fff; font-size:15px; }
@@ -202,7 +204,7 @@
   .banner { background:#ecfdf5; border:1px solid #a7f3d0; border-radius:10px; padding:8px 10px; font-size:14px; margin:8px 0; } .banner:empty { display:none; } .banner.bad { background:#fef2f2; border-color:#fca5a5; color:#991b1b; }
   .lr { display:flex; align-items:center; gap:6px; padding:8px 4px; border-bottom:1px solid #eef2f1; } .lr label.sw { flex:1; margin:0; font-weight:700; } .lr .m { font-size:13px; color:#64748b; } .lr button { flex:0 0 auto; border:1px solid var(--line); background:#f8fafc; border-radius:8px; padding:6px 9px; font-size:13px; } .lr button.x { color:#b91c1c; } .lr.on { background:#f0fdf9; }
   .cl { border:1px solid var(--line); border-radius:10px; margin:8px 0; } .cl > .ch { display:flex; align-items:center; gap:8px; padding:9px 10px; } .cl > .ch b { flex:1; } .cl > .ch button { border:1px solid #99d5c9; background:#fff; color:var(--pri); border-radius:8px; padding:6px 10px; font-weight:700; } .cl .bd { border-top:1px solid var(--line); padding:8px 10px; }
-  .hr { display:flex; align-items:center; gap:6px; padding:6px 2px; border-bottom:1px solid #f1f5f4; font-size:14px; } .hr .n { flex:1; min-width:0; overflow:hidden; text-overflow:ellipsis; white-space:nowrap; } .hr .d { flex:0 0 auto; font-weight:800; } .hr button { flex:0 0 auto; border:1px solid var(--line); background:#fff; border-radius:8px; padding:5px 8px; font-size:13px; } .hr.w { background:#fff7e6; } .hr.e { background:#fdecee; } .hr input { width:auto; transform:scale(1.25); }
+  .hr { display:flex; align-items:center; gap:6px; padding:6px 2px; border-bottom:1px solid #f1f5f4; font-size:14px; } .hr .n { flex:1; min-width:0; overflow:hidden; text-overflow:ellipsis; white-space:nowrap; } .hr .d { flex:0 0 auto; font-weight:800; } .hr .n small { white-space:normal; display:block; } .hr button { flex:0 0 auto; border:1px solid var(--line); background:#fff; border-radius:8px; padding:5px 8px; font-size:13px; } .hr.w { background:#fff7e6; } .hr.e { background:#fdecee; } .hr input { width:auto; transform:scale(1.25); }
   #askModal { position:fixed; inset:0; background:rgba(15,23,42,.6); z-index:62; display:none; align-items:center; justify-content:center; padding:16px; } #askModal.show { display:flex; } #askBody h3 { margin:0 0 8px; } #askBody .askb { margin-top:10px; } #askBody .kp { font-family:ui-monospace,Menlo,Consolas,monospace; font-size:13px; background:#f1f7f5; border-radius:8px; padding:6px 8px; word-break:break-all; }
   #askBody button.danger { background:#fee2e2; color:#991b1b; }
   /* hướng dẫn riêng từng trang */
@@ -354,7 +356,6 @@
     <div id="stList" class="help"></div>
     <div id="maLopBox" class="row" style="align-items:center"><label style="flex:1">Mã lớp tô trên phiếu <small>(2 số, VD 02 = 10A2 – app báo khi gặp bài lớp khác)</small></label><input id="stMaLop" type="number" inputmode="numeric" min="0" max="99" placeholder="VD 02" style="flex:0 0 90px"></div>
     <div id="clsView"></div><div id="clsEdit"></div></div>
-    </div>
     <div class="card">
     <details class="sub" id="addBox"><summary>➕ Thêm lớp</summary>
     <div id="copyBox"></div>
@@ -390,6 +391,7 @@
 <div id="rv"><div class="panel">
   <div id="rvNav" style="display:none"></div>
   <div id="rvName"></div><div id="rvScore"></div>
+  <div id="rvWhy"></div>
   <div id="rvZoom"><canvas id="rvCanvas"></canvas><div class="zb"><button data-z="in" aria-label="Phóng to">＋</button><button data-z="out" aria-label="Thu nhỏ">－</button><button data-z="fit" aria-label="Vừa khung">⤢</button></div></div>
   <div id="rvKeyMa"><label>Mã đề <input id="rvKeyMaIn" type="text" inputmode="numeric" maxlength="3" autocomplete="off"></label><span class="help">Đọc sai thì gõ lại 3 số, hoặc chạm ô mã đề trên ảnh.</span></div>
   <div id="rvGrid"></div><div id="rvPick"></div>
@@ -407,7 +409,7 @@
 <div id="instModal"><div class="im"><button class="imx" data-im="close" aria-label="Đóng">✕</button><div id="imBody"></div></div><div id="imArrow">⬇</div></div>
 <div id="cornerPick"><canvas id="cpCanvas"></canvas><div class="bar2"><span id="cpMsg"></span><button class="big sec" id="cpUndo" style="flex:0 0 80px">↶</button><button class="big sec" id="cpCancel" style="flex:0 0 80px">Huỷ</button></div></div>
 <button id="shareNow"></button><div id="toast"></div>
-<script>window.APP_VER = {"version": "2.9.0", "date": "10/12/2026", "notes": ["Thiết lập điểm: Thang điểm, Điểm trắc nghiệm, Điểm tự luận đưa lên đầu; mỗi phần có ô Tổng phần tự tính, app báo khi tổng các phần thiếu hoặc vượt điểm trắc nghiệm.", "Thanh tiến trình khi chấm ảnh scan (số ảnh, phần trăm, thời gian còn lại).", "Chấm ảnh scan không sót bài: mọi bài đều có một dòng ở Chấm bài – bài chưa đọc được SBD mỗi bài một dòng, em có 2 bài thì hiện cả 2. Lọc Chưa rõ học sinh, Bài trùng, ✎ Đã sửa tay.", "Ô Sửa SBD ở màn hình bài: gõ SBD (hoặc vài chữ trong tên) rồi chạm đúng em để gán bài.", "Trả lời ngắn: chạm ô TL trong bảng, gõ số (vd 600, -1,5) để sửa.", "Ảnh scan không đọc được: hiện danh sách kèm lý do, Xem ảnh, ✋ Chọn 4 góc bằng tay để chấm.", "▶ Rà soát lần lượt: mở từng bài cần xem, Lưu xong sang bài tiếp; nút ‹ Bài trước / Bài tiếp › khi xem bài.", "Dấu ✎ ở bài đã sửa tay (danh sách và cột Sửa tay trong Excel)."]};</script>
+<script>window.APP_VER = {"version": "2.9.0", "date": "10/12/2026", "notes": ["Thiết lập điểm: Thang điểm, Điểm trắc nghiệm, Điểm tự luận đưa lên đầu; mỗi phần có ô Tổng phần tự tính, app báo khi tổng các phần thiếu hoặc vượt điểm trắc nghiệm.", "Thanh tiến trình khi chấm ảnh scan (số ảnh, phần trăm, thời gian còn lại).", "Màn hình xem bài: lý do cần xem (trùng SBD với ảnh nào, chưa rõ SBD, tô nhiều ô…) hiện ngay dưới tên, chạm ↓ Sửa để tới chỗ sửa.", "Sửa lỗi: gõ tên đợt xong chạm ngay ô điểm thì lần chạm bị mất; mục Thêm lớp chỉ hiện ở Lớp & danh sách.", "Chấm ảnh scan không sót bài: mọi bài đều có một dòng ở Chấm bài – bài chưa đọc được SBD mỗi bài một dòng, em có 2 bài thì hiện cả 2. Lọc Chưa rõ học sinh, Bài trùng, ✎ Đã sửa tay.", "Ô Sửa SBD ở màn hình bài: gõ SBD (hoặc vài chữ trong tên) rồi chạm đúng em để gán bài.", "Trả lời ngắn: chạm ô TL trong bảng, gõ số (vd 600, -1,5) để sửa.", "Ảnh scan không đọc được: hiện danh sách kèm lý do, Xem ảnh, ✋ Chọn 4 góc bằng tay để chấm.", "▶ Rà soát lần lượt: mở từng bài cần xem, Lưu xong sang bài tiếp; nút ‹ Bài trước / Bài tiếp › khi xem bài.", "Dấu ✎ ở bài đã sửa tay (danh sách và cột Sửa tay trong Excel)."]};</script>
 <script>window.FB_CFG = {"apiKey": "AIzaSyB8pBfDivN8_-N2dc6qM7ILHuBWnb4uuAU", "authDomain": "cham-trac-nghiem-1d9ec.firebaseapp.com", "projectId": "cham-trac-nghiem-1d9ec", "storageBucket": "cham-trac-nghiem-1d9ec.firebasestorage.app", "messagingSenderId": "395939554139", "appId": "1:395939554139:web:0bc28530e2dde2bd7d707e"};</script>
 <script id="sCore">
 /* Lõi nhận dạng phiếu trả lời 20 câu – không phụ thuộc thư viện.
@@ -1362,6 +1364,8 @@
   const $ = s => document.querySelector(s), $$ = s => Array.from(document.querySelectorAll(s));
   const LET = 'ABCD', DS = 'ĐS', LEG = 'tn20_cu', ALL = '__all__';
   const round2 = x => Math.round(x * 100) / 100;
+  // chỉ vẽ lại khi nội dung đổi: tránh mất lần chạm của thầy cô khi ô vừa rời (vd gõ tên đợt xong chạm ô điểm) làm vẽ lại cả khung
+  const setH = (el, h) => { if (el._h !== h) { el.innerHTML = h; el._h = h; } };
   const MUC = [0.2, 0.25, 0.5, 0.75, 1];                 // mức điểm mỗi câu
   const BO = [0, 0.1, 0.25, 0.5, 1];                      // Đ/S theo Bộ: đúng 0–4 ý (nhân điểm tối đa câu)
   const PTS0 = { tn20_cu: { d1: 0.5 }, tn20_4: { d1: 0.5 }, tn40_3: { d1: 0.25 }, p3_2: { d1: 0.25, d2: 1, d3: 0.25 },
@@ -1599,7 +1603,7 @@
     const ex = isExam(rec.cls), tp = TPL.get(rec.tpl);
     if (e.stt == null) f.push(['stt', rec.read.sbdLa && !(rec.ov && rec.ov.stt !== undefined) ? 'SBD ' + rec.read.sbd + ' không có trong danh sách' : ex && tp.sbd ? 'Không đọc được SBD' : 'Không đọc được STT']);
     else if (!nameOf(rec.cls, e.stt)) f.push(['stt', 'STT ' + e.stt + ' không có trong danh sách lớp']);
-    else if (R.some(o => o.id !== rec.id && o.cls === rec.cls && eff(o).stt === e.stt)) f.push(['dup', 'Trùng STT ' + e.stt + ' với bài khác']);
+    else { const o = R.find(o => o.id !== rec.id && o.cls === rec.cls && eff(o).stt === e.stt); if (o) { const st = students(rec.cls).find(x => x.stt === e.stt), src = o.src === 'camera' ? 'bài chụp lúc ' + new Date(o.t).toLocaleTimeString('vi-VN', { hour: '2-digit', minute: '2-digit' }) : 'ảnh ' + o.src; f.push(['dup', (ex && st && st.sbd ? 'Trùng SBD ' + st.sbd : 'Trùng STT ' + e.stt) + ' với ' + src]); } }
     if (cam.target && cam.target.cls === rec.cls && e.stt != null && !cam.target.left.has(e.stt) && R.every(o => o.id !== rec.id)) f.push(['ngoai', (nameOf(rec.cls, e.stt) || 'STT ' + e.stt) + ' không nằm trong số em đang chấm lại']);
     if (e.ma == null && !s.maGoiY) f.push(['ma', 'Không đọc được mã đề']);
     else if (!s.hasKey) f.push(['ma', 'Mã đề ' + pad3(e.ma) + ' không có trong đợt "' + (S.ten || '') + '" (đợt có mã ' + (Object.keys(keysOf(rec.tpl)).map(pad3).join(', ') || '–') + ')']);
@@ -1792,7 +1796,9 @@
       if (document.activeElement !== fi) { fi.value = ''; $('#rvFindR').innerHTML = s.e.stt == null ? `<span class="bad">${ex ? 'Chưa đọc được SBD – gõ SBD trên phiếu (hoặc tên) để gán bài cho đúng em.' : 'Chưa đọc được STT – gõ STT hoặc tên.'}</span>` : ''; }
       $('#rvFind').closest('.rvFind').classList.toggle('need', s.e.stt == null); }
     $('#rvMa').innerHTML = '<option value="">–</option>' + Object.keys(keysOf(rec.tpl)).map(m => `<option value="${m}" ${+m === s.e.ma ? 'selected' : ''}>${pad3(m)}</option>`).join('');
-    $('#rvFlags').innerHTML = f.length ? f.map(([k, t]) => `<div class="flag ${BLOCK.includes(k) ? 'blk' : ''}">⚠ ${esc(t)}${k === 'maNham' ? ` <button data-act="doiMa" data-ma="${s.maGoiY}">${s.e.ma == null ? 'Dùng mã' : 'Đổi sang'} ${pad3(s.maGoiY)}</button>${s.e.ma == null ? '' : ' <button data-act="giuMa">Giữ</button>'}` : ''}${k === 'multi' ? ' <button data-act="multiOk">Đã xem</button>' : ''}${k === 'dup' ? ' <button data-act="dupRep">Thay bài cũ bằng bài này</button> <button data-act="dupStt">Sửa STT</button>' : ''}${k === 'lop' ? (clsOfMaLop(rec.read.lop) ? ` <button data-act="moveCls" data-cls="${esc(clsOfMaLop(rec.read.lop))}">Chuyển sang ${esc(clsOfMaLop(rec.read.lop))}</button>` : '') + ` <button data-act="lopOk">Giữ ở ${esc(rec.cls)}</button>` : ''}${k === 'lopGan' ? ` <button data-act="ganLop">Gán mã ${pad2(rec.read.lop)} = ${esc(rec.cls)}</button>` : ''}${k === 'phong' ? ' <button data-act="phongOk">Vẫn chấm</button>' : ''}${k === 'stt' ? ` <button data-act="dupStt">${isExam(rec.cls) ? 'Gõ SBD' : 'Chọn học sinh'}</button>` : ''}${k === 'dup' ? '' : ''}</div>`).join('') : '<div class="okmsg">✔ Không có lỗi</div>';
+    // lý do cần xem hiện ngay dưới tên (không phải cuộn xuống dưới bảng mới thấy); chạm để tới chỗ sửa
+    $('#rvWhy').innerHTML = f.length ? `<a href="#" data-why class="${f.some(([k]) => BLOCK.includes(k)) ? '' : 'w'}">⚠ ${f.map(([, t]) => esc(t.replace(/\s*\(.*?\)/, ''))).join(' · ')} <b>↓ Sửa</b></a>` : '';
+    $('#rvFlags').innerHTML = f.length ? f.map(([k, t]) => `<div class="flag ${BLOCK.includes(k) ? 'blk' : ''}">⚠ ${esc(t)}${k === 'maNham' ? ` <button data-act="doiMa" data-ma="${s.maGoiY}">${s.e.ma == null ? 'Dùng mã' : 'Đổi sang'} ${pad3(s.maGoiY)}</button>${s.e.ma == null ? '' : ' <button data-act="giuMa">Giữ</button>'}` : ''}${k === 'multi' ? ' <button data-act="multiOk">Đã xem</button>' : ''}${k === 'dup' ? ' <button data-act="dupRep">Thay bài cũ bằng bài này</button> <button data-act="dupStt">' + (isExam(rec.cls) ? 'Sửa SBD' : 'Sửa STT') + '</button>' : ''}${k === 'lop' ? (clsOfMaLop(rec.read.lop) ? ` <button data-act="moveCls" data-cls="${esc(clsOfMaLop(rec.read.lop))}">Chuyển sang ${esc(clsOfMaLop(rec.read.lop))}</button>` : '') + ` <button data-act="lopOk">Giữ ở ${esc(rec.cls)}</button>` : ''}${k === 'lopGan' ? ` <button data-act="ganLop">Gán mã ${pad2(rec.read.lop)} = ${esc(rec.cls)}</button>` : ''}${k === 'phong' ? ' <button data-act="phongOk">Vẫn chấm</button>' : ''}${k === 'stt' ? ` <button data-act="dupStt">${isExam(rec.cls) ? 'Gõ SBD' : 'Chọn học sinh'}</button>` : ''}${k === 'dup' ? '' : ''}</div>`).join('') : '<div class="okmsg">✔ Không có lỗi</div>';
     renderGrid(s);
     $('#rvSkip').textContent = cur.isNew ? 'Bỏ qua' : 'Xoá bài'; $('#rvRetake').style.display = cur.isNew && cur.fromCam ? '' : 'none';
     clearTimeout(cur.auto); $('#rvAuto').textContent = '';
@@ -2454,7 +2460,7 @@
     const subF = exR ? $('#rsSub').value : '', inSub = st => !subF || (st && (subF[0] === 'L' ? st.lop === subF.slice(2) : String(st.phong) === subF.slice(2)));
     const list = R.filter(r => clsL.includes(r.cls) && (!subF || inSub(stuOf(cls, eff(r).stt))));
     const sc = list.map(r => ({ r, s: score(r), f: flags(r) }));
-    const types = [['stt', 'STT lỗi / không có trong danh sách'], ['dup', 'Trùng STT'], ['ma', 'Mã đề lỗi'], ['maNham', 'Nghi tô nhầm mã đề'], ['doubt', 'Câu nghi ngờ (tô mờ, tẩy)'], ['multi', 'Tô nhiều ô (cần xem)'], ['lop', 'Bài lớp khác'], ['phong', 'Lẫn phòng']].filter(([k]) => !['lop', 'phong'].includes(k) || sc.some(x => x.f.some(f => f[0] === k)));
+    const types = [['stt', exR ? 'SBD lỗi / không có trong danh sách' : 'STT lỗi / không có trong danh sách'], ['dup', exR ? 'Trùng SBD' : 'Trùng STT'], ['ma', 'Mã đề lỗi'], ['maNham', 'Nghi tô nhầm mã đề'], ['doubt', 'Câu nghi ngờ (tô mờ, tẩy)'], ['multi', 'Tô nhiều ô (cần xem)'], ['lop', 'Bài lớp khác'], ['phong', 'Lẫn phòng']].filter(([k]) => !['lop', 'phong'].includes(k) || sc.some(x => x.f.some(f => f[0] === k)));
     const cnt = {}; types.forEach(([k]) => cnt[k] = sc.filter(x => x.f.some(f => f[0] === k)).length);
     const doneBy = {}; sc.forEach(x => (doneBy[x.r.cls] = doneBy[x.r.cls] || new Set()).add(x.s.e.stt));
     const vangOf = c => (S.vang && S.vang[c]) || [];
@@ -2782,7 +2788,7 @@
       mx > tn + 1e-9 ? `<div class="banner bad">Tổng các phần <b>${fmt(mx)}</b> điểm, <b>vượt</b> điểm trắc nghiệm ${fmt(tn)} thêm ${fmt(mx - tn)} – giảm số câu hoặc điểm mỗi câu (chưa lưu đợt được).</div>` :
       mx < tn - 1e-9 ? `<div class="banner" style="background:#fff7e6;border-color:#fcd9a0">⚠ Tổng các phần <b>${fmt(mx)}</b> điểm, <b>còn thiếu ${fmt(tn - mx)}</b> so với điểm trắc nghiệm ${fmt(tn)} – kiểm tra lại số câu, điểm mỗi câu.</div>` :
       `<div class="banner">✓ Tổng các phần <b>${fmt(mx)}</b> = điểm trắc nghiệm ${fmt(tn)}${tl > 0 ? ` · tự luận ${fmt(tl)} · thang ${fmt(th)}` : ''}.</div>`;
-    $('#stPts').innerHTML = h;
+    patchPts(h);
     // file tải về theo mẫu (tạo sẵn trong thư mục tai_ve/ bằng tai_ve.js + tai_ve.py)
     try { renderTplPrev(); } catch (err) { } // TPL_USE chưa khởi tạo lúc nạp đầu
     const leg = isLeg(tp); $('#tplFiles').style.display = leg ? 'none' : '';
@@ -3006,7 +3012,7 @@
   $('#btnStartCham').onclick = () => { if (!S.lops.includes(S.cur)) S.cur = S.lops[0] || ''; saveCfg(); $('nav button[data-tab=tCham]').click(); window.scrollTo(0, 0); };
   function renderSetup() {
     $('#stNam').innerHTML = namOpts(S.nam); $('#chNam').innerHTML = namOpts(S.nam);
-    $('#stTpl').innerHTML = TPL.LIST.map(([id, nm]) => `<option value="${id}" ${id === S.tpl ? 'selected' : ''}>${esc(nm)}</option>`).join('');
+    setH($('#stTpl'), TPL.LIST.map(([id, nm]) => `<option value="${id}" ${id === S.tpl ? 'selected' : ''}>${esc(nm)}</option>`).join('')); $('#stTpl').value = S.tpl;
     if (document.activeElement !== $('#stTen')) $('#stTen').value = S.ten;
     $('#dotHome').style.display = EDD ? 'none' : ''; $('#dotEd').style.display = EDD ? '' : 'none';
     if (EDD) {
@@ -3092,6 +3098,7 @@
     const i = nv.indexOf(cur.rec.id); el.style.display = '';
     el.innerHTML = `<button data-nav="-1" ${i <= 0 ? 'disabled' : ''}>‹ Bài trước</button><span>${i + 1}/${nv.length}${cur.navTit ? ' · ' + esc(cur.navTit) : ''}</span><button data-nav="1" ${i >= nv.length - 1 ? 'disabled' : ''}>Bài tiếp ›</button>`;
   }
+  $('#rvWhy').addEventListener('click', e => { if (!e.target.closest('[data-why]')) return; e.preventDefault(); const f = $('#rvFlags'), n = $('#rvFind'); (n && n.closest('.rvFind').classList.contains('need') ? n.closest('.rvFind') : f).scrollIntoView({ behavior: 'smooth', block: 'center' }); f.classList.remove('blink'); void f.offsetWidth; f.classList.add('blink'); });
   $('#rvNav').addEventListener('click', e => { const b = e.target.closest('[data-nav]'); if (!b || !cur || !cur.nav) return;
     const nv = cur.nav, tit = cur.navTit, i = nv.indexOf(cur.rec.id) + +b.dataset.nav, rec = R.find(x => x.id === nv[i]); if (!rec) return;
     closeReview(); openRec(rec, nv).then(() => { if (cur) { cur.navTit = tit; renderNav(); } }); });
@@ -3651,6 +3658,21 @@
   const dayVN = t => new Date(t).toLocaleDateString('vi-VN');
   // tổng điểm tối đa theo số câu đã đặt (hoặc theo đáp án) của một mẫu
   // số câu từng phần: số đã đặt, không thì theo đáp án mã đầu tiên
+  // vẽ khung điểm: cùng cấu trúc thì chỉ cập nhật giá trị, ô tổng phần, dòng báo – không thay ô nhập (chạm sang ô khác không bị mất)
+  function patchPts(h) {
+    const el = $('#stPts'), t = document.createElement('div'); t.innerHTML = h;
+    const ks = x => [...x.querySelectorAll('[data-pt]')].map(n => n.dataset.pt).join() + '|' + x.children.length;
+    if (el._h === h) return;
+    if (!el._h || ks(el) !== ks(t)) { el.innerHTML = h; el._h = h; return; }
+    t.querySelectorAll('[data-pt]').forEach(n => {
+      const o = el.querySelector(`[data-pt="${n.dataset.pt}"]`);
+      if (o.tagName === 'SELECT') { if (o.innerHTML !== n.innerHTML) o.innerHTML = n.innerHTML; o.value = n.value; }
+      else if (o !== document.activeElement) { o.value = n.value; o.placeholder = n.placeholder; }
+    });
+    const tn = t.querySelectorAll('.ptSum, .banner, small'), on = el.querySelectorAll('.ptSum, .banner, small');
+    on.forEach((o, i) => { if (tn[i] && o.outerHTML !== tn[i].outerHTML) o.outerHTML = tn[i].outerHTML; });
+    el._h = h;
+  }
   function partN(tpl) {
     const cap = capOf(TPL.get(tpl)), P = ptsOf(tpl), k0 = Object.values(keysOf(tpl))[0] || null;
     const fk = [k0 ? (k0.p1 || '').length : null, k0 ? Math.floor((k0.p2 || '').length / 4) : null, k0 ? (k0.p3 || []).length : null];

@@ -4,6 +4,8 @@
  "notes": [
   "Thiết lập điểm: Thang điểm, Điểm trắc nghiệm, Điểm tự luận đưa lên đầu; mỗi phần có ô Tổng phần tự tính, app báo khi tổng các phần thiếu hoặc vượt điểm trắc nghiệm.",
   "Thanh tiến trình khi chấm ảnh scan (số ảnh, phần trăm, thời gian còn lại).",
+  "Màn hình xem bài: lý do cần xem (trùng SBD với ảnh nào, chưa rõ SBD, tô nhiều ô…) hiện ngay dưới tên, chạm ↓ Sửa để tới chỗ sửa.",
+  "Sửa lỗi: gõ tên đợt xong chạm ngay ô điểm thì lần chạm bị mất; mục Thêm lớp chỉ hiện ở Lớp & danh sách.",
   "Chấm ảnh scan không sót bài: mọi bài đều có một dòng ở Chấm bài – bài chưa đọc được SBD mỗi bài một dòng, em có 2 bài thì hiện cả 2. Lọc Chưa rõ học sinh, Bài trùng, ✎ Đã sửa tay.",
   "Ô Sửa SBD ở màn hình bài: gõ SBD (hoặc vài chữ trong tên) rồi chạm đúng em để gán bài.",
   "Trả lời ngắn: chạm ô TL trong bảng, gõ số (vd 600, -1,5) để sửa.",

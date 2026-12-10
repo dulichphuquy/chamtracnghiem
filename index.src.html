@@ -79,6 +79,8 @@
   #rvGrid button small { display:block; font-size:11px; color:#64748b; } #rvGrid button b { font-size:19px; }
   #rvGrid .g { background:#ecfdf3; border-color:#86efac; } #rvGrid .r { background:#fef2f2; border-color:#fca5a5; } #rvGrid .y { background:#fff7d6; border-color:#facc15; } #rvGrid .sel { outline:3px solid var(--pri); }
   #rvGrid .r b { color:#b91c1c; } #rvGrid .g b { color:#15803d; } #rvGrid i { font-style:normal; font-size:11px; color:#b91c1c; display:block; }
+  #rvWhy { margin:4px 0 6px; } #rvWhy a { display:block; background:#fdecee; border:1px solid #f5b5bd; color:#b91c1c; border-radius:8px; padding:6px 10px; font-size:14px; text-decoration:none; } #rvWhy a.w { background:#fff7e6; border-color:#f5c26b; color:#92400e; }
+  @keyframes blink { 0%,100% { background:transparent; } 50% { background:#fff3b0; } } #rvFlags.blink { animation:blink .6s 2; border-radius:8px; }
   #rvNav { display:flex; align-items:center; gap:8px; margin:0 0 8px; } #rvNav span { flex:1; text-align:center; font-size:14px; color:var(--mut,#666); } #rvNav button { min-height:44px; padding:0 14px; border-radius:10px; border:1px solid var(--line); background:#fff; font-weight:700; font-size:15px; } #rvNav button:disabled { opacity:.35; }
   .rvFind { margin:4px 0 8px; } .rvFind label { display:block; font-size:14px; } .rvFind input { width:100%; min-height:46px; font-size:18px; padding:0 10px; border-radius:10px; border:1px solid var(--line); margin-top:4px; box-sizing:border-box; } .rvFind.need input { border:2px solid #e11d2e; background:#fff5f5; }
   #rvFindR { display:flex; flex-direction:column; gap:4px; margin-top:4px; font-size:14px; } #rvFindR:empty { display:none; } #rvFindR button { text-align:left; min-height:42px; padding:4px 10px; border-radius:8px; border:1px solid var(--line); background:#fff; font-size:15px; }
@@ -202,7 +204,7 @@
   .banner { background:#ecfdf5; border:1px solid #a7f3d0; border-radius:10px; padding:8px 10px; font-size:14px; margin:8px 0; } .banner:empty { display:none; } .banner.bad { background:#fef2f2; border-color:#fca5a5; color:#991b1b; }
   .lr { display:flex; align-items:center; gap:6px; padding:8px 4px; border-bottom:1px solid #eef2f1; } .lr label.sw { flex:1; margin:0; font-weight:700; } .lr .m { font-size:13px; color:#64748b; } .lr button { flex:0 0 auto; border:1px solid var(--line); background:#f8fafc; border-radius:8px; padding:6px 9px; font-size:13px; } .lr button.x { color:#b91c1c; } .lr.on { background:#f0fdf9; }
   .cl { border:1px solid var(--line); border-radius:10px; margin:8px 0; } .cl > .ch { display:flex; align-items:center; gap:8px; padding:9px 10px; } .cl > .ch b { flex:1; } .cl > .ch button { border:1px solid #99d5c9; background:#fff; color:var(--pri); border-radius:8px; padding:6px 10px; font-weight:700; } .cl .bd { border-top:1px solid var(--line); padding:8px 10px; }
-  .hr { display:flex; align-items:center; gap:6px; padding:6px 2px; border-bottom:1px solid #f1f5f4; font-size:14px; } .hr .n { flex:1; min-width:0; overflow:hidden; text-overflow:ellipsis; white-space:nowrap; } .hr .d { flex:0 0 auto; font-weight:800; } .hr button { flex:0 0 auto; border:1px solid var(--line); background:#fff; border-radius:8px; padding:5px 8px; font-size:13px; } .hr.w { background:#fff7e6; } .hr.e { background:#fdecee; } .hr input { width:auto; transform:scale(1.25); }
+  .hr { display:flex; align-items:center; gap:6px; padding:6px 2px; border-bottom:1px solid #f1f5f4; font-size:14px; } .hr .n { flex:1; min-width:0; overflow:hidden; text-overflow:ellipsis; white-space:nowrap; } .hr .d { flex:0 0 auto; font-weight:800; } .hr .n small { white-space:normal; display:block; } .hr button { flex:0 0 auto; border:1px solid var(--line); background:#fff; border-radius:8px; padding:5px 8px; font-size:13px; } .hr.w { background:#fff7e6; } .hr.e { background:#fdecee; } .hr input { width:auto; transform:scale(1.25); }
   #askModal { position:fixed; inset:0; background:rgba(15,23,42,.6); z-index:62; display:none; align-items:center; justify-content:center; padding:16px; } #askModal.show { display:flex; } #askBody h3 { margin:0 0 8px; } #askBody .askb { margin-top:10px; } #askBody .kp { font-family:ui-monospace,Menlo,Consolas,monospace; font-size:13px; background:#f1f7f5; border-radius:8px; padding:6px 8px; word-break:break-all; }
   #askBody button.danger { background:#fee2e2; color:#991b1b; }
   /* hướng dẫn riêng từng trang */
@@ -354,7 +356,6 @@
     <div id="stList" class="help"></div>
     <div id="maLopBox" class="row" style="align-items:center"><label style="flex:1">Mã lớp tô trên phiếu <small>(2 số, VD 02 = 10A2 – app báo khi gặp bài lớp khác)</small></label><input id="stMaLop" type="number" inputmode="numeric" min="0" max="99" placeholder="VD 02" style="flex:0 0 90px"></div>
     <div id="clsView"></div><div id="clsEdit"></div></div>
-    </div>
     <div class="card">
     <details class="sub" id="addBox"><summary>➕ Thêm lớp</summary>
     <div id="copyBox"></div>
@@ -390,6 +391,7 @@
 <div id="rv"><div class="panel">
   <div id="rvNav" style="display:none"></div>
   <div id="rvName"></div><div id="rvScore"></div>
+  <div id="rvWhy"></div>
   <div id="rvZoom"><canvas id="rvCanvas"></canvas><div class="zb"><button data-z="in" aria-label="Phóng to">＋</button><button data-z="out" aria-label="Thu nhỏ">－</button><button data-z="fit" aria-label="Vừa khung">⤢</button></div></div>
   <div id="rvKeyMa"><label>Mã đề <input id="rvKeyMaIn" type="text" inputmode="numeric" maxlength="3" autocomplete="off"></label><span class="help">Đọc sai thì gõ lại 3 số, hoặc chạm ô mã đề trên ảnh.</span></div>
   <div id="rvGrid"></div><div id="rvPick"></div>
