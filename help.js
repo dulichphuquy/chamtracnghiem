@@ -92,7 +92,7 @@
         <li>Đề có tự luận (trắc nghiệm dưới 10 điểm): trang Tong hop có cột vàng <b>Điểm tự luận</b> để thầy cô điền, cột <b>Tổng</b> và trang Thống kê tự tính lại.</li>
         <li>Cột <b>Nhắc học sinh</b> ghi câu em tô nhiều ô, bỏ trống, tô nhạt, tẩy chưa sạch, để nhắc trước kì thi sau.</li>
         <li><b>Excel lớp này</b>: chỉ lớp đang chọn. Ô đáp án tô xanh (đúng), đỏ (sai, tô nhiều ô), cam (bỏ trống).</li>
-        <li><b>Ảnh bài</b>: file .zip, cả đợt thì mỗi lớp một thư mục. Trên iPhone, chọn Lưu vào Tệp hoặc gửi Zalo ở bảng chia sẻ.</li></ul>`]] },
+        <li><b>Ảnh bài</b>: file .zip, cả đợt thì mỗi lớp một thư mục. Danh sách kì thi chung (có cột Lớp) thì ảnh chia theo lớp thật của học sinh (10A1, 10A2…), bài chưa rõ học sinh ở thư mục riêng; Excel cũng có trang Ca khoi và mỗi lớp thật một trang. Trên iPhone, chọn Lưu vào Tệp hoặc gửi Zalo ở bảng chia sẻ.</li></ul>`]] },
     tPt: { t: 'Hướng dẫn trang Phân tích', s: [
       ['', 'Đọc trang phân tích', `<ul>
         <li>Chọn <b>Đợt</b>, <b>Lớp</b> (hoặc Tất cả lớp) và <b>Mã đề</b>. Đầu trang là số bài, điểm trung bình, cao nhất, thấp nhất, tỉ lệ đạt; tiếp theo là phổ điểm và xếp loại.</li>

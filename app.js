@@ -1423,10 +1423,14 @@
   async function dotImgs(d, onlyCls) {
     const recs = (d.R || []).filter(r => !onlyCls || r.cls === onlyCls); if (!recs.length) return toast('Chưa có bài nào', 1);
     toast('Đang gói ảnh…'); const files = [], cv = document.createElement('canvas'), dir = c => String(c).replace(/[\\/:*?"<>|]+/g, '-');
+    // thư mục: mỗi lớp trong app 1 thư mục; danh sách kì thi chung (có cột Lớp) thì chia tiếp theo lớp thật của học sinh (10A1, 10A2…)
+    const many = !onlyCls && new Set(recs.map(r => r.cls)).size > 1;
     for (const r of recs) {
       const b = await idbGet(r.id), img = b ? await blobToImg(b) : null; if (!img) continue;
-      const nm = withDot(d, () => { drawResult(cv, img, r); return fileName(r); }); URL.revokeObjectURL(img.src);
-      files.push({ name: (onlyCls ? '' : dir(r.cls) + '/') + nm + '.jpg', data: new Uint8Array(await (await canvasToBlob(cv, .85)).arrayBuffer()) });
+      const [nm, lp] = withDot(d, () => { drawResult(cv, img, r); const st = isExam(r.cls) ? stuOf(r.cls, score(r).e.stt) : null;
+        return [fileName(r), isExam(r.cls) ? (st && st.lop ? dir(st.lop) : 'Chua ro hoc sinh') : null]; }); URL.revokeObjectURL(img.src);
+      const fd = (many || (!onlyCls && !lp) ? dir(r.cls) + '/' : '') + (lp ? lp + '/' : '');
+      files.push({ name: fd + nm + '.jpg', data: new Uint8Array(await (await canvasToBlob(cv, .85)).arrayBuffer()) });
     }
     if (!files.length) return toast('Không còn ảnh nào (ảnh đã xoá, chỉ giữ điểm)', 1);
     if (onlyCls && isPhone()) { const fs = files.map(f => new File([f.data], f.name, { type: 'image/jpeg' })); if (await shareFiles(fs, 'Ảnh bài chấm ' + onlyCls)) return; }
