@@ -272,6 +272,8 @@
     return f;
   }
   const BLOCK = ['stt', 'dup', 'ma', 'maNham', 'doubt', 'lop', 'phong'];
+  const LOOK = [['stt', 'chưa rõ học sinh'], ['dup', 'trùng'], ['ma', 'lỗi mã đề'], ['maNham', 'nghi nhầm mã đề'], ['lop', 'lớp khác'], ['phong', 'lẫn phòng'], ['multi', 'tô nhiều ô'], ['doubt', 'tô mờ/tẩy']];
+  function lookK(f) { const i = LOOK.findIndex(([k]) => f.some(x => x[0] === k)); return i < 0 ? 99 : i; }
 
   // ---------------- VẼ ẢNH KẾT QUẢ ----------------
   const scaleOf = tp => tp.unit === 'px' ? 0.5 : 6; // ảnh nắn lưu: phiếu cũ 1/2 px gốc; mẫu mới 6 px/mm
@@ -1056,8 +1058,8 @@
       await new Promise(r => setTimeout(r, 0));
     }
     saveRes(); renderAll();
-    const nq = S.cur ? reviewQueue(S.cur).length : 0;
-    $('#upMsg').innerHTML = `Đã chấm <b>${ok}</b>/${files.length} ảnh.` + (bad.length ? ` <span class="bad">${bad.length} ảnh không đọc được (danh sách bên dưới).</span>` : '') + (nq ? ` <span class="bad">${nq} bài cần xem lại.</span><button class="big go" data-up="rs">▶ Rà soát lần lượt ${nq} bài</button>` : ' ✔ Không có bài nào cần xem lại.');
+    const rq = S.cur ? reviewQueue(S.cur) : [], nq = rq.length;
+    $('#upMsg').innerHTML = `Đã chấm <b>${ok}</b>/${files.length} ảnh.` + (bad.length ? ` <span class="bad">${bad.length} ảnh không đọc được (danh sách bên dưới).</span>` : '') + (nq ? ` <span class="bad">${nq} bài cần xem lại: ${lookSum(rq)}.</span><button class="big go" data-up="rs">▶ Rà soát lần lượt ${nq} bài</button>` : ' ✔ Không có bài nào cần xem lại.');
     renderFails(); if (!nq && !bad.length) maybeAskDone();
   });
 
@@ -1117,8 +1119,9 @@
     const nmL = (c, stt) => { const st = stuOf(c, stt); return (st ? esc(st.ten) + (st.sbd ? ` <small class="muted">${esc(st.lop || '')}${st.phong ? ' · P' + esc(st.phong) : ''}</small>` : '') : '—') + (all ? ` <small class="muted">${esc(c)}</small>` : ''); };
     let rows;
     if (filter === 'chua') rows = chua.map(x => `<tr><td>${x.stt}</td><td>${nmL(x.c, x.stt)}</td><td colspan="3" class="muted">chưa có bài</td><td><button data-vang="${x.stt}" data-c="${esc(x.c)}">Vắng</button></td></tr>`).join('');
-    else rows = sc.filter(x => !filter || x.f.some(f => f[0] === filter)).sort((a, b) => cmpVi(a.r.cls, b.r.cls) || (a.s.e.stt ?? 999) - (b.s.e.stt ?? 999))
-      .map(x => `<tr data-id="${x.r.id}" class="${x.f.some(f => BLOCK.includes(f[0])) ? 'err' : x.f.length ? 'warn' : ''}"><td>${x.s.e.stt ?? '?'}</td><td>${nmL(x.r.cls, x.s.e.stt)}</td><td>${x.s.e.ma != null ? pad3(x.s.e.ma) : '?'}</td><td>${esc(x.s.rightTxt)}</td><td><b>${fmt(x.s.diem)}</b></td><td>${x.f.length ? '⚠' : '✔'}</td></tr>`).join('');
+    // bài có thể chấm sai (lỗi chặn, tô nhiều ô) xếp lên đầu, kèm lý do ngắn dưới tên; sau đó bài chỉ cần liếc; cuối cùng bài ổn
+    else rows = sc.filter(x => !filter || x.f.some(f => f[0] === filter)).sort((a, b) => rankF(a) - rankF(b) || cmpVi(a.r.cls, b.r.cls) || (a.s.e.stt ?? 999) - (b.s.e.stt ?? 999))
+      .map(x => `<tr data-id="${x.r.id}" class="${needLook(x) ? 'err' : x.f.length ? 'warn' : ''}"><td>${x.s.e.stt ?? '?'}</td><td>${nmL(x.r.cls, x.s.e.stt)}${needLook(x) ? '<br><small class="bad">' + esc(x.f.filter(f => BLOCK.includes(f[0]) || f[0] === 'multi').map(f => f[1].replace(/\s*\(.*?\)/, '')).join(' · ')) + '</small>' : ''}</td><td>${x.s.e.ma != null ? pad3(x.s.e.ma) : '?'}</td><td>${esc(x.s.rightTxt)}</td><td><b>${fmt(x.s.diem)}</b></td><td>${x.f.length ? '⚠' : '✔'}</td></tr>`).join('');
     $('#rsTable tbody').innerHTML = rows || '<tr><td colspan="6" class="muted">Không có bài</td></tr>';
     // dọn bài trùng (một học sinh có nhiều bài – bản cũ chụp lại nhiều lần)
     const dg = dupGroups(); $('#btnDedup').style.display = dg.length ? '' : 'none'; $('#btnDedup').textContent = `🧹 Dọn bài trùng: ${dg.length} em có nhiều bài (xem trước khi xoá)`;
@@ -1708,7 +1711,8 @@
     return rows;
   }
   const edited = r => { const o = r && r.ov; if (!o) return false; return ['p1', 'p2', 'p3', 'p3s'].some(k => o[k] && Object.keys(o[k]).length) || o.stt !== undefined || (o.ma !== undefined && o.ma !== (r.read || {}).ma); };
-  const needLook = x => x.f.some(f => BLOCK.includes(f[0]) || f[0] === 'multi');
+  function needLook(x) { return x.f.some(f => BLOCK.includes(f[0]) || f[0] === 'multi'); }
+  function rankF(x) { return needLook(x) ? lookK(x.f) : x.f.length ? 100 : 200; }
   function renderChDone() {
     const lops = S.lops.filter(c => R.some(r => r.cls === c));
     $('#chDoneBox').style.display = lops.length ? '' : 'none'; if (!lops.length) return;
@@ -1743,7 +1747,16 @@
     const nv = cur.nav, tit = cur.navTit, i = nv.indexOf(cur.rec.id) + +b.dataset.nav, rec = R.find(x => x.id === nv[i]); if (!rec) return;
     closeReview(); openRec(rec, nv).then(() => { if (cur) { cur.navTit = tit; renderNav(); } }); });
   // rà soát lần lượt mọi bài cần xem của một lớp (sau khi chấm ảnh scan, hoặc bấm ▶ Rà soát)
-  function reviewQueue(c) { return stuRows(c).filter(x => x.r && (needLook(x) || x.extra || x.dupOld)).map(x => x.r.id); }
+  // thứ tự rà soát: bài chưa rõ học sinh / trùng (sửa SBD trước), rồi mã đề, rồi từng câu; bài trùng cùng SBD đứng cạnh nhau
+  function reviewQueue(c) {
+    return stuRows(c).filter(x => x.r && (needLook(x) || x.extra || x.dupOld)).map((x, i) => ({ id: x.r.id, k: lookK(flags(x.r)), stt: eff(x.r).stt ?? 1e9, i }))
+      .sort((a, b) => a.k - b.k || (a.k === 1 ? a.stt - b.stt : 0) || a.i - b.i).map(x => x.id);
+  }
+  // tóm tắt lý do: "2 trùng · 1 chưa rõ học sinh · 5 tô nhiều ô"
+  function lookSum(ids) {
+    const n = {}; ids.forEach(id => { const r = R.find(x => x.id === id); const k = r ? lookK(flags(r)) : 99; n[k] = (n[k] || 0) + 1; });
+    return Object.keys(n).sort((a, b) => a - b).map(k => n[k] + ' ' + (LOOK[k] ? LOOK[k][1] : 'khác')).join(' · ');
+  }
   function startReview(c) { const q = reviewQueue(c); if (!q.length) return toast('Không còn bài nào cần rà soát', 0);
     const rec = R.find(x => x.id === q[0]); openRec(rec, q).then(() => { if (cur) { cur.nav = q; cur.navTit = 'rà soát'; renderNav(); } }); }
   $('#chDone').addEventListener('click', async e => {
