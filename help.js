@@ -96,6 +96,7 @@
     tPt: { t: 'Hướng dẫn trang Phân tích', s: [
       ['', 'Đọc trang phân tích', `<ul>
         <li>Chọn <b>Đợt</b>, <b>Lớp</b> (hoặc Tất cả lớp) và <b>Mã đề</b>. Đầu trang là số bài, điểm trung bình, cao nhất, thấp nhất, tỉ lệ đạt; tiếp theo là phổ điểm và xếp loại.</li>
+        <li><b>Phổ điểm</b> có 2 kiểu xem, bấm nút phía trên biểu đồ để đổi (máy nhớ lựa chọn): <b>Từng mức 0,25</b> – mỗi cột một mức điểm, thấy rõ từng điểm cụ thể (điểm lẻ như 4,35 tính vào mức 4,25); <b>10 khoảng</b> – gộp thành 10 khoảng đều nhau, gọn để so sánh. Chạm vào cột để xem số bài. File Excel có cả hai bảng và bảng từng điểm cụ thể.</li>
         <li>Chọn <b>Tất cả lớp</b> để có bảng <b>So sánh giữa các lớp</b> (lớp điểm TB cao nhất tô xanh, thấp nhất tô đỏ).</li></ul>`],
       ['', 'Từng câu: câu nào cần giảng lại?', `<ul>
         <li>Thanh <b>xanh</b> là đáp án đúng, thanh <b>cam</b> là phương án sai được chọn nhiều nhất – chỗ học sinh hay hiểu nhầm. Câu dưới 40% đúng có viền đỏ.</li>

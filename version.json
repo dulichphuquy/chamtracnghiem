@@ -3,6 +3,6 @@
  "date": "10/12/2026",
  "notes": [
   "Tải ảnh bài (.zip) với danh sách kì thi chung: ảnh chia thư mục theo lớp thật của học sinh (10A1, 10A2…), bài chưa rõ học sinh ở thư mục riêng. Excel cả đợt vẫn có mỗi lớp thật một trang.",
-  "Phổ điểm (Phân tích): mỗi cột ghi rõ khoảng điểm (vd 1,4–2,1), cột cuối gồm cả điểm tối đa."
+  "Phổ điểm (Phân tích) có 2 kiểu xem, thầy cô chọn: Từng mức 0,25 (mặc định, mỗi mức điểm một cột) hoặc 10 khoảng. Chạm vào cột để xem số bài. Excel có cả hai bảng phổ điểm."
  ]
 }
