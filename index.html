@@ -950,11 +950,15 @@
     if (!best || best.sc < 25) return null;
     return best;
   }
-  // 4 góc chạm tay → 4 chiều xoay × 2 chiều chạm (xuôi/ngược kim đồng hồ)
-  function cornerOrders(p) { const o = []; for (const q of [p, p.slice().reverse()]) for (let r = 0; r < 4; r++) o.push([0, 1, 2, 3].map(k => q[(k + r) % 4])); return o; }
+  // 4 góc chạm tay → thử 4 chiều xoay
+  // giữ đúng chiều kim đồng hồ như góc mẫu (chạm ngược chiều thì đảo lại) – không thử chiều lật gương: vạch mép phiếu gần đối xứng nên ảnh lật vẫn có thể "khớp"
+  function cornerOrders(p) {
+    const area = p.reduce((s, a, i) => { const b = p[(i + 1) % 4]; return s + a[0] * b[1] - b[0] * a[1]; }, 0), q = area < 0 ? p.slice().reverse() : p;
+    return [0, 1, 2, 3].map(r => [0, 1, 2, 3].map(k => q[(k + r) % 4]));
+  }
   function processDash(img, tp, opt) {
     let H, pts;
-    if (opt.pts) { // chạm tay 4 góc: phiếu có thể nằm ngang/ngược (scan xoay) và thầy cô chạm theo góc của ảnh → thử cả 8 cách xếp, lấy cách khớp vạch đen nhất
+    if (opt.pts) { // chạm tay 4 góc: phiếu có thể nằm ngang/ngược (scan xoay) và thầy cô chạm theo góc của ảnh → thử 4 chiều xoay, lấy chiều khớp vạch đen nhất
       let b = null; for (const q of cornerOrders(opt.pts)) { const H1 = homography(tp.corner.pts, q); if (!H1) continue; const sc = dashScore(img, H1, tp); if (!b || sc > b.sc) b = { sc, H: H1, pts: q }; }
       if (!b) return { ok: false, reason: 'Không tính được phối cảnh' }; H = b.H; pts = b.pts; }
     else { const f = findDashSheet(img, tp); if (!f) return { ok: false, reason: 'Không thấy đủ các vạch đen ở 4 góc và mép phiếu' }; H = f.H; pts = f.pts; }
@@ -981,7 +985,7 @@
   function processT(img, tp, opt) {
     opt = opt || {};
     if (tp.dash) return processDash(img, tp, opt);
-    if (opt.pts) { // thầy cô tự chạm 4 góc khi app không tìm được (phiếu có thể nằm ngang/ngược: thử 8 cách xếp góc)
+    if (opt.pts) { // thầy cô tự chạm 4 góc khi app không tìm được (phiếu có thể nằm ngang/ngược: thử 4 chiều xoay)
       let b = null; for (const q of cornerOrders(opt.pts)) { const H = homography(tp.corner.pts, q); if (!H) continue;
         const sc = tp.marks ? markScore(img, H, tp) : regionDark(img, H, tp.title) - regionDark(img, H, tp.blankTitle); if (!b || sc > b.sc) b = { sc, H, q }; }
       if (!b) return { ok: false, reason: 'Không tính được phối cảnh' };
