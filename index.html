@@ -81,6 +81,11 @@
   #rvGrid .r b { color:#b91c1c; } #rvGrid .g b { color:#15803d; } #rvGrid i { font-style:normal; font-size:11px; color:#b91c1c; display:block; }
   #rvWhy { margin:4px 0 6px; } #rvWhy a { display:block; background:#fdecee; border:1px solid #f5b5bd; color:#b91c1c; border-radius:8px; padding:6px 10px; font-size:14px; text-decoration:none; } #rvWhy a.w { background:#fff7e6; border-color:#f5c26b; color:#92400e; }
   @keyframes blink { 0%,100% { background:transparent; } 50% { background:#fff3b0; } } #rvFlags.blink { animation:blink .6s 2; border-radius:8px; }
+  #rvDup:empty { display:none; } #rvDup { border:2px solid #f5b5bd; background:#fff; border-radius:10px; padding:8px; margin:0 0 8px; } #rvDup .dupH { color:#b91c1c; font-weight:700; } #rvDup .help { margin:2px 0 6px; }
+  .dupR { display:flex; gap:8px; align-items:flex-start; padding:6px 0; border-top:1px solid #f1e4e6; font-size:14px; } .dupR.me { background:#fff7e6; border-radius:8px; padding:6px; }
+  .dupR img { width:48%; max-width:260px; border:1px solid var(--line); border-radius:6px; flex:0 0 auto; } .dupI { flex:1; min-width:0; }
+  .dupF { display:flex; gap:6px; margin-top:6px; } .dupF input { flex:1; min-width:0; padding:7px; } .dupF button, .dupB button { border:1px solid var(--line); background:#fff; border-radius:8px; padding:6px 10px; font-weight:700; }
+  .dupB { display:flex; gap:6px; flex-wrap:wrap; margin-top:6px; } .dupB button.del { color:#b91c1c; }
   #rvNav { display:flex; align-items:center; gap:8px; margin:0 0 8px; } #rvNav span { flex:1; text-align:center; font-size:14px; color:var(--mut,#666); } #rvNav button { min-height:44px; padding:0 14px; border-radius:10px; border:1px solid var(--line); background:#fff; font-weight:700; font-size:15px; } #rvNav button:disabled { opacity:.35; }
   .rvFind { margin:4px 0 8px; } .rvFind label { display:block; font-size:14px; } .rvFind input { width:100%; min-height:46px; font-size:18px; padding:0 10px; border-radius:10px; border:1px solid var(--line); margin-top:4px; box-sizing:border-box; } .rvFind.need input { border:2px solid #e11d2e; background:#fff5f5; }
   #rvFindR { display:flex; flex-direction:column; gap:4px; margin-top:4px; font-size:14px; } #rvFindR:empty { display:none; } #rvFindR button { text-align:left; min-height:42px; padding:4px 10px; border-radius:8px; border:1px solid var(--line); background:#fff; font-size:15px; }
@@ -392,6 +397,7 @@
   <div id="rvNav" style="display:none"></div>
   <div id="rvName"></div><div id="rvScore"></div>
   <div id="rvWhy"></div>
+  <div id="rvDup"></div>
   <div id="rvZoom"><canvas id="rvCanvas"></canvas><div class="zb"><button data-z="in" aria-label="Phóng to">＋</button><button data-z="out" aria-label="Thu nhỏ">－</button><button data-z="fit" aria-label="Vừa khung">⤢</button></div></div>
   <div id="rvKeyMa"><label>Mã đề <input id="rvKeyMaIn" type="text" inputmode="numeric" maxlength="3" autocomplete="off"></label><span class="help">Đọc sai thì gõ lại 3 số, hoặc chạm ô mã đề trên ảnh.</span></div>
   <div id="rvGrid"></div><div id="rvPick"></div>
@@ -409,7 +415,7 @@
 <div id="instModal"><div class="im"><button class="imx" data-im="close" aria-label="Đóng">✕</button><div id="imBody"></div></div><div id="imArrow">⬇</div></div>
 <div id="cornerPick"><canvas id="cpCanvas"></canvas><div class="bar2"><span id="cpMsg"></span><button class="big sec" id="cpUndo" style="flex:0 0 80px">↶</button><button class="big sec" id="cpCancel" style="flex:0 0 80px">Huỷ</button></div></div>
 <button id="shareNow"></button><div id="toast"></div>
-<script>window.APP_VER = {"version": "2.9.0", "date": "10/12/2026", "notes": ["Thiết lập điểm: Thang điểm, Điểm trắc nghiệm, Điểm tự luận đưa lên đầu; mỗi phần có ô Tổng phần tự tính, app báo khi tổng các phần thiếu hoặc vượt điểm trắc nghiệm.", "Thanh tiến trình khi chấm ảnh scan (số ảnh, phần trăm, thời gian còn lại).", "Màn hình xem bài: lý do cần xem (trùng SBD với ảnh nào, chưa rõ SBD, tô nhiều ô…) hiện ngay dưới tên, chạm ↓ Sửa để tới chỗ sửa.", "Sửa lỗi: gõ tên đợt xong chạm ngay ô điểm thì lần chạm bị mất; mục Thêm lớp chỉ hiện ở Lớp & danh sách.", "Rà soát đi theo thứ tự: bài chưa rõ học sinh, bài trùng, mã đề, rồi tô nhiều ô; báo rõ số bài từng loại. Trang Kết quả xếp bài có thể chấm sai lên đầu, kèm lý do dưới tên.", "Chấm ảnh scan không sót bài: mọi bài đều có một dòng ở Chấm bài – bài chưa đọc được SBD mỗi bài một dòng, em có 2 bài thì hiện cả 2. Lọc Chưa rõ học sinh, Bài trùng, ✎ Đã sửa tay.", "Ô Sửa SBD ở màn hình bài: gõ SBD (hoặc vài chữ trong tên) rồi chạm đúng em để gán bài.", "Trả lời ngắn: chạm ô TL trong bảng, gõ số (vd 600, -1,5) để sửa.", "Ảnh scan không đọc được: hiện danh sách kèm lý do, Xem ảnh, ✋ Chọn 4 góc bằng tay để chấm.", "▶ Rà soát lần lượt: mở từng bài cần xem, Lưu xong sang bài tiếp; nút ‹ Bài trước / Bài tiếp › khi xem bài.", "Dấu ✎ ở bài đã sửa tay (danh sách và cột Sửa tay trong Excel)."]};</script>
+<script>window.APP_VER = {"version": "2.9.0", "date": "10/12/2026", "notes": ["Thiết lập điểm: Thang điểm, Điểm trắc nghiệm, Điểm tự luận đưa lên đầu; mỗi phần có ô Tổng phần tự tính, app báo khi tổng các phần thiếu hoặc vượt điểm trắc nghiệm.", "Thanh tiến trình khi chấm ảnh scan (số ảnh, phần trăm, thời gian còn lại).", "Màn hình xem bài: lý do cần xem (trùng SBD với ảnh nào, chưa rõ SBD, tô nhiều ô…) hiện ngay dưới tên, chạm ↓ Sửa để tới chỗ sửa.", "Bài trùng SBD: mở bài là thấy đủ các bài cùng SBD, ảnh cắt vùng SBD + mã đề để so, gõ SBD đúng ngay tại bài đọc sai; ảnh scan 2 lần có nút Xoá bản thừa.", "Sửa lỗi: gõ tên đợt xong chạm ngay ô điểm thì lần chạm bị mất; mục Thêm lớp chỉ hiện ở Lớp & danh sách.", "Rà soát đi theo thứ tự: bài chưa rõ học sinh, bài trùng, mã đề, rồi tô nhiều ô; báo rõ số bài từng loại. Trang Kết quả xếp bài có thể chấm sai lên đầu, kèm lý do dưới tên.", "Chấm ảnh scan không sót bài: mọi bài đều có một dòng ở Chấm bài – bài chưa đọc được SBD mỗi bài một dòng, em có 2 bài thì hiện cả 2. Lọc Chưa rõ học sinh, Bài trùng, ✎ Đã sửa tay.", "Ô Sửa SBD ở màn hình bài: gõ SBD (hoặc vài chữ trong tên) rồi chạm đúng em để gán bài.", "Trả lời ngắn: chạm ô TL trong bảng, gõ số (vd 600, -1,5) để sửa.", "Ảnh scan không đọc được: hiện danh sách kèm lý do, Xem ảnh, ✋ Chọn 4 góc bằng tay để chấm.", "▶ Rà soát lần lượt: mở từng bài cần xem, Lưu xong sang bài tiếp; nút ‹ Bài trước / Bài tiếp › khi xem bài.", "Dấu ✎ ở bài đã sửa tay (danh sách và cột Sửa tay trong Excel)."]};</script>
 <script>window.FB_CFG = {"apiKey": "AIzaSyB8pBfDivN8_-N2dc6qM7ILHuBWnb4uuAU", "authDomain": "cham-trac-nghiem-1d9ec.firebaseapp.com", "projectId": "cham-trac-nghiem-1d9ec", "storageBucket": "cham-trac-nghiem-1d9ec.firebasestorage.app", "messagingSenderId": "395939554139", "appId": "1:395939554139:web:0bc28530e2dde2bd7d707e"};</script>
 <script id="sCore">
 /* Lõi nhận dạng phiếu trả lời 20 câu – không phụ thuộc thư viện.
@@ -1801,6 +1807,7 @@
     // lý do cần xem hiện ngay dưới tên (không phải cuộn xuống dưới bảng mới thấy); chạm để tới chỗ sửa
     $('#rvWhy').innerHTML = f.length ? `<a href="#" data-why class="${f.some(([k]) => BLOCK.includes(k)) ? '' : 'w'}">⚠ ${f.map(([, t]) => esc(t.replace(/\s*\(.*?\)/, ''))).join(' · ')} <b>↓ Sửa</b></a>` : '';
     $('#rvFlags').innerHTML = f.length ? f.map(([k, t]) => `<div class="flag ${BLOCK.includes(k) ? 'blk' : ''}">⚠ ${esc(t)}${k === 'maNham' ? ` <button data-act="doiMa" data-ma="${s.maGoiY}">${s.e.ma == null ? 'Dùng mã' : 'Đổi sang'} ${pad3(s.maGoiY)}</button>${s.e.ma == null ? '' : ' <button data-act="giuMa">Giữ</button>'}` : ''}${k === 'multi' ? ' <button data-act="multiOk">Đã xem</button>' : ''}${k === 'dup' ? ' <button data-act="dupRep">Thay bài cũ bằng bài này</button> <button data-act="dupStt">' + (isExam(rec.cls) ? 'Sửa SBD' : 'Sửa STT') + '</button>' : ''}${k === 'lop' ? (clsOfMaLop(rec.read.lop) ? ` <button data-act="moveCls" data-cls="${esc(clsOfMaLop(rec.read.lop))}">Chuyển sang ${esc(clsOfMaLop(rec.read.lop))}</button>` : '') + ` <button data-act="lopOk">Giữ ở ${esc(rec.cls)}</button>` : ''}${k === 'lopGan' ? ` <button data-act="ganLop">Gán mã ${pad2(rec.read.lop)} = ${esc(rec.cls)}</button>` : ''}${k === 'phong' ? ' <button data-act="phongOk">Vẫn chấm</button>' : ''}${k === 'stt' ? ` <button data-act="dupStt">${isExam(rec.cls) ? 'Gõ SBD' : 'Chọn học sinh'}</button>` : ''}${k === 'dup' ? '' : ''}</div>`).join('') : '<div class="okmsg">✔ Không có lỗi</div>';
+    renderDup(rec);
     renderGrid(s);
     $('#rvSkip').textContent = cur.isNew ? 'Bỏ qua' : 'Xoá bài'; $('#rvRetake').style.display = cur.isNew && cur.fromCam ? '' : 'none';
     clearTimeout(cur.auto); $('#rvAuto').textContent = '';
@@ -3091,6 +3098,55 @@
           (x.r ? `<span class="d">${edited(x.r) ? '<small title="Đã sửa tay">✎ </small>' : ''}${fmt(x.s.diem)}</span><button data-xo="${x.r.id}">Xem</button>${k != null && !sub ? `<button data-xr="${k}">Chấm lại</button>` : ''}` : x.vang ? `<button data-xu="${k}">Bỏ vắng</button>` : `<button data-xr="${k}">Chấm</button><button data-xn="${k}">Vắng</button>`) + '</div>'; }).join('') || '<p class="help">Không có em nào.</p>'}</div></div>`;
     }).join('');
   }
+  // ---- bài trùng SBD/STT: hiện đủ các bài cùng SBD ngay dưới tên, ảnh cắt vùng SBD + mã đề để so, sửa SBD tại chỗ ----
+  function dupGroup(rec) { const st = eff(rec).stt; return st == null ? [] : R.filter(o => o.id !== rec.id && o.cls === rec.cls && eff(o).stt === st); }
+  function idArea(tp) {
+    const bs = [...(tp.sbd || tp.stt || []).flat(), ...(tp.ma || []).flat()]; if (!bs.length) return null;
+    const p = bs[0].r * 2.4, xs = bs.map(b => b.x), ys = bs.map(b => b.y);
+    return [Math.max(0, Math.min(...xs) - p), Math.max(0, Math.min(...ys) - p * 1.6), Math.min(tp.W, Math.max(...xs) + p), Math.min(tp.H, Math.max(...ys) + p)];
+  }
+  function cropId(img, rec) {
+    const tp = TPL.get(rec.tpl), a = idArea(tp); if (!img || !a) return '';
+    const iw = img.naturalWidth || img.width, ih = img.naturalHeight || img.height, kx = iw / tp.W, ky = ih / tp.H;
+    const w = (a[2] - a[0]) * kx, h = (a[3] - a[1]) * ky, z = Math.min(1, 520 / w), c = document.createElement('canvas');
+    c.width = Math.round(w * z); c.height = Math.round(h * z); c.getContext('2d').drawImage(img, a[0] * kx, a[1] * ky, w, h, 0, 0, c.width, c.height);
+    return c.toDataURL('image/jpeg', .85);
+  }
+  const ansKey = r => { const e = eff(r); return JSON.stringify([e.ma, e.p1.map(x => x.pick), e.p2.map(q => q.map(x => x.pick)), e.p3.map(x => x.str)]); };
+  const srcName = r => r.src === 'camera' ? 'chụp camera ' + new Date(r.t).toLocaleTimeString('vi-VN', { hour: '2-digit', minute: '2-digit' }) : r.src === 'key' ? 'phiếu đáp án' : 'ảnh ' + r.src;
+  async function renderDup(rec) {
+    const el = $('#rvDup'), g = dupGroup(rec), tok = el._tok = {};
+    if (!g.length) { el.innerHTML = ''; return; }
+    const ex = isExam(rec.cls), st = stuOf(rec.cls, eff(rec).stt), all = [rec, ...g], k0 = ansKey(rec);
+    const imgs = await Promise.all(all.map(async r => r === rec ? cur.base : (async () => { const b = await idbGet(r.id); return b ? blobToImg(b) : null; })()));
+    if (el._tok !== tok) return;
+    const nm = ex ? 'SBD' : 'STT';
+    el.innerHTML = `<div class="dupH">⚠ Trùng ${nm} ${esc(ex && st && st.sbd ? st.sbd : String(eff(rec).stt))} – ${esc(st ? st.ten : '')}: <b>${all.length} bài</b></div>
+      <p class="help">So số tô trên phiếu với ${nm} app đọc. Bài nào đọc sai thì gõ ${nm} đúng ở bài đó – bài còn lại sẽ hết trùng.</p>` +
+      all.map((r, i) => { const same = r !== rec && ansKey(r) === k0, s = score(r), u = cropId(imgs[i], r); if (imgs[i] && r !== rec) URL.revokeObjectURL(imgs[i].src);
+        return `<div class="dupR ${r === rec ? 'me' : ''}">${u ? `<img src="${u}" alt="">` : '<div class="muted">(không còn ảnh)</div>'}<div class="dupI">
+          <b>${r === rec ? 'Bài đang xem' : 'Bài ' + (i + 1)}</b> · ${esc(srcName(r))} · mã ${s.e.ma != null ? pad3(s.e.ma) : '?'} · <b>${fmt(s.diem)}</b> điểm
+          ${same ? '<div class="bad">Giống hệt bài đang xem – có thể phiếu bị scan 2 lần</div>' : ''}
+          <div class="dupF"><input data-dsf="${r.id}" inputmode="numeric" placeholder="Gõ ${nm} đúng trên phiếu"><button data-dsok="${r.id}">Đổi</button></div>
+          <div class="dupB">${r !== rec && !cur.isNew ? `<button data-dopen="${r.id}">Mở bài này</button>` : ''}${same ? `<button class="del" data-ddel="${r.id}">🗑 Xoá bản thừa</button>` : ''}</div></div></div>`; }).join('');
+  }
+  function dupSet(id) {
+    const r = cur && (cur.rec.id === id ? cur.rec : R.find(x => x.id === id)); if (!r) return;
+    const inp = $(`#rvDup [data-dsf="${id}"]`), q = onlyDg(inp && inp.value); if (!q) { toast('Gõ số trên phiếu', 1); return inp && inp.focus(); }
+    const ex = isExam(r.cls), L = students(r.cls), stu = ex ? L.find(x => onlyDg(x.sbd) === q) : L.find(x => x.stt === +q);
+    if (!stu) { toast((ex ? 'SBD ' : 'STT ') + q + ' không có trong danh sách', 1); return; }
+    r.ov = r.ov || {}; r.ov.stt = stu.stt;
+    if (r === cur.rec) afterEdit(); else { persist(r); renderReview(); }
+    toast('Đã chuyển bài ' + srcName(r) + ' sang ' + stu.ten);
+  }
+  $('#rvDup').addEventListener('click', async e => {
+    const b = e.target.closest('button'); if (!b || !cur) return;
+    if (b.dataset.dsok) return dupSet(b.dataset.dsok);
+    if (b.dataset.dopen) { const r = R.find(x => x.id === b.dataset.dopen), nv = cur.nav, tit = cur.navTit; if (!r) return; closeReview(); return openRec(r, nv).then(() => { if (cur) { cur.navTit = tit; if (nv && !nv.includes(r.id)) cur.nav = null; renderNav(); } }); }
+    if (b.dataset.ddel) { const r = R.find(x => x.id === b.dataset.ddel); if (!r || !confirm('Xoá bài ' + srcName(r) + ' (bản scan thừa)?')) return;
+      R = R.filter(x => x.id !== r.id); await imgDel([r.id]); saveRes(); renderResults(); if (cur.nav) cur.nav = cur.nav.filter(x => x !== r.id); renderReview(); toast('Đã xoá bản thừa'); }
+  });
+  $('#rvDup').addEventListener('keydown', e => { if (e.key === 'Enter' && e.target.dataset.dsf) { e.preventDefault(); dupSet(e.target.dataset.dsf); } });
   async function openRec(rec, nav) {
     const blob = await idbGet(rec.id), img = blob ? await blobToImg(blob) : null;
     if (!img) { toast('Không còn ảnh của bài này', 1); return; }
@@ -4479,7 +4535,8 @@
         <li><b>Không đọc được SBD</b> (em không tô hoặc tô sai): gõ SBD ghi trên phiếu (hoặc vài chữ trong tên) vào ô <b>Sửa SBD</b>, chạm đúng em để gán bài.</li>
         <li><b>Trả lời ngắn</b> đọc sai: chạm ô TL trong bảng, gõ số (vd 600, -1,5; nút ± đổi dấu) rồi bấm ✔.</li>
         <li><b>Ảnh không đọc được</b> hiện ngay dưới nút chọn ảnh, kèm lý do: <b>Xem</b> ảnh, <b>✋ Chọn 4 góc</b> (chạm 4 vạch góc phiếu) để chấm, hoặc <b>Bỏ</b>. Danh sách này mất khi tải lại trang – chọn lại ảnh là được.</li>
-        <li>Một em có 2 bài (tô trùng SBD với bạn): lọc <b>Bài trùng</b>, mở bài sai rồi gõ đúng SBD, hoặc bấm <b>Thay bài cũ bằng bài này</b>.</li></ul>`],
+        <li>Một em có 2 bài (tô trùng SBD với bạn): mở bài trùng, khung đỏ dưới tên hiện <b>đủ các bài cùng SBD</b> kèm ảnh cắt vùng SBD và mã đề. So số tô trên phiếu, bài nào app đọc sai thì gõ SBD đúng ở bài đó rồi bấm <b>Đổi</b> – bài còn lại hết trùng.</li>
+        <li>Hai ảnh giống hệt nhau (phiếu bị scan 2 lần): app ghi rõ và có nút <b>🗑 Xoá bản thừa</b>.</li></ul>`],
       ['', 'Chấm lại, xem lại bài đã chấm', `<ul>
         <li>Cuối trang là <b>Các lớp đã chấm trong đợt này</b>. Bấm <b>Xem &amp; sửa</b> ở một lớp để mở danh sách theo tên.</li>
         <li>Lọc <b>Cần xem lại</b> (bài có lỗi, tô nhiều ô), <b>Chưa rõ học sinh</b>, <b>Bài trùng</b>, <b>Chưa có bài</b> (để biết em nào còn thiếu, đánh dấu Vắng), <b>✎ Đã sửa tay</b>.</li>

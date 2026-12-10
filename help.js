@@ -72,7 +72,8 @@
         <li><b>Không đọc được SBD</b> (em không tô hoặc tô sai): gõ SBD ghi trên phiếu (hoặc vài chữ trong tên) vào ô <b>Sửa SBD</b>, chạm đúng em để gán bài.</li>
         <li><b>Trả lời ngắn</b> đọc sai: chạm ô TL trong bảng, gõ số (vd 600, -1,5; nút ± đổi dấu) rồi bấm ✔.</li>
         <li><b>Ảnh không đọc được</b> hiện ngay dưới nút chọn ảnh, kèm lý do: <b>Xem</b> ảnh, <b>✋ Chọn 4 góc</b> (chạm 4 vạch góc phiếu) để chấm, hoặc <b>Bỏ</b>. Danh sách này mất khi tải lại trang – chọn lại ảnh là được.</li>
-        <li>Một em có 2 bài (tô trùng SBD với bạn): lọc <b>Bài trùng</b>, mở bài sai rồi gõ đúng SBD, hoặc bấm <b>Thay bài cũ bằng bài này</b>.</li></ul>`],
+        <li>Một em có 2 bài (tô trùng SBD với bạn): mở bài trùng, khung đỏ dưới tên hiện <b>đủ các bài cùng SBD</b> kèm ảnh cắt vùng SBD và mã đề. So số tô trên phiếu, bài nào app đọc sai thì gõ SBD đúng ở bài đó rồi bấm <b>Đổi</b> – bài còn lại hết trùng.</li>
+        <li>Hai ảnh giống hệt nhau (phiếu bị scan 2 lần): app ghi rõ và có nút <b>🗑 Xoá bản thừa</b>.</li></ul>`],
       ['', 'Chấm lại, xem lại bài đã chấm', `<ul>
         <li>Cuối trang là <b>Các lớp đã chấm trong đợt này</b>. Bấm <b>Xem &amp; sửa</b> ở một lớp để mở danh sách theo tên.</li>
         <li>Lọc <b>Cần xem lại</b> (bài có lỗi, tô nhiều ô), <b>Chưa rõ học sinh</b>, <b>Bài trùng</b>, <b>Chưa có bài</b> (để biết em nào còn thiếu, đánh dấu Vắng), <b>✎ Đã sửa tay</b>.</li>

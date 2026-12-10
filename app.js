@@ -441,6 +441,7 @@
     // lý do cần xem hiện ngay dưới tên (không phải cuộn xuống dưới bảng mới thấy); chạm để tới chỗ sửa
     $('#rvWhy').innerHTML = f.length ? `<a href="#" data-why class="${f.some(([k]) => BLOCK.includes(k)) ? '' : 'w'}">⚠ ${f.map(([, t]) => esc(t.replace(/\s*\(.*?\)/, ''))).join(' · ')} <b>↓ Sửa</b></a>` : '';
     $('#rvFlags').innerHTML = f.length ? f.map(([k, t]) => `<div class="flag ${BLOCK.includes(k) ? 'blk' : ''}">⚠ ${esc(t)}${k === 'maNham' ? ` <button data-act="doiMa" data-ma="${s.maGoiY}">${s.e.ma == null ? 'Dùng mã' : 'Đổi sang'} ${pad3(s.maGoiY)}</button>${s.e.ma == null ? '' : ' <button data-act="giuMa">Giữ</button>'}` : ''}${k === 'multi' ? ' <button data-act="multiOk">Đã xem</button>' : ''}${k === 'dup' ? ' <button data-act="dupRep">Thay bài cũ bằng bài này</button> <button data-act="dupStt">' + (isExam(rec.cls) ? 'Sửa SBD' : 'Sửa STT') + '</button>' : ''}${k === 'lop' ? (clsOfMaLop(rec.read.lop) ? ` <button data-act="moveCls" data-cls="${esc(clsOfMaLop(rec.read.lop))}">Chuyển sang ${esc(clsOfMaLop(rec.read.lop))}</button>` : '') + ` <button data-act="lopOk">Giữ ở ${esc(rec.cls)}</button>` : ''}${k === 'lopGan' ? ` <button data-act="ganLop">Gán mã ${pad2(rec.read.lop)} = ${esc(rec.cls)}</button>` : ''}${k === 'phong' ? ' <button data-act="phongOk">Vẫn chấm</button>' : ''}${k === 'stt' ? ` <button data-act="dupStt">${isExam(rec.cls) ? 'Gõ SBD' : 'Chọn học sinh'}</button>` : ''}${k === 'dup' ? '' : ''}</div>`).join('') : '<div class="okmsg">✔ Không có lỗi</div>';
+    renderDup(rec);
     renderGrid(s);
     $('#rvSkip').textContent = cur.isNew ? 'Bỏ qua' : 'Xoá bài'; $('#rvRetake').style.display = cur.isNew && cur.fromCam ? '' : 'none';
     clearTimeout(cur.auto); $('#rvAuto').textContent = '';
@@ -1731,6 +1732,55 @@
           (x.r ? `<span class="d">${edited(x.r) ? '<small title="Đã sửa tay">✎ </small>' : ''}${fmt(x.s.diem)}</span><button data-xo="${x.r.id}">Xem</button>${k != null && !sub ? `<button data-xr="${k}">Chấm lại</button>` : ''}` : x.vang ? `<button data-xu="${k}">Bỏ vắng</button>` : `<button data-xr="${k}">Chấm</button><button data-xn="${k}">Vắng</button>`) + '</div>'; }).join('') || '<p class="help">Không có em nào.</p>'}</div></div>`;
     }).join('');
   }
+  // ---- bài trùng SBD/STT: hiện đủ các bài cùng SBD ngay dưới tên, ảnh cắt vùng SBD + mã đề để so, sửa SBD tại chỗ ----
+  function dupGroup(rec) { const st = eff(rec).stt; return st == null ? [] : R.filter(o => o.id !== rec.id && o.cls === rec.cls && eff(o).stt === st); }
+  function idArea(tp) {
+    const bs = [...(tp.sbd || tp.stt || []).flat(), ...(tp.ma || []).flat()]; if (!bs.length) return null;
+    const p = bs[0].r * 2.4, xs = bs.map(b => b.x), ys = bs.map(b => b.y);
+    return [Math.max(0, Math.min(...xs) - p), Math.max(0, Math.min(...ys) - p * 1.6), Math.min(tp.W, Math.max(...xs) + p), Math.min(tp.H, Math.max(...ys) + p)];
+  }
+  function cropId(img, rec) {
+    const tp = TPL.get(rec.tpl), a = idArea(tp); if (!img || !a) return '';
+    const iw = img.naturalWidth || img.width, ih = img.naturalHeight || img.height, kx = iw / tp.W, ky = ih / tp.H;
+    const w = (a[2] - a[0]) * kx, h = (a[3] - a[1]) * ky, z = Math.min(1, 520 / w), c = document.createElement('canvas');
+    c.width = Math.round(w * z); c.height = Math.round(h * z); c.getContext('2d').drawImage(img, a[0] * kx, a[1] * ky, w, h, 0, 0, c.width, c.height);
+    return c.toDataURL('image/jpeg', .85);
+  }
+  const ansKey = r => { const e = eff(r); return JSON.stringify([e.ma, e.p1.map(x => x.pick), e.p2.map(q => q.map(x => x.pick)), e.p3.map(x => x.str)]); };
+  const srcName = r => r.src === 'camera' ? 'chụp camera ' + new Date(r.t).toLocaleTimeString('vi-VN', { hour: '2-digit', minute: '2-digit' }) : r.src === 'key' ? 'phiếu đáp án' : 'ảnh ' + r.src;
+  async function renderDup(rec) {
+    const el = $('#rvDup'), g = dupGroup(rec), tok = el._tok = {};
+    if (!g.length) { el.innerHTML = ''; return; }
+    const ex = isExam(rec.cls), st = stuOf(rec.cls, eff(rec).stt), all = [rec, ...g], k0 = ansKey(rec);
+    const imgs = await Promise.all(all.map(async r => r === rec ? cur.base : (async () => { const b = await idbGet(r.id); return b ? blobToImg(b) : null; })()));
+    if (el._tok !== tok) return;
+    const nm = ex ? 'SBD' : 'STT';
+    el.innerHTML = `<div class="dupH">⚠ Trùng ${nm} ${esc(ex && st && st.sbd ? st.sbd : String(eff(rec).stt))} – ${esc(st ? st.ten : '')}: <b>${all.length} bài</b></div>
+      <p class="help">So số tô trên phiếu với ${nm} app đọc. Bài nào đọc sai thì gõ ${nm} đúng ở bài đó – bài còn lại sẽ hết trùng.</p>` +
+      all.map((r, i) => { const same = r !== rec && ansKey(r) === k0, s = score(r), u = cropId(imgs[i], r); if (imgs[i] && r !== rec) URL.revokeObjectURL(imgs[i].src);
+        return `<div class="dupR ${r === rec ? 'me' : ''}">${u ? `<img src="${u}" alt="">` : '<div class="muted">(không còn ảnh)</div>'}<div class="dupI">
+          <b>${r === rec ? 'Bài đang xem' : 'Bài ' + (i + 1)}</b> · ${esc(srcName(r))} · mã ${s.e.ma != null ? pad3(s.e.ma) : '?'} · <b>${fmt(s.diem)}</b> điểm
+          ${same ? '<div class="bad">Giống hệt bài đang xem – có thể phiếu bị scan 2 lần</div>' : ''}
+          <div class="dupF"><input data-dsf="${r.id}" inputmode="numeric" placeholder="Gõ ${nm} đúng trên phiếu"><button data-dsok="${r.id}">Đổi</button></div>
+          <div class="dupB">${r !== rec && !cur.isNew ? `<button data-dopen="${r.id}">Mở bài này</button>` : ''}${same ? `<button class="del" data-ddel="${r.id}">🗑 Xoá bản thừa</button>` : ''}</div></div></div>`; }).join('');
+  }
+  function dupSet(id) {
+    const r = cur && (cur.rec.id === id ? cur.rec : R.find(x => x.id === id)); if (!r) return;
+    const inp = $(`#rvDup [data-dsf="${id}"]`), q = onlyDg(inp && inp.value); if (!q) { toast('Gõ số trên phiếu', 1); return inp && inp.focus(); }
+    const ex = isExam(r.cls), L = students(r.cls), stu = ex ? L.find(x => onlyDg(x.sbd) === q) : L.find(x => x.stt === +q);
+    if (!stu) { toast((ex ? 'SBD ' : 'STT ') + q + ' không có trong danh sách', 1); return; }
+    r.ov = r.ov || {}; r.ov.stt = stu.stt;
+    if (r === cur.rec) afterEdit(); else { persist(r); renderReview(); }
+    toast('Đã chuyển bài ' + srcName(r) + ' sang ' + stu.ten);
+  }
+  $('#rvDup').addEventListener('click', async e => {
+    const b = e.target.closest('button'); if (!b || !cur) return;
+    if (b.dataset.dsok) return dupSet(b.dataset.dsok);
+    if (b.dataset.dopen) { const r = R.find(x => x.id === b.dataset.dopen), nv = cur.nav, tit = cur.navTit; if (!r) return; closeReview(); return openRec(r, nv).then(() => { if (cur) { cur.navTit = tit; if (nv && !nv.includes(r.id)) cur.nav = null; renderNav(); } }); }
+    if (b.dataset.ddel) { const r = R.find(x => x.id === b.dataset.ddel); if (!r || !confirm('Xoá bài ' + srcName(r) + ' (bản scan thừa)?')) return;
+      R = R.filter(x => x.id !== r.id); await imgDel([r.id]); saveRes(); renderResults(); if (cur.nav) cur.nav = cur.nav.filter(x => x !== r.id); renderReview(); toast('Đã xoá bản thừa'); }
+  });
+  $('#rvDup').addEventListener('keydown', e => { if (e.key === 'Enter' && e.target.dataset.dsf) { e.preventDefault(); dupSet(e.target.dataset.dsf); } });
   async function openRec(rec, nav) {
     const blob = await idbGet(rec.id), img = blob ? await blobToImg(blob) : null;
     if (!img) { toast('Không còn ảnh của bài này', 1); return; }
