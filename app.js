@@ -1074,7 +1074,7 @@
     }
     saveRes(); renderAll();
     const rq = S.cur ? reviewQueue(S.cur) : [], nq = rq.length;
-    $('#upMsg').innerHTML = `Đã chấm <b>${ok}</b>/${files.length} ảnh.` + (bad.length ? ` <span class="bad">${bad.length} ảnh không đọc được (danh sách bên dưới).</span>` : '') + (nq ? ` <span class="bad">${nq} bài cần xem lại: ${lookSum(rq)}.</span><button class="big go" data-up="rsb">⚠ Mở khung Rà soát lỗi</button>` : ' ✔ Không có bài nào cần xem lại.');
+    $('#upMsg').innerHTML = `Đã chấm <b>${ok}</b>/${files.length} ảnh.` + (bad.length ? ` <span class="bad">${bad.length} ảnh chưa định vị được (có trong khung Rà soát lỗi).</span>` : '') + (nq ? ` <span class="bad">${nq} bài cần xem lại: ${lookSum(rq)}.</span>` : bad.length ? '' : ' ✔ Không có bài nào cần xem lại.') + (nq || bad.length ? '<button class="big go" data-up="rsb">⚠ Mở khung Rà soát lỗi</button>' : '');
     renderFails(); if (!nq && !bad.length) maybeAskDone();
   });
 
@@ -1088,9 +1088,11 @@
   }
   function failDrop(L) { if (!L.length) return; const ids = L.map(f => f.id); FAILS = FAILS.filter(f => !ids.includes(f.id)); imgDel(ids); failSave(); }
   const failsNow = () => FAILS.filter(f => f.dot === S.dotId && f.cls === S.cur);
+  const failRow = f => { const i = FAILS.indexOf(f); return `<div class="hr e"><span class="n">${esc(f.name)}<br><small class="bad">${esc(f.why)}</small></span><button data-fl="see" data-i="${i}">Xem</button><button class="go" data-fl="pick" data-i="${i}">✋ Chọn 4 góc</button><button data-fl="drop" data-i="${i}">Bỏ</button></div>`; };
   function renderFails() {
     const el = $('#upFails'); if (!el) return; const L = failsNow();
-    el.innerHTML = L.length ? '<p class="help"><b>Ảnh không đọc được</b> (' + L.length + ') – bấm Xem để biết lý do; chọn 4 góc bằng tay để chấm:</p>' + L.map(f => ({ f, i: FAILS.indexOf(f) })).map(({ f, i }) => `<div class="hr e"><span class="n">${esc(f.name)}<br><small class="bad">${esc(f.why)}</small></span><button data-fl="see" data-i="${i}">Xem</button><button class="go" data-fl="pick" data-i="${i}">✋ Chọn 4 góc</button><button data-fl="drop" data-i="${i}">Bỏ</button></div>`).join('') : '';
+    el.innerHTML = L.length ? '<p class="help"><b>Ảnh chưa định vị được</b> (' + L.length + ') – app không tự tìm được 4 góc phiếu. Bấm Xem để biết lý do; ✋ Chọn 4 góc để định vị và chấm (ảnh được giữ trên máy đến khi lưu bài):</p>' + L.map(failRow).join('') : '';
+    try { if (XV && $('#chDone .rsBox')) renderChDone(); } catch (e) { } // khung Rà soát lỗi có mục ảnh chưa định vị được
   }
   async function failToCanvas(f) {
     const bl = f.file || await idbGet(f.id), img = bl ? await blobToImg(bl) : null; if (!img) return null; const k = Math.min(1, 2600 / Math.max(img.naturalWidth, img.naturalHeight)), c = document.createElement('canvas');
@@ -1762,11 +1764,13 @@
   const lookName = (k, ex) => ({ stt: 'Chưa rõ học sinh', dup: ex ? 'Trùng SBD' : 'Trùng STT', ma: 'Mã đề lỗi', maNham: 'Nghi tô nhầm mã đề', lop: 'Bài lớp khác', phong: 'Lẫn phòng', multi: 'Tô nhiều ô', doubt: 'Tô mờ / vết tẩy' })[k] || k;
   function lookGroups(c) { const has = stuRows(c).filter(x => x.r); return LOOK.map(([k]) => ({ k, L: has.filter(x => x.f.some(f => f[0] === k)).map(x => x.r) })).filter(g => g.L.length); }
   function rsBox(c) {
-    const G = lookGroups(c), ex = isExam(c);
-    if (!G.length) return '<div class="rsBox ok">✔ Rà soát lỗi: không còn bài nào cần xem</div>';
-    if (XV.rt && !G.some(g => g.k === XV.rt)) { const k = XV.rt; XV.rt = null; setTimeout(() => toast('✔ Xong mục ' + lookName(k, ex)), 0); }
-    const tot = new Set([].concat(...G.map(g => g.L.map(r => r.id)))).size;
-    return `<div class="rsBox"><div class="rsH">⚠ Rà soát lỗi – còn <b>${tot}</b> bài cần xem. Chạm từng mục để sửa:</div>` + G.map(g => { const op = XV.rt === g.k;
+    const G = lookGroups(c), ex = isExam(c), FL = FAILS.filter(f => f.dot === S.dotId && f.cls === c);
+    if (!G.length && !FL.length) return '<div class="rsBox ok">✔ Rà soát lỗi: không còn bài nào cần xem</div>';
+    if (XV.rt && !G.some(g => g.k === XV.rt) && !(XV.rt === 'fail' && FL.length)) { const k = XV.rt; XV.rt = null; setTimeout(() => toast('✔ Xong mục ' + (k === 'fail' ? 'Ảnh chưa định vị được' : lookName(k, ex))), 0); }
+    const tot = new Set([].concat(...G.map(g => g.L.map(r => r.id)))).size, opF = XV.rt === 'fail';
+    // ảnh app không tự định vị được: mục đầu tiên – thầy cô chọn 4 góc để chấm
+    const fl = FL.length ? `<button class="rsT red ${opF ? 'sel' : ''}" data-rt="fail"><span>Ảnh chưa định vị được</span><b>${FL.length} ảnh</b><i>${opF ? '▾' : '›'}</i></button>` + (opF ? `<div class="rsL"><p class="help">App không tự tìm được 4 góc phiếu. Bấm ✋ Chọn 4 góc, chạm 4 vạch đen ở góc phiếu (phiếu nằm ngang thì ⟳ Xoay trước) rồi Lưu.</p>${FL.map(failRow).join('')}</div>` : '') : '';
+    return `<div class="rsBox"><div class="rsH">⚠ Rà soát lỗi – còn ${[tot ? `<b>${tot}</b> bài cần xem` : '', FL.length ? `<b>${FL.length}</b> ảnh chưa định vị được` : ''].filter(Boolean).join(', ')}. Chạm từng mục để sửa:</div>` + fl + G.map(g => { const op = XV.rt === g.k;
       return `<button class="rsT ${BLOCK.includes(g.k) ? 'red' : 'yel'} ${op ? 'sel' : ''}" data-rt="${g.k}"><span>${esc(lookName(g.k, ex))}</span><b>${g.L.length} bài</b><i>${op ? '▾' : '›'}</i></button>` + (op ? rsList(c, g) : ''); }).join('') + '</div>';
   }
   function rsList(c, g) {

@@ -22,8 +22,14 @@ const ok = (c, m) => { console.log((c ? 'OK  ' : 'FAIL') + ' ' + m); if (!c) pro
   ok(await p.$$eval('#upFails [data-fl=pick]', a => a.length) === 1, 'tải lại trang: ảnh không đọc được vẫn còn trong danh sách');
   await p.click('#upFails [data-fl=see]'); await p.waitForTimeout(500); ok(await p.isVisible('#helpModal.show img'), 'xem được ảnh lỗi sau khi tải lại'); await p.click('#helpModal [data-hclose]');
   await p.locator('#upFails').scrollIntoViewIfNeeded(); await p.screenshot({ path: out + '1_anh-loi-sau-tai-lai.png' });
+  // khung Rà soát lỗi: mục đầu Ảnh chưa định vị được
+  await p.evaluate(() => document.querySelector('#chDone [data-xv]')?.click()); await p.waitForTimeout(400);
+  ok(/1 ảnh/.test(await p.textContent('#chDone [data-rt=fail]').catch(() => '')), 'khung Rà soát lỗi có mục Ảnh chưa định vị được: 1 ảnh');
+  await p.click('#chDone [data-rt=fail]'); await p.waitForTimeout(400);
+  ok(await p.isVisible('#chDone .rsL [data-fl=pick]'), 'mở mục → có nút ✋ Chọn 4 góc');
+  await p.locator('#chDone .rsBox').scrollIntoViewIfNeeded(); await p.screenshot({ path: out + '1b_ra-soat-anh-chua-dinh-vi.png' });
+  await p.click('#chDone [data-rt=fail]'); await p.waitForTimeout(300);
   // em chưa có bài: nút 📁 Ảnh → chọn ảnh scan → gán cho em đó
-  await p.click('#chDone [data-xv]').catch(() => { }); await p.waitForTimeout(300);
   await p.evaluate(() => { const b = [...document.querySelectorAll('#chDone .chips button, #chDone [data-xf]')].find(x => /Chưa có bài/.test(x.textContent)); b && b.click(); }); await p.waitForTimeout(300);
   const nXi = await p.$$eval('#chDone [data-xi]', a => a.length); ok(nXi > 0, 'dòng Chưa có bài có nút 📁 Ảnh: ' + nXi);
   const k = await p.$eval('#chDone [data-xi]', e => +e.dataset.xi);

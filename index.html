@@ -421,7 +421,7 @@
 <div id="instModal"><div class="im"><button class="imx" data-im="close" aria-label="Đóng">✕</button><div id="imBody"></div></div><div id="imArrow">⬇</div></div>
 <div id="cornerPick"><canvas id="cpCanvas"></canvas><div class="bar2"><span id="cpMsg"></span><button class="big sec" id="cpRot" title="Xoay ảnh 90°">⟳ Xoay</button><button class="big sec" id="cpUndo" style="flex:0 0 80px">↶</button><button class="big sec" id="cpCancel" style="flex:0 0 80px">Huỷ</button></div></div>
 <button id="shareNow"></button><div id="toast"></div>
-<script>window.APP_VER = {"version": "2.9.1", "date": "10/12/2026", "notes": ["Đọc được phiếu scan có vạch đen ở góc in nhạt, lấm tấm (trước đây báo \"Không thấy đủ các vạch đen\" hoặc \"Phiếu bị cong, nhăn\"): thử với 97 phiếu thật, đọc được cả 97.", "Ảnh không đọc được được lưu lại trên máy: tải lại trang vẫn còn danh sách để chọn 4 góc; lưu bài xong ảnh tự ra khỏi danh sách.", "Dòng \"Chưa có bài\" có thêm nút 📁 Ảnh: chọn ảnh scan của đúng em đó, app tự đọc (không được thì chọn 4 góc), bài gán luôn cho em.", "Rà soát mục Chưa rõ học sinh: ảnh cắt cả phần đầu phiếu (họ tên, lớp, SBD viết tay, ô SBD), chạm vào để phóng to."]};</script>
+<script>window.APP_VER = {"version": "2.9.1", "date": "10/12/2026", "notes": ["Đọc được phiếu scan có vạch đen ở góc in nhạt, lấm tấm (trước đây báo \"Không thấy đủ các vạch đen\" hoặc \"Phiếu bị cong, nhăn\"): thử với 97 phiếu thật, đọc được cả 97.", "Ảnh app không tự định vị được được giữ lại trên máy trong danh sách \"Ảnh chưa định vị được\" (cũng là mục đầu của khung Rà soát lỗi): tải lại trang vẫn còn, chọn 4 góc để chấm, lưu bài xong ảnh tự ra khỏi danh sách.", "Dòng \"Chưa có bài\" có thêm nút 📁 Ảnh: chọn ảnh scan của đúng em đó, app tự đọc (không được thì chọn 4 góc), bài gán luôn cho em.", "Rà soát mục Chưa rõ học sinh: ảnh cắt cả phần đầu phiếu (họ tên, lớp, SBD viết tay, ô SBD), chạm vào để phóng to."]};</script>
 <script>window.FB_CFG = {"apiKey": "AIzaSyB8pBfDivN8_-N2dc6qM7ILHuBWnb4uuAU", "authDomain": "cham-trac-nghiem-1d9ec.firebaseapp.com", "projectId": "cham-trac-nghiem-1d9ec", "storageBucket": "cham-trac-nghiem-1d9ec.firebasestorage.app", "messagingSenderId": "395939554139", "appId": "1:395939554139:web:0bc28530e2dde2bd7d707e"};</script>
 <script id="sCore">
 /* Lõi nhận dạng phiếu trả lời 20 câu – không phụ thuộc thư viện.
@@ -2494,7 +2494,7 @@
     }
     saveRes(); renderAll();
     const rq = S.cur ? reviewQueue(S.cur) : [], nq = rq.length;
-    $('#upMsg').innerHTML = `Đã chấm <b>${ok}</b>/${files.length} ảnh.` + (bad.length ? ` <span class="bad">${bad.length} ảnh không đọc được (danh sách bên dưới).</span>` : '') + (nq ? ` <span class="bad">${nq} bài cần xem lại: ${lookSum(rq)}.</span><button class="big go" data-up="rsb">⚠ Mở khung Rà soát lỗi</button>` : ' ✔ Không có bài nào cần xem lại.');
+    $('#upMsg').innerHTML = `Đã chấm <b>${ok}</b>/${files.length} ảnh.` + (bad.length ? ` <span class="bad">${bad.length} ảnh chưa định vị được (có trong khung Rà soát lỗi).</span>` : '') + (nq ? ` <span class="bad">${nq} bài cần xem lại: ${lookSum(rq)}.</span>` : bad.length ? '' : ' ✔ Không có bài nào cần xem lại.') + (nq || bad.length ? '<button class="big go" data-up="rsb">⚠ Mở khung Rà soát lỗi</button>' : '');
     renderFails(); if (!nq && !bad.length) maybeAskDone();
   });
 
@@ -2508,9 +2508,11 @@
   }
   function failDrop(L) { if (!L.length) return; const ids = L.map(f => f.id); FAILS = FAILS.filter(f => !ids.includes(f.id)); imgDel(ids); failSave(); }
   const failsNow = () => FAILS.filter(f => f.dot === S.dotId && f.cls === S.cur);
+  const failRow = f => { const i = FAILS.indexOf(f); return `<div class="hr e"><span class="n">${esc(f.name)}<br><small class="bad">${esc(f.why)}</small></span><button data-fl="see" data-i="${i}">Xem</button><button class="go" data-fl="pick" data-i="${i}">✋ Chọn 4 góc</button><button data-fl="drop" data-i="${i}">Bỏ</button></div>`; };
   function renderFails() {
     const el = $('#upFails'); if (!el) return; const L = failsNow();
-    el.innerHTML = L.length ? '<p class="help"><b>Ảnh không đọc được</b> (' + L.length + ') – bấm Xem để biết lý do; chọn 4 góc bằng tay để chấm:</p>' + L.map(f => ({ f, i: FAILS.indexOf(f) })).map(({ f, i }) => `<div class="hr e"><span class="n">${esc(f.name)}<br><small class="bad">${esc(f.why)}</small></span><button data-fl="see" data-i="${i}">Xem</button><button class="go" data-fl="pick" data-i="${i}">✋ Chọn 4 góc</button><button data-fl="drop" data-i="${i}">Bỏ</button></div>`).join('') : '';
+    el.innerHTML = L.length ? '<p class="help"><b>Ảnh chưa định vị được</b> (' + L.length + ') – app không tự tìm được 4 góc phiếu. Bấm Xem để biết lý do; ✋ Chọn 4 góc để định vị và chấm (ảnh được giữ trên máy đến khi lưu bài):</p>' + L.map(failRow).join('') : '';
+    try { if (XV && $('#chDone .rsBox')) renderChDone(); } catch (e) { } // khung Rà soát lỗi có mục ảnh chưa định vị được
   }
   async function failToCanvas(f) {
     const bl = f.file || await idbGet(f.id), img = bl ? await blobToImg(bl) : null; if (!img) return null; const k = Math.min(1, 2600 / Math.max(img.naturalWidth, img.naturalHeight)), c = document.createElement('canvas');
@@ -3182,11 +3184,13 @@
   const lookName = (k, ex) => ({ stt: 'Chưa rõ học sinh', dup: ex ? 'Trùng SBD' : 'Trùng STT', ma: 'Mã đề lỗi', maNham: 'Nghi tô nhầm mã đề', lop: 'Bài lớp khác', phong: 'Lẫn phòng', multi: 'Tô nhiều ô', doubt: 'Tô mờ / vết tẩy' })[k] || k;
   function lookGroups(c) { const has = stuRows(c).filter(x => x.r); return LOOK.map(([k]) => ({ k, L: has.filter(x => x.f.some(f => f[0] === k)).map(x => x.r) })).filter(g => g.L.length); }
   function rsBox(c) {
-    const G = lookGroups(c), ex = isExam(c);
-    if (!G.length) return '<div class="rsBox ok">✔ Rà soát lỗi: không còn bài nào cần xem</div>';
-    if (XV.rt && !G.some(g => g.k === XV.rt)) { const k = XV.rt; XV.rt = null; setTimeout(() => toast('✔ Xong mục ' + lookName(k, ex)), 0); }
-    const tot = new Set([].concat(...G.map(g => g.L.map(r => r.id)))).size;
-    return `<div class="rsBox"><div class="rsH">⚠ Rà soát lỗi – còn <b>${tot}</b> bài cần xem. Chạm từng mục để sửa:</div>` + G.map(g => { const op = XV.rt === g.k;
+    const G = lookGroups(c), ex = isExam(c), FL = FAILS.filter(f => f.dot === S.dotId && f.cls === c);
+    if (!G.length && !FL.length) return '<div class="rsBox ok">✔ Rà soát lỗi: không còn bài nào cần xem</div>';
+    if (XV.rt && !G.some(g => g.k === XV.rt) && !(XV.rt === 'fail' && FL.length)) { const k = XV.rt; XV.rt = null; setTimeout(() => toast('✔ Xong mục ' + (k === 'fail' ? 'Ảnh chưa định vị được' : lookName(k, ex))), 0); }
+    const tot = new Set([].concat(...G.map(g => g.L.map(r => r.id)))).size, opF = XV.rt === 'fail';
+    // ảnh app không tự định vị được: mục đầu tiên – thầy cô chọn 4 góc để chấm
+    const fl = FL.length ? `<button class="rsT red ${opF ? 'sel' : ''}" data-rt="fail"><span>Ảnh chưa định vị được</span><b>${FL.length} ảnh</b><i>${opF ? '▾' : '›'}</i></button>` + (opF ? `<div class="rsL"><p class="help">App không tự tìm được 4 góc phiếu. Bấm ✋ Chọn 4 góc, chạm 4 vạch đen ở góc phiếu (phiếu nằm ngang thì ⟳ Xoay trước) rồi Lưu.</p>${FL.map(failRow).join('')}</div>` : '') : '';
+    return `<div class="rsBox"><div class="rsH">⚠ Rà soát lỗi – còn ${[tot ? `<b>${tot}</b> bài cần xem` : '', FL.length ? `<b>${FL.length}</b> ảnh chưa định vị được` : ''].filter(Boolean).join(', ')}. Chạm từng mục để sửa:</div>` + fl + G.map(g => { const op = XV.rt === g.k;
       return `<button class="rsT ${BLOCK.includes(g.k) ? 'red' : 'yel'} ${op ? 'sel' : ''}" data-rt="${g.k}"><span>${esc(lookName(g.k, ex))}</span><b>${g.L.length} bài</b><i>${op ? '▾' : '›'}</i></button>` + (op ? rsList(c, g) : ''); }).join('') + '</div>';
   }
   function rsList(c, g) {
@@ -4696,7 +4700,7 @@
         <li>Bấm <b>▶ Rà soát lần lượt</b>: app mở từng bài cần xem. Sửa xong bấm <b>Lưu</b> là sang bài tiếp; hoặc dùng <b>‹ Bài trước / Bài tiếp ›</b>.</li>
         <li><b>Không đọc được SBD</b> (em không tô hoặc tô sai): gõ SBD ghi trên phiếu (hoặc vài chữ trong tên) vào ô <b>Sửa SBD</b>, chạm đúng em để gán bài.</li>
         <li><b>Trả lời ngắn</b> đọc sai: chạm ô TL trong bảng, gõ số (vd 600, -1,5; nút ± đổi dấu) rồi bấm ✔.</li>
-        <li><b>Ảnh không đọc được</b> hiện ngay dưới nút chọn ảnh, kèm lý do: <b>Xem</b> ảnh, <b>✋ Chọn 4 góc</b> (chạm 4 vạch góc phiếu; phiếu scan nằm ngang thì bấm <b>⟳ Xoay</b> cho đứng thẳng trước) để chấm, hoặc <b>Bỏ</b>. Danh sách được lưu trên máy, tải lại trang vẫn còn; bài lưu xong thì ảnh tự ra khỏi danh sách.</li>
+        <li><b>Ảnh chưa định vị được</b> (app không tự tìm được 4 góc phiếu) hiện dưới nút chọn ảnh và là mục đầu trong khung <b>Rà soát lỗi</b>, kèm lý do: <b>Xem</b> ảnh, <b>✋ Chọn 4 góc</b> (chạm 4 vạch góc phiếu; phiếu scan nằm ngang thì bấm <b>⟳ Xoay</b> cho đứng thẳng trước) để chấm, hoặc <b>Bỏ</b>. Danh sách được lưu trên máy, tải lại trang vẫn còn; bài lưu xong thì ảnh tự ra khỏi danh sách.</li>
         <li><b>Khung Rà soát lỗi</b> (Chấm bài › Xem &amp; sửa): mỗi loại lỗi một mục kèm số bài, xếp theo thứ tự nên sửa (chưa rõ học sinh → trùng → mã đề → tô nhiều ô, tô mờ). Chạm mục để xem các bài: tô nhiều ô/tô mờ có ảnh cắt đúng câu và nút A B C D Trống để sửa ngay, hoặc <b>Giữ nguyên như máy đọc</b>; chưa rõ học sinh có ô gõ SBD. Mục nào xong thì tự ẩn. Nút <b>▶ Mở lần lượt</b> mở từng bài, Lưu là sang bài tiếp.</li>
         <li>Một em có 2 bài (tô trùng SBD với bạn): mở bài trùng, khung đỏ dưới tên hiện <b>đủ các bài cùng SBD</b> kèm ảnh cắt vùng SBD và mã đề. So số tô trên phiếu, bài nào app đọc sai thì gõ SBD đúng ở bài đó rồi bấm <b>Đổi</b> – bài còn lại hết trùng.</li>
         <li>Hai ảnh giống hệt nhau (phiếu bị scan 2 lần): app ghi rõ và có nút <b>🗑 Xoá bản thừa</b>.</li></ul>`],

@@ -3,7 +3,7 @@
  "date": "10/12/2026",
  "notes": [
   "Đọc được phiếu scan có vạch đen ở góc in nhạt, lấm tấm (trước đây báo \"Không thấy đủ các vạch đen\" hoặc \"Phiếu bị cong, nhăn\"): thử với 97 phiếu thật, đọc được cả 97.",
-  "Ảnh không đọc được được lưu lại trên máy: tải lại trang vẫn còn danh sách để chọn 4 góc; lưu bài xong ảnh tự ra khỏi danh sách.",
+  "Ảnh app không tự định vị được được giữ lại trên máy trong danh sách \"Ảnh chưa định vị được\" (cũng là mục đầu của khung Rà soát lỗi): tải lại trang vẫn còn, chọn 4 góc để chấm, lưu bài xong ảnh tự ra khỏi danh sách.",
   "Dòng \"Chưa có bài\" có thêm nút 📁 Ảnh: chọn ảnh scan của đúng em đó, app tự đọc (không được thì chọn 4 góc), bài gán luôn cho em.",
   "Rà soát mục Chưa rõ học sinh: ảnh cắt cả phần đầu phiếu (họ tên, lớp, SBD viết tay, ô SBD), chạm vào để phóng to."
  ]
