@@ -302,7 +302,7 @@
   <button class="hlp" data-help="tLs">❓ Hướng dẫn</button>
   <div class="card"><h3>Lịch sử chấm</h3>
     <div class="row"><label style="flex:0 0 40%">Năm học <select id="lsNam"></select></label><label>Đợt kiểm tra <select id="lsDot"></select></label></div>
-    <p class="help">Đợt đã bấm <b>✓ Chấm xong</b> nằm ở đây. Đợt chưa chấm xong nằm ở <a href="#" data-go="tSet">Thiết lập › Đợt chấm</a>.</p>
+    <p class="help">Đợt đã bấm <b>✓ Chấm xong đợt</b> nằm ở đây. Đợt chưa chấm xong nằm ở <a href="#" data-go="tSet">Thiết lập › Đợt chấm</a>.</p>
     <div id="lsMem" class="help"></div>
   </div>
   <div id="lsOut"></div>
@@ -3018,7 +3018,7 @@
     const tags = (pr ? `<span class="tg r">⚠ ${esc(pr)}</span>` : `<span class="tg g">✓ ${nK} mã đề</span>`) +
       (ls.length ? ls.map(c => { const n = d.R.filter(r => r.cls === c).length; return `<span class="tg b">${esc(c)}${n ? ' · ' + n + ' bài' : ''}</span>`; }).join('') : '<span class="tg">chưa chọn lớp</span>');
     return `<div class="card dc open${d.act ? ' act' : ''}"><h3>${esc(d.ten)}${d.act ? ' <span class="tagnow">Đang mở</span>' : ''}<br><small>${esc(shortTpl(d.tpl))} · tạo ${dayVN(d.created)}${d.R.length ? ' · ' + d.R.length + ' bài' : ''}</small></h3><div>${tags}</div>
-      <div class="acts"><button class="go" data-dl="cham" data-id="${d.id}">▶ Chấm</button><button data-dl="edit" data-id="${d.id}">✎ Sửa</button><button data-dl="lop" data-id="${d.id}">👥 Lớp</button>${d.R.length ? `<button data-dl="done" data-id="${d.id}">✓ Chấm xong</button>` : ''}<button class="del" data-dl="del" data-id="${d.id}">🗑 Xoá</button></div></div>`;
+      <div class="acts"><button class="go" data-dl="cham" data-id="${d.id}">▶ Chấm</button><button data-dl="edit" data-id="${d.id}">✎ Sửa</button><button data-dl="lop" data-id="${d.id}">👥 Lớp</button>${d.R.length ? `<button data-dl="done" data-id="${d.id}">✓ Chấm xong đợt</button>` : ''}<button class="del" data-dl="del" data-id="${d.id}">🗑 Xoá</button></div></div>`;
   }
   function renderDotList() {
     const ds = openDots(S.nam), dang = ds.filter(d => d.R.length), chua = ds.filter(d => !d.R.length), nd = doneDots(S.nam).length;
@@ -3033,11 +3033,11 @@
     if (act === 'edit') return openEditor(id, false);
     if (act === 'lop') { await activate(id); setSeg('lop'); renderSetup(); window.scrollTo(0, 0); return; }
     if (act === 'done') {
-      if ((await ask(`<h3>Chấm xong đợt "${esc(d.ten)}"?</h3><p class="help">${d.R.length} bài · ${lopsOf(d).map(esc).join(', ')}. Đợt chuyển vào <b>Lịch sử</b>; vẫn xem, xuất Excel, tải ảnh và mở lại được.</p>`, ['✓ Chấm xong', 'Huỷ'])) !== 0) return;
+      if ((await ask(`<h3>Chấm xong đợt "${esc(d.ten)}"?</h3><p class="help">${d.R.length} bài · ${lopsOf(d).map(esc).join(', ')}. Đợt chuyển vào <b>Lịch sử</b>; vẫn xem, xuất Excel, tải ảnh và mở lại được.</p>`, ['✓ Chấm xong đợt', 'Huỷ'])) !== 0) return;
       await finishDot(id); return toast('Đợt "' + d.ten + '" đã vào Lịch sử');
     }
     if (act === 'del') {
-      const n = d.R.length, c = await ask(`<h3>Xoá đợt "${esc(d.ten)}"?</h3>` + (n ? `<p class="help bad">Đợt có <b>${n} bài</b> đã chấm. Xoá là mất cả điểm và ảnh, không lấy lại được. Nên tải Excel trước, hoặc bấm ✓ Chấm xong để cất vào Lịch sử.</p>` : '<p class="help">Đợt chưa có bài nào.</p>'),
+      const n = d.R.length, c = await ask(`<h3>Xoá đợt "${esc(d.ten)}"?</h3>` + (n ? `<p class="help bad">Đợt có <b>${n} bài</b> đã chấm. Xoá là mất cả điểm và ảnh, không lấy lại được. Nên tải Excel trước, hoặc bấm ✓ Chấm xong đợt để cất vào Lịch sử.</p>` : '<p class="help">Đợt chưa có bài nào.</p>'),
         n ? ['⬇ Tải Excel trước', '🗑 Xoá hẳn ' + n + ' bài', 'Huỷ'] : ['🗑 Xoá đợt', 'Huỷ']);
       if (n && c === 0) return dotBook(d);
       if (n ? c !== 1 : c !== 0) return;
@@ -3944,7 +3944,7 @@
   async function maybeAskDone() {
     if (S.askedDone || !S.lops.length || !S.lops.every(lopFull)) return;
     S.askedDone = 1; saveCfg();
-    const c = await ask(`<h3>Đã đủ bài các lớp</h3><p class="help">Đợt <b>${esc(S.ten)}</b>: lớp ${S.lops.map(esc).join(', ')} đã có bài của mọi học sinh (trừ em vắng). Bấm <b>Chấm xong</b> để chuyển đợt vào Lịch sử – vẫn xem, xuất Excel và mở lại được. Còn chấm thêm lớp thì bấm Để sau.</p>`, ['✓ Chấm xong', 'Để sau']);
+    const c = await ask(`<h3>Đã đủ bài các lớp</h3><p class="help">Đợt <b>${esc(S.ten)}</b>: lớp ${S.lops.map(esc).join(', ')} đã có bài của mọi học sinh (trừ em vắng). Bấm <b>Chấm xong đợt</b> để chuyển đợt vào Lịch sử – vẫn xem, xuất Excel và mở lại được. Còn chấm thêm lớp thì bấm Để sau.</p>`, ['✓ Chấm xong đợt', 'Để sau']);
     if (c === 0) { if (cam.on) cam.stop(); const t = S.ten; await finishDot(S.dotId); toast('Đợt "' + t + '" đã vào Lịch sử'); }
   }
   // hộp hỏi nhiều lựa chọn (thay confirm): trả về số thứ tự nút, -1 nếu đóng
@@ -4670,8 +4670,8 @@
         <li>App tự mở <b>👥 Lớp &amp; danh sách</b>: tick các lớp làm bài này, bấm <b>→ Bắt đầu chấm</b>.</li></ol>`],
       ['dot', 'Đợt chấm: Chưa chấm, Đang chấm, Chấm xong', `<ul>
         <li><b>Chưa chấm</b>: đợt đã tạo, chưa có bài nào. <b>Đang chấm</b>: đã có bài. Có thể mở nhiều đợt cùng lúc (VD khối 10 và khối 11 khác đề).</li>
-        <li>Mỗi đợt có nút <b>✏ Sửa</b> (tên, điểm, đáp án), <b>🗑 Xoá</b> và <b>✓ Chấm xong</b>.</li>
-        <li>Chấm đủ các lớp đã tick, app hỏi "Chấm xong?". Đợt chấm xong chuyển sang trang <b>Lịch sử</b>, vẫn mở lại được.</li></ul>`],
+        <li>Mỗi đợt có nút <b>✏ Sửa</b> (tên, điểm, đáp án), <b>🗑 Xoá</b> và <b>✓ Chấm xong đợt</b>.</li>
+        <li>Chấm đủ các lớp đã tick, app hỏi "Chấm xong đợt?". Đợt chấm xong chuyển sang trang <b>Lịch sử</b>, vẫn mở lại được.</li></ul>`],
       ['dot', 'Nhập đáp án: gõ, tải file hay chụp phiếu?', `<ul>
         <li><b>Gõ trực tiếp</b>: ít mã đề, mỗi dòng một mã đề, VD <code>101|ABCDABCD…</code>.</li>
         <li><b>📂 Tải file đáp án</b>: nhiều mã đề, đã có đáp án trong Excel. Bấm <b>⬇ Tải file mẫu</b> để có file đúng dạng.</li>
@@ -4766,7 +4766,7 @@
         <li><b>⬇ Xuất Excel phân tích</b> để lưu hoặc báo cáo tổ.</li></ul>`]] },
     tLs: { t: 'Hướng dẫn trang Lịch sử', s: [
       ['', 'Tìm lại đợt đã chấm xong', `<ul>
-        <li>Đợt đã bấm <b>✓ Chấm xong</b> nằm ở đây. Chọn <b>Năm học</b>, rồi chọn một <b>Đợt kiểm tra</b> để xem bảng từng lớp.</li>
+        <li>Đợt đã bấm <b>✓ Chấm xong đợt</b> nằm ở đây. Chọn <b>Năm học</b>, rồi chọn một <b>Đợt kiểm tra</b> để xem bảng từng lớp.</li>
         <li>Mỗi đợt: <b>⬇ Excel cả đợt</b>, <b>⬇ Ảnh cả đợt</b>, <b>📂 Mở lại</b> (đưa về Đang chấm để chấm thêm, sửa), <b>🗑 Xoá đợt</b>.</li></ul>`],
       ['', 'Giải phóng bộ nhớ, sao lưu', `<ul>
         <li>Ảnh bài chiếm nhiều bộ nhớ. <b>🖼 Xoá ảnh, giữ điểm</b>: bỏ ảnh nhưng điểm và bài làm vẫn còn. Nên tải ảnh (.zip) trước nếu cần giữ.</li>

@@ -9,8 +9,8 @@
         <li>App tự mở <b>👥 Lớp &amp; danh sách</b>: tick các lớp làm bài này, bấm <b>→ Bắt đầu chấm</b>.</li></ol>`],
       ['dot', 'Đợt chấm: Chưa chấm, Đang chấm, Chấm xong', `<ul>
         <li><b>Chưa chấm</b>: đợt đã tạo, chưa có bài nào. <b>Đang chấm</b>: đã có bài. Có thể mở nhiều đợt cùng lúc (VD khối 10 và khối 11 khác đề).</li>
-        <li>Mỗi đợt có nút <b>✏ Sửa</b> (tên, điểm, đáp án), <b>🗑 Xoá</b> và <b>✓ Chấm xong</b>.</li>
-        <li>Chấm đủ các lớp đã tick, app hỏi "Chấm xong?". Đợt chấm xong chuyển sang trang <b>Lịch sử</b>, vẫn mở lại được.</li></ul>`],
+        <li>Mỗi đợt có nút <b>✏ Sửa</b> (tên, điểm, đáp án), <b>🗑 Xoá</b> và <b>✓ Chấm xong đợt</b>.</li>
+        <li>Chấm đủ các lớp đã tick, app hỏi "Chấm xong đợt?". Đợt chấm xong chuyển sang trang <b>Lịch sử</b>, vẫn mở lại được.</li></ul>`],
       ['dot', 'Nhập đáp án: gõ, tải file hay chụp phiếu?', `<ul>
         <li><b>Gõ trực tiếp</b>: ít mã đề, mỗi dòng một mã đề, VD <code>101|ABCDABCD…</code>.</li>
         <li><b>📂 Tải file đáp án</b>: nhiều mã đề, đã có đáp án trong Excel. Bấm <b>⬇ Tải file mẫu</b> để có file đúng dạng.</li>
@@ -105,7 +105,7 @@
         <li><b>⬇ Xuất Excel phân tích</b> để lưu hoặc báo cáo tổ.</li></ul>`]] },
     tLs: { t: 'Hướng dẫn trang Lịch sử', s: [
       ['', 'Tìm lại đợt đã chấm xong', `<ul>
-        <li>Đợt đã bấm <b>✓ Chấm xong</b> nằm ở đây. Chọn <b>Năm học</b>, rồi chọn một <b>Đợt kiểm tra</b> để xem bảng từng lớp.</li>
+        <li>Đợt đã bấm <b>✓ Chấm xong đợt</b> nằm ở đây. Chọn <b>Năm học</b>, rồi chọn một <b>Đợt kiểm tra</b> để xem bảng từng lớp.</li>
         <li>Mỗi đợt: <b>⬇ Excel cả đợt</b>, <b>⬇ Ảnh cả đợt</b>, <b>📂 Mở lại</b> (đưa về Đang chấm để chấm thêm, sửa), <b>🗑 Xoá đợt</b>.</li></ul>`],
       ['', 'Giải phóng bộ nhớ, sao lưu', `<ul>
         <li>Ảnh bài chiếm nhiều bộ nhớ. <b>🖼 Xoá ảnh, giữ điểm</b>: bỏ ảnh nhưng điểm và bài làm vẫn còn. Nên tải ảnh (.zip) trước nếu cần giữ.</li>

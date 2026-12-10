@@ -1596,7 +1596,7 @@
     const tags = (pr ? `<span class="tg r">⚠ ${esc(pr)}</span>` : `<span class="tg g">✓ ${nK} mã đề</span>`) +
       (ls.length ? ls.map(c => { const n = d.R.filter(r => r.cls === c).length; return `<span class="tg b">${esc(c)}${n ? ' · ' + n + ' bài' : ''}</span>`; }).join('') : '<span class="tg">chưa chọn lớp</span>');
     return `<div class="card dc open${d.act ? ' act' : ''}"><h3>${esc(d.ten)}${d.act ? ' <span class="tagnow">Đang mở</span>' : ''}<br><small>${esc(shortTpl(d.tpl))} · tạo ${dayVN(d.created)}${d.R.length ? ' · ' + d.R.length + ' bài' : ''}</small></h3><div>${tags}</div>
-      <div class="acts"><button class="go" data-dl="cham" data-id="${d.id}">▶ Chấm</button><button data-dl="edit" data-id="${d.id}">✎ Sửa</button><button data-dl="lop" data-id="${d.id}">👥 Lớp</button>${d.R.length ? `<button data-dl="done" data-id="${d.id}">✓ Chấm xong</button>` : ''}<button class="del" data-dl="del" data-id="${d.id}">🗑 Xoá</button></div></div>`;
+      <div class="acts"><button class="go" data-dl="cham" data-id="${d.id}">▶ Chấm</button><button data-dl="edit" data-id="${d.id}">✎ Sửa</button><button data-dl="lop" data-id="${d.id}">👥 Lớp</button>${d.R.length ? `<button data-dl="done" data-id="${d.id}">✓ Chấm xong đợt</button>` : ''}<button class="del" data-dl="del" data-id="${d.id}">🗑 Xoá</button></div></div>`;
   }
   function renderDotList() {
     const ds = openDots(S.nam), dang = ds.filter(d => d.R.length), chua = ds.filter(d => !d.R.length), nd = doneDots(S.nam).length;
@@ -1611,11 +1611,11 @@
     if (act === 'edit') return openEditor(id, false);
     if (act === 'lop') { await activate(id); setSeg('lop'); renderSetup(); window.scrollTo(0, 0); return; }
     if (act === 'done') {
-      if ((await ask(`<h3>Chấm xong đợt "${esc(d.ten)}"?</h3><p class="help">${d.R.length} bài · ${lopsOf(d).map(esc).join(', ')}. Đợt chuyển vào <b>Lịch sử</b>; vẫn xem, xuất Excel, tải ảnh và mở lại được.</p>`, ['✓ Chấm xong', 'Huỷ'])) !== 0) return;
+      if ((await ask(`<h3>Chấm xong đợt "${esc(d.ten)}"?</h3><p class="help">${d.R.length} bài · ${lopsOf(d).map(esc).join(', ')}. Đợt chuyển vào <b>Lịch sử</b>; vẫn xem, xuất Excel, tải ảnh và mở lại được.</p>`, ['✓ Chấm xong đợt', 'Huỷ'])) !== 0) return;
       await finishDot(id); return toast('Đợt "' + d.ten + '" đã vào Lịch sử');
     }
     if (act === 'del') {
-      const n = d.R.length, c = await ask(`<h3>Xoá đợt "${esc(d.ten)}"?</h3>` + (n ? `<p class="help bad">Đợt có <b>${n} bài</b> đã chấm. Xoá là mất cả điểm và ảnh, không lấy lại được. Nên tải Excel trước, hoặc bấm ✓ Chấm xong để cất vào Lịch sử.</p>` : '<p class="help">Đợt chưa có bài nào.</p>'),
+      const n = d.R.length, c = await ask(`<h3>Xoá đợt "${esc(d.ten)}"?</h3>` + (n ? `<p class="help bad">Đợt có <b>${n} bài</b> đã chấm. Xoá là mất cả điểm và ảnh, không lấy lại được. Nên tải Excel trước, hoặc bấm ✓ Chấm xong đợt để cất vào Lịch sử.</p>` : '<p class="help">Đợt chưa có bài nào.</p>'),
         n ? ['⬇ Tải Excel trước', '🗑 Xoá hẳn ' + n + ' bài', 'Huỷ'] : ['🗑 Xoá đợt', 'Huỷ']);
       if (n && c === 0) return dotBook(d);
       if (n ? c !== 1 : c !== 0) return;
@@ -2522,7 +2522,7 @@
   async function maybeAskDone() {
     if (S.askedDone || !S.lops.length || !S.lops.every(lopFull)) return;
     S.askedDone = 1; saveCfg();
-    const c = await ask(`<h3>Đã đủ bài các lớp</h3><p class="help">Đợt <b>${esc(S.ten)}</b>: lớp ${S.lops.map(esc).join(', ')} đã có bài của mọi học sinh (trừ em vắng). Bấm <b>Chấm xong</b> để chuyển đợt vào Lịch sử – vẫn xem, xuất Excel và mở lại được. Còn chấm thêm lớp thì bấm Để sau.</p>`, ['✓ Chấm xong', 'Để sau']);
+    const c = await ask(`<h3>Đã đủ bài các lớp</h3><p class="help">Đợt <b>${esc(S.ten)}</b>: lớp ${S.lops.map(esc).join(', ')} đã có bài của mọi học sinh (trừ em vắng). Bấm <b>Chấm xong đợt</b> để chuyển đợt vào Lịch sử – vẫn xem, xuất Excel và mở lại được. Còn chấm thêm lớp thì bấm Để sau.</p>`, ['✓ Chấm xong đợt', 'Để sau']);
     if (c === 0) { if (cam.on) cam.stop(); const t = S.ten; await finishDot(S.dotId); toast('Đợt "' + t + '" đã vào Lịch sử'); }
   }
   // hộp hỏi nhiều lựa chọn (thay confirm): trả về số thứ tự nút, -1 nếu đóng
