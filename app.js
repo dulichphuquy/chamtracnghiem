@@ -1,6 +1,7 @@
 /* Giao diện app chấm trắc nghiệm – nhiều mẫu phiếu (5 mẫu vòng 2 + phiếu 20 câu cũ) */
 (function () {
   'use strict';
+/*KHO*/
   const $ = s => document.querySelector(s), $$ = s => Array.from(document.querySelectorAll(s));
   const LET = 'ABCD', DS = 'ĐS', LEG = 'tn20_cu', ALL = '__all__';
   const round2 = x => Math.round(x * 100) / 100;
@@ -18,14 +19,14 @@
   };
   let S = load('omr_cfg', DEF);
   let R = load('omr_res', []);
-  function load(k, d) { try { const v = JSON.parse(localStorage.getItem(k)); return v ? (Array.isArray(d) ? v : Object.assign(JSON.parse(JSON.stringify(d)), v)) : JSON.parse(JSON.stringify(d)); } catch (e) { return JSON.parse(JSON.stringify(d)); } }
+  function load(k, d) { try { const v = JSON.parse(KHO.get(k)); return v ? (Array.isArray(d) ? v : Object.assign(JSON.parse(JSON.stringify(d)), v)) : JSON.parse(JSON.stringify(d)); } catch (e) { return JSON.parse(JSON.stringify(d)); } }
   // Ghi an toàn khi mở app ở nhiều cửa sổ/tab: trước khi ghi, đọc lại bản đang lưu; lớp/bài do cửa sổ khác thêm
   // (không có trong bản gốc mà cửa sổ này đọc lần trước) được giữ lại, không bị ghi đè mất.
-  let baseCfg = localStorage.getItem('omr_cfg'), baseRes = localStorage.getItem('omr_res');
+  let baseCfg = KHO.get('omr_cfg'), baseRes = KHO.get('omr_res');
   const parse = t => { try { return JSON.parse(t); } catch (e) { return null; } };
   function saveCfg() {
     try {
-      const cur = localStorage.getItem('omr_cfg');
+      const cur = KHO.get('omr_cfg');
       if (cur && cur !== baseCfg) {
         const st = parse(cur) || {}, bs = parse(baseCfg) || {}, L = st.lopBy || {}, B = bs.lopBy || {};
         for (const y in L) for (const c in L[y]) {
@@ -38,8 +39,8 @@
         for (const t in K) for (const m in K[t]) if (!(KB[t] && KB[t][m]) && !(S.keysBy[t] && S.keysBy[t][m]) && S.dotId === st.dotId) (S.keysBy[t] = S.keysBy[t] || {})[m] = K[t][m];
       }
       const o = Object.assign({}, S); delete o.classes; const txt = JSON.stringify(o);
-      localStorage.setItem('omr_cfg', txt); if (txt !== baseCfg) setTimeout(syncHook, 0); baseCfg = txt;
-      localStorage.setItem('omr_lop_safe', JSON.stringify(S.lopBy));
+      KHO.set('omr_cfg', txt); if (txt !== baseCfg) setTimeout(syncHook, 0); baseCfg = txt;
+      KHO.set('omr_lop_safe', JSON.stringify(S.lopBy));
     } catch (e) { }
   }
   // năm học: từ tháng 8 tính sang năm học mới
@@ -47,12 +48,12 @@
   const newId = () => 'd' + Date.now().toString(36) + Math.random().toString(36).slice(2, 6);
   function saveRes() {
     try {
-      const cur = localStorage.getItem('omr_res');
+      const cur = KHO.get('omr_res');
       if (cur && cur !== baseRes && (parse(cur) || [])) {
-        const st = parse(cur) || [], had = new Set((parse(baseRes) || []).map(r => r.id)), mine = new Set(R.map(r => r.id)), cfg = parse(localStorage.getItem('omr_cfg')) || {};
+        const st = parse(cur) || [], had = new Set((parse(baseRes) || []).map(r => r.id)), mine = new Set(R.map(r => r.id)), cfg = parse(KHO.get('omr_cfg')) || {};
         if (cfg.dotId === S.dotId) st.forEach(r => { if (!had.has(r.id) && !mine.has(r.id)) R.push(r); }); // bài cửa sổ khác vừa chấm cùng đợt
       }
-      const txt = JSON.stringify(R); localStorage.setItem('omr_res', txt); if (txt !== baseRes) setTimeout(syncHook, 0); baseRes = txt;
+      const txt = JSON.stringify(R); KHO.set('omr_res', txt); if (txt !== baseRes) setTimeout(syncHook, 0); baseRes = txt;
     } catch (e) { toast('Bộ nhớ trình duyệt đầy – hãy xuất Excel và sao lưu', 1); }
   }
   function migrate() {
@@ -66,7 +67,7 @@
     // danh sách lớp lưu theo năm học: S.classes trỏ tới S.lopBy[năm học đang chấm]
     S.nam = S.nam || namNow(); S.lopBy = S.lopBy || {};
     // lưới an toàn: bản sao danh sách lớp ở khoá riêng; lớp nào chỉ còn trong bản sao (bị cửa sổ cũ ghi đè mất) thì lấy lại
-    const safe = parse(localStorage.getItem('omr_lop_safe')) || {};
+    const safe = parse(KHO.get('omr_lop_safe')) || {};
     for (const y in safe) for (const c in safe[y]) if (!(S.lopBy[y] && S.lopBy[y][c]) && !(y === S.nam && S.classes && S.classes[c])) (S.lopBy[y] = S.lopBy[y] || {})[c] = safe[y][c];
     if (S.lopBy[S.nam]) { if (S.classes && S.classes !== S.lopBy[S.nam]) for (const c in S.classes) if (!S.lopBy[S.nam][c]) S.lopBy[S.nam][c] = S.classes[c]; S.classes = S.lopBy[S.nam]; } else S.lopBy[S.nam] = S.classes = S.classes || {};
     S.dotId = S.dotId || newId(); S.dotCreated = S.dotCreated || Date.now(); S.vang = S.vang || {};
@@ -88,27 +89,13 @@
   const isLeg = tp => tp.id === LEG;
   const pad3 = m => String(m).padStart(3, '0');
 
-  // IndexedDB lưu ảnh
-  let db = null;
-  const dbReady = new Promise(res => {
-    try {
-      const rq = indexedDB.open('omr_img', 3);
-      rq.onupgradeneeded = () => { const d = rq.result; ['img', 'hist', 'kv'].forEach(n => { if (!d.objectStoreNames.contains(n)) d.createObjectStore(n); }); };
-      rq.onsuccess = () => { db = rq.result; res(); };
-      rq.onerror = () => res();
-    } catch (e) { res(); }
-  });
-  function idbPut(k, v) { return dbReady.then(() => new Promise(r => { if (!db) return r(); const tx = db.transaction('img', 'readwrite'); tx.objectStore('img').put(v, k); tx.oncomplete = r; tx.onerror = r; })); }
-  function idbGet(k) { return dbReady.then(() => new Promise(r => { if (!db) return r(null); const q = db.transaction('img').objectStore('img').get(k); q.onsuccess = () => r(q.result); q.onerror = () => r(null); })); }
-  // lịch sử các đợt (IndexedDB 'hist'), xoá ảnh theo danh sách
-  function idb(store, mode, fn) { return dbReady.then(() => new Promise(r => { if (!db) return r(null); let out = null; try { const tx = db.transaction(store, mode), q = fn(tx.objectStore(store)); if (q) q.onsuccess = () => out = q.result; tx.oncomplete = () => r(out); tx.onerror = tx.onabort = () => r(null); } catch (e) { r(null); } })); }
+  // IndexedDB: dùng qua kho dữ liệu (kho.js)
+  const { dbReady, idbPut, idbGet, idb, imgSizes, idbClear } = KHO;
   const histAll = () => idb('hist', 'readonly', st => st.getAll()).then(a => a || []);
   const syncHook = () => { if (window.__syncSoon) window.__syncSoon(); };
   const histPut = d => idb('hist', 'readwrite', st => st.put(JSON.parse(JSON.stringify(d)), d.id)).then(x => (syncHook(), x));
   const histDel = id => idb('hist', 'readwrite', st => st.delete(id)).then(x => (syncHook(), x));
   const imgDel = ids => idb('img', 'readwrite', st => { ids.forEach(id => st.delete(id)); });
-  function imgSizes() { return dbReady.then(() => new Promise(r => { const m = new Map(); if (!db) return r(m); try { const q = db.transaction('img').objectStore('img').openCursor(); q.onsuccess = () => { const c = q.result; if (!c) return r(m); m.set(c.key, (c.value && c.value.size) || 0); c.continue(); }; q.onerror = () => r(m); } catch (e) { r(m); } })); }
-  function idbClear() { return dbReady.then(() => new Promise(r => { if (!db) return r(); const tx = db.transaction('img', 'readwrite'); tx.objectStore('img').clear(); tx.oncomplete = r; })); }
 
   // ---------------- TIỆN ÍCH ----------------
   function toast(msg, warn) { const t = $('#toast'); t.textContent = msg; t.className = 'show' + (warn ? ' warn' : ''); clearTimeout(toast.t); toast.t = setTimeout(() => t.className = '', 2600); }
@@ -2740,7 +2727,7 @@
   const XL = () => XL0.map(([l, a, b]) => [l + (a < 0 ? ' (< ' + fmt(b * THANG / 10) : b > 10 ? ' (≥ ' + fmt(a * THANG / 10) : ' (' + fmt(a * THANG / 10) + ' – ' + fmt(b * THANG / 10)) + ')', v => N10(v) >= a - 1e-9 && N10(v) < b - 1e-9]);
   const binOf = v => Math.max(0, Math.min(9, Math.floor(N10(v) + 1e-9))), binLab = b => fmt(b * THANG / 10) + '–' + fmt((b + 1) * THANG / 10);
   // phổ điểm theo từng mức 0,25 (mặc định) hoặc 10 khoảng; lựa chọn lưu trên máy
-  const phoMode = () => { try { return localStorage.getItem('omr_pho') === 'k10' ? 'k10' : 'm25'; } catch (e) { return 'm25'; } };
+  const phoMode = () => { try { return KHO.get('omr_pho') === 'k10' ? 'k10' : 'm25'; } catch (e) { return 'm25'; } };
   const lv25 = v => Math.max(0, Math.min(Math.round(THANG / .25), Math.floor(v / .25 + 1e-9)));
   const phoBins25 = () => ({ bins: Array.from({ length: Math.round(THANG / .25) + 1 }, (_, k) => k), of: lv25,
     lab: b => Math.abs(b * .25 - Math.round(b * .25)) < 1e-9 ? fmt(b * .25) : '', tip: b => fmt(b * .25) + ' điểm' });
@@ -2838,7 +2825,7 @@
   }
   ['#ptCls', '#ptMa', '#ptSort'].forEach(id => $(id).addEventListener('change', renderAnalysis));
   $('#ptOut').addEventListener('click', e => {
-    const b = e.target.closest('[data-pho]'); if (b) { try { localStorage.setItem('omr_pho', b.dataset.pho); } catch (x) {} renderAnalysis(); return; }
+    const b = e.target.closest('[data-pho]'); if (b) { try { KHO.set('omr_pho', b.dataset.pho); } catch (x) {} renderAnalysis(); return; }
     const c = e.target.closest('[data-ph]'); if (c) toast(c.dataset.ph);
   });
   $('#btnPtXlsx').onclick = () => {
@@ -2901,16 +2888,16 @@
   $('#instModal').addEventListener('click', async e => {
     const b = e.target.closest('[data-im]'); if (!b) { if (e.target.id === 'instModal') $('#instModal').classList.remove('show'); return; }
     if (b.dataset.im === 'close') $('#instModal').classList.remove('show');
-    if (b.dataset.im === 'iosdone') { $('#instBanner').style.display = 'none'; try { localStorage.setItem('inst_later', Date.now() + 365 * 864e5); } catch (er) { } showModal(doneMsg(isIOS ? 'iOS' : 'Android')); }
+    if (b.dataset.im === 'iosdone') { $('#instBanner').style.display = 'none'; try { KHO.set('inst_later', Date.now() + 365 * 864e5); } catch (er) { } showModal(doneMsg(isIOS ? 'iOS' : 'Android')); }
     if (b.dataset.im === 'copy') { try { await navigator.clipboard.writeText(APP_URL); toast('Đã chép link app'); } catch (er) { prompt('Chép link app:', APP_URL); } }
   });
   function showInstBanner() {
-    let later = 0; try { later = +localStorage.getItem('inst_later') || 0; } catch (e) { }
+    let later = 0; try { later = +KHO.get('inst_later') || 0; } catch (e) { }
     $('#instBanner').style.display = !standalone() && Date.now() - later > 3 * 864e5 && (deferredPrompt || isIOS || inApp) ? '' : 'none';
   }
   document.addEventListener('click', async e => {
     const b = e.target.closest('[data-inst]'); if (!b) return;
-    if (b.dataset.inst === 'later') { try { localStorage.setItem('inst_later', Date.now()); } catch (er) { } $('#instBanner').style.display = 'none'; return; }
+    if (b.dataset.inst === 'later') { try { KHO.set('inst_later', Date.now()); } catch (er) { } $('#instBanner').style.display = 'none'; return; }
     if (deferredPrompt) { // Android Chrome: hộp cài đặt của hệ thống; cài xong sự kiện appinstalled hiện thông báo
       deferredPrompt.prompt(); const r = await deferredPrompt.userChoice.catch(() => ({})); deferredPrompt = null;
       if (r.outcome === 'accepted') { $('#instBanner').style.display = 'none'; showModal(doneMsg('Android')); }
@@ -2924,7 +2911,7 @@
     try { await navigator.clipboard.writeText(APP_URL); toast('Đã chép link app – dán vào Zalo để gửi'); } catch (e) { prompt('Chép link app:', APP_URL); }
   };
   $('#instHelp').innerHTML = standalone() ? '<p class="okmsg">✔ Đang dùng app từ màn hình chính.</p>' : '';
-  if (standalone()) { try { if (!localStorage.getItem('inst_ok')) { localStorage.setItem('inst_ok', 1); setTimeout(() => toast('✔ Đã mở app từ màn hình chính – lần sau mở bằng biểu tượng Chấm TN'), 800); } } catch (e) { } }
+  if (standalone()) { try { if (!KHO.get('inst_ok')) { KHO.set('inst_ok', 1); setTimeout(() => toast('✔ Đã mở app từ màn hình chính – lần sau mở bằng biểu tượng Chấm TN'), 800); } } catch (e) { } }
   showInstBanner();
   if ('serviceWorker' in navigator && /^https?:$/.test(location.protocol)) navigator.serviceWorker.register('sw.js').catch(() => { });
 
@@ -2956,7 +2943,7 @@
   renderSetup(); renderResults();
   // đồng bộ khi cửa sổ/tab khác của app vừa lưu: đọc lại để không giữ bản cũ trong bộ nhớ
   function syncFromStore() {
-    const c = localStorage.getItem('omr_cfg'), r = localStorage.getItem('omr_res'); let ch = false;
+    const c = KHO.get('omr_cfg'), r = KHO.get('omr_res'); let ch = false;
     if (c && c !== baseCfg) { S = Object.assign(JSON.parse(JSON.stringify(DEF)), parse(c) || {}); delete S.classes; S.classes = undefined; migrate(); baseCfg = c; ch = true; }
     if (r && r !== baseRes) { R = parse(r) || []; migrate(); baseRes = r; ch = true; }
     if (ch) { ED = null; XV = null; loadDots().then(renderAll); }

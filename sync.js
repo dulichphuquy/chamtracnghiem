@@ -5,7 +5,7 @@
   // lớp theo năm, đợt đang chấm), dots/{id} (mỗi đợt chấm: đáp án, điểm, bài chấm – không gồm ảnh).
   const FB_CFG = window.FB_CFG || null;
   const SY = { be: null, user: null, dk: null, busy: false, again: false, last: 0, st: 'off', err: '', unwatch: null, timer: 0, idx: null,
-    dev: (() => { let d = localStorage.getItem('omr_dev'); if (!d) { d = 'm' + Math.random().toString(36).slice(2, 10); localStorage.setItem('omr_dev', d); } return d; })() };
+    dev: (() => { let d = KHO.get('omr_dev'); if (!d) { d = 'm' + Math.random().toString(36).slice(2, 10); KHO.set('omr_dev', d); } return d; })() };
   const kvGet = k => idb('kv', 'readonly', st => st.get(k)), kvSet = (k, v) => idb('kv', 'readwrite', st => st.put(v, k)), kvDel = k => idb('kv', 'readwrite', st => st.delete(k));
 
   // ---- mã hoá ----
@@ -58,8 +58,8 @@
     };
   }
   function fakeBackend(url) { // máy chủ giả để kiểm thử: REST + tài khoản giả
-    let cb = null, user = JSON.parse(localStorage.getItem('fake_user') || 'null');
-    const set = u => { user = u; localStorage.setItem('fake_user', JSON.stringify(u)); cb && cb(u); };
+    let cb = null, user = JSON.parse(KHO.get('fake_user') || 'null');
+    const set = u => { user = u; KHO.set('fake_user', JSON.stringify(u)); cb && cb(u); };
     const go = (m, p, b) => fetch(url + '/u/' + encodeURIComponent(user.uid) + '/' + p, { method: m, body: b ? JSON.stringify(b) : undefined }).then(r => { if (!r.ok && r.status !== 404) throw new Error('net'); return r.status === 404 ? null : r.json(); });
     const login = async (e, p, up) => { const r = await fetch(url + '/auth', { method: 'POST', body: JSON.stringify({ e, p, up }) }); const j = await r.json(); if (!r.ok) throw Object.assign(new Error(j.code), { code: j.code }); set({ uid: j.uid, email: e }); };
     return {
@@ -273,7 +273,7 @@
     SY.be = window.FB_FAKE ? fakeBackend(window.FB_FAKE) : await fbBackend();
     SY.be.onAuth(async u => {
       SY.user = u; SY.dk = null; stopSync();
-      if (u) localStorage.setItem('omr_sync_on', '1'); else localStorage.removeItem('omr_sync_on');
+      if (u) KHO.set('omr_sync_on', '1'); else KHO.del('omr_sync_on');
       if (u) { SY.dk = (await kvGet('dk_' + u.uid)) || null; try { SY.hasKey = !!(await SY.be.get('meta/key')); } catch (e) { SY.hasKey = true; } if (SY.dk) startSync(); else if ($('#acctModal').classList.contains('show') === false) openAcct(); }
       paintAcct(); if ($('#acctModal').classList.contains('show')) renderAcct();
     });
@@ -289,5 +289,5 @@
   document.addEventListener('visibilitychange', () => { if (!document.hidden) syncSoon(300); });
   paintAcct();
   // đã từng đăng nhập trên máy này → tự nạp dịch vụ và đồng bộ khi mở app
-  if ((FB_CFG || window.FB_FAKE) && localStorage.getItem('omr_sync_on')) initSync().catch(() => setSt('offline'));
+  if ((FB_CFG || window.FB_FAKE) && KHO.get('omr_sync_on')) initSync().catch(() => setSt('offline'));
   window.__sync = { SY, syncNow, m3, mDot };
