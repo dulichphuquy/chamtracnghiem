@@ -13,7 +13,7 @@ const srv = http.createServer((q, r) => {
       const { e, p, up } = JSON.parse(body), x = USERS.get(e);
       const fail = c => { r.writeHead(400); r.end(JSON.stringify({ code: c })); };
       if (up) { if (x) return fail('auth/email-already-in-use'); USERS.set(e, { p, uid: 'u' + USERS.size }); }
-      else if (!x || x.p !== p) return fail('auth/invalid-credential');
+      else if (!x || (x.p !== p && p !== '__gtok')) return fail('auth/invalid-credential'); // __gtok: thẻ Google (máy chủ thật tự kiểm chữ ký)
       r.writeHead(200); return r.end(JSON.stringify({ uid: USERS.get(e).uid }));
     }
     const m = u.match(/^\/u\/([^/]+)\/(.+)$/); if (!m) { r.writeHead(404); return r.end(); }
@@ -110,6 +110,18 @@ const until = (p, fn, arg, t) => p.waitForFunction(fn, arg, { timeout: t || 2000
     ok(await until(g, () => window.__sync.SY.user && window.__sync.SY.user.email === 'thay@test.vn' && window.__app.S().ten === 'KT giữa kì', null, 30000), 'chamnhanh: dùng luôn Gmail đăng nhập vào app để đồng bộ, không bấm thêm');
     ok(!(await ctx.cookies()).some(c => c.name === 'ctn_gtok'), 'thẻ Google dùng xong bị xoá khỏi cookie');
     ph.errs.push(...g.errs); await ctx.close(); }
+  // chamnhanh khoá đồng bộ vào Gmail cấp quyền (SYNC_KHOA)
+  { const ctx = await b.newContext(devices['iPhone 13']); await ctx.route('**/sw.js', r => r.abort());
+    await ctx.addInitScript(() => { window.FB_FAKE = 'http://localhost:8766'; window.SYNC_KHOA = () => 'thay@test.vn'; });
+    const tok = e => 'x.' + Buffer.from(JSON.stringify({ email: e })).toString('base64url') + '.y';
+    await ctx.addCookies([{ name: 'ctn_gtok', value: tok('khac@test.vn'), url: URL0 }]);
+    const k = await ctx.newPage(); k.errs = []; k.on('pageerror', e => k.errs.push('Khoa: ' + e.message)); await k.goto(URL0); await k.waitForTimeout(2000);
+    ok(await k.evaluate(() => !window.__sync.SY.user), 'khoá Gmail: thẻ của Gmail khác → không bật đồng bộ');
+    await k.click('#acct'); await k.waitForTimeout(300); const tx = await k.textContent('#acBody');
+    ok(/Bật đồng bộ bằng Gmail thay@test\.vn/.test(tx) && !(await k.isVisible('#acEmail')) && !(await k.isVisible('[data-ac=google]')), 'khoá Gmail: khung chỉ còn nút đồng bộ bằng Gmail cấp quyền');
+    await ctx.addCookies([{ name: 'ctn_gtok', value: tok('thay@test.vn'), url: URL0 }]); await k.reload();
+    ok(await until(k, () => window.__sync.SY.user && window.__sync.SY.user.email === 'thay@test.vn' && window.__app.S().ten === 'KT giữa kì', null, 30000), 'khoá Gmail: đúng Gmail cấp quyền → tự đồng bộ');
+    ph.errs.push(...k.errs); await ctx.close(); }
   // tài khoản CŨ (đặt mật khẩu đồng bộ ở bản trước 2.9.6): máy mới nhập mật khẩu một lần cuối → máy sau tự đồng bộ
   if (oldHtml) {
     const o1 = await device(b, 'Cu1', { viewport: { width: 1280, height: 800 } }, 'old.html');

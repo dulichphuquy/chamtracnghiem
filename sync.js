@@ -6,6 +6,9 @@
   // Trên máy chủ: users/{uid}/meta/key (khoá đã bọc), meta/index (thời điểm sửa từng phần), data/cfg (năm học,
   // lớp theo năm, đợt đang chấm), dots/{id} (mỗi đợt chấm: đáp án, điểm, bài chấm – không gồm ảnh).
   const FB_CFG = window.FB_CFG || null;
+  // Bản chamnhanh (dangnhap.js đặt window.SYNC_KHOA): chỉ được đồng bộ bằng đúng Gmail đã cấp quyền dùng app.
+  // Trả về Gmail đó ('' khi chưa biết); bản khác (không có SYNC_KHOA) đồng bộ tài khoản nào cũng được.
+  const khoaMail = () => window.SYNC_KHOA ? String(window.SYNC_KHOA() || '').toLowerCase() : null;
   const SY = { be: null, user: null, dk: null, busy: false, again: false, last: 0, st: 'off', err: '', unwatch: null, timer: 0, idx: null,
     dev: (() => { let d = localStorage.getItem('omr_dev'); if (!d) { d = 'm' + Math.random().toString(36).slice(2, 10); localStorage.setItem('omr_dev', d); } return d; })() };
   const kvGet = k => idb('kv', 'readonly', st => st.get(k)), kvSet = (k, v) => idb('kv', 'readwrite', st => st.put(v, k)), kvDel = k => idb('kv', 'readwrite', st => st.delete(k));
@@ -77,7 +80,7 @@
     return {
       onAuth: f => { cb = f; setTimeout(() => f(user), 0); return () => { }; },
       ready: async () => { },
-      googleToken: async t => { const e = JSON.parse(atob(t.split('.')[1].replace(/-/g, '+').replace(/_/g, '/'))).email; try { await login(e, 'g', 0); } catch (er) { await login(e, 'g', 1); } },
+      googleToken: async t => { const e = JSON.parse(atob(t.split('.')[1].replace(/-/g, '+').replace(/_/g, '/'))).email; try { await login(e, '__gtok', 0); } catch (er) { await login(e, '__gtok', 1); } },
       google: () => login('google@test', 'x', 1), emailIn: (e, p) => login(e, p, 0), emailUp: (e, p) => login(e, p, 1), reset: async () => { }, out: async () => set(null),
       get: p => go('GET', p), set: (p, o) => go('PUT', p, o), del: p => go('DELETE', p),
       commit: (v, sets, dels, nidx) => go('POST', 'commit', { v, sets, dels, nidx }).then(r => r.ok),
@@ -220,7 +223,11 @@
   let acctView = '';
   function renderAcct(msg) {
     const u = SY.user; let h = '';
-    if (!u) {
+    if (!u && khoaMail() !== null) {
+      const km = khoaMail();
+      h = `<h3>Đồng bộ giữa các máy</h3><p class="help">Đồng bộ lớp, đáp án, điểm, lịch sử giữa điện thoại và máy tính bằng <b>đúng Gmail đã được cấp quyền dùng app</b>${km ? ' (' + esc(km) + ')' : ''}. Ảnh bài chấm chỉ ở máy đã chấm.</p>
+        <button class="big" data-ac="gmail">Bật đồng bộ bằng Gmail ${km ? esc(km) : 'đã cấp quyền'}</button>`;
+    } else if (!u) {
       h = `<h3>Đăng nhập để đồng bộ</h3><p class="help">Đăng nhập <b>cùng một Gmail</b> trên điện thoại và máy tính là tự đồng bộ: lớp, đáp án, điểm, lịch sử các đợt. Không cần mật khẩu đồng bộ. Không đăng nhập app vẫn dùng bình thường trên từng máy.</p>
         <button class="big" data-ac="google">Đăng nhập bằng Google</button>
         <p class="help" style="text-align:center;margin:8px 0">hoặc bằng email</p>
@@ -268,6 +275,7 @@
     const busy = t => { b.disabled = true; b.dataset.t = b.textContent; b.textContent = t; };
     try {
       if (!SY.be) await initSync();
+      if (a === 'gmail') { location.href = '/dang-nhap/?dongbo=1'; return; }
       if (a === 'google') { busy('Đang mở Google…'); await SY.be.google(); }
       if (a === 'in' || a === 'up') { if (!v('acEmail') || !v('acPw')) return renderAcct(['Nhập email và mật khẩu', 1]); busy('Đang xử lý…'); await (a === 'in' ? SY.be.emailIn(v('acEmail').trim(), v('acPw')) : SY.be.emailUp(v('acEmail').trim(), v('acPw'))); }
       if (a === 'reset') { if (!v('acEmail')) return renderAcct(['Nhập email ở ô Email rồi bấm lại "Quên mật khẩu?"', 1]); await SY.be.reset(v('acEmail').trim()); return renderAcct(['Đã gửi thư đặt lại mật khẩu tới ' + v('acEmail') + ' (xem cả hộp thư rác).']); }
@@ -287,6 +295,9 @@
     if (SY.be) return;
     SY.be = window.FB_FAKE ? fakeBackend(window.FB_FAKE) : await fbBackend();
     SY.be.onAuth(async u => {
+      { const km = khoaMail(); if (u && km && String(u.email || '').toLowerCase() !== km) { // chamnhanh: tài khoản đồng bộ khác Gmail cấp quyền → thoát, chờ bật lại đúng Gmail
+        SY.flash = ['Máy này đang đồng bộ bằng ' + (u.email || 'tài khoản khác') + ', khác Gmail được cấp quyền (' + km + ') – đã tắt. Bấm nút bên dưới để đồng bộ bằng đúng Gmail.', 1];
+        await kvDel('dk_' + u.uid); await kvDel('base_' + u.uid); await SY.be.out(); return; } }
       SY.user = u; SY.dk = null; stopSync();
       if (u) localStorage.setItem('omr_sync_on', '1'); else localStorage.removeItem('omr_sync_on');
       if (u) { SY.dk = (await kvGet('dk_' + u.uid)) || null;
@@ -314,7 +325,11 @@
   { const m = document.cookie.match(/(?:^|;\s*)ctn_gtok=([^;]+)/);
     if (m && (FB_CFG || window.FB_FAKE)) {
       document.cookie = 'ctn_gtok=; Path=/; Max-Age=0; Secure; SameSite=Lax';
-      (async () => { try { await initSync(); await SY.be.ready(); await new Promise(r => setTimeout(r, 50)); if (!SY.user) await SY.be.googleToken(decodeURIComponent(m[1])); } catch (e) { SY.err = 'chưa bật được đồng bộ tự động (' + (e.code || e.message) + ')'; } })();
+      (async () => { try { await initSync(); await SY.be.ready(); await new Promise(r => setTimeout(r, 50)); const t = decodeURIComponent(m[1]), te = String(JSON.parse(atob(t.split('.')[1].replace(/-/g, '+').replace(/_/g, '/'))).email || '').toLowerCase(), km = khoaMail();
+          if (km && te !== km) { SY.flash = ['Gmail ' + te + ' không phải Gmail được cấp quyền (' + km + ') – chưa bật đồng bộ.', 1]; return; }
+          if (SY.user && String(SY.user.email || '').toLowerCase() === te) return; // đã đồng bộ đúng Gmail
+          if (SY.user && km !== null) await window.__syncOut(); // chamnhanh: đổi sang đúng Gmail lời mời
+          if (!SY.user || km !== null) await SY.be.googleToken(t); } catch (e) { SY.err = 'chưa bật được đồng bộ tự động (' + (e.code || e.message) + ')'; } })();
     } }
   window.__syncOut = async () => { try { if (SY.be && SY.user) { stopSync(); await kvDel('dk_' + SY.user.uid); await kvDel('base_' + SY.user.uid); await SY.be.out(); } } catch (e) { } };
   window.__sync = { SY, syncNow, m3, mDot };
