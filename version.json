@@ -1,7 +1,8 @@
 {
- "version": "2.9.8",
+ "version": "2.9.9",
  "date": "16/12/2026",
  "notes": [
+  "Máy đã đồng bộ kiểu cũ mà quên mật khẩu đồng bộ: khung \"Bỏ mật khẩu đồng bộ\" có thêm nút \"Bắt đầu lại đồng bộ từ máy này\" – không cần mật khẩu, dữ liệu các máy giữ nguyên.",
   "Đổi tên app thành \"Chấm trắc nghiệm\". Trên máy tính, app đã cài không còn dòng tiêu đề cửa sổ riêng – gộp vào dải xanh đầu app.",
   "Đáp án sửa thẳng trên bảng (câu × mã đề): chạm ô để chọn A–D, Đúng/Sai từng ý, hoặc gõ số trả lời ngắn; ô thiếu tô đỏ; nút ＋ Mã đề; chạm số mã ở đầu cột để đổi số hoặc xoá.",
   "Dòng tự kiểm tra ngay trên bảng: đủ đáp án hết các phần, hay mã nào thiếu câu nào.",

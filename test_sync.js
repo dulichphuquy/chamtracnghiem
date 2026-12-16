@@ -148,8 +148,22 @@ const until = (p, fn, arg, t) => p.waitForFunction(fn, arg, { timeout: t || 2000
     ok((await st(q2)).cls.includes('12C2'), 'bắt đầu lại: dữ liệu máy này còn nguyên');
     await q1.evaluate(() => window.__sync.syncNow());
     ok(await until(q1, () => { const c = window.__app.S().classes; return !!c['12C1'] && !!c['12C2']; }, null, 30000), 'máy giữ khoá cũ: tự nhận khoá mới, giữ dữ liệu của mình và nhận thêm của máy kia');
+    ok(await until(q1, () => !window.__sync.SY.legacy, null, 10000), 'máy giữ khoá cũ: sau khi nhận khoá mới hết khung mời nhập mật khẩu cũ');
     const q3 = await device(b, 'Quen3', devices['iPad Mini']); await login(q3, 'quen@test.vn', '123456');
     ok(!(await q3.isVisible('[data-ac=unlock]')) && await until(q3, () => { const c = window.__app.S().classes; return !!c['12C1'] && !!c['12C2']; }, null, 30000), 'máy thứ 3 chỉ đăng nhập: có đủ dữ liệu của cả 2 máy');
+    // máy cũ vẫn mở khoá kiểu cũ (khung "Bỏ mật khẩu đồng bộ"), quên mật khẩu: bắt đầu lại ngay trên máy đó
+    const r1 = await device(b, 'Lai1', { viewport: { width: 1280, height: 800 } }, 'old.html');
+    await r1.click('#acct'); await r1.fill('#acEmail', 'lai@test.vn'); await r1.fill('#acPw', '123456'); await r1.click('[data-ac=up]'); await r1.waitForTimeout(600);
+    await r1.fill('#acSp', 'quenroi'); await r1.fill('#acSp2', 'quenroi'); await r1.click('[data-ac=setkey]'); await r1.waitForSelector('.rc', { timeout: 15000 });
+    await r1.check('#acRcOk'); await r1.click('[data-ac=rcdone]'); await addCls(r1, '12D1', 20); await r1.evaluate(() => window.__sync.syncNow()); await r1.waitForTimeout(1500);
+    await r1.goto(URL0); await r1.waitForTimeout(800); await r1.evaluate(() => window.__sync.syncNow()); await r1.waitForTimeout(800);
+    await r1.click('#acct'); await r1.waitForTimeout(300);
+    ok(await r1.isVisible('[data-ac=upg]'), 'máy kiểu cũ: hiện khung Bỏ mật khẩu đồng bộ');
+    await r1.click('text=Quên cả mật khẩu lẫn mã khôi phục'); ok(await r1.isVisible('[data-ac=lamlai]'), 'khung Bỏ mật khẩu có nút Bắt đầu lại đồng bộ'); await r1.click('[data-ac=lamlai]');
+    ok(await until(r1, () => window.__sync.SY.st === 'ok' && !window.__sync.SY.legacy, null, 30000), 'bắt đầu lại trên máy kiểu cũ: hết khung mật khẩu, đồng bộ được');
+    const r2 = await device(b, 'Lai2', devices['iPhone 13']); await login(r2, 'lai@test.vn', '123456');
+    ok(!(await r2.isVisible('[data-ac=unlock]')) && await until(r2, () => !!window.__app.S().classes['12D1'], null, 30000), 'máy mới chỉ đăng nhập: có dữ liệu, không hỏi mật khẩu');
+    ph.errs.push(...r1.errs, ...r2.errs);
     ph.errs.push(...q1.errs, ...q2.errs, ...q3.errs);
   }
   // đăng xuất giữ dữ liệu
