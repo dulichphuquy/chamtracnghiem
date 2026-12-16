@@ -26,7 +26,7 @@ const T = ['tn20_4', 'tn40_3', 'p3_2', 'tnds_3', 'tnl_2', 'leg'];
     });
     await p.evaluate(([tid]) => window.__app.openEditor(null, true, { ten: 'Đợt ' + tid, tpl: tid }), [tid]);
     await p.evaluate(() => { const S = window.__app.S(); S.classes['10A2'] = Array.from({ length: 99 }, (_, i) => ({ stt: i + 1, ten: 'HS ' + (i + 1) })); S.cur = '10A2'; S.lops = ['10A2']; });
-    await p.fill('#keysTxt', lines.join('\n')); await p.click('#btnSaveKeys');
+    await p.$eval('#keysTxtBox', d => d.open = true); await p.fill('#keysTxt', lines.join('\n')); await p.dispatchEvent('#keysTxt', 'change');
     await p.evaluate(([tid]) => { const S = window.__app.S(); S.ptsBy[tid] = Object.assign({}, S.ptsBy[tid], { c1: null, c2: null, c3: null }); }, [tid]); // đáp án ngẫu nhiên các mã dài khác nhau: chỉ so các mã với nhau
     const before = await p.evaluate(() => window.__app.R().length);
     await p.setInputFiles('#fileIn', files.map(f => path.join(dir, f)));

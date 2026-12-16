@@ -1,7 +1,11 @@
 {
- "version": "2.9.7",
+ "version": "2.9.8",
  "date": "16/12/2026",
  "notes": [
+  "Đổi tên app thành \"Chấm trắc nghiệm\". Trên máy tính, app đã cài không còn dòng tiêu đề cửa sổ riêng – gộp vào dải xanh đầu app.",
+  "Đáp án sửa thẳng trên bảng (câu × mã đề): chạm ô để chọn A–D, Đúng/Sai từng ý, hoặc gõ số trả lời ngắn; ô thiếu tô đỏ; nút ＋ Mã đề; chạm số mã ở đầu cột để đổi số hoặc xoá.",
+  "Dòng tự kiểm tra ngay trên bảng: đủ đáp án hết các phần, hay mã nào thiếu câu nào.",
+  "Tải file đáp án (3 cột Mã đề | Câu | Đáp án): mã mới tự thêm, mã trùng thay bằng file; chỉ hỏi khi đợt còn mã cũ không có trong file. Bỏ các nút Lưu đáp án, Thay toàn bộ, Thêm vào – sửa xong bấm Lưu đợt (app nhắc nếu còn thiếu).",
   "Quên cả mật khẩu đồng bộ cũ lẫn mã khôi phục: có nút \"Bắt đầu lại đồng bộ\" – dữ liệu trên các máy vẫn giữ nguyên, máy này đẩy lại lên, máy khác tự gộp phần của mình; từ đó tự đồng bộ không cần mật khẩu.",
   "Đồng bộ: đăng nhập cùng một Gmail (hoặc tài khoản) trên điện thoại và máy tính là tự đồng bộ lớp, đáp án, điểm, lịch sử – không cần mật khẩu đồng bộ, không hỏi.",
   "Bản chamnhanh: dùng luôn Gmail đăng nhập vào app để đồng bộ – chỉ đăng nhập một lần; chỉ đồng bộ được bằng đúng Gmail đã cấp quyền.",

@@ -6,7 +6,7 @@ const ok = (c, m) => { console.log((c ? 'OK  ' : 'FAIL') + ' ' + m); if (!c) pro
   const errs = []; p.on('pageerror', e => errs.push(e.message)); p.on('dialog', d => d.accept());
   await p.goto('file://' + html); await p.waitForTimeout(500); await p.evaluate(() => document.querySelector('[data-inst=later]')?.click());
   await p.click('#btnNewDot'); await p.fill('#stTen', 'KTGK I – Vật lý'); await p.selectOption('#stTpl', 'bo25'); await p.waitForTimeout(200);
-  await p.setInputFiles('#keyFile', k1); await p.waitForTimeout(600); await p.click('#keyImport [data-imp=replace]'); await p.waitForTimeout(300);
+  await p.setInputFiles('#keyFile', k1); await p.waitForTimeout(600); await p.waitForTimeout(300);
   const txt = async () => (await p.textContent('#stPts')).replace(/\s+/g, ' ');
   let t = await txt(); console.log('  ', t.slice(0, 400));
   ok(/Thang điểm.*Điểm trắc nghiệm.*Điểm tự luận.*Phần I/.test(t), 'Thang/TN/TL ở đầu, trước Phần I');
