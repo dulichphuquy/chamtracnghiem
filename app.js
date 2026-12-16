@@ -842,8 +842,8 @@
       el.classList.add('show'); clearTimeout(this.hitT); this.hitT = setTimeout(() => el.classList.remove('show'), 1800);
     },
     // chọn 4 góc bằng tay trên ảnh vừa chụp
-    async pick(frame) {
-      const pts = await pickCorners(frame); if (!pts) { this.rearm(); return; }
+    async pick(frame, why) {
+      const pts = await pickCorners(frame, why); if (!pts) { this.rearm(); return; }
       frame = pickCorners.frame; const [w, h] = [frame.width, frame.height], k = Math.min(1, 2600 / Math.max(w, h));
       // hút vào tâm vạch có thể bắt nhầm vạch bên cạnh → không đọc được thì thử đúng chỗ thầy cô chạm
       let res = readImage(frame, Math.round(w * k), Math.round(h * k), S.tpl, pts.map(p => [p[0] * k, p[1] * k]));
@@ -882,7 +882,7 @@
         // Còn câu nghi ngờ/tô nhạt/STT, mã đề chưa rõ → chụp thêm 2 khung, mỗi câu lấy kết quả ít nhất 2/3 lần đọc trùng nhau
         const t0 = performance.now(), main = await this.grab();
         const res = await this.readFrame(main);
-        if (!res.ok) { this.stable = 0; $('#camMsg').textContent = res.reason; if (S.camMode === 'manual') this.pick(main); return; }
+        if (!res.ok) { this.stable = 0; $('#camMsg').textContent = res.reason; if (S.camMode === 'manual') this.pick(main, res.reason); return; }
         const bad = q => q.state === 'doubt' || (auto && q.er); // tô 2 ô rõ ràng (lệch <25%) không cần đọc lại
         const rd = res.read, items = [...rd.p1.map((q, i) => [r => r.p1[i], v => { rd.p1[i] = v; }]), ...(rd.p2 || []).flatMap((q, i) => q.map((x, j) => [r => r.p2[i] && r.p2[i][j], v => { rd.p2[i][j] = v; }]))];
         if (items.some(([g]) => bad(g(rd))) || rd.stt == null || rd.ma == null) {
@@ -982,16 +982,17 @@
   renderTplPrev();
   $('#camMode').addEventListener('click', e => { const b = e.target.closest('button'); if (!b) return; S.camMode = b.dataset.cm; saveCfg(); cam.paintMode(); cam.rearm(); });
   $('#btnShot').onclick = async () => { if (cam.busy || cur) return;
-    if (Date.now() - cam.seen > 700) { cam.busy = true; try { const f = await cam.grab(); cam.busy = false; await cam.pick(f); } finally { cam.busy = false; } return; } // không thấy góc: chụp rồi chạm 4 góc
+    if (Date.now() - cam.seen > 700) { cam.busy = true; try { const f = await cam.grab(); cam.busy = false; await cam.pick(f, 'Chưa thấy đủ 4 ô vuông đen ở góc phiếu'); } finally { cam.busy = false; } return; } // không thấy góc: chụp rồi chạm 4 góc
     cam.capture(); };
   // ---- chạm 4 góc bằng tay ----
-  function pickCorners(frame) {
+  function pickCorners(frame, why) {
     return new Promise(done => {
       const box = $('#cornerPick'), cv = $('#cpCanvas'), pts = [], raw = [], names = ['trên trái', 'trên phải', 'dưới phải', 'dưới trái'];
       cv.width = frame.width; cv.height = frame.height; const c = cv.getContext('2d');
       const draw = () => { cv.width === frame.width && cv.height === frame.height || (cv.width = frame.width, cv.height = frame.height); c.drawImage(frame, 0, 0); const r = Math.max(8, frame.width / 80); c.lineWidth = r / 3;
         pts.forEach((p, i) => { c.beginPath(); c.arc(p[0], p[1], r, 0, 7); c.fillStyle = 'rgba(34,197,94,.6)'; c.fill(); c.strokeStyle = '#22c55e'; c.stroke(); });
         if (pts.length > 1) { c.beginPath(); pts.forEach((p, i) => i ? c.lineTo(p[0], p[1]) : c.moveTo(p[0], p[1])); if (pts.length === 4) c.closePath(); c.strokeStyle = '#22c55e'; c.stroke(); }
+        $('#cpWhy').textContent = why && !pts.length ? '⚠ App chưa tự đọc được phiếu: ' + why.replace(/ – .*/, '') + '. Thầy cô chạm 4 góc để đọc, hoặc Huỷ để chụp lại.' : '';
         $('#cpMsg').textContent = pts.length < 4 ? `Chạm vào ${TPL.get(S.tpl).dash ? 'vạch đen ở' : 'tâm ô vuông đen'} góc ${names[pts.length]} của phiếu (${pts.length + 1}/4)${pts.length ? '' : ' – phiếu nằm ngang thì bấm ⟳ Xoay cho đứng thẳng trước'}` : 'Đang đọc…'; };
       // phiếu scan nằm ngang/ngược: xoay ảnh 90° cho đứng thẳng rồi mới chạm góc
       $('#cpRot').onclick = () => { const r = document.createElement('canvas'); r.width = frame.height; r.height = frame.width; const g = r.getContext('2d'); g.translate(r.width, 0); g.rotate(Math.PI / 2); g.drawImage(frame, 0, 0); frame = r; pts.length = 0; raw.length = 0; draw(); };
@@ -1105,7 +1106,7 @@
     const cv = await failToCanvas(f); if (!cv) return toast('Không mở được ảnh này', 1);
     if (b.dataset.fl === 'see') { $('#helpBody').innerHTML = `<h3>${esc(f.name)}</h3><p class="help bad">Lý do: ${esc(f.why)}</p><p class="help">Thường do ảnh nghiêng mạnh, mất góc, mờ, hoặc không phải mẫu phiếu đang chọn. Bấm ✋ Chọn 4 góc để chạm vào 4 góc phiếu.</p><img src="${cv.toDataURL('image/jpeg', .7)}" style="max-width:100%;border:1px solid #ccc">`; $('#helpModal').classList.add('show'); $('#helpModal .im').scrollTop = 0; return; }
     if (!ready()) return;
-    const pts = await pickCorners(cv); if (!pts) return;
+    const pts = await pickCorners(cv, f.why); if (!pts) return;
     const fr = pickCorners.frame; let res = readImage(fr, fr.width, fr.height, S.tpl, pts);
     if (!res.ok) { const r2 = readImage(fr, fr.width, fr.height, S.tpl, pickCorners.raw); if (r2.ok) res = r2; }
     if (!res.ok) return toast('Vẫn không đọc được: ' + res.reason, 1);
@@ -1945,7 +1946,7 @@
       const k = Math.min(1, 2600 / Math.max(img.naturalWidth, img.naturalHeight)), c = document.createElement('canvas'); c.width = Math.round(img.naturalWidth * k); c.height = Math.round(img.naturalHeight * k);
       c.getContext('2d').drawImage(img, 0, 0, c.width, c.height); URL.revokeObjectURL(img.src);
       let res = readImage(c, c.width, c.height, S.tpl);
-      if (!res.ok) { toast('Chưa tự đọc được (' + res.reason + ') – chạm 4 góc phiếu', 1); const pts = await pickCorners(c); if (!pts) return; const fr = pickCorners.frame;
+      if (!res.ok) { const pts = await pickCorners(c, res.reason); if (!pts) return; const fr = pickCorners.frame;
         res = readImage(fr, fr.width, fr.height, S.tpl, pts); if (!res.ok) { const r2 = readImage(fr, fr.width, fr.height, S.tpl, pickCorners.raw); if (r2.ok) res = r2; } }
       if (!res.ok) return toast('Vẫn không đọc được: ' + res.reason, 1);
       const rec = makeRec(res.read, cls, file.name, S.tpl); if (rec.read.stt !== stt) rec.ov.stt = stt;
