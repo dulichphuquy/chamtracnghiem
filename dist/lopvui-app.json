@@ -1,0 +1,17 @@
+{
+ "maApp": "cham-tn",
+ "ten": "Chấm trắc nghiệm bỏ túi",
+ "tenNgan": "Chấm TN",
+ "phienBan": "2.9.2",
+ "boCam": "0.1",
+ "mucCam": 1,
+ "loai": "cong-cu",
+ "cuaVao": "https://cham.lopvui.ap.vn/",
+ "monLop": [
+  "*"
+ ],
+ "monHang": [],
+ "moTa": "Chấm phiếu trắc nghiệm (phiếu Bộ 3 phần) bằng camera hoặc ảnh scan, xuất Excel, phân tích đề.",
+ "icon": "icons/icon-512.png",
+ "anh": []
+}

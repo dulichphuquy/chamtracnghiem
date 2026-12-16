@@ -278,7 +278,7 @@
 
   // ---------------- VẼ ẢNH KẾT QUẢ ----------------
   const scaleOf = tp => tp.unit === 'px' ? 0.5 : 6; // ảnh nắn lưu: phiếu cũ 1/2 px gốc; mẫu mới 6 px/mm
-  function drawResult(canvas, baseImg, rec) {
+  function drawResult(canvas, baseImg, rec, noLabel) { // noLabel: màn xem bài – điểm hiện ở khung kết quả bên dưới, không đè lên ảnh
     const tp = TPL.get(rec.tpl), k = scaleOf(tp), W = Math.round(tp.W * k), H = Math.round(tp.H * k);
     canvas.width = W; canvas.height = H;
     const c = canvas.getContext('2d');
@@ -329,7 +329,7 @@
     if (tp.lop && tp.lop.length && rec.read.lop != null) digits(tp.lop, rec.read.lop);
     if (isLeg(tp)) { const i = tp.fixedCodes.indexOf(e.ma); if (i >= 0) circle(tp.ma[i], '#2563eb', lw); }
     else if (e.ma != null) String(e.ma).padStart(3, '0').split('').forEach((d, i) => circle(tp.ma[i][+d], '#2563eb', lw));
-    if (rec.isKey) return;
+    if (rec.isKey || noLabel) return;
     const label = fmt(s.diem) + ' điểm (' + s.rightTxt + ')';
     if (isLeg(tp)) { c.font = 'bold 30px sans-serif'; c.fillStyle = '#e11d2e'; c.textAlign = 'right'; c.fillText(label, W - 50, 34); return; }
     // mẫu mới: ghi điểm ở dải trống giữa 2 ô góc dưới
@@ -425,7 +425,7 @@
   }
   function renderReview() {
     const { rec, base } = cur; renderNav();
-    drawResult($('#rvCanvas'), base, rec);
+    drawResult($('#rvCanvas'), base, rec, true);
     $('#rv').classList.toggle('key', !!rec.isKey); if (!rec.isKey) { $('#rvSave').disabled = false; $('#rvSave').textContent = '✔ Lưu'; }
     if (rec.isKey) return renderKeyReview();
     const s = score(rec), f = flags(rec);
@@ -433,6 +433,10 @@
     const stR = s.e.stt != null ? stuOf(rec.cls, s.e.stt) : null;
     $('#rvName').innerHTML = (nm ? esc(nm) : '<span class="bad">Chưa rõ học sinh</span>') + ' <small>' + (stR && stR.sbd ? 'SBD ' + esc(stR.sbd) + ' · lớp ' + esc(stR.lop || '?') + ' · phòng ' + esc(stR.phong || '?') : 'STT ' + (s.e.stt ?? '?')) + ' · ' + esc(rec.cls || '') + '</small>';
     $('#rvScore').innerHTML = '<b>' + fmt(s.diem) + '</b><small> điểm · ' + esc(s.rightTxt) + ' · mã ' + (s.e.ma != null ? pad3(s.e.ma) : '?') + '</small>';
+    // khung kết quả ngay dưới bảng đáp án: học sinh + mã đề + điểm (đầu trang cuộn đi vẫn thấy); nút Lưu ghi kèm điểm
+    $('#rvRes').className = f.length ? 'w' : '';
+    $('#rvRes').innerHTML = `<div class="who">${s.e.stt != null ? (stR && stR.sbd ? 'SBD ' + esc(stR.sbd) : s.e.stt + '.') + ' ' : ''}${nm ? esc(nm) : '<span class="bad">Chưa rõ học sinh</span>'} · Mã ${s.e.ma != null ? pad3(s.e.ma) : '?'}</div><div><b>${fmt(s.diem)} điểm</b> <small>· ${esc(s.rightTxt.replace(/\b(I{1,3})\b/g, 'Phần $1'))}</small>${f.length ? '<div class="note">⚠ Còn ' + f.length + ' mục cần xem bên dưới</div>' : ''}</div>`;
+    $('#rvSave').textContent = '✔ Lưu · ' + fmt(s.diem) + ' điểm';
     const opts = students(rec.cls).map(x => `<option value="${x.stt}" ${x.stt === s.e.stt ? 'selected' : ''}>${x.sbd ? esc(x.sbd) + ' · ' : x.stt + '. '}${esc(x.ten)}${x.lop ? ' · ' + esc(x.lop) : ''}</option>`).join('');
     $('#rvStt').innerHTML = '<option value="">– chọn học sinh –</option>' + opts;
     { const ex = isExam(rec.cls), fi = $('#rvFind'); fi.placeholder = ex ? 'Gõ SBD hoặc tên học sinh' : 'Gõ STT hoặc tên học sinh'; $('#rvFindL').firstChild.textContent = ex ? 'Sửa SBD ' : 'Tìm học sinh ';

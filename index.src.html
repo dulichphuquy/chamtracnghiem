@@ -103,6 +103,7 @@
   #rvHelp summary { font-size:14px; color:#475569; padding:6px 0; }
   #rvName { font-size:22px; font-weight:800; } #rvName small { font-size:13px; color:#64748b; font-weight:500; }
   #rvScore b { font-size:34px; color:var(--red); }
+  #rvRes { background:#ecfdf3; border:1px solid #86efac; border-radius:10px; padding:8px 12px; margin:6px 0 10px; } #rvRes:empty { display:none; } #rvRes .who { font-size:16px; font-weight:700; color:#0f172a; } #rvRes b { font-size:28px; color:#15803d; } #rvRes small { font-size:14px; color:#475569; } #rvRes.w { background:#fff7e6; border-color:#facc15; } #rvRes.w b { color:#b45309; } #rvRes .note { font-size:13px; color:#b45309; margin-top:2px; } #rv.key #rvRes { display:none; }
   #rvZoom { position:relative; overflow:hidden; border:1px solid var(--line); border-radius:8px; touch-action:pan-y; }
   #rvZoom.zoomed { touch-action:none; }
   #rvCanvas { width:100%; display:block; transform-origin:0 0; touch-action:inherit; }
@@ -411,6 +412,7 @@
   <div id="rvZoom"><canvas id="rvCanvas"></canvas><div class="zb"><button data-z="in" aria-label="Phóng to">＋</button><button data-z="out" aria-label="Thu nhỏ">－</button><button data-z="fit" aria-label="Vừa khung">⤢</button></div></div>
   <div id="rvKeyMa"><label>Mã đề <input id="rvKeyMaIn" type="text" inputmode="numeric" maxlength="3" autocomplete="off"></label><span class="help">Đọc sai thì gõ lại 3 số, hoặc chạm ô mã đề trên ảnh.</span></div>
   <div id="rvGrid"></div><div id="rvPick"></div>
+  <div id="rvRes"></div>
   <div class="rvFind rvWho"><label id="rvFindL">Sửa SBD <input id="rvFind" type="text" autocomplete="off" enterkeyhint="search"></label><div id="rvFindR"></div></div>
   <div class="row rvWho"><label>Học sinh <select id="rvStt"></select></label><label style="flex:0 0 110px">Mã đề <select id="rvMa"></select></label></div>
   <div id="rvFlags"></div>
