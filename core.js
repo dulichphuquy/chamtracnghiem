@@ -641,9 +641,12 @@
           .filter(t => t && t.id !== tp.id && t.marks && !t.dash);
         const c0 = tp.corner.pts, rT = Math.max(1, ...[].concat(...tp.p1).map(b2 => b2.r || 0)), cL = Math.hypot(c0[1][0] - c0[0][0], c0[1][1] - c0[0][1]);
         good.forEach(x => { x.fit = 0; if (!x.pts.every(big)) return;
-          const rPx = rT * Math.hypot(x.pts[1][0] - x.pts[0][0], x.pts[1][1] - x.pts[0][1]) / cL; if (rPx > 9) return; // ô tròn đủ to mà vẫn không khớp → không nới
-          const f = fitScore(img, x.H, tp, true); if (f < lim) return;
-          const rival = Math.max(0, ...twins.map(t => { const H2 = homography(t.corner.pts, x.pts); return H2 && markScore(img, H2, t) >= 25 ? fitScore(img, H2, t, true) : 0; }));
+          // ảnh rõ to nhưng nhoè (chụp gần, máy chưa nét): thu nhỏ đến khi ô tròn còn ~6 px rồi mới đo – nhoè lẫn vào điểm ảnh
+          const rPx = rT * Math.hypot(x.pts[1][0] - x.pts[0][0], x.pts[1][1] - x.pts[0][1]) / cL, k = Math.max(1, Math.ceil(rPx / 6));
+          const im = k > 1 ? downscale(img, img.w / k) : { img, s: 1 }, q = x.pts.map(p => [(p[0] - (im.s - 1) / 2) / im.s, (p[1] - (im.s - 1) / 2) / im.s]);
+          const Hs = homography(tp.corner.pts, q); if (!Hs) return;
+          const f = fitScore(im.img, Hs, tp, true); if (f < lim) return;
+          const rival = Math.max(0, ...twins.map(t => { const H2 = homography(t.corner.pts, q); return H2 && markScore(im.img, H2, t) >= 25 ? fitScore(im.img, H2, t, true) : 0; }));
           if (f >= rival * 1.3) x.fit = f; });
         fmax = Math.max(...good.map(x => x.fit));
       }
