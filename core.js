@@ -403,7 +403,10 @@
   }
   // Ô tròn in sẵn có khớp với ảnh không: viền ô (bán kính r) phải tối hơn giấy ngay bên ngoài (1,45r).
   // Bộ góc lệch (vd lẫn góc của phiếu bên cạnh) làm các ô lệch chỗ → điểm khớp gần 0.
-  function fitScore(img, H, tp) {
+  // soft = true: ảnh nhỏ/mờ (camera điện thoại, phiếu in nhỏ cuối trang đề) – nét viền ô chỉ 1–2 px, nhoè ra nên
+  // lấy chỗ tối nhất quanh bán kính (0,8–1,2 r) so với giấy ở 1,6 r. Chỉ dùng khi cách đo chuẩn không bộ nào đạt.
+  function fitScore(img, H, tp, soft) {
+    const RS = soft ? [0.8, 0.9, 1, 1.1, 1.2] : [1], RO = soft ? 1.6 : 1.45;
     const bs = [].concat(...tp.stt, ...(tp.legacy ? [] : tp.ma), ...tp.lop, ...tp.p1, ...tp.p2.flat(), ...tp.p3.flat()).filter(b => b && b.r);
     if (!bs.length) return 0;
     const step = Math.max(1, Math.floor(bs.length / 120));
@@ -412,7 +415,8 @@
     for (let i = 0; i < bs.length; i += step) { const b = bs[i];
       let ring = 0, out = 0, k = 0;
       for (let a = 0; a < 12; a++) { const an = a / 12 * Math.PI * 2, c = Math.cos(an), sn = Math.sin(an);
-        const p = px(b.x + c * b.r, b.y + sn * b.r), q = px(b.x + c * b.r * 1.45, b.y + sn * b.r * 1.45);
+        let p = 255; for (const rr of RS) { const v = px(b.x + c * b.r * rr, b.y + sn * b.r * rr); if (v < 0) { p = -1; break; } if (v < p) p = v; }
+        const q = px(b.x + c * b.r * RO, b.y + sn * b.r * RO);
         if (p < 0 || q < 0) continue; ring += p; out += q; k++; }
       if (k < 6) { n++; continue; } // ô nằm ngoài ảnh: tính 0 điểm
       s += (out - ring) / k / Math.max(out / k, 30) * 100; n++; }
@@ -626,9 +630,25 @@
       good.push({ H, sc, pts, fit, dc: Math.hypot(cx, cy) });
     }
     if (good.length) { // các bộ khớp tốt gần bằng nhau (cả phiếu bên cạnh) → lấy phiếu gần giữa khung hình nhất
-      const fmax = Math.max(...good.map(x => x.fit));
+      let fmax = Math.max(...good.map(x => x.fit)), lim = 10;
+      if (fmax < 10) { lim = 8; // ảnh nhỏ/mờ (phiếu in nhỏ cuối trang đề, camera điện thoại): đo lại kiểu nới, có 2 điều kiện chặn nhận nhầm
+        // (1) bộ 4 góc phải là 4 ô vuông đen LỚN NHẤT ảnh (ô góc thật, không phải ô tròn đã tô)
+        // (2) mẫu đang chọn phải khớp rõ hơn mọi mẫu khác trong danh sách (đặt lên cùng 4 góc đó) (vd Mẫu 3 và Mẫu 5 cùng khổ 2 phiếu/A4)
+        const bl = findMarkers(ds.img, { blobs: true }).sort((a, b2) => b2.area - a.area), a4 = bl.length >= 4 ? bl[3].area : Infinity;
+        const big = p => bl.some(c => c.area >= a4 * 0.6 && Math.hypot(c.cx * ds.s - p[0], c.cy * ds.s - p[1]) < Math.sqrt(c.area) * ds.s);
+        const L = root.TPL ? root.TPL.LIST.map(x => x[0]) : []; // chỉ so với các mẫu thầy cô chọn được
+        const twins = L.map(id => { try { return root.TPL.get(id); } catch (e) { return null; } })
+          .filter(t => t && t.id !== tp.id && t.marks && !t.dash);
+        const c0 = tp.corner.pts, rT = Math.max(1, ...[].concat(...tp.p1).map(b2 => b2.r || 0)), cL = Math.hypot(c0[1][0] - c0[0][0], c0[1][1] - c0[0][1]);
+        good.forEach(x => { x.fit = 0; if (!x.pts.every(big)) return;
+          const rPx = rT * Math.hypot(x.pts[1][0] - x.pts[0][0], x.pts[1][1] - x.pts[0][1]) / cL; if (rPx > 9) return; // ô tròn đủ to mà vẫn không khớp → không nới
+          const f = fitScore(img, x.H, tp, true); if (f < lim) return;
+          const rival = Math.max(0, ...twins.map(t => { const H2 = homography(t.corner.pts, x.pts); return H2 && markScore(img, H2, t) >= 25 ? fitScore(img, H2, t, true) : 0; }));
+          if (f >= rival * 1.3) x.fit = f; });
+        fmax = Math.max(...good.map(x => x.fit));
+      }
       // ảnh thử: bộ đúng khớp ≥ 20, bộ lẫn góc ≤ 13 → dưới 10 coi như không có phiếu nào khớp mẫu
-      if (fmax < 10) return { ok: false, reason: 'Ô tròn trên ảnh không khớp mẫu phiếu – kiểm tra lại mẫu phiếu đã chọn' };
+      if (fmax < lim) return { ok: false, reason: 'Ô tròn trên ảnh không khớp mẫu phiếu – kiểm tra lại mẫu phiếu đã chọn' };
       best = good.filter(x => x.fit >= fmax * 0.7).sort((a, b) => a.dc - b.dc)[0];
     }
     if (tp.marks && !best) return { ok: false, reason: 'Không thấy 2 ô đánh dấu chiều – có thể sai mẫu phiếu' };
