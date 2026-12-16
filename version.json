@@ -4,6 +4,7 @@
  "notes": [
   "Màn xem bài: thêm khung kết quả ngay dưới bảng đáp án (học sinh, mã đề, điểm từng phần); có mục cần xem thì khung chuyển màu cam.",
   "Nút Lưu ghi kèm điểm (vd \"✔ Lưu · 9 điểm\") nên luôn thấy điểm ở đáy màn hình.",
-  "Bỏ dòng điểm đè trên ảnh phiếu ở màn xem bài cho gọn (ảnh trong file .zip tải về vẫn ghi điểm như cũ)."
+  "Bỏ dòng điểm đè trên ảnh phiếu ở màn xem bài cho gọn (ảnh trong file .zip tải về vẫn ghi điểm như cũ).",
+  "Điện thoại: \"Gửi / lưu ảnh bài đã chấm\" của 1 lớp hỏi gửi 1 file .zip (gửi Zalo, sang máy tính) hay lưu từng ảnh vào thư viện Ảnh; tên file .zip có tên lớp và tên đợt."
  ]
 }

@@ -1444,6 +1444,8 @@
   // Ảnh bài đã chấm: cả đợt (mỗi lớp 1 thư mục trong file .zip) hoặc 1 lớp
   async function dotImgs(d, onlyCls) {
     const recs = (d.R || []).filter(r => !onlyCls || r.cls === onlyCls); if (!recs.length) return toast('Chưa có bài nào', 1);
+    let rieng = false; // điện thoại, 1 lớp: hỏi gửi 1 file .zip (Zalo, máy tính) hay lưu từng ảnh vào thư viện Ảnh
+    if (onlyCls && isPhone()) { const c = await ask(`<h3>Ảnh bài đã chấm lớp ${esc(onlyCls)} (${recs.length} bài)</h3><p class="help">Gửi qua Zalo hoặc sang máy tính thì chọn <b>1 file .zip</b> (gọn, giữ đủ ảnh). Muốn xem ngay trong thư viện Ảnh của điện thoại thì lưu từng ảnh.</p>`, ['📦 Gửi 1 file .zip (Zalo, máy tính)', '🖼 Lưu từng ảnh vào thư viện Ảnh', 'Huỷ']); if (c < 0 || c === 2) return; rieng = c === 1; }
     toast('Đang gói ảnh…'); const files = [], cv = document.createElement('canvas'), dir = c => String(c).replace(/[\\/:*?"<>|]+/g, '-');
     // thư mục: mỗi lớp trong app 1 thư mục; danh sách kì thi chung (có cột Lớp) thì chia tiếp theo lớp thật của học sinh (10A1, 10A2…)
     const many = !onlyCls && new Set(recs.map(r => r.cls)).size > 1;
@@ -1455,13 +1457,13 @@
       files.push({ name: fd + nm + '.jpg', data: new Uint8Array(await (await canvasToBlob(cv, .85)).arrayBuffer()) });
     }
     if (!files.length) return toast('Không còn ảnh nào (ảnh đã xoá, chỉ giữ điểm)', 1);
-    if (onlyCls && isPhone()) { const fs = files.map(f => new File([f.data], f.name, { type: 'image/jpeg' })); if (await shareFiles(fs, 'Ảnh bài chấm ' + onlyCls)) return; }
-    download(zip(files), onlyCls ? `Anh_bai_cham_${fnSafe(onlyCls)}.zip` : `Anh_bai_cham_${fnSafe(d.ten)}.zip`);
+    if (rieng) { const fs = files.map(f => new File([f.data], f.name.split('/').pop(), { type: 'image/jpeg' })); if (await shareFiles(fs, 'Ảnh bài chấm ' + onlyCls)) return; }
+    download(zip(files), onlyCls ? `Anh_bai_cham_${fnSafe(onlyCls)}_${fnSafe(d.ten)}.zip` : `Anh_bai_cham_${fnSafe(d.ten)}.zip`);
   }
   $('#btnImgs').onclick = () => { const cls = $('#rsCls').value; if (!cls || cls === ALL) return toast('Chọn một lớp', 1); dotImgs(snapCur(), cls); };
   $('#btnImgsDot').onclick = () => dotImgs(snapCur());
   $('#btnXlsxDot').onclick = () => dotBook(snapCur());
-  if (isPhone()) { $('#btnImgs').textContent = '📤 Lưu ảnh bài đã chấm (vào Ảnh/Tệp, gửi Zalo)'; $('#rvDl').textContent = 'Lưu ảnh'; }
+  if (isPhone()) { $('#btnImgs').textContent = '📤 Gửi / lưu ảnh bài đã chấm (file .zip gửi Zalo, hoặc lưu vào Ảnh)'; $('#rvDl').textContent = 'Lưu ảnh'; }
 
   // ---------------- THIẾT LẬP ----------------
   function capOf(tp) { return { n1: tp.p1.length, n2: tp.p2.length, n3: tp.p3.length }; }
