@@ -148,6 +148,7 @@ const until = (p, fn, arg, t) => p.waitForFunction(fn, arg, { timeout: t || 2000
     ok((await st(q2)).cls.includes('12C2'), 'bắt đầu lại: dữ liệu máy này còn nguyên');
     await q1.evaluate(() => window.__sync.syncNow());
     ok(await until(q1, () => { const c = window.__app.S().classes; return !!c['12C1'] && !!c['12C2']; }, null, 30000), 'máy giữ khoá cũ: tự nhận khoá mới, giữ dữ liệu của mình và nhận thêm của máy kia');
+    ok(await until(q1, () => !window.__sync.SY.legacy, null, 10000), 'máy giữ khoá cũ: sau khi nhận khoá mới hết khung mời nhập mật khẩu cũ');
     const q3 = await device(b, 'Quen3', devices['iPad Mini']); await login(q3, 'quen@test.vn', '123456');
     ok(!(await q3.isVisible('[data-ac=unlock]')) && await until(q3, () => { const c = window.__app.S().classes; return !!c['12C1'] && !!c['12C2']; }, null, 30000), 'máy thứ 3 chỉ đăng nhập: có đủ dữ liệu của cả 2 máy');
     // máy cũ vẫn mở khoá kiểu cũ (khung "Bỏ mật khẩu đồng bộ"), quên mật khẩu: bắt đầu lại ngay trên máy đó

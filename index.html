@@ -4730,7 +4730,7 @@
       SY.err = navigator.onLine ? (e && (e.code || e.message)) || 'lỗi' : 'offline'; setSt(navigator.onLine ? 'err' : 'offline');
       if (/OperationError/.test(e && e.name)) { SY.err = 'khoá'; if (Date.now() - (SY.rekeyT || 0) > 60e3) { SY.rekeyT = Date.now();
         // tài khoản vừa "bắt đầu lại" ở máy khác: lấy khoá mới, quên mốc gộp cũ → lượt sau gộp toàn bộ dữ liệu máy này lên (không xoá gì)
-        try { const m = await SY.be.get('meta/key'); if (m && m.raw) { await useRaw(ub64(m.raw)); await kvDel('base_' + SY.user.uid); SY.err = ''; SY.again = true; } } catch (e2) { } } }
+        try { const m = await SY.be.get('meta/key'); if (m && m.raw) { await useRaw(ub64(m.raw)); await kvDel('base_' + SY.user.uid); SY.err = ''; SY.again = true; SY.legacy = false; if ($('#acctModal').classList.contains('show')) renderAcct(); } } catch (e2) { } } }
       if (SY.announce) { SY.announce = false; SY.flash = ['⚠ Mở khoá được nhưng CHƯA đồng bộ được (' + SY.err + '). App sẽ tự thử lại khi có mạng; thầy cô cũng có thể bấm "Đồng bộ ngay".', 1]; renderAcct(); }
     } finally {
       SY.busy = false; if (SY.again) syncSoon(300);
