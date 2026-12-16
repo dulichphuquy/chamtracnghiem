@@ -1,9 +1,0 @@
-{
- "version": "2.9.4",
- "date": "16/12/2026",
- "notes": [
-  "Chụp phiếu bằng camera: đưa máy gần (phiếu đầy khung xanh) mà ảnh hơi nhoè, app nay vẫn tự đọc, không bắt chạm 4 góc.",
-  "Màn hình bài: cảnh báo \"Câu nghi ngờ (tô mờ/tẩy)\" và \"Tô nhạt\" có nút ✓ Đã xem ngay sau dòng cảnh báo để thầy cô xác nhận đã kiểm tra. Câu nghi ngờ chưa sửa tay thì lấy ô đậm nhất máy gợi ý (trước đây câu đó bị tính 0 điểm).",
-  "Màn hình bài: dòng thông báo nhanh hiện ở phía dưới, không che dòng cảnh báo đầu bài. Camera: phiếu ở xa vẫn chụp được thì ghi \"Chụp được – lại gần hơn sẽ rõ hơn\"."
- ]
-}
