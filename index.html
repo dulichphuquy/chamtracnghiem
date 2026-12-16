@@ -427,7 +427,7 @@
 <div id="instModal"><div class="im"><button class="imx" data-im="close" aria-label="Đóng">✕</button><div id="imBody"></div></div><div id="imArrow">⬇</div></div>
 <div id="cornerPick"><canvas id="cpCanvas"></canvas><div class="bar2"><span id="cpWhy" style="color:#fbbf24"></span><span id="cpMsg"></span><button class="big sec" id="cpRot" title="Xoay ảnh 90°">⟳ Xoay</button><button class="big sec" id="cpUndo" style="flex:0 0 80px">↶</button><button class="big sec" id="cpCancel" style="flex:0 0 80px">Huỷ</button></div></div>
 <button id="shareNow"></button><div id="toast"></div>
-<script>window.APP_VER = {"version": "2.9.6", "date": "16/12/2026", "notes": ["Đồng bộ: đăng nhập cùng một Gmail (hoặc tài khoản) trên điện thoại và máy tính là tự đồng bộ lớp, đáp án, điểm, lịch sử – không cần mật khẩu đồng bộ, không hỏi.", "Bản chamnhanh: dùng luôn Gmail đăng nhập vào app để đồng bộ – chỉ đăng nhập một lần; chỉ đồng bộ được bằng đúng Gmail đã cấp quyền.", "Ai đã đặt mật khẩu đồng bộ ở bản trước: nhập mật khẩu đó một lần cuối, sau đó các máy tự đồng bộ.", "Ảnh bài chấm vẫn chỉ ở máy đã chấm; muốn sang máy khác thì gửi file .zip."]};</script>
+<script>window.APP_VER = {"version": "2.9.7", "date": "16/12/2026", "notes": ["Quên cả mật khẩu đồng bộ cũ lẫn mã khôi phục: có nút \"Bắt đầu lại đồng bộ\" – dữ liệu trên các máy vẫn giữ nguyên, máy này đẩy lại lên, máy khác tự gộp phần của mình; từ đó tự đồng bộ không cần mật khẩu.", "Đồng bộ: đăng nhập cùng một Gmail (hoặc tài khoản) trên điện thoại và máy tính là tự đồng bộ lớp, đáp án, điểm, lịch sử – không cần mật khẩu đồng bộ, không hỏi.", "Bản chamnhanh: dùng luôn Gmail đăng nhập vào app để đồng bộ – chỉ đăng nhập một lần; chỉ đồng bộ được bằng đúng Gmail đã cấp quyền.", "Ai đã đặt mật khẩu đồng bộ ở bản trước: nhập mật khẩu đó một lần cuối, sau đó các máy tự đồng bộ.", "Ảnh bài chấm vẫn chỉ ở máy đã chấm; muốn sang máy khác thì gửi file .zip."]};</script>
 <script>window.FB_CFG = {"apiKey": "AIzaSyB8pBfDivN8_-N2dc6qM7ILHuBWnb4uuAU", "authDomain": "cham-trac-nghiem-1d9ec.firebaseapp.com", "projectId": "cham-trac-nghiem-1d9ec", "storageBucket": "cham-trac-nghiem-1d9ec.firebasestorage.app", "messagingSenderId": "395939554139", "appId": "1:395939554139:web:0bc28530e2dde2bd7d707e"};</script>
 <script id="sCore">
 /* Lõi nhận dạng phiếu trả lời 20 câu – không phụ thuộc thư viện.
@@ -4478,6 +4478,16 @@
     if (m.raw) { await useRaw(ub64(m.raw)); return true; }
     return false; // tài khoản cũ: cần mật khẩu đồng bộ một lần
   }
+  // Mất cả mật khẩu đồng bộ lẫn mã khôi phục (tài khoản cũ): bỏ dữ liệu đã mã hoá trên máy chủ (không ai mở được nữa),
+  // tạo khoá mới kiểu 2.9.6 rồi đẩy lại dữ liệu của máy này. Dữ liệu trên các máy KHÔNG bị xoá; máy khác tự nhận khoá mới và gộp lên.
+  async function keyReset() {
+    const ix = (await SY.be.get('meta/index')) || { dots: {} }, now = Date.now();
+    for (const id in (ix.dots || {})) await SY.be.del('dots/' + id);
+    await SY.be.del('data/cfg'); await SY.be.del('meta/devs');
+    await SY.be.set('meta/index', { cfg: 0, dots: {}, dev: SY.dev, t: now, v: (ix.v || 0) + 1, reset: now });
+    const raw = rnd(32); await SY.be.set('meta/key', { v: 2, raw: b64(raw), t: now, reset: now });
+    await useRaw(raw); await kvDel('base_' + SY.user.uid);
+  }
   async function keyUpgrade(raw) { try { const m = (await SY.be.get('meta/key')) || {}; if (!m.raw) { m.raw = b64(raw); m.v = 2; m.t = Date.now(); await SY.be.set('meta/key', m); } } catch (e) { } }
   async function keyChange(secret, isRec, npw) { const { m, raw } = await keyRaw(secret, isRec); m.wP = await aesEnc(await kek(npw, ub64(m.salt)), raw); m.t = Date.now(); m.raw = b64(raw); m.v = 2; await SY.be.set('meta/key', m); await useRaw(raw); }
 
@@ -4598,7 +4608,9 @@
       setSt('ok');
     } catch (e) {
       SY.err = navigator.onLine ? (e && (e.code || e.message)) || 'lỗi' : 'offline'; setSt(navigator.onLine ? 'err' : 'offline');
-      if (/OperationError/.test(e && e.name)) { SY.err = 'khoá'; }
+      if (/OperationError/.test(e && e.name)) { SY.err = 'khoá'; if (Date.now() - (SY.rekeyT || 0) > 60e3) { SY.rekeyT = Date.now();
+        // tài khoản vừa "bắt đầu lại" ở máy khác: lấy khoá mới, quên mốc gộp cũ → lượt sau gộp toàn bộ dữ liệu máy này lên (không xoá gì)
+        try { const m = await SY.be.get('meta/key'); if (m && m.raw) { await useRaw(ub64(m.raw)); await kvDel('base_' + SY.user.uid); SY.err = ''; SY.again = true; } } catch (e2) { } } }
       if (SY.announce) { SY.announce = false; SY.flash = ['⚠ Mở khoá được nhưng CHƯA đồng bộ được (' + SY.err + '). App sẽ tự thử lại khi có mạng; thầy cô cũng có thể bấm "Đồng bộ ngay".', 1]; renderAcct(); }
     } finally {
       SY.busy = false; if (SY.again) syncSoon(300);
@@ -4676,7 +4688,8 @@
     } else if (!SY.dk) {
       h = `<div class="acu">${esc(u.email || '')}</div>` + (SY.hasKey ? `<h3>Mở khoá dữ liệu đồng bộ</h3><p class="help">Nhập <b>mật khẩu đồng bộ</b> thầy cô đã đặt ở máy đầu tiên <b>một lần cuối</b> – từ bản 2.9.6, sau lần này mọi máy đăng nhập tài khoản này sẽ tự đồng bộ, không hỏi mật khẩu nữa.</p>
         <label>Mật khẩu đồng bộ <input id="acSp" type="password" autocomplete="off"></label><button class="big" data-ac="unlock">Mở khoá</button>
-        <details class="sub"><summary>Quên mật khẩu đồng bộ? Dùng mã khôi phục</summary><label>Mã khôi phục <input id="acRc" placeholder="XXXX-XXXX-XXXX-XXXX-XXXX" autocapitalize="characters"></label><label>Mật khẩu đồng bộ mới <input id="acNp" type="password"></label><button class="big sec" data-ac="rcunlock">Mở khoá và đặt mật khẩu mới</button></details>`
+        <details class="sub"><summary>Quên mật khẩu đồng bộ? Dùng mã khôi phục</summary><label>Mã khôi phục <input id="acRc" placeholder="XXXX-XXXX-XXXX-XXXX-XXXX" autocapitalize="characters"></label><label>Mật khẩu đồng bộ mới <input id="acNp" type="password"></label><button class="big sec" data-ac="rcunlock">Mở khoá và đặt mật khẩu mới</button></details>
+        <details class="sub"><summary>Quên cả mật khẩu lẫn mã khôi phục? Bắt đầu lại đồng bộ</summary><p class="help">Bản sao dữ liệu cũ trên mạng (đã khoá bằng mật khẩu cũ) sẽ bị bỏ vì không ai mở được nữa. <b>Dữ liệu trên máy này và các máy khác vẫn giữ nguyên</b>: máy này đẩy lại toàn bộ lên ngay, các máy khác khi mở app sẽ tự gộp phần của mình lên. Từ đó mọi máy đăng nhập tài khoản này tự đồng bộ, không cần mật khẩu.</p><button class="big sec" data-ac="lamlai">Bắt đầu lại đồng bộ từ máy này</button></details>`
         : `<h3>Chưa kết nối được máy chủ đồng bộ</h3><p class="help">${esc(SY.err || 'Kiểm tra mạng')} – app vẫn dùng bình thường trên máy này. Có mạng thì bấm thử lại.</p><button class="big" data-ac="retry">⟳ Thử lại</button>`) +
         '<button class="big sec" data-ac="out">Đăng xuất</button>';
     } else {
@@ -4685,7 +4698,7 @@
         <p class="help syst ${SY.st}">${S2}</p><p class="help">Lớp, đáp án, điểm, lịch sử các đợt tự đồng bộ giữa các máy đăng nhập tài khoản này. Ảnh bài làm chỉ lưu ở máy đã chấm.</p>
         ${SY.legacy ? `<div class="flag"><b>Bỏ mật khẩu đồng bộ:</b> từ bản 2.9.6 máy mới chỉ cần đăng nhập đúng tài khoản là tự đồng bộ. Thầy cô nhập mật khẩu đồng bộ cũ <b>một lần cuối</b> ở đây để bật.<label>Mật khẩu đồng bộ cũ <input id="acSp" type="password" autocomplete="off"></label><button class="big sec" data-ac="upg">Bật tự đồng bộ</button><details class="sub"><summary>Quên mật khẩu? Dùng mã khôi phục</summary><label>Mã khôi phục <input id="acRc" autocapitalize="characters"></label><button class="big sec" data-ac="upgrc">Bật bằng mã khôi phục</button></details></div>` : ''}
         <button class="big" data-ac="sync">⟳ Đồng bộ ngay</button>
-        ${SY.devs ? `<div class="devs"><b>Các máy đang đồng bộ tài khoản này</b>${Object.entries(SY.devs).sort((a, b) => b[1].t - a[1].t).map(([k, x]) => `<div class="dv${k === SY.dev ? ' me' : ''}"><span>${k === SY.dev ? '📍 ' : ''}${esc(x.n)}${k === SY.dev ? ' <i>(máy này)</i>' : ''}</span><small>lần cuối ${tm(x.t)}</small></div>`).join('')}<p class="help">Thấy máy lạ? Đổi mật khẩu tài khoản và mật khẩu đồng bộ ngay.</p></div>` : ''}
+        ${SY.devs ? `<div class="devs"><b>Các máy đang đồng bộ tài khoản này</b>${Object.entries(SY.devs).sort((a, b) => b[1].t - a[1].t).map(([k, x]) => `<div class="dv${k === SY.dev ? ' me' : ''}"><span>${k === SY.dev ? '📍 ' : ''}${esc(x.n)}${k === SY.dev ? ' <i>(máy này)</i>' : ''}</span><small>lần cuối ${tm(x.t)}</small></div>`).join('')}<p class="help">Thấy máy lạ? Đổi mật khẩu tài khoản (Gmail) ngay.</p></div>` : ''}
         <button class="big sec" data-ac="out">Đăng xuất</button><p class="help">Đăng xuất vẫn giữ dữ liệu trên máy này.</p>`;
     }
     // giữ chữ đang gõ và mục đang mở khi khung tự vẽ lại (đăng nhập xong, trạng thái đồng bộ đổi…)
@@ -4716,6 +4729,7 @@
       if (a === 'setkey') { if (await SY.be.get('meta/key')) { SY.hasKey = true; return renderAcct(['Tài khoản này đã có mật khẩu đồng bộ (đặt ở máy khác) – nhập mật khẩu đó để mở khoá', 1]); } if (v('acSp').length < 6) return renderAcct(['Mật khẩu đồng bộ cần ít nhất 6 ký tự', 1]); if (v('acSp') !== v('acSp2')) return renderAcct(['Hai lần nhập không khớp', 1]); busy('Đang mã hoá…'); SY.rc = await keyCreate(v('acSp')); SY.pendingDk = SY.dk; SY.dk = null; acctView = 'rc'; return renderAcct(); }
       if (a === 'rcdl') return download(new Blob(['MÃ KHÔI PHỤC – App Chấm trắc nghiệm\nTài khoản: ' + (SY.user.email || '') + '\nMã: ' + SY.rc + '\n\nDùng khi quên mật khẩu đồng bộ. Cất kỹ, không gửi cho người khác.\n'], { type: 'text/plain' }), 'ma_khoi_phuc_cham_tn.txt');
       if (a === 'rcdone') { if (!$('#acRcOk').checked) return renderAcct(['Đánh dấu "Tôi đã cất mã khôi phục" trước đã', 1]); SY.dk = SY.pendingDk; SY.rc = ''; acctView = ''; SY.announce = true; SY.flash = null; startSync(); return renderAcct(); }
+      if (a === 'lamlai') { if (!confirm('Bắt đầu lại đồng bộ từ máy này?\n\nBản sao cũ trên mạng sẽ bị bỏ. Dữ liệu trên máy này và các máy khác vẫn giữ nguyên.')) return; busy('Đang bắt đầu lại…'); try { await keyReset(); } catch (er) { return renderAcct(['Chưa làm được (' + (er.code || er.message) + '). Kiểm tra mạng rồi thử lại.', 1]); } SY.hasKey = true; SY.legacy = false; SY.announce = true; SY.flash = ['Đã bắt đầu lại đồng bộ. Đang đẩy dữ liệu của máy này lên…', 0]; startSync(); return renderAcct(); }
       if (a === 'unlock') { busy('Đang mở khoá…'); try { await keyUnlock(v('acSp'), false); } catch (er) { return renderAcct(['Mật khẩu đồng bộ không đúng', 1]); } SY.announce = true; SY.flash = ['Đã mở khoá. Đang đồng bộ dữ liệu về máy này…', 0]; startSync(); return renderAcct(); }
       if (a === 'rcunlock') { if (v('acNp').length < 6) return renderAcct(['Mật khẩu đồng bộ mới cần ít nhất 6 ký tự', 1]); busy('Đang mở khoá…'); try { await keyChange(v('acRc'), true, v('acNp')); } catch (er) { return renderAcct(['Mã khôi phục không đúng', 1]); } SY.announce = true; SY.flash = ['Đã mở khoá và đặt mật khẩu đồng bộ mới. Đang đồng bộ…', 0]; startSync(); return renderAcct(); }
       if (a === 'chpw') { if (v('acNp').length < 6) return renderAcct(['Mật khẩu mới cần ít nhất 6 ký tự', 1]); busy('Đang đổi…'); try { await keyChange(v('acSp'), false, v('acNp')); } catch (er) { return renderAcct(['Mật khẩu đồng bộ hiện tại không đúng', 1]); } return renderAcct(['Đã đổi mật khẩu đồng bộ. Các máy đã mở khoá không cần nhập lại.']); }

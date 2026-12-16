@@ -135,6 +135,22 @@ const until = (p, fn, arg, t) => p.waitForFunction(fn, arg, { timeout: t || 2000
     const o3 = await device(b, 'Cu3', devices['iPad Mini']); await login(o3, 'cu@test.vn', '123456');
     ok(!(await o3.isVisible('[data-ac=unlock]')) && await until(o3, () => !!window.__app.S().classes['11B1'], null, 30000), 'sau đó máy khác chỉ đăng nhập là tự đồng bộ');
     ph.errs.push(...o2.errs, ...o3.errs);
+    // quên cả mật khẩu đồng bộ lẫn mã khôi phục: "Bắt đầu lại đồng bộ" – không mất dữ liệu trên máy nào
+    const q1 = await device(b, 'Quen1', { viewport: { width: 1280, height: 800 } }, 'old.html');
+    await q1.click('#acct'); await q1.fill('#acEmail', 'quen@test.vn'); await q1.fill('#acPw', '123456'); await q1.click('[data-ac=up]'); await q1.waitForTimeout(600);
+    await q1.fill('#acSp', 'daquen'); await q1.fill('#acSp2', 'daquen'); await q1.click('[data-ac=setkey]'); await q1.waitForSelector('.rc', { timeout: 15000 });
+    await q1.check('#acRcOk'); await q1.click('[data-ac=rcdone]'); await addCls(q1, '12C1', 20); await q1.evaluate(() => window.__sync.syncNow()); await q1.waitForTimeout(1500);
+    await q1.goto(URL0); await q1.waitForTimeout(800); // máy cũ lên bản mới, vẫn giữ khoá cũ trong máy
+    const q2 = await device(b, 'Quen2', devices['iPhone 13']); await addCls(q2, '12C2', 15); await login(q2, 'quen@test.vn', '123456');
+    ok(await q2.isVisible('[data-ac=unlock]'), 'quên mật khẩu: máy mới đang bị hỏi mật khẩu đồng bộ');
+    await q2.click('text=Bắt đầu lại đồng bộ'); await q2.click('[data-ac=lamlai]');
+    ok(await until(q2, () => !!window.__sync.SY.dk && window.__sync.SY.st === 'ok', null, 30000), 'bắt đầu lại: máy này có khoá mới, đồng bộ được, không cần mật khẩu');
+    ok((await st(q2)).cls.includes('12C2'), 'bắt đầu lại: dữ liệu máy này còn nguyên');
+    await q1.evaluate(() => window.__sync.syncNow());
+    ok(await until(q1, () => { const c = window.__app.S().classes; return !!c['12C1'] && !!c['12C2']; }, null, 30000), 'máy giữ khoá cũ: tự nhận khoá mới, giữ dữ liệu của mình và nhận thêm của máy kia');
+    const q3 = await device(b, 'Quen3', devices['iPad Mini']); await login(q3, 'quen@test.vn', '123456');
+    ok(!(await q3.isVisible('[data-ac=unlock]')) && await until(q3, () => { const c = window.__app.S().classes; return !!c['12C1'] && !!c['12C2']; }, null, 30000), 'máy thứ 3 chỉ đăng nhập: có đủ dữ liệu của cả 2 máy');
+    ph.errs.push(...q1.errs, ...q2.errs, ...q3.errs);
   }
   // đăng xuất giữ dữ liệu
   await pc.click('#acct'); await pc.click('[data-ac=out]'); await pc.waitForTimeout(500);
