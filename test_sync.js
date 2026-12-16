@@ -101,6 +101,15 @@ const until = (p, fn, arg, t) => p.waitForFunction(fn, arg, { timeout: t || 2000
   const tb = await device(b, 'Tablet', devices['iPad Mini']);
   await login(tb, 'thay@test.vn', '123456');
   ok(await until(tb, () => window.__app.S().ten === 'KT giữa kì' && Object.keys(window.__app.S().classes).length === 3, null, 30000), 'máy thứ 3 chỉ đăng nhập là có đủ dữ liệu');
+  // chamnhanh: trang đăng nhập Gmail để lại thẻ Google (cookie ctn_gtok) → app tự đăng nhập đồng bộ bằng Gmail đó
+  { const ctx = await b.newContext(devices['iPhone 13']); await ctx.route('**/sw.js', r => r.abort());
+    await ctx.addInitScript(() => { window.FB_FAKE = 'http://localhost:8766'; });
+    const jwt = 'x.' + Buffer.from(JSON.stringify({ email: 'thay@test.vn' })).toString('base64url') + '.y';
+    await ctx.addCookies([{ name: 'ctn_gtok', value: jwt, url: URL0 }]);
+    const g = await ctx.newPage(); g.errs = []; g.on('pageerror', e => g.errs.push('Gtok: ' + e.message)); await g.goto(URL0);
+    ok(await until(g, () => window.__sync.SY.user && window.__sync.SY.user.email === 'thay@test.vn' && window.__app.S().ten === 'KT giữa kì', null, 30000), 'chamnhanh: dùng luôn Gmail đăng nhập vào app để đồng bộ, không bấm thêm');
+    ok(!(await ctx.cookies()).some(c => c.name === 'ctn_gtok'), 'thẻ Google dùng xong bị xoá khỏi cookie');
+    ph.errs.push(...g.errs); await ctx.close(); }
   // tài khoản CŨ (đặt mật khẩu đồng bộ ở bản trước 2.9.6): máy mới nhập mật khẩu một lần cuối → máy sau tự đồng bộ
   if (oldHtml) {
     const o1 = await device(b, 'Cu1', { viewport: { width: 1280, height: 800 } }, 'old.html');

@@ -3,6 +3,7 @@
  "date": "16/12/2026",
  "notes": [
   "Đồng bộ: đăng nhập cùng một Gmail (hoặc tài khoản) trên điện thoại và máy tính là tự đồng bộ lớp, đáp án, điểm, lịch sử – không cần mật khẩu đồng bộ, không hỏi.",
+  "Bản chamnhanh: dùng luôn Gmail đăng nhập vào app để đồng bộ – chỉ đăng nhập một lần.",
   "Ai đã đặt mật khẩu đồng bộ ở bản trước: nhập mật khẩu đó một lần cuối, sau đó các máy tự đồng bộ.",
   "Ảnh bài chấm vẫn chỉ ở máy đã chấm; muốn sang máy khác thì gửi file .zip."
  ]

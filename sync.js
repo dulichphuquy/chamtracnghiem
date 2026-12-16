@@ -54,6 +54,8 @@
     const ref = p => F.doc(db, 'users', auth.currentUser.uid, ...p.split('/'));
     return {
       onAuth: cb => AU.onAuthStateChanged(auth, u => cb(u ? { uid: u.uid, email: u.email, name: u.displayName, photo: u.photoURL } : null)),
+      ready: () => auth.authStateReady ? auth.authStateReady() : new Promise(r => setTimeout(r, 800)),
+      googleToken: t => AU.signInWithCredential(auth, AU.GoogleAuthProvider.credential(t)), // thẻ Google từ trang đăng nhập chamnhanh
       google: async () => { const pv = new AU.GoogleAuthProvider(); pv.setCustomParameters({ prompt: 'select_account' }); try { await AU.signInWithPopup(auth, pv); } catch (e) { if (/popup-blocked|operation-not-supported|web-storage/.test(e.code || '')) return AU.signInWithRedirect(auth, pv); throw e; } },
       emailIn: (e, p) => AU.signInWithEmailAndPassword(auth, e, p), emailUp: (e, p) => AU.createUserWithEmailAndPassword(auth, e, p),
       reset: e => AU.sendPasswordResetEmail(auth, e), out: () => AU.signOut(auth),
@@ -74,6 +76,8 @@
     const login = async (e, p, up) => { const r = await fetch(url + '/auth', { method: 'POST', body: JSON.stringify({ e, p, up }) }); const j = await r.json(); if (!r.ok) throw Object.assign(new Error(j.code), { code: j.code }); set({ uid: j.uid, email: e }); };
     return {
       onAuth: f => { cb = f; setTimeout(() => f(user), 0); return () => { }; },
+      ready: async () => { },
+      googleToken: async t => { const e = JSON.parse(atob(t.split('.')[1].replace(/-/g, '+').replace(/_/g, '/'))).email; try { await login(e, 'g', 0); } catch (er) { await login(e, 'g', 1); } },
       google: () => login('google@test', 'x', 1), emailIn: (e, p) => login(e, p, 0), emailUp: (e, p) => login(e, p, 1), reset: async () => { }, out: async () => set(null),
       get: p => go('GET', p), set: (p, o) => go('PUT', p, o), del: p => go('DELETE', p),
       commit: (v, sets, dels, nidx) => go('POST', 'commit', { v, sets, dels, nidx }).then(r => r.ok),
@@ -305,4 +309,12 @@
   paintAcct();
   // đã từng đăng nhập trên máy này → tự nạp dịch vụ và đồng bộ khi mở app
   if ((FB_CFG || window.FB_FAKE) && localStorage.getItem('omr_sync_on')) initSync().catch(() => setSt('offline'));
+  // Bản chamnhanh: trang đăng nhập Gmail để lại thẻ Google 5 phút trong cookie ctn_gtok → dùng luôn Gmail đó để bật đồng bộ
+  // (một lần đăng nhập cho cả quyền dùng app lẫn đồng bộ). Máy đang đồng bộ bằng tài khoản khác thì giữ nguyên.
+  { const m = document.cookie.match(/(?:^|;\s*)ctn_gtok=([^;]+)/);
+    if (m && (FB_CFG || window.FB_FAKE)) {
+      document.cookie = 'ctn_gtok=; Path=/; Max-Age=0; Secure; SameSite=Lax';
+      (async () => { try { await initSync(); await SY.be.ready(); await new Promise(r => setTimeout(r, 50)); if (!SY.user) await SY.be.googleToken(decodeURIComponent(m[1])); } catch (e) { SY.err = 'chưa bật được đồng bộ tự động (' + (e.code || e.message) + ')'; } })();
+    } }
+  window.__syncOut = async () => { try { if (SY.be && SY.user) { stopSync(); await kvDel('dk_' + SY.user.uid); await kvDel('base_' + SY.user.uid); await SY.be.out(); } } catch (e) { } };
   window.__sync = { SY, syncNow, m3, mDot };
