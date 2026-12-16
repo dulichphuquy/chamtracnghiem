@@ -2953,6 +2953,7 @@
   window.addEventListener('focus', syncFromStore);
   // mở app: nạp danh sách đợt; chưa có đợt nào thì mở Thiết lập; sang năm học mới thì hỏi chép lớp
   loadDots().then(async () => { await ensureActive(); renderAll(); if (blankCur() && !openDots(S.nam).length) goSet('dot'); askNewYear(); });
+/*CHUYEN*/
 /*SYNC*/
   /*HELP*/
   window.__app = { startReview: c => startReview(c), activate, newDot, finishDot, openEditor, goSet, loadDots, openDots: n => openDots(n), doneDots: n => doneDots(n), blankCur, saveKeysText, ask, cam: () => cam, checkStorage, renderHistory, parseClsRows, histAll, renderAnalysis, questions, S: () => S, R: () => R, score, flags, readImage, makeRec, parseKeys, keysToText, parseLong, readXlsx, drawResult };

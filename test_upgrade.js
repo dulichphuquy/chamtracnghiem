@@ -14,7 +14,7 @@ async function addCls(p, name) {
   for (const [label, seq, addAt] of [
     ['2.2.2 → 2.3.0 → 2.3.1 → 2.3.2', ['01bc469', 'd41a391', '21d5cae', 'c65535d'], 0],
     ['2.3.1 (thêm lớp) → 2.3.2', ['21d5cae', 'c65535d'], 0],
-    ['2.3.0 (thêm lớp) → 2.3.1 → 2.3.2 → mới', ['d41a391', '21d5cae', 'c65535d', 'new'], 0], ['2.2.2 (thêm lớp) → mới', ['01bc469', 'new'], 0]]) {
+    ['2.3.0 (thêm lớp) → 2.3.1 → 2.3.2 → mới', ['d41a391', '21d5cae', 'c65535d', 'new'], 0], ['2.2.2 (thêm lớp) → mới', ['01bc469', 'new'], 0], ['2.9.2 (thêm lớp) → mới', ['6fd9d74', 'new'], 0]]) {
     const ctx = await b.newContext({ ...devices['iPhone 13'] }); await ctx.route('**/sw.js', r => r.abort());
     const p = await ctx.newPage(); p.on('dialog', d => d.accept()); p.on('pageerror', e => console.log('  JS', e.message));
     console.log('== ' + label);

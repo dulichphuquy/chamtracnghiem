@@ -248,6 +248,7 @@
 <div id="upd"><b id="updTitle"></b><ul id="updNotes"></ul><div class="row"><button id="updGo">⟳ Cập nhật ngay</button><button id="updLater">Để sau</button></div></div>
 <nav><button data-tab="tSet"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M12 15a3 3 0 1 0 0-6 3 3 0 0 0 0 6Z"/><path d="M19.4 15a1.7 1.7 0 0 0 .3 1.8l.1.1a2 2 0 1 1-2.8 2.8l-.1-.1a1.7 1.7 0 0 0-1.8-.3 1.7 1.7 0 0 0-1 1.5V21a2 2 0 1 1-4 0v-.1a1.7 1.7 0 0 0-1.1-1.5 1.7 1.7 0 0 0-1.8.3l-.1.1a2 2 0 1 1-2.8-2.8l.1-.1a1.7 1.7 0 0 0 .3-1.8 1.7 1.7 0 0 0-1.5-1H3a2 2 0 1 1 0-4h.1a1.7 1.7 0 0 0 1.5-1.1 1.7 1.7 0 0 0-.3-1.8l-.1-.1a2 2 0 1 1 2.8-2.8l.1.1a1.7 1.7 0 0 0 1.8.3H9a1.7 1.7 0 0 0 1-1.5V3a2 2 0 1 1 4 0v.1a1.7 1.7 0 0 0 1 1.5 1.7 1.7 0 0 0 1.8-.3l.1-.1a2 2 0 1 1 2.8 2.8l-.1.1a1.7 1.7 0 0 0-.3 1.8V9a1.7 1.7 0 0 0 1.5 1H21a2 2 0 1 1 0 4h-.1a1.7 1.7 0 0 0-1.5 1Z"/></svg><span>Thiết lập</span></button><button data-tab="tCham" class="act"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M3 7V5a2 2 0 0 1 2-2h2M17 3h2a2 2 0 0 1 2 2v2M21 17v2a2 2 0 0 1-2 2h-2M7 21H5a2 2 0 0 1-2-2v-2"/><path d="m8 12 3 3 5-6"/></svg><span>Chấm bài</span></button><button data-tab="tKq"><svg viewBox="0 0 24 24" aria-hidden="true"><rect x="4" y="3" width="16" height="18" rx="2"/><path d="M8 8h8M8 12h8M8 16h5"/></svg><span>Kết quả</span></button><button data-tab="tPt"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M3 3v18h18"/><path d="M7 16v-4M11 16V8M15 16v-6M19 16V5"/></svg><span>Phân tích</span></button><button data-tab="tLs"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M3 12a9 9 0 1 0 3-6.7L3 8"/><path d="M3 3v5h5"/><path d="M12 7v5l3 2"/></svg><span>Lịch sử</span></button></nav></div>
 <div class="inst mem" id="memBanner" style="display:none"><div id="memTxt"></div><div class="row"><button class="big" data-mem="del">Xoá ảnh đợt cũ</button><button class="big sec" data-mem="later" style="flex:0 0 90px">Để sau</button></div></div>
+<div class="inst mem" id="nhaBanner" style="display:none"></div><div class="inst" id="nhaMsg" style="display:none"></div>
 <div class="inst" id="instBanner" style="display:none"><b>📲 Cài app vào màn hình chính</b> để mở nhanh như ứng dụng, chấm được cả khi không có mạng.
     <div class="row"><button class="big" data-inst="go">Cài đặt</button><button class="big sec" data-inst="later" style="flex:0 0 90px">Để sau</button></div></div>
 
@@ -1429,7 +1430,8 @@
   // Tên khoá giữ nguyên omr_*; KHO.set ném lỗi khi bộ nhớ đầy để nơi gọi báo cho thầy cô.
   const KHO = (() => {
     const get = k => { try { return localStorage.getItem(k); } catch (e) { return null; } };
-    const set = (k, v) => localStorage.setItem(k, v);
+    let khoa = false; // khoá ghi trong lúc nhận dữ liệu chuyển nhà: app đang chạy không được ghi đè lên dữ liệu vừa nhận
+    const set = (k, v) => { if (!khoa) localStorage.setItem(k, v); };
     const del = k => { try { localStorage.removeItem(k); } catch (e) { } };
     const keys = () => { try { return Object.keys(localStorage); } catch (e) { return []; } };
     // IndexedDB lưu ảnh (img), các đợt (hist), khoá đồng bộ (kv)
@@ -1448,7 +1450,15 @@
     function idb(store, mode, fn) { return dbReady.then(() => new Promise(r => { if (!db) return r(null); let out = null; try { const tx = db.transaction(store, mode), q = fn(tx.objectStore(store)); if (q) q.onsuccess = () => out = q.result; tx.oncomplete = () => r(out); tx.onerror = tx.onabort = () => r(null); } catch (e) { r(null); } })); }
     function imgSizes() { return dbReady.then(() => new Promise(r => { const m = new Map(); if (!db) return r(m); try { const q = db.transaction('img').objectStore('img').openCursor(); q.onsuccess = () => { const c = q.result; if (!c) return r(m); m.set(c.key, (c.value && c.value.size) || 0); c.continue(); }; q.onerror = () => r(m); } catch (e) { r(m); } })); }
     function idbClear() { return dbReady.then(() => new Promise(r => { if (!db) return r(); const tx = db.transaction('img', 'readwrite'); tx.objectStore('img').clear(); tx.oncomplete = r; })); }
-    return { get, set, del, keys, dbReady, idbPut, idbGet, idb, imgSizes, idbClear };
+    // ---- chuyển nhà dữ liệu: đọc hết / ghi hết một kho ----
+    const STORES = ['hist', 'img', 'kv'];
+    function dump(store) { return dbReady.then(() => new Promise(r => { const out = []; if (!db) return r(out); try { const q = db.transaction(store).objectStore(store).openCursor(); q.onsuccess = () => { const c = q.result; if (!c) return r(out); out.push([c.key, c.value]); c.continue(); }; q.onerror = () => r(out); } catch (e) { r(out); } })); }
+    function putAll(store, pairs) { return dbReady.then(() => new Promise((ok, no) => { if (!db) return no(new Error('no-db')); const tx = db.transaction(store, 'readwrite'), st = tx.objectStore(store); pairs.forEach(([k, v]) => st.put(v, k)); tx.oncomplete = () => ok(); tx.onerror = tx.onabort = () => no(tx.error || new Error('idb')); })); }
+    function clearStore(store) { return dbReady.then(() => new Promise(r => { if (!db) return r(); const tx = db.transaction(store, 'readwrite'); tx.objectStore(store).clear(); tx.oncomplete = r; tx.onerror = r; })); }
+    const lsChuyen = k => !/^(inst_|fake_user$)/.test(k); // khoá cài đặt riêng từng địa chỉ thì không chuyển
+    const lsAll = () => { const o = {}; keys().filter(lsChuyen).forEach(k => o[k] = get(k)); return o; };
+    function lsNhap(o) { keys().filter(k => /^omr_/.test(k)).forEach(del); for (const k in o) localStorage.setItem(k, o[k]); }
+    return { get, set, del, keys, dbReady, idbPut, idbGet, idb, imgSizes, idbClear, STORES, dump, putAll, clearStore, lsAll, lsNhap, khoa: b => { khoa = !!b; } };
   })();
 
   const $ = s => document.querySelector(s), $$ = s => Array.from(document.querySelectorAll(s));
@@ -4402,6 +4412,83 @@
   window.addEventListener('focus', syncFromStore);
   // mở app: nạp danh sách đợt; chưa có đợt nào thì mở Thiết lập; sang năm học mới thì hỏi chép lớp
   loadDots().then(async () => { await ensureActive(); renderAll(); if (blankCur() && !openDots(S.nam).length) goSet('dot'); askNewYear(); });
+  // ================= CHUYỂN NHÀ DỮ LIỆU (địa chỉ cũ → địa chỉ mới của Lớp Vui) =================
+  // Trình duyệt giữ dữ liệu riêng cho từng địa chỉ, nên mở app ở địa chỉ mới sẽ thấy trống. Bản ở địa chỉ cũ hiện nút
+  // "Chuyển dữ liệu sang địa chỉ mới": mở trang mới rồi gửi thẳng toàn bộ dữ liệu (đợt, lớp, điểm, ảnh) qua postMessage,
+  // ngay trên máy, không qua máy chủ nào. Bản cũ giữ nguyên dữ liệu của mình.
+  const NHA = Object.assign({ bat: false, cu: ['https://dulichphuquy.github.io'], moi: 'https://cham.lopvui.ap.vn/' }, window.NHA_TEST || {});
+  const NHA_MOI = new URL(NHA.moi).origin, laNhaCu = NHA.cu.includes(location.origin), laNhaMoi = location.origin === NHA_MOI;
+  const GOI = 25; // số ảnh mỗi gói
+
+  async function goiDuLieu() { // đọc hết dữ liệu trên máy thành các gói gửi đi
+    const goi = [{ t: 'ls', d: KHO.lsAll() }, { t: 'hist', d: await KHO.dump('hist') }];
+    const img = await KHO.dump('img'); for (let i = 0; i < img.length; i += GOI) goi.push({ t: 'img', d: img.slice(i, i + GOI) });
+    goi.push({ t: 'kv', d: await KHO.dump('kv') });
+    return { goi, dem: { dot: goi[1].d.length + (KHO.get('omr_res') ? 1 : 0), anh: img.length } };
+  }
+  function nhaBanner() {
+    const el = $('#nhaBanner'); if (!el) return;
+    if (!NHA.bat || !laNhaCu) { el.style.display = 'none'; return; }
+    const da = KHO.get('omr_da_chuyen');
+    el.innerHTML = da
+      ? `<b>✓ Đã chuyển dữ liệu sang địa chỉ mới</b> (${esc(new Date(+da).toLocaleString('vi-VN'))}). Từ nay thầy cô dùng app ở <a href="${esc(NHA.moi)}" target="_blank" rel="noopener">${esc(NHA.moi.replace(/^https:\/\/|\/$/g, ''))}</a>. Dữ liệu ở đây vẫn giữ nguyên.<div class="row"><button data-nha="mo">Mở địa chỉ mới</button><button class="sec" data-nha="go">Chuyển lại lần nữa</button></div>`
+      : `<b>📦 App đã chuyển sang địa chỉ mới</b> <a href="${esc(NHA.moi)}" target="_blank" rel="noopener">${esc(NHA.moi.replace(/^https:\/\/|\/$/g, ''))}</a> (thuộc Lớp Vui). Bấm nút dưới để mang toàn bộ đợt chấm, lớp, điểm và ảnh bài sang. Dữ liệu chỉ chuyển trong máy này, không gửi lên mạng.<div class="row"><button data-nha="go">Chuyển dữ liệu sang địa chỉ mới</button></div>`;
+    el.style.display = '';
+  }
+  // ---- bên địa chỉ cũ: gửi ----
+  async function chuyenDi() {
+    const w = window.open(NHA.moi + '#nhan-du-lieu', '_blank'); if (!w) return toast('Trình duyệt chặn mở cửa sổ mới – cho phép cửa sổ bật lên rồi bấm lại', 1);
+    toast('Đang mở địa chỉ mới…');
+    let goi = null, dem = null, sanSang = false, i = 0, boKv = false;
+    const gui = () => { const g = goi[i]; if (g.t === 'kv' && boKv) { i++; return gui(); }
+      try { w.postMessage({ lv: 'nha', t: 'goi', i, n: goi.length, g }, NHA_MOI); } catch (e) { if (g.t === 'kv') { boKv = true; i++; return gui(); } toast('Không gửi được dữ liệu: ' + e.message, 1); } };
+    const nghe = e => {
+      if (e.origin !== NHA_MOI || e.source !== w || !e.data || e.data.lv !== 'nha') return;
+      const m = e.data;
+      if (m.t === 'san-sang') { sanSang = true; i = 0; if (goi) gui(); }
+      else if (m.t === 'nhan') { i = m.i + 1; if (i < goi.length) gui(); else w.postMessage({ lv: 'nha', t: 'het', dem }, NHA_MOI); }
+      else if (m.t === 'xong') { window.removeEventListener('message', nghe); KHO.set('omr_da_chuyen', String(Date.now())); nhaBanner(); toast('Đã chuyển xong ' + m.dem.dot + ' đợt, ' + m.dem.anh + ' ảnh sang địa chỉ mới'); }
+      else if (m.t === 'huy') { window.removeEventListener('message', nghe); toast('Đã huỷ chuyển dữ liệu', 1); }
+      else if (m.t === 'loi') { window.removeEventListener('message', nghe); toast('Chuyển dữ liệu bị lỗi: ' + m.msg + '. Dữ liệu ở đây vẫn còn nguyên, thầy cô thử lại.', 1); }
+    };
+    window.addEventListener('message', nghe);
+    ({ goi, dem } = await goiDuLieu()); if (sanSang) gui();
+  }
+  // ---- bên địa chỉ mới: nhận ----
+  async function nhanVe() {
+    const op = window.opener; if (!op) return;
+    history.replaceState(null, '', location.pathname + location.search);
+    const coSan = R.length || (await KHO.dump('hist')).length;
+    if (coSan && (await ask('<h3>Nhận dữ liệu từ địa chỉ cũ?</h3><p class="help bad">App ở địa chỉ mới trên máy này <b>đã có dữ liệu</b>. Nhận dữ liệu từ địa chỉ cũ sẽ <b>thay toàn bộ</b> dữ liệu đang có ở đây.</p>', ['Thay bằng dữ liệu từ địa chỉ cũ', 'Huỷ'])) !== 0) {
+      NHA.cu.forEach(o => { try { op.postMessage({ lv: 'nha', t: 'huy' }, o); } catch (e) { } }); return;
+    }
+    let tu = null, xoa = false; const m0 = $('#nhaMsg');
+    KHO.khoa(true); // từ đây app đang mở không ghi đè lên dữ liệu đang nhận
+    if (m0) { m0.textContent = 'Đang nhận dữ liệu từ địa chỉ cũ… Đừng đóng trang.'; m0.style.display = ''; }
+    const tra = (o, x) => { try { op.postMessage(Object.assign({ lv: 'nha' }, x), o); } catch (e) { } };
+    window.addEventListener('message', async e => {
+      if (!NHA.cu.includes(e.origin) || e.source !== op || !e.data || e.data.lv !== 'nha') return;
+      tu = e.origin; const m = e.data;
+      try {
+        if (m.t === 'goi') {
+          if (!xoa) { for (const s of KHO.STORES) await KHO.clearStore(s); xoa = true; }
+          const g = m.g;
+          if (g.t === 'ls') KHO.lsNhap(g.d); else await KHO.putAll(g.t, g.d);
+          if (m0) m0.textContent = `Đang nhận dữ liệu… ${m.i + 1}/${m.n}`;
+          tra(tu, { t: 'nhan', i: m.i });
+        } else if (m.t === 'het') {
+          tra(tu, { t: 'xong', dem: m.dem });
+          if (m0) m0.textContent = 'Đã nhận xong, đang mở lại app…';
+          setTimeout(() => location.reload(), 300);
+        }
+      } catch (er) { KHO.khoa(false); tra(tu, { t: 'loi', msg: er.message || String(er) }); if (m0) m0.textContent = 'Nhận dữ liệu bị lỗi, thầy cô bấm chuyển lại ở địa chỉ cũ.'; }
+    });
+    NHA.cu.forEach(o => tra(o, { t: 'san-sang' }));
+  }
+  document.addEventListener('click', e => { const b = e.target.closest('[data-nha]'); if (!b) return; if (b.dataset.nha === 'go') chuyenDi(); else window.open(NHA.moi, '_blank'); });
+  nhaBanner();
+  if (laNhaMoi && location.hash === '#nhan-du-lieu') nhanVe();
+
   // ================= TÀI KHOẢN VÀ ĐỒNG BỘ (Firebase, mã hoá trên máy) =================
   // Dữ liệu được mã hoá AES-GCM ngay trên máy bằng "khoá dữ liệu" ngẫu nhiên; khoá này được khoá lại bằng
   // mật khẩu đồng bộ (và mã khôi phục) của giáo viên. Máy chủ (kể cả chủ dự án) chỉ thấy chuỗi đã mã hoá.
