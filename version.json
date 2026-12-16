@@ -3,6 +3,6 @@
  "date": "16/12/2026",
  "notes": [
   "Chụp phiếu bằng camera: đưa máy gần (phiếu đầy khung xanh) mà ảnh hơi nhoè, app nay vẫn tự đọc, không bắt chạm 4 góc.",
-  "Màn hình bài có cảnh báo \"Câu nghi ngờ (tô mờ/tẩy)\": thêm nút ✓ Đã xem ngay sau dòng cảnh báo (như cảnh báo tô nhiều ô) để thầy cô xác nhận đã kiểm tra rồi Lưu."
+  "Màn hình bài: cảnh báo \"Câu nghi ngờ (tô mờ/tẩy)\" và \"Tô nhạt\" có nút ✓ Đã xem ngay sau dòng cảnh báo để thầy cô xác nhận đã kiểm tra. Câu nghi ngờ chưa sửa tay thì lấy ô đậm nhất máy gợi ý (trước đây câu đó bị tính 0 điểm)."
  ]
 }
