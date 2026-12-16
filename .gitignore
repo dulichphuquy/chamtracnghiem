@@ -4,3 +4,4 @@ test_*/
 test2_*/
 *.gray
 __pycache__/
+dist/
