@@ -1,10 +1,9 @@
 {
- "version": "2.9.5",
+ "version": "2.9.6",
  "date": "16/12/2026",
  "notes": [
-  "Màn xem bài: thêm khung kết quả ngay dưới bảng đáp án (học sinh, mã đề, điểm từng phần); có mục cần xem thì khung chuyển màu cam.",
-  "Nút Lưu ghi kèm điểm (vd \"✔ Lưu · 9 điểm\") nên luôn thấy điểm ở đáy màn hình.",
-  "Bỏ dòng điểm đè trên ảnh phiếu ở màn xem bài cho gọn (ảnh trong file .zip tải về vẫn ghi điểm như cũ).",
-  "Điện thoại: \"Gửi / lưu ảnh bài đã chấm\" của 1 lớp hỏi gửi 1 file .zip (gửi Zalo, sang máy tính) hay lưu từng ảnh vào thư viện Ảnh; tên file .zip có tên lớp và tên đợt."
+  "Đồng bộ: đăng nhập cùng một Gmail (hoặc tài khoản) trên điện thoại và máy tính là tự đồng bộ lớp, đáp án, điểm, lịch sử – không cần mật khẩu đồng bộ, không hỏi.",
+  "Ai đã đặt mật khẩu đồng bộ ở bản trước: nhập mật khẩu đó một lần cuối, sau đó các máy tự đồng bộ.",
+  "Ảnh bài chấm vẫn chỉ ở máy đã chấm; muốn sang máy khác thì gửi file .zip."
  ]
 }

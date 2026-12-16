@@ -1,6 +1,6 @@
 // Kiểm thử đồng bộ 2–3 máy với máy chủ giả (thay Firebase): node test_sync.js <index.html tuyệt đối> <thư mục ảnh có tn20_4>
 const { chromium, devices } = require('playwright'); const fs = require('fs'); const http = require('http'); const path = require('path');
-const [, , html, imgRoot, shots] = process.argv;
+const [, , html, imgRoot, shots, oldHtml] = process.argv; // oldHtml: bản cũ (có mật khẩu đồng bộ) để thử nâng cấp tài khoản cũ
 const shot = async (p, n) => { if (shots) await p.screenshot({ path: path.join(shots, n + '.png') }); };
 const ok = (c, m) => { console.log((c ? 'OK  ' : 'FAIL') + ' ' + m); if (!c) process.exitCode = 1; };
 const DB = new Map(), USERS = new Map(); let reqs = 0;
@@ -8,6 +8,7 @@ const srv = http.createServer((q, r) => {
   let body = ''; q.on('data', c => body += c); q.on('end', () => {
     const u = decodeURIComponent(q.url.split('?')[0]);
     if (u === '/' || u === '/index.html') { r.writeHead(200, { 'content-type': 'text/html; charset=utf-8' }); return r.end(fs.readFileSync(html)); }
+    if (u === '/old.html' && oldHtml) { r.writeHead(200, { 'content-type': 'text/html; charset=utf-8' }); return r.end(fs.readFileSync(oldHtml)); }
     if (u === '/auth') {
       const { e, p, up } = JSON.parse(body), x = USERS.get(e);
       const fail = c => { r.writeHead(400); r.end(JSON.stringify({ code: c })); };
@@ -29,11 +30,11 @@ const srv = http.createServer((q, r) => {
   });
 }).listen(8766);
 const URL0 = 'http://localhost:8766/';
-async function device(b, name, dev) {
+async function device(b, name, dev, page) {
   const ctx = await b.newContext(dev); await ctx.route('**/sw.js', r => r.abort());
   await ctx.addInitScript(() => { window.FB_FAKE = 'http://localhost:8766'; });
   const p = await ctx.newPage(); p.on('dialog', d => d.accept()); p.errs = []; p.on('pageerror', e => p.errs.push(name + ': ' + e.message));
-  await p.goto(URL0); await p.waitForTimeout(300); await p.evaluate(() => document.querySelector('[data-inst=later]')?.click()); p.ctx = ctx; return p;
+  await p.goto(URL0 + (page || '')); await p.waitForTimeout(300); await p.evaluate(() => document.querySelector('[data-inst=later]')?.click()); p.ctx = ctx; return p;
 }
 const st = p => p.evaluate(() => { const S = window.__app.S(); return { ten: S.ten, nam: S.nam, cls: Object.keys(S.classes).sort(), keys: Object.keys(S.keysBy[S.tpl] || {}).length, R: window.__app.R().length, dot: S.dotId }; });
 const hist = p => p.evaluate(async () => (await window.__app.histAll()).map(d => [d.ten, d.R.length]));
@@ -47,11 +48,8 @@ const until = (p, fn, arg, t) => p.waitForFunction(fn, arg, { timeout: t || 2000
   await shot(pc, 's0_header');
   const ph0 = await device(b, 'P0', devices['iPhone 13']); await ph0.click('#acct'); await ph0.waitForTimeout(300); await shot(ph0, 's1_dangnhap'); await ph0.ctx.close();
   await pc.click('#acct'); await pc.fill('#acEmail', 'thay@test.vn'); await pc.fill('#acPw', '123456'); await pc.click('[data-ac=up]'); await pc.waitForTimeout(600);
-  ok(await pc.isVisible('#acSp2'), 'tài khoản mới: hỏi đặt mật khẩu đồng bộ'); await shot(pc, 's2_datmatkhau');
-  await pc.fill('#acSp', 'matkhau1'); await pc.fill('#acSp2', 'matkhau1'); await pc.click('[data-ac=setkey]'); await pc.waitForSelector('.rc', { timeout: 15000 });
-  await shot(pc, 's3_makhoiphuc');
-  const rc = (await pc.textContent('.rc')).trim(); ok(/^[A-Z2-9]{4}(-[A-Z2-9]{4}){4}$/.test(rc), 'hiện mã khôi phục ' + rc);
-  await pc.click('[data-ac=rcdone]'); ok(await pc.isVisible('#acRcOk'), 'phải xác nhận đã cất mã'); await pc.check('#acRcOk'); await pc.click('[data-ac=rcdone]');
+  ok(!(await pc.isVisible('#acSp')) && !(await pc.isVisible('#acSp2')), 'tài khoản mới: KHÔNG hỏi mật khẩu đồng bộ (2.9.6)'); await shot(pc, 's2_dangnhap_xong');
+  ok(await until(pc, () => !!window.__sync.SY.dk, null), 'tài khoản mới: tự có khoá dữ liệu, bắt đầu đồng bộ');
   await pc.evaluate(() => document.querySelector('#acctModal').classList.remove('show'));
   await pc.click('nav button[data-tab=tSet]'); await pc.click('#setSeg [data-seg=dot]'); await pc.click('#btnNewDot'); await pc.waitForTimeout(200);
   await pc.fill('#stTen', 'KT 15p lần 2'); await pc.press('#stTen', 'Tab'); await pc.selectOption('#stTpl', 'tn20_4');
@@ -68,10 +66,7 @@ const until = (p, fn, arg, t) => p.waitForFunction(fn, arg, { timeout: t || 2000
   const ph = await device(b, 'Phone', devices['iPhone 13']);
   await login(ph, 'thay@test.vn', 'sai'); ok(/Sai email hoặc mật khẩu/.test(await ph.textContent('#acBody')), 'sai mật khẩu tài khoản: báo lỗi');
   await ph.fill('#acPw', '123456'); await ph.click('[data-ac=in]'); await ph.waitForTimeout(600);
-  ok(await ph.isVisible('[data-ac=unlock]'), 'điện thoại: hỏi mật khẩu đồng bộ (mỗi máy một lần)');
-  await ph.fill('#acSp', 'khongdung'); await ph.click('[data-ac=unlock]'); await ph.waitForTimeout(1500);
-  ok(/không đúng/.test(await ph.textContent('#acBody')), 'sai mật khẩu đồng bộ: báo lỗi');
-  await ph.fill('#acSp', 'matkhau1'); await ph.click('[data-ac=unlock]');
+  ok(!(await ph.isVisible('[data-ac=unlock]')) && !(await ph.isVisible('#acSp')), 'điện thoại đăng nhập cùng tài khoản: KHÔNG hỏi mật khẩu, tự đồng bộ');
   ok(await until(ph, () => window.__app.S().classes['10A2'] && window.__app.S().ten === 'KT 15p lần 2', null), 'điện thoại nhận lớp 10A2, tên đợt, đáp án từ máy tính');
   { const okk = await until(ph, () => /Đồng bộ thành công/.test(document.querySelector('#acBody').textContent), null), tx = await ph.textContent('#acBody'); ok(okk && /1 lớp/.test(tx), 'mở khoá xong: báo đồng bộ thành công và máy có gì – ' + (tx.match(/✓[^.]*.[^.]*./) || [''])[0]); }
   ok(await until(ph, () => document.querySelectorAll('#acBody .devs .dv').length === 2, null) && /máy này/.test(await ph.textContent('#acBody .devs')) && /Máy tính|Máy Linux|Máy Mac/.test(await ph.textContent('#acBody .devs')) && /iPhone/.test(await ph.textContent('#acBody .devs')), 'danh sách máy đang đồng bộ: điện thoại + máy tính');
@@ -102,12 +97,24 @@ const until = (p, fn, arg, t) => p.waitForFunction(fn, arg, { timeout: t || 2000
   // máy tính xoá đợt cũ → điện thoại cũng mất
   await pc.click('nav button[data-tab=tLs]'); await pc.waitForTimeout(400); await pc.selectOption('#lsDot', id1).catch(() => { }); await pc.waitForTimeout(300); await pc.click(`[data-ls=del][data-id="${id1}"]`);
   ok(await until(ph, () => window.__app.histAll().then(h => !h.some(d => d.done !== false)), null, 30000), 'máy tính xoá đợt cũ → điện thoại cũng xoá');
-  // máy thứ 3: quên mật khẩu đồng bộ, dùng mã khôi phục
+  // máy thứ 3: chỉ đăng nhập là có đủ dữ liệu
   const tb = await device(b, 'Tablet', devices['iPad Mini']);
   await login(tb, 'thay@test.vn', '123456');
-  await tb.evaluate(() => document.querySelector('#acBody details').open = true);
-  await tb.fill('#acRc', rc.toLowerCase().replace(/-/g, ' ')); await tb.fill('#acNp', 'matkhaumoi'); await tb.click('[data-ac=rcunlock]');
-  ok(await until(tb, () => window.__app.S().ten === 'KT giữa kì' && Object.keys(window.__app.S().classes).length === 3, null, 30000), 'máy mới mở khoá bằng mã khôi phục, có đủ dữ liệu');
+  ok(await until(tb, () => window.__app.S().ten === 'KT giữa kì' && Object.keys(window.__app.S().classes).length === 3, null, 30000), 'máy thứ 3 chỉ đăng nhập là có đủ dữ liệu');
+  // tài khoản CŨ (đặt mật khẩu đồng bộ ở bản trước 2.9.6): máy mới nhập mật khẩu một lần cuối → máy sau tự đồng bộ
+  if (oldHtml) {
+    const o1 = await device(b, 'Cu1', { viewport: { width: 1280, height: 800 } }, 'old.html');
+    await o1.click('#acct'); await o1.fill('#acEmail', 'cu@test.vn'); await o1.fill('#acPw', '123456'); await o1.click('[data-ac=up]'); await o1.waitForTimeout(600);
+    await o1.fill('#acSp', 'matkhaucu'); await o1.fill('#acSp2', 'matkhaucu'); await o1.click('[data-ac=setkey]'); await o1.waitForSelector('.rc', { timeout: 15000 });
+    await o1.check('#acRcOk'); await o1.click('[data-ac=rcdone]'); await addCls(o1, '11B1', 20); await o1.evaluate(() => window.__sync.syncNow()); await o1.waitForTimeout(1500);
+    const o2 = await device(b, 'Cu2', devices['iPhone 13']); await login(o2, 'cu@test.vn', '123456');
+    ok(await o2.isVisible('[data-ac=unlock]') && /một lần cuối/.test(await o2.textContent('#acBody')), 'tài khoản cũ: máy mới hỏi mật khẩu đồng bộ MỘT LẦN CUỐI');
+    await o2.fill('#acSp', 'matkhaucu'); await o2.click('[data-ac=unlock]');
+    ok(await until(o2, () => !!window.__app.S().classes['11B1'], null, 30000), 'nhập đúng: nhận dữ liệu tài khoản cũ');
+    const o3 = await device(b, 'Cu3', devices['iPad Mini']); await login(o3, 'cu@test.vn', '123456');
+    ok(!(await o3.isVisible('[data-ac=unlock]')) && await until(o3, () => !!window.__app.S().classes['11B1'], null, 30000), 'sau đó máy khác chỉ đăng nhập là tự đồng bộ');
+    ph.errs.push(...o2.errs, ...o3.errs);
+  }
   // đăng xuất giữ dữ liệu
   await pc.click('#acct'); await pc.click('[data-ac=out]'); await pc.waitForTimeout(500);
   ok((await st(pc)).cls.length === 3 && (await pc.textContent('#acct')).includes('Đăng nhập'), 'đăng xuất: dữ liệu trên máy vẫn còn');
