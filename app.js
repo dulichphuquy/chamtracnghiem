@@ -111,7 +111,8 @@
   function idbClear() { return dbReady.then(() => new Promise(r => { if (!db) return r(); const tx = db.transaction('img', 'readwrite'); tx.objectStore('img').clear(); tx.oncomplete = r; })); }
 
   // ---------------- TIỆN ÍCH ----------------
-  function toast(msg, warn) { const t = $('#toast'); t.textContent = msg; t.className = 'show' + (warn ? ' warn' : ''); clearTimeout(toast.t); toast.t = setTimeout(() => t.className = '', 2600); }
+  // đang xem bài: thông báo hiện ở dưới, không che cảnh báo đầu bài
+  function toast(msg, warn) { const t = $('#toast'); t.textContent = msg; t.className = 'show' + (warn ? ' warn' : '') + ($('#rv') && $('#rv').classList.contains('show') ? ' low' : ''); clearTimeout(toast.t); toast.t = setTimeout(() => t.className = '', 2600); }
   let actx = null;
   function beep(ok) {
     if (!S.sound) return;
@@ -704,7 +705,7 @@
     if (mean < 100 && torch) return { msg: 'Hơi tối – nên chạm 🔦 Đèn ở góc trên để ảnh rõ hơn', block: false };
     if (hot / n > 0.04) return { msg: 'Có chỗ loá sáng trên phiếu – nghiêng nhẹ điện thoại', block: false };
     { const tp = TPL.get(S.tpl), ar = tp.W / tp.H, bw = Math.min(img.w * 0.9, img.h * 0.9 * ar), g = bw * (bw / ar) / (img.w * img.h); // so với khung ngắm (phiếu dài nằm ngang không thể chiếm hết màn hình dọc)
-      if (area < Math.min(0.22, g * 0.6)) return { msg: 'Đưa điện thoại lại gần phiếu hơn', block: false }; }
+      if (area < Math.min(0.22, g * 0.6)) return { msg: 'Chụp được – lại gần hơn sẽ rõ hơn', block: false }; }
     return null;
   }
   const cam = {
