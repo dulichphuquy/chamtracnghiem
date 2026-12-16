@@ -611,8 +611,8 @@
   // "Đã xem"/"Giữ nguyên" câu nghi ngờ: câu chưa sửa tay lấy luôn ô đậm nhất máy gợi ý (không để câu đó 0 điểm âm thầm)
   function acceptDoubt(rec) {
     const ov = rec.ov = rec.ov || {}, e = eff(rec), done = [];
-    e.p1.forEach((a, i) => { if (a.state === 'doubt' && a.pick >= 0) { (ov.p1 = ov.p1 || {})[i] = a.pick; done.push((i + 1) + ' ' + 'ABCD'[a.pick]); } });
-    (e.p2 || []).forEach((q, i) => q.forEach((a, j) => { if (a.state === 'doubt' && a.pick >= 0) { (ov.p2 = ov.p2 || {})[i * 4 + j] = a.pick; done.push('II.' + (i + 1) + 'abcd'[j] + ' ' + 'ĐS'[a.pick]); } }));
+    e.p1.forEach((a, i) => { if (a.state === 'doubt' && a.pick >= 0) { (ov.p1 = ov.p1 || {})[i] = a.pick; done.push('câu ' + (i + 1) + ' = ' + 'ABCD'[a.pick]); } });
+    (e.p2 || []).forEach((q, i) => q.forEach((a, j) => { if (a.state === 'doubt' && a.pick >= 0) { (ov.p2 = ov.p2 || {})[i * 4 + j] = a.pick; done.push('câu II.' + (i + 1) + 'abcd'[j] + ' = ' + 'ĐS'[a.pick]); } }));
     ov.doubtOk = true; return done;
   }
   function persist(rec) {
