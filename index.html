@@ -103,6 +103,7 @@
   #rvHelp summary { font-size:14px; color:#475569; padding:6px 0; }
   #rvName { font-size:22px; font-weight:800; } #rvName small { font-size:13px; color:#64748b; font-weight:500; }
   #rvScore b { font-size:34px; color:var(--red); }
+  #rvRes { background:#ecfdf3; border:1px solid #86efac; border-radius:10px; padding:8px 12px; margin:6px 0 10px; } #rvRes:empty { display:none; } #rvRes .who { font-size:16px; font-weight:700; color:#0f172a; } #rvRes b { font-size:28px; color:#15803d; } #rvRes small { font-size:14px; color:#475569; } #rvRes.w { background:#fff7e6; border-color:#facc15; } #rvRes.w b { color:#b45309; } #rvRes .note { font-size:13px; color:#b45309; margin-top:2px; } #rv.key #rvRes { display:none; }
   #rvZoom { position:relative; overflow:hidden; border:1px solid var(--line); border-radius:8px; touch-action:pan-y; }
   #rvZoom.zoomed { touch-action:none; }
   #rvCanvas { width:100%; display:block; transform-origin:0 0; touch-action:inherit; }
@@ -411,6 +412,7 @@
   <div id="rvZoom"><canvas id="rvCanvas"></canvas><div class="zb"><button data-z="in" aria-label="Phóng to">＋</button><button data-z="out" aria-label="Thu nhỏ">－</button><button data-z="fit" aria-label="Vừa khung">⤢</button></div></div>
   <div id="rvKeyMa"><label>Mã đề <input id="rvKeyMaIn" type="text" inputmode="numeric" maxlength="3" autocomplete="off"></label><span class="help">Đọc sai thì gõ lại 3 số, hoặc chạm ô mã đề trên ảnh.</span></div>
   <div id="rvGrid"></div><div id="rvPick"></div>
+  <div id="rvRes"></div>
   <div class="rvFind rvWho"><label id="rvFindL">Sửa SBD <input id="rvFind" type="text" autocomplete="off" enterkeyhint="search"></label><div id="rvFindR"></div></div>
   <div class="row rvWho"><label>Học sinh <select id="rvStt"></select></label><label style="flex:0 0 110px">Mã đề <select id="rvMa"></select></label></div>
   <div id="rvFlags"></div>
@@ -425,7 +427,7 @@
 <div id="instModal"><div class="im"><button class="imx" data-im="close" aria-label="Đóng">✕</button><div id="imBody"></div></div><div id="imArrow">⬇</div></div>
 <div id="cornerPick"><canvas id="cpCanvas"></canvas><div class="bar2"><span id="cpWhy" style="color:#fbbf24"></span><span id="cpMsg"></span><button class="big sec" id="cpRot" title="Xoay ảnh 90°">⟳ Xoay</button><button class="big sec" id="cpUndo" style="flex:0 0 80px">↶</button><button class="big sec" id="cpCancel" style="flex:0 0 80px">Huỷ</button></div></div>
 <button id="shareNow"></button><div id="toast"></div>
-<script>window.APP_VER = {"version": "2.9.4", "date": "16/12/2026", "notes": ["Chụp phiếu bằng camera: đưa máy gần (phiếu đầy khung xanh) mà ảnh hơi nhoè, app nay vẫn tự đọc, không bắt chạm 4 góc.", "Màn hình bài: cảnh báo \"Câu nghi ngờ (tô mờ/tẩy)\" và \"Tô nhạt\" có nút ✓ Đã xem ngay sau dòng cảnh báo để thầy cô xác nhận đã kiểm tra. Câu nghi ngờ chưa sửa tay thì lấy ô đậm nhất máy gợi ý (trước đây câu đó bị tính 0 điểm).", "Màn hình bài: dòng thông báo nhanh hiện ở phía dưới, không che dòng cảnh báo đầu bài. Camera: phiếu ở xa vẫn chụp được thì ghi \"Chụp được – lại gần hơn sẽ rõ hơn\"."]};</script>
+<script>window.APP_VER = {"version": "2.9.5", "date": "16/12/2026", "notes": ["Màn xem bài: thêm khung kết quả ngay dưới bảng đáp án (học sinh, mã đề, điểm từng phần); có mục cần xem thì khung chuyển màu cam.", "Nút Lưu ghi kèm điểm (vd \"✔ Lưu · 9 điểm\") nên luôn thấy điểm ở đáy màn hình.", "Bỏ dòng điểm đè trên ảnh phiếu ở màn xem bài cho gọn (ảnh trong file .zip tải về vẫn ghi điểm như cũ).", "Điện thoại: \"Gửi / lưu ảnh bài đã chấm\" của 1 lớp hỏi gửi 1 file .zip (gửi Zalo, sang máy tính) hay lưu từng ảnh vào thư viện Ảnh; tên file .zip có tên lớp và tên đợt."]};</script>
 <script>window.FB_CFG = {"apiKey": "AIzaSyB8pBfDivN8_-N2dc6qM7ILHuBWnb4uuAU", "authDomain": "cham-trac-nghiem-1d9ec.firebaseapp.com", "projectId": "cham-trac-nghiem-1d9ec", "storageBucket": "cham-trac-nghiem-1d9ec.firebasestorage.app", "messagingSenderId": "395939554139", "appId": "1:395939554139:web:0bc28530e2dde2bd7d707e"};</script>
 <script id="sCore">
 /* Lõi nhận dạng phiếu trả lời 20 câu – không phụ thuộc thư viện.
@@ -1725,7 +1727,7 @@
 
   // ---------------- VẼ ẢNH KẾT QUẢ ----------------
   const scaleOf = tp => tp.unit === 'px' ? 0.5 : 6; // ảnh nắn lưu: phiếu cũ 1/2 px gốc; mẫu mới 6 px/mm
-  function drawResult(canvas, baseImg, rec) {
+  function drawResult(canvas, baseImg, rec, noLabel) { // noLabel: màn xem bài – điểm hiện ở khung kết quả bên dưới, không đè lên ảnh
     const tp = TPL.get(rec.tpl), k = scaleOf(tp), W = Math.round(tp.W * k), H = Math.round(tp.H * k);
     canvas.width = W; canvas.height = H;
     const c = canvas.getContext('2d');
@@ -1776,7 +1778,7 @@
     if (tp.lop && tp.lop.length && rec.read.lop != null) digits(tp.lop, rec.read.lop);
     if (isLeg(tp)) { const i = tp.fixedCodes.indexOf(e.ma); if (i >= 0) circle(tp.ma[i], '#2563eb', lw); }
     else if (e.ma != null) String(e.ma).padStart(3, '0').split('').forEach((d, i) => circle(tp.ma[i][+d], '#2563eb', lw));
-    if (rec.isKey) return;
+    if (rec.isKey || noLabel) return;
     const label = fmt(s.diem) + ' điểm (' + s.rightTxt + ')';
     if (isLeg(tp)) { c.font = 'bold 30px sans-serif'; c.fillStyle = '#e11d2e'; c.textAlign = 'right'; c.fillText(label, W - 50, 34); return; }
     // mẫu mới: ghi điểm ở dải trống giữa 2 ô góc dưới
@@ -1872,7 +1874,7 @@
   }
   function renderReview() {
     const { rec, base } = cur; renderNav();
-    drawResult($('#rvCanvas'), base, rec);
+    drawResult($('#rvCanvas'), base, rec, true);
     $('#rv').classList.toggle('key', !!rec.isKey); if (!rec.isKey) { $('#rvSave').disabled = false; $('#rvSave').textContent = '✔ Lưu'; }
     if (rec.isKey) return renderKeyReview();
     const s = score(rec), f = flags(rec);
@@ -1880,6 +1882,10 @@
     const stR = s.e.stt != null ? stuOf(rec.cls, s.e.stt) : null;
     $('#rvName').innerHTML = (nm ? esc(nm) : '<span class="bad">Chưa rõ học sinh</span>') + ' <small>' + (stR && stR.sbd ? 'SBD ' + esc(stR.sbd) + ' · lớp ' + esc(stR.lop || '?') + ' · phòng ' + esc(stR.phong || '?') : 'STT ' + (s.e.stt ?? '?')) + ' · ' + esc(rec.cls || '') + '</small>';
     $('#rvScore').innerHTML = '<b>' + fmt(s.diem) + '</b><small> điểm · ' + esc(s.rightTxt) + ' · mã ' + (s.e.ma != null ? pad3(s.e.ma) : '?') + '</small>';
+    // khung kết quả ngay dưới bảng đáp án: học sinh + mã đề + điểm (đầu trang cuộn đi vẫn thấy); nút Lưu ghi kèm điểm
+    $('#rvRes').className = f.length ? 'w' : '';
+    $('#rvRes').innerHTML = `<div class="who">${s.e.stt != null ? (stR && stR.sbd ? 'SBD ' + esc(stR.sbd) : s.e.stt + '.') + ' ' : ''}${nm ? esc(nm) : '<span class="bad">Chưa rõ học sinh</span>'} · Mã ${s.e.ma != null ? pad3(s.e.ma) : '?'}</div><div><b>${fmt(s.diem)} điểm</b> <small>· ${esc(s.rightTxt.replace(/\b(I{1,3})\b/g, 'Phần $1'))}</small>${f.length ? '<div class="note">⚠ Còn ' + f.length + ' mục cần xem bên dưới</div>' : ''}</div>`;
+    $('#rvSave').textContent = '✔ Lưu · ' + fmt(s.diem) + ' điểm';
     const opts = students(rec.cls).map(x => `<option value="${x.stt}" ${x.stt === s.e.stt ? 'selected' : ''}>${x.sbd ? esc(x.sbd) + ' · ' : x.stt + '. '}${esc(x.ten)}${x.lop ? ' · ' + esc(x.lop) : ''}</option>`).join('');
     $('#rvStt').innerHTML = '<option value="">– chọn học sinh –</option>' + opts;
     { const ex = isExam(rec.cls), fi = $('#rvFind'); fi.placeholder = ex ? 'Gõ SBD hoặc tên học sinh' : 'Gõ STT hoặc tên học sinh'; $('#rvFindL').firstChild.textContent = ex ? 'Sửa SBD ' : 'Tìm học sinh ';
@@ -2887,6 +2893,8 @@
   // Ảnh bài đã chấm: cả đợt (mỗi lớp 1 thư mục trong file .zip) hoặc 1 lớp
   async function dotImgs(d, onlyCls) {
     const recs = (d.R || []).filter(r => !onlyCls || r.cls === onlyCls); if (!recs.length) return toast('Chưa có bài nào', 1);
+    let rieng = false; // điện thoại, 1 lớp: hỏi gửi 1 file .zip (Zalo, máy tính) hay lưu từng ảnh vào thư viện Ảnh
+    if (onlyCls && isPhone()) { const c = await ask(`<h3>Ảnh bài đã chấm lớp ${esc(onlyCls)} (${recs.length} bài)</h3><p class="help">Gửi qua Zalo hoặc sang máy tính thì chọn <b>1 file .zip</b> (gọn, giữ đủ ảnh). Muốn xem ngay trong thư viện Ảnh của điện thoại thì lưu từng ảnh.</p>`, ['📦 Gửi 1 file .zip (Zalo, máy tính)', '🖼 Lưu từng ảnh vào thư viện Ảnh', 'Huỷ']); if (c < 0 || c === 2) return; rieng = c === 1; }
     toast('Đang gói ảnh…'); const files = [], cv = document.createElement('canvas'), dir = c => String(c).replace(/[\\/:*?"<>|]+/g, '-');
     // thư mục: mỗi lớp trong app 1 thư mục; danh sách kì thi chung (có cột Lớp) thì chia tiếp theo lớp thật của học sinh (10A1, 10A2…)
     const many = !onlyCls && new Set(recs.map(r => r.cls)).size > 1;
@@ -2898,13 +2906,13 @@
       files.push({ name: fd + nm + '.jpg', data: new Uint8Array(await (await canvasToBlob(cv, .85)).arrayBuffer()) });
     }
     if (!files.length) return toast('Không còn ảnh nào (ảnh đã xoá, chỉ giữ điểm)', 1);
-    if (onlyCls && isPhone()) { const fs = files.map(f => new File([f.data], f.name, { type: 'image/jpeg' })); if (await shareFiles(fs, 'Ảnh bài chấm ' + onlyCls)) return; }
-    download(zip(files), onlyCls ? `Anh_bai_cham_${fnSafe(onlyCls)}.zip` : `Anh_bai_cham_${fnSafe(d.ten)}.zip`);
+    if (rieng) { const fs = files.map(f => new File([f.data], f.name.split('/').pop(), { type: 'image/jpeg' })); if (await shareFiles(fs, 'Ảnh bài chấm ' + onlyCls)) return; }
+    download(zip(files), onlyCls ? `Anh_bai_cham_${fnSafe(onlyCls)}_${fnSafe(d.ten)}.zip` : `Anh_bai_cham_${fnSafe(d.ten)}.zip`);
   }
   $('#btnImgs').onclick = () => { const cls = $('#rsCls').value; if (!cls || cls === ALL) return toast('Chọn một lớp', 1); dotImgs(snapCur(), cls); };
   $('#btnImgsDot').onclick = () => dotImgs(snapCur());
   $('#btnXlsxDot').onclick = () => dotBook(snapCur());
-  if (isPhone()) { $('#btnImgs').textContent = '📤 Lưu ảnh bài đã chấm (vào Ảnh/Tệp, gửi Zalo)'; $('#rvDl').textContent = 'Lưu ảnh'; }
+  if (isPhone()) { $('#btnImgs').textContent = '📤 Gửi / lưu ảnh bài đã chấm (file .zip gửi Zalo, hoặc lưu vào Ảnh)'; $('#rvDl').textContent = 'Lưu ảnh'; }
 
   // ---------------- THIẾT LẬP ----------------
   function capOf(tp) { return { n1: tp.p1.length, n2: tp.p2.length, n3: tp.p3.length }; }

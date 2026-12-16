@@ -29,5 +29,16 @@ const ok = (c, m) => { console.log((c ? 'OK  ' : 'FAIL') + ' ' + m); if (!c) pro
   const [dx] = await Promise.all([p.waitForEvent('download', { timeout: 60000 }), p.click('#btnXlsxDot')]); await dx.saveAs(out + 'diem.xlsx');
   const sh = execSync(`python3 -c "import openpyxl,sys;print('|'.join(openpyxl.load_workbook(sys.argv[1]).sheetnames))" ${out}diem.xlsx`).toString().trim(); console.log('  trang Excel:', sh);
   ok(wd.filter(l => l !== 'Chua ro hoc sinh').every(l => sh.includes('Lop ' + l)), 'Excel có mỗi lớp thật 1 trang');
+  // điện thoại, 1 lớp: hỏi .zip hay từng ảnh
+  await p.evaluate(() => { Object.defineProperty(navigator, 'userAgent', { get: () => 'Mozilla/5.0 (Linux; Android 14) Mobile' }); });
+  const cl = await p.evaluate(() => [...document.querySelectorAll('#rsCls option')].map(o => o.value).find(v => v && v !== '__all__'));
+  await p.selectOption('#rsCls', cl); await p.click('#btnImgs'); await p.waitForSelector('#askModal.show');
+  const q = await p.textContent('#askBody'); ok(/1 file \.zip/.test(q) && /từng ảnh/.test(q), 'điện thoại: hỏi gửi .zip hay lưu từng ảnh');
+  await p.click('#askModal [data-ask="2"]'); await p.waitForTimeout(300); ok(!(await p.isVisible('#askModal.show')), 'bấm Huỷ: đóng, không làm gì');
+  await p.evaluate(() => { const c = HTMLAnchorElement.prototype.click; HTMLAnchorElement.prototype.click = function () { window.__dlName = this.download; return c.call(this); }; });
+  await p.click('#btnImgs'); await p.waitForSelector('#askModal.show');
+  const [d1] = await Promise.all([p.waitForEvent('download', { timeout: 60000 }), p.click('#askModal [data-ask="0"]')]);
+  // trang file:// (blob:null) nên Playwright không báo tên file – đọc tên từ thẻ <a download>
+  const nm = await p.evaluate(() => window.__dlName); ok(/^Anh_bai_cham_.+_KTGK.*\.zip$/.test(nm), 'chọn .zip → 1 file ' + nm);
   console.log('ERR', errs); await b.close();
 })();
