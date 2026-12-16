@@ -15,7 +15,7 @@ const ok = (c, m) => { console.log((c ? 'OK  ' : 'FAIL') + ' ' + m); if (!c) pro
   async function mkDot(ten, keys) {
     await p.click('nav button[data-tab=tSet]'); await p.click('#setSeg [data-seg=dot]'); await p.click('#btnNewDot'); await p.waitForTimeout(200);
     await p.fill('#stTen', ten); await p.press('#stTen', 'Tab'); await p.selectOption('#stTpl', 'tn20_4');
-    if (keys) { await p.fill('#keysTxt', keys); await p.click('#btnSaveKeys'); }
+    if (keys) { await p.$eval('#keysTxtBox', d => d.open = true); await p.fill('#keysTxt', keys); await p.dispatchEvent('#keysTxt', 'change'); }
     await p.click('#btnEdSave'); await p.waitForTimeout(300);
   }
   await mkDot('KT 15p', '305|DCCACCDBCCABCDAAAAAA');
@@ -54,7 +54,7 @@ const ok = (c, m) => { console.log((c ? 'OK  ' : 'FAIL') + ' ' + m); if (!c) pro
   ok(await n() === 1 && /KT 15p/.test(await p.textContent('#chBanner')), 'chọn lại đợt 1 ở Chấm bài: thấy 1 bài');
   // sửa đáp án đợt có bài → báo đổi điểm
   await A(() => window.__app.openEditor(window.__app.S().dotId, false)); await p.waitForTimeout(300);
-  await p.fill('#keysTxt', '305|ACCACCDBCCABCDAAAAAA'); await p.click('#btnSaveKeys'); await p.waitForTimeout(200);
+  await p.$eval('#keysTxtBox', d => d.open = true); await p.fill('#keysTxt', '305|ACCACCDBCCABCDAAAAAA'); await p.dispatchEvent('#keysTxt', 'change'); await p.waitForTimeout(200);
   ok(/đổi điểm/.test(await p.textContent('#keysMsg')), 'sửa đáp án: chấm lại, báo số em đổi điểm – ' + (await p.textContent('#keysMsg')).slice(-60));
   await p.click('#btnEdSave'); await p.waitForTimeout(300);
   // Excel cả đợt

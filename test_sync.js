@@ -55,7 +55,7 @@ const until = (p, fn, arg, t) => p.waitForFunction(fn, arg, { timeout: t || 2000
   await pc.fill('#stTen', 'KT 15p lần 2'); await pc.press('#stTen', 'Tab'); await pc.selectOption('#stTpl', 'tn20_4');
   const dir = path.join(imgRoot, 'tn20_4'), files = fs.readdirSync(dir).filter(f => f.endsWith('.jpg')).sort();
   const mas = [...new Set(files.map(f => JSON.parse(fs.readFileSync(path.join(dir, f.replace('.jpg', '.json')))).ma))];
-  await pc.fill('#keysTxt', mas.map(m => m + '|ABCDABCDABCDABCDABCD').join('\n')); await pc.click('#btnSaveKeys'); await pc.click('#btnEdSave'); await pc.waitForTimeout(300);
+  await pc.$eval('#keysTxtBox', d => d.open = true); await pc.fill('#keysTxt', mas.map(m => m + '|ABCDABCDABCDABCDABCD').join('\n')); await pc.dispatchEvent('#keysTxt', 'change'); await pc.click('#btnEdSave'); await pc.waitForTimeout(300);
   await addCls(pc, '10A2', 40);
   await pc.waitForTimeout(300); await pc.evaluate(() => window.__sync.syncNow());
   ok(await until(pc, () => window.__sync.SY.st === 'ok' && !window.__sync.SY.busy && !window.__sync.SY.timer || window.__sync.SY.st === 'ok' && !window.__sync.SY.busy && window.__sync.SY.last > 0, null), 'máy tính đồng bộ lên xong');

@@ -9,7 +9,7 @@ const ok = (c, m) => { console.log((c ? 'OK  ' : 'FAIL') + ' ' + m); if (!c) pro
   await p.goto('file://' + html); await p.waitForTimeout(300); await p.evaluate(() => document.querySelector('[data-inst=later]')?.click());
   await p.evaluate(() => window.__app.openEditor(null, true));
   await p.fill('#stTen', 'KT camera'); await p.press('#stTen', 'Tab'); await p.selectOption('#stTpl', 'tn20_4');
-  await p.fill('#keysTxt', '305|DCCACCDBCCABCDAAAAAA'); await p.click('#btnSaveKeys'); await p.click('#btnEdSave'); await p.evaluate(() => { document.querySelector('#addBox').open = true; });
+  await p.$eval('#keysTxtBox', d => d.open = true); await p.fill('#keysTxt', '305|DCCACCDBCCABCDAAAAAA'); await p.dispatchEvent('#keysTxt', 'change'); await p.click('#btnEdSave'); await p.evaluate(() => { document.querySelector('#addBox').open = true; });
   await p.fill('#newCls', '10A2'); await p.fill('#newList', Array.from({ length: 40 }, (_, i) => (i + 1) + '\tHS ' + (i + 1)).join('\n')); await p.click('#btnAddCls');
   await p.evaluate(() => { window.__app.S().autoSave = false; });
   await p.click('nav button[data-tab=tCham]').catch(() => { });

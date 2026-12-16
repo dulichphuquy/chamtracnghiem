@@ -11,7 +11,7 @@
 <meta name="apple-mobile-web-app-status-bar-style" content="black-translucent">
 <meta name="mobile-web-app-capable" content="yes">
 <meta name="apple-mobile-web-app-capable" content="yes">
-<title>Chấm trắc nghiệm bỏ túi</title>
+<title>Chấm trắc nghiệm</title>
 <style>
   :root { --pri:#0f766e; --bg:#f4f7f6; --card:#fff; --line:#dde5e3; --red:#e11d2e; --yel:#f59e0b; --grn:#12a34a; }
   * { box-sizing:border-box; }
@@ -153,6 +153,11 @@
   table.grid td.m, span.m { background:#fdecee; color:#b91c1c; font-weight:700; } table.grid td.x, span.x { background:#ffedd5; color:#9a3412; } table.grid td.ok { color:#12a34a; }
   nav button { font-size:12.5px; display:flex; flex-direction:column; align-items:center; gap:2px; padding:7px 2px 6px; }
   nav svg { width:22px; height:22px; fill:none; stroke:currentColor; stroke-width:1.9; stroke-linecap:round; stroke-linejoin:round; }
+  /* app đã cài trên máy tính: gộp thanh tiêu đề cửa sổ vào dải xanh (chừa chỗ cho nút thu nhỏ/phóng to/đóng) */
+  @media (display-mode: window-controls-overlay) {
+    header { -webkit-app-region:drag; app-region:drag; padding-left:calc(14px + env(titlebar-area-x, 0px)); padding-right:calc(14px + 100vw - env(titlebar-area-x, 0px) - env(titlebar-area-width, 100vw)); }
+    header button, header a, header input, header select { -webkit-app-region:no-drag; app-region:no-drag; }
+  }
   header { display:flex; align-items:center; gap:10px; } header img { width:36px; height:36px; border-radius:9px; } header > div { flex:1; }
   #instModal { position:fixed; inset:0; background:rgba(15,23,42,.6); z-index:60; display:none; align-items:center; justify-content:center; padding:16px; }
   #instModal.show { display:flex; } .im { background:#fff; border-radius:16px; padding:18px 16px 14px; max-width:420px; width:100%; position:relative; max-height:88vh; overflow:auto; }
@@ -206,6 +211,14 @@
   .qt { display:flex; align-items:baseline; gap:4px; margin-bottom:4px; font-size:14px; } .qr { margin-left:auto; font-weight:800; color:#0f766e; } .qc.hard .qr { color:#e11d2e; }
   .qcls { display:flex; flex-wrap:wrap; gap:4px 12px; font-size:12px; margin-top:4px; color:#334155; } .qcls i { display:inline-block; width:9px; height:9px; border-radius:2px; margin-right:3px; }
   #keyImport .card { border-color:var(--pri); }
+  #keysSum .flag { margin:6px 0; } #keysSum .okmsg { margin:6px 0; }
+  table.grid td.ke { cursor:pointer; min-width:26px; } table.grid td.ke:hover { outline:2px solid #99c9bf; outline-offset:-2px; } table.grid td.sel { outline:3px solid var(--pri); outline-offset:-3px; }
+  table.grid thead th.dm { cursor:pointer; } table.grid thead th.dm:hover { background:#cfe3de; }
+  #kPick { position:fixed; left:0; right:0; bottom:0; z-index:60; background:#fff; border-top:2px solid var(--pri); box-shadow:0 -6px 24px rgba(15,23,42,.18); padding:10px 14px calc(12px + env(safe-area-inset-bottom)); display:none; }
+  #kPick.show { display:block; } #kPick .kh { display:flex; align-items:center; gap:8px; margin-bottom:8px; font-weight:700; color:#0f3f3a; } #kPick .kh span { flex:1; }
+  #kPick .kb { display:flex; gap:8px; flex-wrap:wrap; } #kPick .kb button { flex:1 1 56px; min-height:48px; font-size:20px; font-weight:700; margin:0; }
+  #kPick .kb button.on { background:var(--pri); color:#fff; } #kPick input { font-size:20px; flex:2 1 120px; min-height:48px; margin:0; }
+  #kPick .kn { display:flex; gap:8px; margin-top:8px; } #kPick .kn button { flex:1; margin:0; } #kPick .kerr { color:#b91c1c; font-size:13px; margin-top:4px; }
   .sw { display:flex; align-items:center; gap:10px; font-weight:500; } .sw input { width:auto; transform:scale(1.3); }
   #tplFiles { border:1px solid var(--line); border-radius:10px; padding:10px; margin:10px 0; display:flex; flex-direction:column; gap:6px; }
   #tplFiles .dl { display:block; padding:12px; font-size:15.5px; font-weight:700; border-radius:12px; background:#e2ece9; color:#0f3f3a; text-align:center; text-decoration:none; }
@@ -348,13 +361,14 @@
     <div class="row"><button class="big sec" id="btnLoadKeys">📂 Tải file đáp án</button><button class="big sec" id="btnTplKeys">⬇ Tải file mẫu</button></div>
     <input type="file" id="keyFile" accept=".xlsx,.csv,.txt" hidden>
     <div id="keyImport"></div>
-    <label>Nhập trực tiếp – mỗi mã đề một dòng</label>
+    <div id="keysMsg" class="help"></div>
+    <div id="keysSum"></div>
+    <div id="keysChk"></div>
+    <details class="sub" id="keysTxtBox"><summary>Dán hoặc gõ đáp án dạng chữ (mỗi mã đề một dòng)</summary>
     <div class="help" id="keysGuide"></div>
     <label>
       <textarea id="keysTxt" wrap="off" spellcheck="false" autocapitalize="characters" style="font-family:ui-monospace,Menlo,Consolas,monospace;min-height:150px"></textarea></label>
-    <button class="big" id="btnSaveKeys">✔ Lưu đáp án</button>
-    <div id="keysMsg" class="help"></div>
-    <details class="sub" id="keysBox"><summary>Bảng kiểm tra đáp án (từng câu × mã đề, kèm điểm)</summary><div id="keysChk"></div></details>
+    </details>
       <button class="big sec" id="btnKeyCam">📷 Chụp phiếu đáp án (thầy cô tô sẵn 1 phiếu cho mỗi mã đề)</button>
       <div id="edMsg" class="help"></div>
       <div class="row"><button class="big" id="btnEdSave">✔ Lưu đợt</button><button class="big sec" id="btnEdCancel" style="flex:0 0 90px">Huỷ</button></div>
@@ -403,6 +417,7 @@
 </section>
 
 <div id="camBox"><video id="video" playsinline muted autoplay></video><canvas id="overlay"></canvas><button id="btnTorch" style="display:none">🔦 Đèn</button><div id="focusRing"></div><div id="camMode"><button data-cm="auto">Tự chụp</button><button data-cm="manual">Bấm nút chụp</button></div><button id="btnShot" aria-label="Chụp"></button><div id="camTpl"></div><div id="camHit"></div><div id="camMsg">Đưa phiếu vào khung</div><button id="btnCamHelp" data-help="cam" >❓ Hướng dẫn</button><button id="btnCamOff" aria-label="Tắt camera">✕ Tắt</button></div>
+<div id="kPick"></div>
 <div id="askModal"><div class="im"><div id="askBody"></div></div></div>
 <div id="rv"><div class="panel">
   <div id="rvNav" style="display:none"></div>
