@@ -1,8 +1,8 @@
 {
- "version": "2.9.3",
+ "version": "2.9.4",
  "date": "16/12/2026",
  "notes": [
-  "Chụp phiếu bằng camera: phiếu in nhỏ (vd phiếu Mẫu 5 in cuối trang đề), ảnh hơi mờ hoặc thiếu sáng nay app vẫn tự đọc, hiện ảnh chấm và nút Lưu như bình thường, không còn bắt chạm 4 góc.",
-  "Khi app thật sự không tự đọc được, màn hình chạm 4 góc ghi rõ lý do (vd chưa thấy đủ 4 ô vuông đen, sai mẫu phiếu) và nhắc thầy cô chạm 4 góc hoặc bấm Huỷ để chụp lại."
+  "Chụp phiếu bằng camera: đưa máy gần (phiếu đầy khung xanh) mà ảnh hơi nhoè, app nay vẫn tự đọc, không bắt chạm 4 góc.",
+  "Màn hình bài có cảnh báo \"Câu nghi ngờ (tô mờ/tẩy)\": thêm nút ✓ Đã xem ngay sau dòng cảnh báo (như cảnh báo tô nhiều ô) để thầy cô xác nhận đã kiểm tra rồi Lưu."
  ]
 }

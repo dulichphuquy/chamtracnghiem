@@ -424,7 +424,7 @@
 <div id="instModal"><div class="im"><button class="imx" data-im="close" aria-label="Đóng">✕</button><div id="imBody"></div></div><div id="imArrow">⬇</div></div>
 <div id="cornerPick"><canvas id="cpCanvas"></canvas><div class="bar2"><span id="cpWhy" style="color:#fbbf24"></span><span id="cpMsg"></span><button class="big sec" id="cpRot" title="Xoay ảnh 90°">⟳ Xoay</button><button class="big sec" id="cpUndo" style="flex:0 0 80px">↶</button><button class="big sec" id="cpCancel" style="flex:0 0 80px">Huỷ</button></div></div>
 <button id="shareNow"></button><div id="toast"></div>
-<script>window.APP_VER = {"version": "2.9.3", "date": "16/12/2026", "notes": ["Chụp phiếu bằng camera: phiếu in nhỏ (vd phiếu Mẫu 5 in cuối trang đề), ảnh hơi mờ hoặc thiếu sáng nay app vẫn tự đọc, hiện ảnh chấm và nút Lưu như bình thường, không còn bắt chạm 4 góc.", "Khi app thật sự không tự đọc được, màn hình chạm 4 góc ghi rõ lý do (vd chưa thấy đủ 4 ô vuông đen, sai mẫu phiếu) và nhắc thầy cô chạm 4 góc hoặc bấm Huỷ để chụp lại."]};</script>
+<script>window.APP_VER = {"version": "2.9.4", "date": "16/12/2026", "notes": ["Chụp phiếu bằng camera: đưa máy gần (phiếu đầy khung xanh) mà ảnh hơi nhoè, app nay vẫn tự đọc, không bắt chạm 4 góc.", "Màn hình bài có cảnh báo \"Câu nghi ngờ (tô mờ/tẩy)\": thêm nút ✓ Đã xem ngay sau dòng cảnh báo (như cảnh báo tô nhiều ô) để thầy cô xác nhận đã kiểm tra rồi Lưu."]};</script>
 <script>window.FB_CFG = {"apiKey": "AIzaSyB8pBfDivN8_-N2dc6qM7ILHuBWnb4uuAU", "authDomain": "cham-trac-nghiem-1d9ec.firebaseapp.com", "projectId": "cham-trac-nghiem-1d9ec", "storageBucket": "cham-trac-nghiem-1d9ec.firebasestorage.app", "messagingSenderId": "395939554139", "appId": "1:395939554139:web:0bc28530e2dde2bd7d707e"};</script>
 <script id="sCore">
 /* Lõi nhận dạng phiếu trả lời 20 câu – không phụ thuộc thư viện.
@@ -1070,9 +1070,12 @@
           .filter(t => t && t.id !== tp.id && t.marks && !t.dash);
         const c0 = tp.corner.pts, rT = Math.max(1, ...[].concat(...tp.p1).map(b2 => b2.r || 0)), cL = Math.hypot(c0[1][0] - c0[0][0], c0[1][1] - c0[0][1]);
         good.forEach(x => { x.fit = 0; if (!x.pts.every(big)) return;
-          const rPx = rT * Math.hypot(x.pts[1][0] - x.pts[0][0], x.pts[1][1] - x.pts[0][1]) / cL; if (rPx > 9) return; // ô tròn đủ to mà vẫn không khớp → không nới
-          const f = fitScore(img, x.H, tp, true); if (f < lim) return;
-          const rival = Math.max(0, ...twins.map(t => { const H2 = homography(t.corner.pts, x.pts); return H2 && markScore(img, H2, t) >= 25 ? fitScore(img, H2, t, true) : 0; }));
+          // ảnh rõ to nhưng nhoè (chụp gần, máy chưa nét): thu nhỏ đến khi ô tròn còn ~6 px rồi mới đo – nhoè lẫn vào điểm ảnh
+          const rPx = rT * Math.hypot(x.pts[1][0] - x.pts[0][0], x.pts[1][1] - x.pts[0][1]) / cL, k = Math.max(1, Math.ceil(rPx / 6));
+          const im = k > 1 ? downscale(img, img.w / k) : { img, s: 1 }, q = x.pts.map(p => [(p[0] - (im.s - 1) / 2) / im.s, (p[1] - (im.s - 1) / 2) / im.s]);
+          const Hs = homography(tp.corner.pts, q); if (!Hs) return;
+          const f = fitScore(im.img, Hs, tp, true); if (f < lim) return;
+          const rival = Math.max(0, ...twins.map(t => { const H2 = homography(t.corner.pts, q); return H2 && markScore(im.img, H2, t) >= 25 ? fitScore(im.img, H2, t, true) : 0; }));
           if (f >= rival * 1.3) x.fit = f; });
         fmax = Math.max(...good.map(x => x.fit));
       }
@@ -1883,7 +1886,7 @@
     $('#rvMa').innerHTML = '<option value="">–</option>' + Object.keys(keysOf(rec.tpl)).map(m => `<option value="${m}" ${+m === s.e.ma ? 'selected' : ''}>${pad3(m)}</option>`).join('');
     // lý do cần xem hiện ngay dưới tên (không phải cuộn xuống dưới bảng mới thấy); chạm để tới chỗ sửa
     $('#rvWhy').innerHTML = f.length ? `<a href="#" data-why class="${f.some(([k]) => BLOCK.includes(k)) ? '' : 'w'}">⚠ ${f.map(([, t]) => esc(t.replace(/\s*\(.*?\)/, ''))).join(' · ')} <b>↓ Sửa</b></a>` : '';
-    $('#rvFlags').innerHTML = f.length ? f.map(([k, t]) => `<div class="flag ${BLOCK.includes(k) ? 'blk' : ''}">⚠ ${esc(t)}${k === 'maNham' ? ` <button data-act="doiMa" data-ma="${s.maGoiY}">${s.e.ma == null ? 'Dùng mã' : 'Đổi sang'} ${pad3(s.maGoiY)}</button>${s.e.ma == null ? '' : ' <button data-act="giuMa">Giữ</button>'}` : ''}${k === 'multi' ? ' <button data-act="multiOk">Đã xem</button>' : ''}${k === 'dup' ? ' <button data-act="dupRep">Thay bài cũ bằng bài này</button> <button data-act="dupStt">' + (isExam(rec.cls) ? 'Sửa SBD' : 'Sửa STT') + '</button>' : ''}${k === 'lop' ? (clsOfMaLop(rec.read.lop) ? ` <button data-act="moveCls" data-cls="${esc(clsOfMaLop(rec.read.lop))}">Chuyển sang ${esc(clsOfMaLop(rec.read.lop))}</button>` : '') + ` <button data-act="lopOk">Giữ ở ${esc(rec.cls)}</button>` : ''}${k === 'lopGan' ? ` <button data-act="ganLop">Gán mã ${pad2(rec.read.lop)} = ${esc(rec.cls)}</button>` : ''}${k === 'phong' ? ' <button data-act="phongOk">Vẫn chấm</button>' : ''}${k === 'stt' ? ` <button data-act="dupStt">${isExam(rec.cls) ? 'Gõ SBD' : 'Chọn học sinh'}</button>` : ''}${k === 'dup' ? '' : ''}</div>`).join('') : '<div class="okmsg">✔ Không có lỗi</div>';
+    $('#rvFlags').innerHTML = f.length ? f.map(([k, t]) => `<div class="flag ${BLOCK.includes(k) ? 'blk' : ''}">⚠ ${esc(t)}${k === 'maNham' ? ` <button data-act="doiMa" data-ma="${s.maGoiY}">${s.e.ma == null ? 'Dùng mã' : 'Đổi sang'} ${pad3(s.maGoiY)}</button>${s.e.ma == null ? '' : ' <button data-act="giuMa">Giữ</button>'}` : ''}${k === 'multi' ? ' <button data-act="multiOk">✓ Đã xem</button>' : ''}${k === 'doubt' ? ' <button data-act="doubtOk">✓ Đã xem</button>' : ''}${k === 'dup' ? ' <button data-act="dupRep">Thay bài cũ bằng bài này</button> <button data-act="dupStt">' + (isExam(rec.cls) ? 'Sửa SBD' : 'Sửa STT') + '</button>' : ''}${k === 'lop' ? (clsOfMaLop(rec.read.lop) ? ` <button data-act="moveCls" data-cls="${esc(clsOfMaLop(rec.read.lop))}">Chuyển sang ${esc(clsOfMaLop(rec.read.lop))}</button>` : '') + ` <button data-act="lopOk">Giữ ở ${esc(rec.cls)}</button>` : ''}${k === 'lopGan' ? ` <button data-act="ganLop">Gán mã ${pad2(rec.read.lop)} = ${esc(rec.cls)}</button>` : ''}${k === 'phong' ? ' <button data-act="phongOk">Vẫn chấm</button>' : ''}${k === 'stt' ? ` <button data-act="dupStt">${isExam(rec.cls) ? 'Gõ SBD' : 'Chọn học sinh'}</button>` : ''}${k === 'dup' ? '' : ''}</div>`).join('') : '<div class="okmsg">✔ Không có lỗi</div>';
     renderDup(rec);
     renderGrid(s);
     $('#rvSkip').textContent = cur.isNew ? 'Bỏ qua' : 'Xoá bài'; $('#rvRetake').style.display = cur.isNew && cur.fromCam ? '' : 'none';
@@ -2039,6 +2042,7 @@
     if (b.dataset.act === 'doiMa') { cur.rec.ov.ma = +b.dataset.ma; cur.rec.ov.maOk = true; }
     if (b.dataset.act === 'giuMa') cur.rec.ov.maOk = true;
     if (b.dataset.act === 'multiOk') cur.rec.ov.multiOk = true;
+    if (b.dataset.act === 'doubtOk') cur.rec.ov.doubtOk = true; // GV đã xem câu tô mờ/tẩy, đồng ý như đang hiện
     if (b.dataset.act === 'lopOk') cur.rec.ov.lopOk = true;
     if (b.dataset.act === 'phongOk') cur.rec.ov.phongOk = true;
     if (b.dataset.act === 'ganLop') { const L = cur.rec.read.lop, o = clsOfMaLop(L); if (o && o !== cur.rec.cls && !confirm(`Mã ${pad2(L)} đang gán cho lớp ${o}. Chuyển mã này sang lớp ${cur.rec.cls}?`)) return; if (o) delete maLopMap()[o]; maLopMap()[cur.rec.cls] = L; saveCfg(); renderSetup(); toast(`Đã gán mã lớp ${pad2(L)} = ${cur.rec.cls}`); }
