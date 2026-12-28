@@ -666,18 +666,29 @@
     // phiếu Bộ: ô số nằm sát đường kẻ ô (dễ kéo lệch khi căn) – vị trí đã chính xác nhờ 58 vạch nên đọc thẳng
     const GN = tp.official ? bs => bs.map(D) : G;
     const regroup = (q, vals) => vals.reduce((a, v, i) => { (a[Math.floor(i / q[0].length)] = a[Math.floor(i / q[0].length)] || []).push(v); return a; }, []);
-    let raw, fits = null;
+    let raw, fits = null, weak = [];
     if (tp.official && !(typeof window !== 'undefined' && window.__noAlign)) {
       // phiếu Bộ (A4): căn cả khối trước (tìm rộng theo chiều dọc), rồi từng câu tinh chỉnh quanh chỗ đó
-      fits = []; const AB = bs => { const o = alignBlock(img, H, bs, 3, 12); fits.push(Math.round(o.s)); return o; }, F = (bs, o) => alignGroup(img, H, shift(bs, o)).map(D);
-      const p1 = []; for (let k = 0; k < tp.p1.length; k += 10) { const blk = tp.p1.slice(k, k + 10), o = AB(blk.flat()); blk.forEach(q => p1.push(F(q, o))); }
-      const p2 = []; for (let k = 0; k < tp.p2.length; k += 2) { const blk = tp.p2.slice(k, k + 2), o = AB(blk.flat(2)); blk.forEach(q => p2.push(regroup(q, F(q.flat(), o)))); }
+      // 14 khối: 4 cột phần I (10 câu/khối), 4 cặp câu Đ/S, 6 câu trả lời ngắn
+      const blks = []; for (let k = 0; k < tp.p1.length; k += 10) blks.push(tp.p1.slice(k, k + 10).flat());
+      for (let k = 0; k < tp.p2.length; k += 2) blks.push(tp.p2.slice(k, k + 2).flat(2));
+      tp.p3.forEach(q => blks.push(q.flat()));
+      const off = blks.map(bs => alignBlock(img, H, bs, 3, 12)), mid = off.map(o => o.s).sort((a, b) => a - b)[off.length >> 1];
+      // Tờ scan bị xô ngang quá 0,5 mm: khối khớp kém hơn hẳn các khối khác, có khi rơi vào khoảng giữa hai hàng ô (đọc thành bỏ trống)
+      // → chỉ khối đó dò lại rộng hơn theo chiều ngang; vẫn khớp kém thì ghi vào weak để app báo thầy cô xem.
+      // Không dò rộng mọi khối: khối đang khớp tốt mà dò rộng thì có thể lệch theo đầu khối bên kia.
+      off.forEach((o, i) => { if (o.s >= mid * 0.75) return; const w = alignBlock(img, H, blks[i], 8, 12); if (w.s > o.s) off[i] = w; });
+      off.forEach((o, i) => { if (o.s < mid * 0.5) weak.push(i); });
+      fits = off.map(o => Math.round(o.s));
+      let ib = 0; const F = (bs, o) => alignGroup(img, H, shift(bs, o)).map(D);
+      const p1 = []; for (let k = 0; k < tp.p1.length; k += 10) { const blk = tp.p1.slice(k, k + 10), o = off[ib++]; blk.forEach(q => p1.push(F(q, o))); }
+      const p2 = []; for (let k = 0; k < tp.p2.length; k += 2) { const blk = tp.p2.slice(k, k + 2), o = off[ib++]; blk.forEach(q => p2.push(regroup(q, F(q.flat(), o)))); }
       // cột số: mỗi cột tô 1 ô → dời cột (dọc tới ±1,6 mm) sao cho ô đậm nhất nổi rõ nhất; cột trống không bị ảnh hưởng
       const NC = col => { let best = null; for (let i = -1; i <= 1; i++) for (let j = -9; j <= 9; j++) {
         const v = shift(col, { dx: i * 0.36, dy: j * 0.18 }).map(D), o = v.slice().sort((a, b) => b - a), g = o[0] - o[1] - Math.abs(j) * 0.3;
         if (!best || g > best.g) best = { g, v }; } return best.v; };
       raw = { sbd: tp.sbd.map(NC), stt: [], ma: tp.ma.map(NC), lop: [], p1, p2,
-        p3: tp.p3.map(q => { const o = AB(q.flat()); return q.map(c => F(c, o)); }) };
+        p3: tp.p3.map(q => { const o = off[ib++]; return q.map(c => F(c, o)); }) };
     } else raw = { sbd: (tp.sbd || []).map(GN), stt: tp.stt.map(G), ma: tp.legacy ? [G(tp.ma)] : tp.ma.map(GN), lop: tp.lop.map(G), p1: tp.p1.map(G),
       p2: tp.p2.map(q => regroup(q, G(q.flat()))), p3: tp.p3.map(q => q.map(G)) };
     // vòng ô tròn không khớp ở một khối dù đã căn → giấy cong/nhăn quá, đọc tiếp dễ sai
@@ -716,7 +727,7 @@
     const p1 = raw.p1.map(C), p2 = raw.p2.map(q => q.map(C));
     const p3 = raw.p3.map((q, k) => { const cols = q.map(C); return Object.assign({ cols }, p3String(cols, tp.p3[k])); });
     const sbd = tp.sbd && SB.val != null ? String(SB.val).padStart(tp.sbd.length, '0') : null;
-    return { ok: true, H, pts, fit: fits, sbd, sbdState: SB.state, sbdRaw: SB.cols, stt, sttState, sttRaw: S.cols, ma: M.val, maState: M.state, maRaw: M.cols,
+    return { ok: true, H, pts, fit: fits, weak, sbd, sbdState: SB.state, sbdRaw: SB.cols, stt, sttState, sttRaw: S.cols, ma: M.val, maState: M.state, maRaw: M.cols,
       lop: Lp.val, lopState: Lp.state, lopRaw: Lp.cols, p1, p2, p3 };
   }
   function warpT(img, H, tp, scale) {
