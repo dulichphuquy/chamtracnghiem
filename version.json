@@ -1,7 +1,9 @@
 {
- "version": "3.0.1",
+ "version": "3.0.2",
  "date": "30/12/2026",
  "notes": [
+  "Chấm ảnh quét nhanh hơn: app mở và đọc nhiều ảnh cùng lúc. Cách đọc ô tô không đổi, điểm và thứ tự bài như cũ.",
+  "Ảnh nào đọc quá lâu thì app tự đọc lại theo cách cũ, không đứng cả đợt.",
   "Mẫu 6 (phiếu của Bộ): phiếu in có vạch đen ở góc bị rỗng, lấm tấm không còn làm app bắt nhầm góc và nghiêng cả tờ.",
   "Tờ nào app vẫn không khớp được 4 góc thì vào mục \"Ảnh chưa định vị được\" để thầy cô chọn 4 góc, không chấm ra điểm sai nữa.",
   "Màn xem bài quét có nút \"Định vị lại 4 góc\": ảnh bị nghiêng, lệch ô thì chạm lại 4 góc để app đọc lại, bài cũ còn nguyên đến khi bấm Lưu.",
