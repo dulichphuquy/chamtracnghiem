@@ -1,4 +1,4 @@
-// Kiểm thử thống kê trong Excel (2.9.10): node test_thong_ke.js <index.html tuyệt đối>
+// Kiểm thử thống kê trong Excel (3.0.0): node test_thong_ke.js <index.html tuyệt đối>
 // Đợt giả (dữ liệu bịa) với điểm tối đa 7 / 6 / 10, nhiều lớp; đọc lại file .xlsx xuất ra, đếm lại từng mức điểm từ cột điểm rồi so với số app ghi.
 const { chromium } = require('playwright'); const fs = require('fs'), os = require('os'), path = require('path'), { execFileSync } = require('child_process');
 const [, , html] = process.argv, out = fs.mkdtempSync(path.join(os.tmpdir(), 'tk-')) + '/';

@@ -1,4 +1,4 @@
-// Kiểm thử sửa tay câu trả lời ngắn (2.9.10): ô gõ hiện số app đọc, hỏi lại khi gõ khác ô đã tô, nhật ký sửa, Excel
+// Kiểm thử sửa tay câu trả lời ngắn (3.0.0): ô gõ hiện số app đọc, hỏi lại khi gõ khác ô đã tô, nhật ký sửa, Excel
 // node test_sua_tay.js <index.html tuyệt đối> <1 ảnh Mẫu 6 từ gen_bo25.py> [thư mục lưu ảnh/]
 const { chromium } = require('playwright'); const fs = require('fs'); const [, , html, img, out] = process.argv;
 const ok = (c, m) => { console.log((c ? 'OK  ' : 'FAIL') + ' ' + m); if (!c) process.exitCode = 1; };
