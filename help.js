@@ -5,7 +5,7 @@
       ['dot', 'Các bước chuẩn bị một bài kiểm tra', `<ol>
         <li>Ở <b>📋 Đợt chấm</b> bấm <b>＋ Tạo đợt chấm mới</b>. Mỗi bài kiểm tra là một đợt (VD "KT 15 phút lần 2").</li>
         <li>Đặt tên, chọn <b>mẫu phiếu</b> đúng với phiếu đã phát cho học sinh, nhập <b>điểm từng phần</b>.</li>
-        <li>Nhập <b>đáp án</b> cho từng mã đề, bấm <b>✔ Lưu đáp án</b>, rồi <b>✔ Lưu đợt</b>.</li>
+        <li>Nhập <b>đáp án</b> cho từng mã đề, rồi bấm <b>✔ Lưu đợt</b>.</li>
         <li>App tự mở <b>👥 Lớp &amp; danh sách</b>: tick các lớp làm bài này, bấm <b>→ Bắt đầu chấm</b>.</li></ol>`],
       ['dot', 'Đợt chấm: Chưa chấm, Đang chấm, Chấm xong', `<ul>
         <li><b>Chưa chấm</b>: đợt đã tạo, chưa có bài nào. <b>Đang chấm</b>: đã có bài. Có thể mở nhiều đợt cùng lúc (VD khối 10 và khối 11 khác đề).</li>
@@ -70,7 +70,7 @@
         <li>Bấm <b>🖼 Chọn ảnh bài làm</b>, chọn cả thư mục ảnh scan. App chấm liền một mạch rồi báo: chấm được bao nhiêu ảnh, bao nhiêu bài cần xem lại.</li>
         <li>Bấm <b>▶ Rà soát lần lượt</b>: app mở từng bài cần xem. Sửa xong bấm <b>Lưu</b> là sang bài tiếp; hoặc dùng <b>‹ Bài trước / Bài tiếp ›</b>.</li>
         <li><b>Không đọc được SBD</b> (em không tô hoặc tô sai): gõ SBD ghi trên phiếu (hoặc vài chữ trong tên) vào ô <b>Sửa SBD</b>, chạm đúng em để gán bài.</li>
-        <li><b>Trả lời ngắn</b> đọc sai: chạm ô TL trong bảng, gõ số (vd 600, -1,5; nút ± đổi dấu) rồi bấm ✔.</li>
+        <li><b>Trả lời ngắn</b> đọc sai: chạm ô TL trong bảng, gõ số (vd 600, -1,5; nút ± đổi dấu) rồi bấm ✔. Phía trên ô gõ là số app đọc từ ảnh; số gõ khác ô học sinh đã tô thì app <b>hỏi lại</b>. Bấm <b>Theo ảnh</b> để bỏ số đã sửa.</li>
         <li><b>Ảnh chưa định vị được</b> (app không tự tìm được 4 góc phiếu) hiện dưới nút chọn ảnh và là mục đầu trong khung <b>Rà soát lỗi</b>, kèm lý do: <b>Xem</b> ảnh, <b>✋ Chọn 4 góc</b> (chạm 4 vạch góc phiếu; phiếu scan nằm ngang thì bấm <b>⟳ Xoay</b> cho đứng thẳng trước) để chấm, hoặc <b>Bỏ</b>. Danh sách được lưu trên máy, tải lại trang vẫn còn; bài lưu xong thì ảnh tự ra khỏi danh sách.</li>
         <li><b>Khung Rà soát lỗi</b> (Chấm bài › Xem &amp; sửa): mỗi loại lỗi một mục kèm số bài, xếp theo thứ tự nên sửa (chưa rõ học sinh → trùng → mã đề → tô nhiều ô, tô mờ). Chạm mục để xem các bài: tô nhiều ô/tô mờ có ảnh cắt đúng câu và nút A B C D Trống để sửa ngay, hoặc <b>Giữ nguyên như máy đọc</b>; chưa rõ học sinh có ô gõ SBD. Mục nào xong thì tự ẩn. Nút <b>▶ Mở lần lượt</b> mở từng bài, Lưu là sang bài tiếp.</li>
         <li>Một em có 2 bài (tô trùng SBD với bạn): mở bài trùng, khung đỏ dưới tên hiện <b>đủ các bài cùng SBD</b> kèm ảnh cắt vùng SBD và mã đề. So số tô trên phiếu, bài nào app đọc sai thì gõ SBD đúng ở bài đó rồi bấm <b>Đổi</b> – bài còn lại hết trùng.</li>
@@ -78,7 +78,7 @@
       ['', 'Chấm lại, xem lại bài đã chấm', `<ul>
         <li>Cuối trang là <b>Các lớp đã chấm trong đợt này</b>. Bấm <b>Xem &amp; sửa</b> ở một lớp để mở danh sách theo tên.</li>
         <li>Lọc <b>Cần xem lại</b> (bài có lỗi, tô nhiều ô), <b>Chưa rõ học sinh</b>, <b>Bài trùng</b>, <b>Chưa có bài</b> (để biết em nào còn thiếu: <b>📷 Chấm</b> bằng camera, <b>📁 Ảnh</b> chọn ảnh scan của đúng em đó, hoặc đánh dấu Vắng), <b>✎ Đã sửa tay</b>.</li>
-        <li>Mọi bài đều có một dòng; bài thầy cô đã sửa tay có dấu <b>✎</b> (Excel có cột Sửa tay).</li>
+        <li>Mọi bài đều có một dòng; bài thầy cô đã sửa tay có dấu <b>✎</b> – chạm câu có dấu ✎ để xem app đọc gì, sửa lúc nào, ở máy nào. Excel có cột <b>Sửa tay</b> và trang <b>Nhat ky sua</b>.</li>
         <li>Từng em: <b>Xem</b> bài, <b>Chấm lại</b>. Nhiều em: <b>Chọn nhiều em</b>, tick rồi Chấm lại (camera đếm số em còn lại) hoặc Xoá bài.</li>
         <li><b>↻ Chấm lại cả lớp</b>: khi chấm nhầm đợt/lớp hoặc muốn chụp lại từ đầu.</li></ul>`]] },
     tKq: { t: 'Hướng dẫn trang Kết quả', s: [
@@ -88,10 +88,11 @@
         <li>Bấm vào một loại để chỉ hiện các bài đó, rồi bấm từng bài để sửa.</li>
         <li>Có nút <b>Dọn bài trùng</b> khi một em có nhiều bài: app cho xem trước, mỗi em giữ bài chấm sau cùng.</li></ul>`],
       ['', 'Xuất Excel và ảnh', `<ul>
-        <li><b>Excel cả đợt</b> gồm: <b>Tong hop</b> (số câu đúng và điểm từng phần, Ghi chú, Nhắc học sinh, tên ảnh), <b>Thong ke</b> theo lớp và danh sách em chưa có bài, <b>Can xem lai</b> (bài còn cảnh báo, cột Đã xem để đánh dấu), mỗi lớp 1 trang chi tiết từng câu, <b>Dap an</b> (đáp án các mã + cách tính điểm), <b>Phan tich cau</b>.</li>
+        <li><b>Excel cả đợt</b> gồm: <b>Tong hop</b> (số câu đúng và điểm từng phần, Ghi chú, Nhắc học sinh, tên ảnh), <b>Thong ke</b> (bảng so sánh các lớp, đồ thị mức điểm và phổ điểm, danh sách em chưa có bài), <b>Can xem lai</b> (bài còn cảnh báo, cột Đã xem để đánh dấu), mỗi lớp 1 trang chi tiết từng câu, cuối trang có bảng thống kê của lớp, <b>Dap an</b> (đáp án các mã + cách tính điểm), <b>Phan tich cau</b>.</li>
         <li>Đề có tự luận (trắc nghiệm dưới 10 điểm): trang Tong hop có cột vàng <b>Điểm tự luận</b> để thầy cô điền, cột <b>Tổng</b> và trang Thống kê tự tính lại.</li>
         <li>Cột <b>Nhắc học sinh</b> ghi câu em tô nhiều ô, bỏ trống, tô nhạt, tẩy chưa sạch, để nhắc trước kì thi sau.</li>
         <li><b>Excel lớp này</b>: chỉ lớp đang chọn. Ô đáp án tô xanh (đúng), đỏ (sai, tô nhiều ô), cam (bỏ trống).</li>
+        <li><b>Mức điểm trong thống kê</b> tự theo điểm tối đa của đợt: 10 điểm chia Giỏi, Khá, Trung bình, Yếu, Kém (8 – 6,5 – 5 – 3,5); 7 điểm chia 7 – 5 – 3,5; điểm tối đa khác thì quy theo tỉ lệ, đạt là từ một nửa. Đợt có tự luận: nhập điểm vào cột vàng ở <b>Tong hop</b>, thống kê tổng điểm cả bài tự tính.</li>
         <li><b>Ảnh bài</b>: file .zip, cả đợt thì mỗi lớp một thư mục. Danh sách kì thi chung (có cột Lớp) thì ảnh chia theo lớp thật của học sinh (10A1, 10A2…), bài chưa rõ học sinh ở thư mục riêng; Excel cũng có trang Ca khoi và mỗi lớp thật một trang. Trên iPhone, chọn Lưu vào Tệp hoặc gửi Zalo ở bảng chia sẻ.</li></ul>`],
       ['', 'Chấm xong đợt', `<ul><li>Cuối trang có nút <b>✓ Chấm xong đợt</b>. Bấm vào, app tóm tắt: số bài, em chưa có bài, em vắng, bài còn trong Rà soát lỗi, ảnh chưa định vị được. Bấm <b>✓ Chấm xong đợt</b> để chuyển đợt vào Lịch sử, hoặc <b>Chưa, chấm tiếp</b> để đóng lại.</li><li>Chấm mỗi ngày một lớp thì cứ để đợt mở, chấm hết các lớp rồi mới bấm. Lỡ bấm nhầm: vào Lịch sử bấm Mở lại.</li></ul>`]] },
     tPt: { t: 'Hướng dẫn trang Phân tích', s: [

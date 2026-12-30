@@ -1,7 +1,14 @@
 {
- "version": "2.9.9",
- "date": "28/12/2026",
+ "version": "2.9.10",
+ "date": "30/12/2026",
  "notes": [
+  "Sửa câu trả lời ngắn: ô gõ hiện số app đọc từ ảnh, không hiện đáp án nữa để khỏi gõ nhầm theo đáp án.",
+  "Số gõ khác ô học sinh đã tô: app hỏi lại, kèm ảnh câu đó và điểm trước/sau, rồi mới lưu.",
+  "Nhật ký sửa tay: chạm câu có dấu ✎ để xem app đọc gì, sửa thành gì, lúc nào, ở máy nào. Excel có thêm trang \"Nhat ky sua\" (bài sửa từ bản cũ thì không có giờ, máy).",
+  "Excel có thống kê: cuối mỗi trang lớp là bảng mức điểm, điểm trung bình, cao nhất, thấp nhất, 3 câu sai nhiều nhất; cuối trang tổng là bảng so sánh các lớp. Mức điểm tự theo điểm tối đa của đợt (6, 7, 10…).",
+  "Trang \"Thong ke\" trong Excel làm lại: bảng so sánh các lớp, đồ thị mức điểm và phổ điểm từng lớp.",
+  "Sửa lỗi trang \"Thong ke\" đếm ra 0 trên Excel dùng dấu phẩy thập phân (máy cài tiếng Việt).",
+  "Cách app đọc phiếu giữ nguyên như bản 2.9.9.",
   "Mẫu 6 (phiếu của Bộ): sửa lỗi tờ scan bị xô nhẹ làm app báo bỏ trống câu trả lời ngắn mà học sinh đã tô.",
   "Khi ảnh lệch quá, app báo vàng \"Ảnh lệch, có thể đọc sót\" để thầy cô xem lại, không lặng lẽ ghi bỏ trống.",
   "Bài đã chấm bằng bản cũ không tự đổi điểm: chấm lại bài nghi ngờ, hoặc mở bài để sửa tay.",

@@ -45,6 +45,7 @@ const ok = (c, m) => { console.log((c ? 'OK  ' : 'FAIL') + ' ' + m); if (!c) pro
   // sửa TLN bằng ô gõ
   await p.click('#rvGrid [data-g="p3:0"]'); await p.waitForTimeout(200); ok(await p.isVisible('#rvTl'), 'chạm ô TL1 → hiện ô gõ số');
   await p.fill('#rvTl', '-1.5'); await p.screenshot({ path: out + '6_sua-tln.png' }); await p.click('#rvPick [data-tl=ok]'); await p.waitForTimeout(300);
+  ok(await p.isVisible('#askModal'), 'gõ khác ô đã tô → hỏi lại'); await p.click('#askModal [data-ask="1"]'); await p.waitForTimeout(300); // 2.9.10
   const tl = (await p.textContent('#rvGrid [data-g="p3:0"]')).replace(/\s+/g, ' '); ok(/-1,5/.test(tl) && /✎/.test(tl), 'TL1 = -1,5 có ✎: ' + tl);
   await p.screenshot({ path: out + '7_da-sua-tln.png' });
   console.log('ERR', errs); await b.close();
