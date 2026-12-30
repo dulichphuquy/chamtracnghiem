@@ -554,6 +554,7 @@
     for (let r = 0; r < 4; r++) { const pts = [0, 1, 2, 3].map(k => q0[(k + r) % 4]), H = homography(tp.corner.pts, pts); if (!H) continue;
       const sc = dashScore(img, H, tp); if (best && sc >= 25 && sc >= best.sc * 0.6 && (!best.r0 || sc > best.sc)) best = { sc, H, pts, r0: true }; }
     if (!best || best.sc < 25) return null;
+    best.alts = top.filter(t => t.sc >= 25 && t !== best).sort((a, b) => b.sc - a.sc);
     return best;
   }
   // 4 góc chạm tay → thử 4 chiều xoay
@@ -561,6 +562,13 @@
   function cornerOrders(p) {
     const area = p.reduce((s, a, i) => { const b = p[(i + 1) % 4]; return s + a[0] * b[1] - b[0] * a[1]; }, 0), q = area < 0 ? p.slice().reverse() : p;
     return [0, 1, 2, 3].map(r => [0, 1, 2, 3].map(k => q[(k + r) % 4]));
+  }
+  // độ đậm trung bình của vạch góc nhạt nhất so với vạch mép điển hình (1 = đủ đậm, ~0 = chỗ đó không có vạch)
+  function cornerInk(img, H, tp) {
+    const { w, h } = tp.dash, P = (x, y) => { const [u, v] = apply(H, x, y), xi = Math.round(u), yi = Math.round(v); return xi < 0 || yi < 0 || xi >= img.w || yi >= img.h ? 255 : img.g[yi * img.w + xi]; };
+    const v = tp.timing.map(([x, y]) => { let s = 0, o = 0;
+      for (let i = -3; i <= 3; i++) { for (const j of [-0.25, 0, 0.25]) s += P(x + i * w * 0.12, y + j * h) / 3; o += (P(x + i * w * 0.12, y - h * 1.6) + P(x + i * w * 0.12, y + h * 1.6)) / 2; } return (o - s) / 7; });
+    const m = [...v].sort((a, b) => a - b)[v.length >> 1]; return Math.min(...v.slice(0, 4)) / Math.max(1, m);
   }
   function processDash(img, tp, opt) {
     let H, pts;
@@ -576,10 +584,19 @@
       let b = null; for (const t of top) { const sc = dashScore(img, t.H, tp); if (!b || sc > b.sc) b = Object.assign(t, { sc }); }
       if (!b) return { ok: false, reason: 'Không tính được phối cảnh' }; H = b.H; pts = b.pts; }
     else { // tự tìm: lần 1 như thường; không thấy hoặc đọc ra ô lệch (chọn nhầm góc) → lần 2 làm mờ + đóng lỗ (vạch in nhạt, lấm tấm khi scan)
-      let last = null;
+      // Vạch mép phải + mép dưới có thể khớp đẹp dù góc trái bắt nhầm nét chữ (vạch góc in lấm tấm) → kiểm bằng ô tròn in sẵn + 4 vạch góc.
+      // Nghi sai thì thử các bộ góc khác, chỉ thay khi ô tròn khớp hơn hẳn; không có bộ nào hơn thì giữ như cũ, trừ khi 4 góc không có vạch đen → báo để chọn góc bằng tay.
+      const med = r => r.ok && r.fit ? [...r.fit].sort((a, b) => a - b)[r.fit.length >> 1] : -1;
+      let first = null, best = null, last = null;
       for (const cl of [false, true]) { const f = findDashSheet1(img, tp, null, cl); if (!f) continue;
-        const r = dashFinish(img, tp, f.H); if (r.ok) return r; last = r; }
-      return last || { ok: false, reason: 'Không thấy đủ các vạch đen ở 4 góc và mép phiếu' };
+        for (const t of [f].concat(f.alts)) { const r = dashFinish(img, tp, t.H); if (!r.ok) { last = last || r; continue; }
+          if (!first) { first = best = r; if (med(r) >= 0.6 * dashScore(img, r.H, tp)) return r; }
+          else if (med(r) > med(best)) best = r; }
+        if (first && med(best) >= 0.6 * dashScore(img, best.H, tp)) break; }
+      if (!first) return last || { ok: false, reason: 'Không thấy đủ các vạch đen ở 4 góc và mép phiếu' };
+      const r = med(best) >= 1.8 * med(first) ? best : first;
+      if (med(r) < 0.35 * dashScore(img, r.H, tp) && cornerInk(img, r.H, tp) < 0.4) return { ok: false, reason: 'Định vị chưa đúng: góc phiếu không khớp vạch đen' };
+      return r;
     }
     return dashFinish(img, tp, H);
   }
