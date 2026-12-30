@@ -245,7 +245,7 @@
   #helpBody .ht { border-collapse:collapse; width:100%; font-size:14px; margin:6px 0; } #helpBody .ht td, #helpBody .ht th { border:1px solid #e2e8f0; padding:6px; vertical-align:top; text-align:left; } #helpBody .ht th { background:#f1f5f9; }
   #helpBody code { background:#f1f5f9; padding:1px 4px; border-radius:4px; }
   #btnCamHelp { position:absolute; right:10px; bottom:calc(64px + env(safe-area-inset-bottom)); background:rgba(0,0,0,.55); color:#fff; border:0; border-radius:20px; padding:10px 14px; font-weight:700; font-size:15px; display:none; } #camBox.on #btnCamHelp { display:block; }
-  #rv.key .rvWho, #rv.key #rvHelp, #rv.key #rvDl { display:none; }
+  #rv.key .rvWho, #rv.key #rvLoc, #rv.key #rvHelp, #rv.key #rvDl { display:none; }
   #rvKeyMa { display:none; align-items:center; gap:10px; margin:8px 0 0; flex-wrap:wrap; } #rv.key #rvKeyMa { display:flex; }
   #rvKeyMa label { display:flex; align-items:center; gap:8px; font-weight:700; margin:0; } #rvKeyMaIn { width:92px; font-size:24px; font-weight:800; text-align:center; letter-spacing:4px; padding:6px; border:2px solid #0f766e; border-radius:10px; }
   #rvKeyMa.bad #rvKeyMaIn { border-color:#e11d2e; background:#fef2f2; } #rvKeyMa .help { flex:1; min-width:150px; margin:0; }
@@ -425,6 +425,7 @@
   <div id="rvName"></div><div id="rvScore"></div>
   <div id="rvWhy"></div>
   <div id="rvDup"></div>
+  <button id="rvLoc" class="big sec" style="display:none;padding:8px;font-size:14px" title="Dùng khi ảnh bị nghiêng hoặc vòng tô lệch khỏi ô">✋ Ảnh nghiêng, lệch ô? Định vị lại 4 góc</button>
   <div id="rvZoom"><canvas id="rvCanvas"></canvas><div class="zb"><button data-z="in" aria-label="Phóng to">＋</button><button data-z="out" aria-label="Thu nhỏ">－</button><button data-z="fit" aria-label="Vừa khung">⤢</button></div></div>
   <div id="rvKeyMa"><label>Mã đề <input id="rvKeyMaIn" type="text" inputmode="numeric" maxlength="3" autocomplete="off"></label><span class="help">Đọc sai thì gõ lại 3 số, hoặc chạm ô mã đề trên ảnh.</span></div>
   <div id="rvGrid"></div><div id="rvPick"></div>
