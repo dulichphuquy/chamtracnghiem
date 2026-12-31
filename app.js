@@ -438,6 +438,57 @@
     if (res.ok) { res.base = grayToImage(res.warp); delete res.warp; }
     return res;
   }
+  // ---- ĐỌC NHIỀU ẢNH SCAN CÙNG LÚC ----
+  // Mỗi luồng nền tự giải nén, đọc phiếu (vẫn đúng hàm analyze) và nén ảnh nắn. Ảnh nào luồng nền không trả lời
+  // (treo, lỗi, máy cũ) thì đọc lại bằng cách từng ảnh như trước, nên không bao giờ đứng cả đợt.
+  const scanPool = {
+    url: null, idle: [], q: [], n: 0,
+    size() { const c = navigator.hardwareConcurrency || 2, phone = /Android|iPhone|iPad|Mobile/i.test(navigator.userAgent) || (navigator.maxTouchPoints > 1 && /Mac/.test(navigator.userAgent)); return window.__scanN || Math.max(1, Math.min(phone ? 3 : 6, c - 1)); },
+    open() {
+      this.close(); if (window.__noWorker || typeof OffscreenCanvas === 'undefined' || typeof createImageBitmap === 'undefined') return 0;
+      const src = ['sCore', 'sTpl'].map(id => (document.getElementById(id) || {}).textContent || '').join('\n'); if (!/root\.OMR/.test(src)) return 0;
+      const code = src + '\nconst analyze = ' + analyze.toString() + `;
+      let cv; onmessage = async e => { const d = e.data; let r; try {
+        const bm = await createImageBitmap(new Blob([d.buf], { type: d.type }), { imageOrientation: 'from-image' });
+        const k = Math.min(1, 2600 / Math.max(bm.width, bm.height)), w = Math.round(bm.width * k), h = Math.round(bm.height * k);
+        cv = cv || new OffscreenCanvas(w, h); cv.width = w; cv.height = h; const c = cv.getContext('2d', { willReadFrequently: true }); c.drawImage(bm, 0, 0, w, h); bm.close();
+        r = analyze(c.getImageData(0, 0, w, h).data, w, h, d.tpl, undefined, d.ink);
+        if (r.ok) { const o = new OffscreenCanvas(r.warp.w, r.warp.h); o.getContext('2d').putImageData(new ImageData(r.warp.data, r.warp.w, r.warp.h), 0, 0); r.blob = await o.convertToBlob({ type: 'image/jpeg', quality: .8 }); delete r.warp; }
+      } catch (err) { r = { err: String(err) }; } postMessage(r); };`;
+      try { this.url = URL.createObjectURL(new Blob([code], { type: 'text/javascript' })); this.n = this.size(); for (let i = 0; i < this.n; i++) this.idle.push(new Worker(this.url)); } catch (e) { this.close(); }
+      return this.n;
+    },
+    close() { this.idle.forEach(w => w.terminate()); this.idle = []; this.q = []; this.n = 0; if (this.url) URL.revokeObjectURL(this.url); this.url = null; },
+    // trả null khi luồng nền không đọc được / quá hạn
+    async run(buf, type, tpl) {
+      if (!this.n) return null;
+      const w = this.idle.pop() || await new Promise(r => this.q.push(r)); let tm;
+      const r = await new Promise(res => { w.onmessage = e => res(e.data); w.onerror = () => res(null); tm = setTimeout(() => res(null), window.__scanWait || 20000);
+        try { w.postMessage({ buf, type, tpl, ink: S.ink }); } catch (e) { res(null); } });
+      clearTimeout(tm); let w2 = w; if (!r) { w.terminate(); w2 = new Worker(this.url); this.lost = (this.lost || 0) + 1; }
+      const nx = this.q.shift(); if (nx) nx(w2); else this.idle.push(w2);
+      return r && !r.err ? r : null;
+    }
+  };
+  async function readFileOne(file) { // cách cũ: đọc từng ảnh ở luồng chính
+    const img = await blobToImg(file); if (!img) return { ok: false, reason: 'không mở được ảnh', noOpen: 1 };
+    let w = img.naturalWidth, h = img.naturalHeight; const k = Math.min(1, 2600 / Math.max(w, h)); w = Math.round(w * k); h = Math.round(h * k);
+    const res = readImage(img, w, h, S.tpl); URL.revokeObjectURL(img.src);
+    if (res.ok) { res.blob = await canvasToBlob(res.base, .8); delete res.base; }
+    return res;
+  }
+  // đọc cả loạt; each(i, res) được gọi lần lượt theo đúng thứ tự ảnh đã chọn; tick(xong) để vẽ tiến trình
+  async function readFiles(files, each, tick) {
+    const n = scanPool.open(), out = new Array(files.length); let next = 0, done = 0, put = 0, chain = Promise.resolve(), one = Promise.resolve();
+    const lane = async () => { while (next < files.length) { const i = next++; let r = null;
+      if (n) { let buf = null; try { buf = await files[i].arrayBuffer(); } catch (e) { } if (buf) r = await scanPool.run(buf, files[i].type, S.tpl); }
+      if (!r) r = await (one = one.then(() => readFileOne(files[i])).catch(e => ({ ok: false, reason: String(e && e.message || e) }))); // đọc lại lần lượt
+      out[i] = r; done++; tick(done);
+      chain = chain.then(async () => { while (put < files.length && out[put]) { const j = put++, x = out[j]; out[j] = 1; await each(j, x); } }); await chain;
+      if (!n) await new Promise(r => setTimeout(r, 0)); } };
+    // mở trước thêm vài ảnh (ảnh trên ổ mạng tải lâu) trong lúc các luồng đang đọc
+    try { await Promise.all(Array.from({ length: n ? n + 2 : 1 }, lane)); await chain; } finally { scanPool.close(); }
+  }
   function makeRec(read, cls, src, tplId) {
     { const tp = TPL.get(tplId); // lớp chưa có mã: bài đầu tiên đọc được mã nào (chưa lớp nào dùng) thì tự gán
       if (cls && tp.lop && tp.lop.length && read.lop != null && !isExam(cls) && maLopOf(cls) == null && !clsOfMaLop(read.lop)) {
@@ -1156,20 +1207,16 @@
         if (!files.length) { $('#upMsg').textContent = 'Không có ảnh mới để chấm.'; return; }
       } }
     let ok = 0; const bad = [], t0 = Date.now(); failDrop(FAILS.filter(f => f.cls === S.cur && files.some(x => x.name === f.name)));
-    for (let i = 0; i < files.length; i++) {
-      { const pc = Math.round(i / files.length * 100), el = (Date.now() - t0) / 1000, left = i ? Math.round(el / i * (files.length - i)) : null;
-        $('#upMsg').innerHTML = `<div class="prog"><i style="width:${pc}%"></i></div><div class="progT"><span>Đang chấm ảnh <b>${i + 1}</b>/${files.length} · đọc được ${ok}${bad.length ? ` · <span class="bad">lỗi ${bad.length}</span>` : ''}</span><span>${pc}%${left != null ? ` · còn ~${left < 60 ? left + ' giây' : Math.ceil(left / 60) + ' phút'}` : ''}</span></div>`; if (!i) $('#upMsg').scrollIntoView({ block: 'nearest' }); }
-      const img = await blobToImg(files[i]);
-      if (!img) { bad.push(files[i].name); await failAdd(files[i], 'không mở được ảnh'); continue; }
-      let w = img.naturalWidth, h = img.naturalHeight; const k = Math.min(1, 2600 / Math.max(w, h)); w = Math.round(w * k); h = Math.round(h * k);
-      const res = readImage(img, w, h, S.tpl); URL.revokeObjectURL(img.src);
-      if (!res.ok) { bad.push(files[i].name + ' (' + res.reason + ')'); await failAdd(files[i], res.reason); continue; }
+    const prog = n => { const pc = Math.round(n / files.length * 100), el = (Date.now() - t0) / 1000, left = n ? Math.round(el / n * (files.length - n)) : null;
+      $('#upMsg').innerHTML = `<div class="prog"><i style="width:${pc}%"></i></div><div class="progT"><span>Đang chấm: xong <b>${n}</b>/${files.length} ảnh · đọc được ${ok}${bad.length ? ` · <span class="bad">lỗi ${bad.length}</span>` : ''}</span><span>${pc}%${left != null ? ` · còn ~${left < 60 ? left + ' giây' : Math.ceil(left / 60) + ' phút'}` : ''}</span></div>`; };
+    prog(0); $('#upMsg').scrollIntoView({ block: 'nearest' });
+    await readFiles(files, async (i, res) => {
+      if (!res.ok) { bad.push(files[i].name + (res.noOpen ? '' : ' (' + res.reason + ')')); await failAdd(files[i], res.reason); return; }
       const rec = makeRec(res.read, S.cur, files[i].name, S.tpl);
-      await idbPut(rec.id, await canvasToBlob(res.base, .8));
+      await idbPut(rec.id, res.blob);
       if (flags(rec).some(x => x[0] === 'stt' || x[0] === 'lech')) await idbPut('org_' + rec.id, files[i]); // giữ ảnh gốc để Định vị lại được ngay
       R.push(rec); ok++;
-      await new Promise(r => setTimeout(r, 0));
-    }
+    }, prog);
     saveRes(); renderAll();
     const rq = S.cur ? reviewQueue(S.cur) : [], nq = rq.length;
     $('#upMsg').innerHTML = `Đã chấm <b>${ok}</b>/${files.length} ảnh.` + (bad.length ? ` <span class="bad">${bad.length} ảnh chưa định vị được (có trong khung Rà soát lỗi).</span>` : '') + (nq ? ` <span class="bad">${nq} bài cần xem lại: ${lookSum(rq)}.</span>` : bad.length ? '' : ' ✔ Không có bài nào cần xem lại.') + (nq || bad.length ? '<button class="big go" data-up="rsb">⚠ Mở khung Rà soát lỗi</button>' : '');
