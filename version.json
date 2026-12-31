@@ -1,7 +1,8 @@
 {
- "version": "3.0.3",
+ "version": "3.0.4",
  "date": "31/12/2026",
  "notes": [
+  "Mẫu 6 (phiếu của Bộ): dãy vạch đen bên phải bị cắt cụt, in mờ hoặc mất hẳn thì app dựa vào hai góc trái và hàng vạch dưới để tự định vị.",
   "Mẫu 6 (phiếu của Bộ): vạch đen ở góc bị cắt cụt, rỗng hoặc mất khi photo thì app vẫn tự định vị, nhờ suy ra từ các vạch còn lại và các ô tròn in sẵn.",
   "App tự kiểm lại vị trí bằng ô tròn in sẵn: tờ nào không khớp thì đưa vào \"Ảnh chưa định vị được\", không chấm ra điểm sai.",
   "Bài đã chấm bằng bản cũ không tự đổi. Lô nào có nhiều ảnh lỗi định vị thì chọn lại cả lô rồi bấm \"Chấm lại, thay bài cũ\".",

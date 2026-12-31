@@ -479,6 +479,11 @@
     src.forEach(([x, y], i) => { const [u, w] = dst[i]; add([x, y, 1, 0, 0, 0, -u * x, -u * y], u); add([0, 0, 0, x, y, 1, -w * x, -w * y], w); });
     const h = solve(N, v); return h ? h.concat([1]) : null;
   }
+  function lsqSim(S) { // dời + xoay + tỉ lệ khớp nhất cho các cặp [điểm mẫu, điểm ảnh]
+    const n = S.length, m = [0, 0, 0, 0]; S.forEach(([p, q]) => { m[0] += p[0] / n; m[1] += p[1] / n; m[2] += q[0] / n; m[3] += q[1] / n; });
+    let a = 0, b = 0, d = 0; S.forEach(([p, q]) => { const x = p[0] - m[0], y = p[1] - m[1], u = q[0] - m[2], v = q[1] - m[3]; a += x * u + y * v; b += x * v - y * u; d += x * x + y * y; });
+    if (!d) return null; a /= d; b /= d; return [a, -b, m[2] - a * m[0] + b * m[1], b, a, m[3] - b * m[0] - a * m[1], 0, 0, 1];
+  }
   // khối tối gần p (ảnh gốc) – tâm vạch đen; rr: bán kính vùng tìm (px)
   function refineDash(img, p, rr) {
     const x0 = Math.max(0, Math.round(p[0] - rr)), y0 = Math.max(0, Math.round(p[1] - rr)), x1 = Math.min(img.w - 1, Math.round(p[0] + rr)), y1 = Math.min(img.h - 1, Math.round(p[1] + rr));
@@ -565,13 +570,16 @@
   }
   // Vạch góc mất, rỗng hoặc bị cắt cụt (photo lệch lề): phiếu có kích thước cố định nên chỉ cần 2 vạch rõ, cách xa nhau, ở mép phải
   // là suy ra vị trí, độ nghiêng, tỉ lệ của cả tờ. Vạch đó là vạch góc hay vạch kế bên thì thử cả, chấm bằng toàn bộ vạch mép.
-  function edgeSheet(img, tp, cl) {
+  // low = true: mép phải hỏng cả dãy thì làm y như vậy với hàng vạch dưới, chấm bằng hàng dưới và hai góc trái.
+  const lowSide = tp => { const C = tp.corner.pts; return tp.timing.slice(4).filter(p => p[1] === C[3][1]).sort((a, b) => a[0] - b[0]); };
+  function edgeSheet(img, tp, cl, low) {
     const bl = findDashSheet1(img, tp, { blobs: 'full' }, cl) || []; if (bl.length < 12) return [];
-    const C = tp.corner.pts, side = tp.timing.slice(4), rt = [C[1]].concat(side.filter(p => p[0] === C[1][0]), [C[2]]), quick = { timing: side.filter((_, i) => i % 4 === 0), dash: tp.dash };
+    const C = tp.corner.pts, side = tp.timing.slice(4), rt = low ? [C[3]].concat(lowSide(tp), [C[2]]) : [C[1]].concat(side.filter(p => p[0] === C[1][0]), [C[2]]);
+    const quick = { timing: low ? [C[0], C[3]].concat(lowSide(tp)) : side.filter((_, i) => i % 4 === 0), dash: tp.dash }, e0 = low ? 3 : 1;
     const dirs = [[1, 1], [-1, 1], [-1, -1], [1, -1]], ext = dirs.map(([a, c]) => bl.slice().sort((p, q) => (a * p[0] + c * p[1]) - (a * q[0] + c * q[1])).slice(0, 12)), top = [], S = Math.min(img.w, img.h);
-    for (let r = 0; r < 4; r++) for (const t of ext[(1 + r) % 4]) for (const b of ext[(2 + r) % 4]) {
+    for (let r = 0; r < 4; r++) for (const t of ext[(e0 + r) % 4]) for (const b of ext[(2 + r) % 4]) {
       const vx = b[0] - t[0], vy = b[1] - t[1]; if (Math.hypot(vx, vy) < S * 0.4) continue;
-      for (const p of rt.slice(0, 4)) for (const q of rt.slice(-4)) { const k = 1 / (q[1] - p[1]), dx = vx * k, dy = vy * k, m = Math.hypot(dx, dy); // px trên ảnh ứng với 1 mm dọc
+      for (const p of rt.slice(0, 4)) for (const q of rt.slice(-4)) { const L = low ? q[0] - p[0] : q[1] - p[1], dx = (low ? -vy : vx) / L, dy = (low ? vx : vy) / L, m = Math.hypot(dx, dy); // px trên ảnh ứng với 1 mm dọc
         if (m * tp.W > Math.max(img.w, img.h) * 1.15 || m * tp.W < S * 0.4) continue;
         const H = [dy, dx, t[0] - dy * p[0] - dx * p[1], -dx, dy, t[1] + dx * p[0] - dy * p[1], 0, 0, 1];
         const sc = dashScore(img, H, quick); if (sc >= 25) top.push({ sc, H }); } }
@@ -579,19 +587,23 @@
       const o = apply(t.H, C[0][0], C[0][1]); if (out.every(u => { const v = apply(u, C[0][0], C[0][1]); return Math.hypot(v[0] - o[0], v[1] - o[1]) > S * 0.015; })) out.push(t.H); if (out.length >= 3) break; }
     return out;
   }
-  function edgeFinish(img, tp, H) {
-    const side = tp.timing.slice(4), sc = { timing: side, dash: tp.dash }, pxmm = Math.hypot(...[0, 1].map(i => apply(H, 100, 150)[i] - apply(H, 101, 150)[i]));
+  function edgeFinish(img, tp, H, low) {
+    const side = low ? [tp.corner.pts[0], tp.corner.pts[3]].concat(lowSide(tp)) : tp.timing.slice(4), sc = { timing: side, dash: tp.dash }, pxmm = Math.hypot(...[0, 1].map(i => apply(H, 100, 150)[i] - apply(H, 101, 150)[i]));
     const blks = [tp.sbd.flat(), tp.ma.flat()]; for (let k = 0; k < tp.p1.length; k += 10) blks.push(tp.p1.slice(k, k + 10).flat());
     for (let k = 0; k < tp.p2.length; k += 2) blks.push(tp.p2.slice(k, k + 2).flat(2)); tp.p3.forEach(q => blks.push(q.flat()));
     const fit = (src, dst) => { const h = lsqHomography(src, dst); if (!h) return null;
       const err = src.map((p, i) => { const q = apply(h, p[0], p[1]); return Math.hypot(q[0] - dst[i][0], q[1] - dst[i][1]); }), lim = Math.max(pxmm * 0.6, [...err].sort((a, b) => a - b)[Math.floor(err.length * 0.8)] * 2);
       return lsqHomography(src.filter((_, i) => err[i] <= lim), dst.filter((_, i) => err[i] <= lim)); };
+    const four = (bs, o) => { const xs = bs.map(b => b.x), ys = bs.map(b => b.y), r = []; for (const x of [Math.min(...xs), Math.max(...xs)]) for (const y of [Math.min(...ys), Math.max(...ys)]) r.push([[x, y], apply(H, x + o.dx, y + o.dy)]); return r; };
+    if (low) { // chỉ có hàng vạch dưới làm chỗ dựa: nắn dần từ dưới lên, mỗi hàng khối ô tròn khớp xong mới tới hàng trên, để phía trên không lệch cả ô
+      const S = lowSide(tp).map(p => [p, refineDash(img, apply(H, p[0], p[1]), pxmm * 1.6)]).filter(x => x[1]); if (S.length < 8) return null;
+      H = lsqSim(S) || H; const top = bs => Math.min(...bs.map(b => b.y)), rows = [...new Set(blks.map(top))].sort((a, b) => b - a);
+      for (const y of rows) { for (const bs of blks) if (top(bs) === y) { const o = alignBlock(img, H, bs, 10, 12); if (o.s >= 8) S.push(...four(bs, o)); } H = lsqSim(S) || H; } }
     for (let it = 0; it < 4; it++) { const src = [], dst = [];
       side.forEach(p => { const e = apply(H, p[0], p[1]), q = refineDash(img, e, pxmm * 1.6); if (q && Math.hypot(q[0] - e[0], q[1] - e[1]) <= pxmm * 1.2) { src.push(p); dst.push(q); } });
       if (src.length < side.length * 0.5) return null;
-      if (it) for (const bs of blks) { const o = alignBlock(img, H, bs, 10, 12); if (!(o.s >= 8)) continue;
-        const xs = bs.map(b => b.x), ys = bs.map(b => b.y); // 4 góc khối cùng một độ dời: giữ được cả hướng của khối
-        for (const x of [Math.min(...xs), Math.max(...xs)]) for (const y of [Math.min(...ys), Math.max(...ys)]) { src.push([x, y]); dst.push(apply(H, x + o.dx, y + o.dy)); } }
+      if (it || low) for (const bs of blks) { const o = alignBlock(img, H, bs, 10, 12); if (!(o.s >= 8)) continue;
+        for (const [p, q] of four(bs, o)) { src.push(p); dst.push(q); } } // 4 góc khối cùng một độ dời: giữ được cả hướng của khối
       const h = fit(src, dst); if (!h) return null; H = h; }
     if (dashScore(img, H, sc) < 25) return null;
     const r = readT(img, tp, H, tp.corner.pts.map(p => apply(H, p[0], p[1]))); return r.ok ? r : null;
@@ -617,6 +629,7 @@
       for (const cl of [false, true]) for (const h of edgeSheet(img, tp, cl)) { const r = edgeFinish(img, tp, h); if (r && put(r, 0.87)) return best; }
       const f1 = findDashSheet1(img, tp, null, true), alts = (f1 ? [f1].concat(f1.alts) : []).concat(f0 ? f0.alts : []);
       for (const t of alts) { const r = dashFinish(img, tp, t.H); if (put(r, 0.87)) return best; }
+      if (!best || best.share < 0.87) for (const cl of [false, true]) for (const h of edgeSheet(img, tp, cl, true)) { const r = edgeFinish(img, tp, h, true); if (r && put(r, 0.87)) return best; }
       if (!best) return last || { ok: false, reason: 'Không thấy đủ các vạch đen ở 4 góc và mép phiếu' };
       return best.share >= 0.85 ? best : { ok: false, reason: 'Định vị chưa đúng: ô tròn trên phiếu không khớp mẫu' };
     }
