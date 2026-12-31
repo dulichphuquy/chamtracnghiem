@@ -14,6 +14,14 @@ const doc = file => {
         if (fm) f.push(un(fm[1])); a[k] = v == null ? '' : /t="(inlineStr|str|s)"/.test(c[2]) ? un(v) : +v; } }
     o[n] = { rows: Array.from(rows, r => r || []), f, ve: /<drawing /.test(x) }; });
   return { names, o, charts: ls.filter(n => /^xl\/charts\/chart\d+\.xml$/.test(n)).length }; };
+// lỗi làm Excel đòi "sửa file": ô gộp chồng nhau, ngắt trang trùng, liên kết tới trang không có
+const kiemXml = file => { const cat = n => execFileSync('unzip', ['-p', file, n], { maxBuffer: 1 << 28 }).toString(), names = [...cat('xl/workbook.xml').matchAll(/<sheet name="([^"]*)"/g)].map(m => un(m[1])), so = c => [...c].reduce((s, h) => s * 26 + h.charCodeAt(0) - 64, 0);
+  if (new Set(names.map(n => n.toLowerCase())).size < names.length) return 'trùng tên trang';
+  for (let i = 0; i < names.length; i++) { const x = cat(`xl/worksheets/sheet${i + 1}.xml`), da = new Set(); if (names[i].length > 31) return names[i];
+    for (const [, a, b, c, d] of x.matchAll(/<mergeCell ref="([A-Z]+)(\d+):([A-Z]+)(\d+)"/g)) for (let r = +b; r <= +d; r++) for (let k = so(a); k <= so(c); k++) { const t = r + ',' + k; if (da.has(t)) return names[i] + ' ' + t; da.add(t); }
+    const bk = [...x.matchAll(/<brk id="(\d+)"/g)].map(m => +m[1]); if (bk.some((v, j) => v < 1 || j && v <= bk[j - 1])) return names[i] + ' ngắt trang ' + bk;
+    for (const [, l] of x.matchAll(/<hyperlink [^>]*location="'([^"]*)'!A1"/g)) if (!names.includes(un(l).replace(/''/g, "'"))) return 'liên kết ' + l; }
+  return ''; };
 // mức điểm mong đợi: [từ, đến dưới]
 const MUC = { ex7: [[7], [5, 7], [3.5, 5], [0, 3.5]], l6: null, l10: [[8], [6.5, 8], [5, 6.5], [3.5, 5], [0, 3.5]], l1: [[8], [6.5, 8], [5, 6.5], [3.5, 5], [0, 3.5]] };
 const soi = (mode, w, soLop) => {
@@ -52,5 +60,14 @@ const chay = async mode => { const b = await chromium.launch(), ctx = await b.ne
   const tai = async (s, n) => { const [d] = await Promise.all([p.waitForEvent('download', { timeout: 30000 }), p.evaluate(s => document.querySelector(s).click(), s)]); await d.saveAs(out + mode + n); return doc(out + mode + n); };
   soi(mode, await tai('#btnXlsxDot', '_dot.xlsx'), cfg.n);
   const w1 = await tai('#btnXlsx', '_lop.xlsx'); ok(w1.names.includes('Thong ke') && w1.charts >= 1, `${mode}: Excel lớp này cũng có trang Thong ke và đồ thị`);
+  // phân tích: trang chung, so sánh lớp, mỗi lớp một trang "PT …", mỗi mã một trang; số bài và trung bình khớp trang Thong ke; Excel không báo lỗi file
+  await p.click('nav button[data-tab="tPt"]'); await p.waitForTimeout(200); if (!cfg.ex && cfg.n > 1) await p.selectOption('#ptCls', { label: 'Tất cả các lớp' });
+  const pt = await tai('#btnPtXlsx', '_pt.xlsx'), w = doc(out + mode + '_dot.xlsx'), tk = w.o['Thong ke'].rows, so = pt.o['So sanh lop'], n = cfg.n > 1 ? cfg.n : 0;
+  for (const [t, f] of [['phân tích', pt], ['cả đợt', w]]) ok(f.names.filter(x => /^PT /.test(x)).length === n && f.names.filter(x => /^Ma /.test(x)).length === 4 && f.names.includes('Phan tich') && !!f.o['So sanh lop'] === n > 0, `${mode}: Excel ${t} đủ trang chung, ${n} trang PT, 4 trang mã đề`);
+  if (n) { const cl = tk.slice(2, 2 + n), dong = so.rows.filter(r => /^\d+\. /.test(r[1] || '')); ok(dong.length === n && dong.every((r, i) => { const [, l] = r[1].match(/^\d+\. (.*)/), t = cl.find(c => c[0] === l), P = pt.o['PT ' + l].rows; return t && t[2] === r[2] && t[5] === r[7] && P.some(z => z[1] === t[2] && z[9] === t[5]) && (!i || dong[i - 1][7] >= r[7]); }), `${mode}: so sánh lớp xếp từ cao xuống thấp, số bài và trung bình khớp trang Thong ke`); }
+  for (const f of ['_pt.xlsx', '_dot.xlsx']) { const xau = kiemXml(out + mode + f); ok(!xau, `${mode}${f}: ô gộp không chồng nhau, liên kết và ngắt trang hợp lệ ${xau}`); }
+  const [h] = await Promise.all([p.waitForEvent('download'), p.click('#btnPtHtml')]); await h.saveAs(out + mode + '.html'); const q = await ctx.newPage(); let jl = ''; q.on('pageerror', e => jl = e.message); q.on('request', r => { if (!r.url().startsWith('file:') && !r.url().startsWith('data:')) jl = r.url(); });
+  await q.goto('file://' + out + mode + '.html'); const kq = await q.evaluate(n => { const v = document.querySelector('#v'), m = document.querySelector('#m'), hien = () => [...document.querySelectorAll('section')].filter(s => !s.hidden).length, a = hien(); m.value = m.options[1].value; m.onchange(); const b = hien(); if (n) { v.value = 'so'; v.onchange(); } return [v.options.length, m.options.length, a, b, !n || /So sánh các lớp/.test(document.querySelector('section[data-v=so]:not([hidden])').textContent), document.body.textContent.includes('Học sinh 1')]; }, n);
+  ok(!jl && String(kq) === String([1 + (n ? n + 1 : 0), 5, 1, 2, true, false]), `${mode}: báo cáo HTML chọn được lớp, mã đề, không gọi mạng, không có tên học sinh ${jl}`);
   await b.close(); };
 Promise.all(['ex7', 'l6', 'l10', 'l1'].map(chay)).catch(e => { console.log('FAIL', e.message); process.exitCode = 1; }).finally(() => fs.rmSync(out, { recursive: true, force: true }));
