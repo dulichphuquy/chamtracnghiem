@@ -1,18 +1,15 @@
 {
- "version": "3.0.2",
- "date": "30/12/2026",
+ "version": "3.0.3",
+ "date": "31/12/2026",
  "notes": [
+  "Mẫu 6 (phiếu của Bộ): vạch đen ở góc bị cắt cụt, rỗng hoặc mất khi photo thì app vẫn tự định vị, nhờ suy ra từ các vạch còn lại và các ô tròn in sẵn.",
+  "App tự kiểm lại vị trí bằng ô tròn in sẵn: tờ nào không khớp thì đưa vào \"Ảnh chưa định vị được\", không chấm ra điểm sai.",
+  "Bài đã chấm bằng bản cũ không tự đổi. Lô nào có nhiều ảnh lỗi định vị thì chọn lại cả lô rồi bấm \"Chấm lại, thay bài cũ\".",
   "Chấm ảnh quét nhanh hơn: app mở và đọc nhiều ảnh cùng lúc. Cách đọc ô tô không đổi, điểm và thứ tự bài như cũ.",
   "Ảnh nào đọc quá lâu thì app tự đọc lại theo cách cũ, không đứng cả đợt.",
   "Mẫu 6 (phiếu của Bộ): phiếu in có vạch đen ở góc bị rỗng, lấm tấm không còn làm app bắt nhầm góc và nghiêng cả tờ.",
   "Tờ nào app vẫn không khớp được 4 góc thì vào mục \"Ảnh chưa định vị được\" để thầy cô chọn 4 góc, không chấm ra điểm sai nữa.",
   "Màn xem bài quét có nút \"Định vị lại 4 góc\": ảnh bị nghiêng, lệch ô thì chạm lại 4 góc để app đọc lại, bài cũ còn nguyên đến khi bấm Lưu.",
-  "Chọn lại ảnh đã chấm: có thêm nút chỉ chấm lại các ảnh chưa rõ học sinh, giữ nguyên các bài khác. Bài đã chấm bằng bản cũ không tự đổi điểm.",
-  "Sửa câu trả lời ngắn: ô gõ hiện số app đọc từ ảnh, không hiện đáp án nữa để khỏi gõ nhầm theo đáp án.",
-  "Số gõ khác ô học sinh đã tô: app hỏi lại, kèm ảnh câu đó và điểm trước/sau, rồi mới lưu.",
-  "Nhật ký sửa tay: chạm câu có dấu ✎ để xem app đọc gì, sửa thành gì, lúc nào, ở máy nào. Excel có thêm trang \"Nhat ky sua\" (bài sửa từ bản cũ thì không có giờ, máy).",
-  "Excel có thống kê: cuối mỗi trang lớp là bảng mức điểm, điểm trung bình, cao nhất, thấp nhất, 3 câu sai nhiều nhất; cuối trang tổng là bảng so sánh các lớp. Mức điểm tự theo điểm tối đa của đợt (6, 7, 10…).",
-  "Trang \"Thong ke\" trong Excel làm lại: bảng so sánh các lớp, đồ thị mức điểm và phổ điểm từng lớp.",
-  "Sửa lỗi trang \"Thong ke\" đếm ra 0 trên Excel dùng dấu phẩy thập phân (máy cài tiếng Việt)."
+  "Chọn lại ảnh đã chấm: có thêm nút chỉ chấm lại các ảnh chưa rõ học sinh, giữ nguyên các bài khác. Bài đã chấm bằng bản cũ không tự đổi điểm."
  ]
 }
