@@ -49,10 +49,11 @@
         <li>Chấm xong cả lớp, chọn lớp khác ở ô Lớp.</li></ol>
         <p>Không bấm được nút camera? Thường do đợt chưa có đáp án đủ hoặc chưa tick lớp – app sẽ chỉ chỗ cần sửa.</p>`],
       ['', 'Nên chụp kiểu nào?', `<table class="ht"><tr><th>Cách</th><th>Dùng khi</th></tr>
-        <tr><td><b>Tự chụp</b></td><td>Chấm cả lớp, phiếu phẳng, đủ sáng. Chỉ việc đặt tờ, app tự lấy nét và chụp. Nhanh nhất.</td></tr>
-        <tr><td><b>Bấm nút chụp</b></td><td>Phiếu nhàu, cong, chỗ tối, tờ A4 chưa cắt rời, hoặc Tự chụp mãi không bắt. Khung xanh hiện thì bấm nút tròn; không thấy góc thì chạm 4 góc trên ảnh.</td></tr>
+        <tr><td><b>Liên tục</b></td><td>Chấm cả xấp, nhanh nhất. Cầm máy yên trên xấp bài, rút từng tờ ra: app tự chấm, tự lưu, hiện tên và điểm. Dải xanh: xong. Dải cam: đã lưu, có câu cần xem lại ở Rà soát lỗi. Dải xám: phiếu đã chấm rồi. Sai tên thì chạm vào dải để sửa. Chưa rõ học sinh, mã đề hoặc trùng bài thì app dừng lại hỏi.</td></tr>
+        <tr><td><b>Từng bài</b></td><td>App tự chụp, hiện bài cho thầy cô xem, bấm Lưu mới lưu. Dùng khi muốn kiểm từng em.</td></tr>
+        <tr><td><b>Bấm nút</b></td><td>Phiếu nhàu, cong, chỗ tối, tờ A4 chưa cắt rời, hoặc app mãi không tự chụp. Khung xanh hiện thì bấm nút tròn; không thấy góc thì chạm 4 góc trên ảnh.</td></tr>
         <tr><td><b>🖼 Chọn ảnh có sẵn</b></td><td>Ảnh học sinh gửi qua Zalo, ảnh scan, hoặc đã chụp hàng loạt bằng camera điện thoại để chấm sau. Chọn nhiều ảnh một lần.</td></tr></table>
-        <p>Đổi Tự chụp / Bấm nút chụp ngay trên màn hình camera (góc trên bên trái).</p>`],
+        <p>Đổi Liên tục / Từng bài / Bấm nút ngay trên màn hình camera (góc trên bên trái).</p>`],
       ['', 'Nét tô và Tự chụp chốt khi…', `<ul>
         <li><b>Nét tô Mặc định</b>: học sinh tô bút bi, bút chì đậm. <b>Nhạt (bút chì)</b>: bút chì mờ, app hay báo "bỏ trống" dù em có tô. <b>Rất nhạt</b>: chỉ dùng khi Nhạt vẫn sót; dễ nhận nhầm vết tẩy.</li>
         <li><b>Tự chụp chốt khi – Nhanh</b>: người đã quen tay. <b>Giữ yên 0,5–1 giây</b>: tay hay rung, hoặc app chụp lúc tờ còn đang đặt xuống. <b>2 giây</b>: chỗ thiếu sáng.</li></ul>`],
@@ -120,13 +121,14 @@
         <li>Ảnh bài chiếm nhiều bộ nhớ. <b>🖼 Xoá ảnh, giữ điểm</b>: bỏ ảnh nhưng điểm và bài làm vẫn còn. Nên tải ảnh (.zip) trước nếu cần giữ.</li>
         <li><b>💾 Sao lưu cả năm học</b>: file gồm lớp, đáp án, điểm mọi đợt (không kèm ảnh). Khôi phục ở Thiết lập › ⚙ Tuỳ chọn.</li></ul>`]] },
     cam: { t: 'Hướng dẫn chụp', s: [
-      ['', 'Tự chụp hay Bấm nút chụp?', `<ul>
-        <li><b>Tự chụp</b>: phiếu phẳng, đủ sáng, chấm cả lớp. Góc phiếu vào khung là app tự chụp.</li>
-        <li><b>Bấm nút chụp</b>: phiếu nhàu, cong, chỗ tối, tờ A4 chưa cắt, hoặc Tự chụp mãi không bắt. Khung xanh hiện thì bấm nút tròn.</li></ul>`],
+      ['', 'Liên tục, Từng bài hay Bấm nút?', `<ul>
+        <li><b>Liên tục</b>: chấm cả xấp. Cầm máy yên, rút từng tờ; app tự lưu, hiện tên và điểm.</li>
+        <li><b>Từng bài</b>: app tự chụp, hiện bài để xem, bấm Lưu mới lưu.</li>
+        <li><b>Bấm nút</b>: phiếu nhàu, cong, chỗ tối, tờ A4 chưa cắt, hoặc app mãi không tự chụp. Khung xanh hiện thì bấm nút tròn.</li></ul>`],
       ['', 'App không bắt được phiếu', `<ul>
         <li>Lùi điện thoại ra cho thấy <b>đủ 4 ô vuông đen</b>, giữ máy song song mặt giấy.</li>
         <li><b>Chạm màn hình</b> để lấy nét; tối thì bật <b>🔦 Đèn</b>; tránh bóng tay đè lên phiếu.</li>
-        <li>Vẫn không được: chuyển <b>Bấm nút chụp</b>, chụp rồi chạm 4 góc trên ảnh.</li></ul>`],
+        <li>Vẫn không được: chuyển <b>Bấm nút</b>, chụp rồi chạm 4 góc trên ảnh.</li></ul>`],
       ['', 'Sau khi chụp', `<ul><li>App hiện bài: kiểm tra học sinh, mã đề, câu vàng/đỏ, bấm <b>✔ Lưu</b>. Camera tự bật lại; đặt tờ mới đè lên là chấm tiếp.</li>
         <li>Bấm <b>✕ Tắt</b> để thoát camera.</li></ul>`]] }
   };

@@ -60,9 +60,9 @@
   #btnShot { position:absolute; left:50%; bottom:52px; transform:translateX(-50%); width:70px; height:70px; border-radius:50%; border:5px solid #fff; background:rgba(255,255,255,.35); display:none; }
   #btnShot.ready { background:#22c55e; }
   #camBox.manual #btnShot { display:block; }
-  #camTpl { position:absolute; top:48px; left:8px; background:rgba(0,0,0,.5); color:#fff; font-size:12px; padding:3px 8px; border-radius:10px; }
-  #camHit { position:absolute; left:8px; right:8px; top:50%; transform:translateY(-50%); text-align:center; display:none; }
-  #camHit.show { display:block; } #camHit div { display:inline-block; background:rgba(18,163,74,.92); color:#fff; font-weight:700; font-size:18px; padding:10px 16px; border-radius:14px; }
+  #camTpl { position:absolute; top:48px; left:8px; background:rgba(0,0,0,.5); color:#fff; font-size:15px; font-weight:600; padding:4px 10px; border-radius:10px; right:8px; width:fit-content; }
+  #camHit { position:absolute; left:10px; right:10px; bottom:calc(122px + env(safe-area-inset-bottom)); display:none; cursor:pointer; z-index:2; }
+  #camHit.show { display:block; } #camHit div { display:flex; align-items:center; gap:12px; max-width:520px; margin:0 auto; background:rgba(21,128,61,.96); color:#fff; padding:10px 10px 10px 16px; border-radius:14px; } #camHit div.w { background:rgba(180,83,9,.96); } #camHit div.g { background:rgba(71,85,105,.96); } #camHit div.r { background:rgba(185,28,28,.97); } #camHit span { flex:1; min-width:0; } #camHit b { display:block; font-size:20px; line-height:1.25; } #camHit small { display:block; font-size:14px; } #camHit .sua { opacity:.85; text-decoration:underline; margin-top:2px; } #camHit em { flex:none; font:800 30px/1 Arial,sans-serif; background:#fff; color:#c81e1e; border-radius:10px; padding:11px 12px; }
   .camopt { margin-top:8px; } .camopt label { font-size:13px; }
   #cornerPick { position:fixed; inset:0; background:#000; z-index:40; display:none; flex-direction:column; padding-top:env(safe-area-inset-top); padding-bottom:env(safe-area-inset-bottom); } #cornerPick.show { display:flex; }
   #cornerPick canvas { flex:1; width:100%; min-height:0; object-fit:contain; touch-action:none; }
@@ -414,7 +414,7 @@
   </div>
   <details class="card" id="stMore"><summary><span class="tt">⚙ Tuỳ chọn, cài app, sao lưu</span></summary>
     <h4>Tuỳ chọn</h4>
-    <label class="sw"><input type="checkbox" id="optAuto"> Tự chụp – lưu nhanh: bài không có lỗi lưu ngay, không mở màn hình bài (dùng khi chấm số lượng lớn). Mặc định tắt: chụp xong xem bài, bấm Lưu mới lưu.</label>
+    <label class="sw"><input type="checkbox" id="optAuto"> Chụp liên tục: bài đọc rõ thì lưu ngay, hiện tên và điểm rồi chấm tờ tiếp theo (giống nút Liên tục trên màn hình camera). Mặc định tắt: chụp xong xem bài, bấm Lưu mới lưu.</label>
     <label class="sw"><input type="checkbox" id="optSound"> Âm báo và rung</label>
     <h4>Cài đặt và chia sẻ app</h4>
     <button class="big" data-inst="go">📲 Cài app vào màn hình chính</button>
@@ -429,7 +429,7 @@
   </details>
 </section>
 
-<div id="camBox"><video id="video" playsinline muted autoplay></video><canvas id="overlay"></canvas><button id="btnTorch" style="display:none">🔦 Đèn</button><div id="focusRing"></div><div id="camMode"><button data-cm="auto">Tự chụp</button><button data-cm="manual">Bấm nút chụp</button></div><button id="btnShot" aria-label="Chụp"></button><div id="camTpl"></div><div id="camHit"></div><div id="camMsg">Đưa phiếu vào khung</div><button id="btnCamHelp" data-help="cam" >❓ Hướng dẫn</button><button id="btnCamOff" aria-label="Tắt camera">✕ Tắt</button></div>
+<div id="camBox"><video id="video" playsinline muted autoplay></video><canvas id="overlay"></canvas><button id="btnTorch" style="display:none">🔦 Đèn</button><div id="focusRing"></div><div id="camMode"><button data-cm="lt">Liên tục</button><button data-cm="auto">Từng bài</button><button data-cm="manual">Bấm nút</button></div><button id="btnShot" aria-label="Chụp"></button><div id="camTpl"></div><div id="camHit"></div><div id="camMsg">Đưa phiếu vào khung</div><button id="btnCamHelp" data-help="cam" >❓ Hướng dẫn</button><button id="btnCamOff" aria-label="Tắt camera">✕ Tắt</button></div>
 <div id="kPick"></div>
 <div id="askModal"><div class="im"><div id="askBody"></div></div></div>
 <div id="rv"><div class="panel">
@@ -456,7 +456,7 @@
 <div id="instModal"><div class="im"><button class="imx" data-im="close" aria-label="Đóng">✕</button><div id="imBody"></div></div><div id="imArrow">⬇</div></div>
 <div id="cornerPick"><canvas id="cpCanvas"></canvas><div class="bar2"><span id="cpWhy" style="color:#fbbf24"></span><span id="cpMsg"></span><button class="big sec" id="cpRot" title="Xoay ảnh 90°">⟳ Xoay</button><button class="big sec" id="cpUndo" style="flex:0 0 80px">↶</button><button class="big sec" id="cpCancel" style="flex:0 0 80px">Huỷ</button></div></div>
 <button id="shareNow"></button><div id="toast"></div>
-<script>window.APP_VER = {"version": "3.0.5", "date": "31/12/2026", "notes": ["Trang Kết quả và Phân tích có thêm ô chọn Năm học, giống trang Chấm bài và Lịch sử.", "Thêm nút Báo cáo PDF ở Phân tích và Lịch sử: gửi qua Zalo xem được ngay, không hiện dạng mã như file HTML.", "Xuất Phân tích ra Excel trình bày như trên app: trang chung cả đợt, trang so sánh các lớp, mỗi lớp một trang, mỗi mã đề một trang. \"Excel cả đợt\" cũng có các trang này.", "Thêm nút xuất báo cáo HTML: một file mở bằng trình duyệt, có thẻ chung và thẻ từng lớp, in hoặc lưu PDF được, không có tên học sinh.", "Phổ điểm từng mức 0,25 chia mức như phổ điểm của Bộ (trên 4,25 đến 4,5 là một cột). Điểm của học sinh không đổi.", "Đợt đã chấm xong: vào Lịch sử xuất lại Excel hoặc báo cáo HTML kiểu mới, không phải chấm lại.", "Mẫu 6 (phiếu của Bộ): dãy vạch đen bên phải bị cắt cụt, in mờ hoặc mất hẳn thì app dựa vào hai góc trái và hàng vạch dưới để tự định vị.", "Mẫu 6 (phiếu của Bộ): vạch đen ở góc bị cắt cụt, rỗng hoặc mất khi photo thì app vẫn tự định vị, nhờ suy ra từ các vạch còn lại và các ô tròn in sẵn.", "App tự kiểm lại vị trí bằng ô tròn in sẵn: tờ nào không khớp thì đưa vào \"Ảnh chưa định vị được\", không chấm ra điểm sai.", "Bài đã chấm bằng bản cũ không tự đổi. Lô nào có nhiều ảnh lỗi định vị thì chọn lại cả lô rồi bấm \"Chấm lại, thay bài cũ\".", "Chấm ảnh quét nhanh hơn: app mở và đọc nhiều ảnh cùng lúc. Cách đọc ô tô không đổi, điểm và thứ tự bài như cũ.", "Ảnh nào đọc quá lâu thì app tự đọc lại theo cách cũ, không đứng cả đợt."]};</script>
+<script>window.APP_VER = {"version": "3.0.5", "date": "31/12/2026", "notes": ["Camera có chế độ Liên tục: cầm máy trên xấp bài, rút từng tờ, app tự chấm, tự lưu, hiện tên và điểm. Bài chưa rõ học sinh hoặc mã đề thì dừng lại hỏi.", "Trang Kết quả và Phân tích có thêm ô chọn Năm học, giống trang Chấm bài và Lịch sử.", "Thêm nút Báo cáo PDF ở Phân tích và Lịch sử: gửi qua Zalo xem được ngay, không hiện dạng mã như file HTML.", "Xuất Phân tích ra Excel trình bày như trên app: trang chung cả đợt, trang so sánh các lớp, mỗi lớp một trang, mỗi mã đề một trang. \"Excel cả đợt\" cũng có các trang này.", "Thêm nút xuất báo cáo HTML: một file mở bằng trình duyệt, có thẻ chung và thẻ từng lớp, in hoặc lưu PDF được, không có tên học sinh.", "Phổ điểm từng mức 0,25 chia mức như phổ điểm của Bộ (trên 4,25 đến 4,5 là một cột). Điểm của học sinh không đổi.", "Đợt đã chấm xong: vào Lịch sử xuất lại Excel hoặc báo cáo HTML kiểu mới, không phải chấm lại.", "Mẫu 6 (phiếu của Bộ): dãy vạch đen bên phải bị cắt cụt, in mờ hoặc mất hẳn thì app dựa vào hai góc trái và hàng vạch dưới để tự định vị.", "Mẫu 6 (phiếu của Bộ): vạch đen ở góc bị cắt cụt, rỗng hoặc mất khi photo thì app vẫn tự định vị, nhờ suy ra từ các vạch còn lại và các ô tròn in sẵn.", "App tự kiểm lại vị trí bằng ô tròn in sẵn: tờ nào không khớp thì đưa vào \"Ảnh chưa định vị được\", không chấm ra điểm sai.", "Bài đã chấm bằng bản cũ không tự đổi. Lô nào có nhiều ảnh lỗi định vị thì chọn lại cả lô rồi bấm \"Chấm lại, thay bài cũ\".", "Chấm ảnh quét nhanh hơn: app mở và đọc nhiều ảnh cùng lúc. Cách đọc ô tô không đổi, điểm và thứ tự bài như cũ.", "Ảnh nào đọc quá lâu thì app tự đọc lại theo cách cũ, không đứng cả đợt."]};</script>
 <script>window.FB_CFG = {"apiKey": "AIzaSyB8pBfDivN8_-N2dc6qM7ILHuBWnb4uuAU", "authDomain": "cham-trac-nghiem-1d9ec.firebaseapp.com", "projectId": "cham-trac-nghiem-1d9ec", "storageBucket": "cham-trac-nghiem-1d9ec.firebasestorage.app", "messagingSenderId": "395939554139", "appId": "1:395939554139:web:0bc28530e2dde2bd7d707e"};</script>
 <script id="sCore">
 /* Lõi nhận dạng phiếu trả lời 20 câu – không phụ thuộc thư viện.
@@ -1175,7 +1175,8 @@
   function readT(img, tp, H, pts) {
     const R = tp.legacy ? [1.3, 1.45] : [1.15, 1.27];
     const imR = img.r ? { w: img.w, h: img.h, g: img.r } : img; // phiếu Bộ in màu hồng: đọc ô tô trên kênh đỏ (màu hồng gần như biến mất)
-    const D = b => sampleB(imR, H, b, R), G = bs => (typeof window !== "undefined" && window.__noAlign ? bs : alignGroup(img, H, bs, tp.align)).map(D);
+    const nhom = [], nhin = bs => { if (bs[0] && bs[0].r) nhom.push(bs); return bs; }; // các nhóm ô đã căn, để biết có chỗ nào bị che
+    const D = b => sampleB(imR, H, b, R), G = bs => nhin(typeof window !== "undefined" && window.__noAlign ? bs : alignGroup(img, H, bs, tp.align)).map(D);
     // phiếu Bộ: ô số nằm sát đường kẻ ô (dễ kéo lệch khi căn) – vị trí đã chính xác nhờ 58 vạch nên đọc thẳng
     const GN = tp.official ? bs => bs.map(D) : G;
     const regroup = (q, vals) => vals.reduce((a, v, i) => { (a[Math.floor(i / q[0].length)] = a[Math.floor(i / q[0].length)] || []).push(v); return a; }, []);
@@ -1196,7 +1197,7 @@
       // Tỉ lệ ô tròn in sẵn thật sự thấy được viền ở đúng chỗ. Đúng vị trí: gần 1 dù ảnh nhạt, mờ; sai vị trí: chỉ khoảng một nửa.
       { const v = []; blks.forEach((bs, i) => { for (const b of bs) v.push(ringFit(img, H, [b], off[i].dx, off[i].dy)); });
         const m = [...v].sort((a, b) => a - b)[Math.floor(v.length * 0.6)]; share = m <= 3 ? 0 : v.filter(x => x > m * 0.4).length / v.length; }
-      let ib = 0; const F = (bs, o) => alignGroup(img, H, shift(bs, o)).map(D);
+      let ib = 0; const F = (bs, o) => nhin(alignGroup(img, H, shift(bs, o))).map(D);
       const p1 = []; for (let k = 0; k < tp.p1.length; k += 10) { const blk = tp.p1.slice(k, k + 10), o = off[ib++]; blk.forEach(q => p1.push(F(q, o))); }
       const p2 = []; for (let k = 0; k < tp.p2.length; k += 2) { const blk = tp.p2.slice(k, k + 2), o = off[ib++]; blk.forEach(q => p2.push(regroup(q, F(q.flat(), o)))); }
       // cột số: mỗi cột tô 1 ô → dời cột (dọc tới ±1,6 mm) sao cho ô đậm nhất nổi rõ nhất; cột trống không bị ảnh hưởng
@@ -1232,6 +1233,9 @@
       if (st.slice(first).some(s => s !== 'ok')) return { val: null, state: 'doubt', cols: cs };
       return { val: cs.reduce((v, c) => v * 10 + (c.state === 'ok' ? c.pick : 0), 0), state: 'ok', cols: cs };
     };
+    // che: số nhóm (câu, cột số) có quá 30% ô tròn in sẵn không thấy viền (tay, tờ khác đè lên). Không đổi cách đọc; camera chấm liên tục dùng để chờ.
+    let che = 0;
+    if (nhom.length) { const V = nhom.map(bs => bs.map(b => ringFit(img, H, [b], 0, 0))), m = V.flat().sort((a, b) => a - b), k = m[Math.floor(m.length * 0.6)] * 0.3; che = k <= 0 ? 0 : V.filter(v => v.filter(x => x > k).length < v.length * 0.7).length; }
     const S = num(raw.stt), Lp = num(raw.lop), SB = num(raw.sbd);
     let M;
     if (tp.legacy) { const m = C(raw.ma[0]); M = { val: m.state === 'ok' ? tp.fixedCodes[m.pick] : null, state: m.state, cols: [m] }; } // phiếu cũ: 4 ô mã in sẵn
@@ -1243,7 +1247,7 @@
     const p1 = raw.p1.map(C), p2 = raw.p2.map(q => q.map(C));
     const p3 = raw.p3.map((q, k) => { const cols = q.map(C); return Object.assign({ cols }, p3String(cols, tp.p3[k])); });
     const sbd = tp.sbd && SB.val != null ? String(SB.val).padStart(tp.sbd.length, '0') : null;
-    return { ok: true, H, pts, fit: fits, share, weak, sbd, sbdState: SB.state, sbdRaw: SB.cols, stt, sttState, sttRaw: S.cols, ma: M.val, maState: M.state, maRaw: M.cols,
+    return { ok: true, H, pts, fit: fits, share, weak, che, sbd, sbdState: SB.state, sbdRaw: SB.cols, stt, sttState, sttRaw: S.cols, ma: M.val, maState: M.state, maRaw: M.cols,
       lop: Lp.val, lopState: Lp.state, lopRaw: Lp.cols, p1, p2, p3 };
   }
   function warpT(img, H, tp, scale) {
@@ -1589,6 +1593,7 @@
   // năm học: từ tháng 8 tính sang năm học mới
   const namNow = () => { const d = new Date(), y = d.getFullYear(); return d.getMonth() >= 7 ? y + '–' + (y + 1) : (y - 1) + '–' + y; };
   const newId = () => 'd' + Date.now().toString(36) + Math.random().toString(36).slice(2, 6);
+  let saveLoi = false; // lần lưu gần nhất bị lỗi (bộ nhớ đầy)
   function saveRes() {
     try {
       const cur = localStorage.getItem('omr_res');
@@ -1596,8 +1601,8 @@
         const st = parse(cur) || [], had = new Set((parse(baseRes) || []).map(r => r.id)), mine = new Set(R.map(r => r.id)), cfg = parse(localStorage.getItem('omr_cfg')) || {};
         if (cfg.dotId === S.dotId) st.forEach(r => { if (!had.has(r.id) && !mine.has(r.id)) R.push(r); }); // bài cửa sổ khác vừa chấm cùng đợt
       }
-      const txt = JSON.stringify(R); localStorage.setItem('omr_res', txt); if (txt !== baseRes) setTimeout(syncHook, 0); baseRes = txt;
-    } catch (e) { toast('Bộ nhớ trình duyệt đầy – hãy xuất Excel và sao lưu', 1); }
+      const txt = JSON.stringify(R); localStorage.setItem('omr_res', txt); if (txt !== baseRes) setTimeout(syncHook, 0); baseRes = txt; saveLoi = false;
+    } catch (e) { saveLoi = true; toast('Bộ nhớ trình duyệt đầy – hãy xuất Excel và sao lưu', 1); }
   }
   function migrate() {
     if (!S || Array.isArray(S) || typeof S !== 'object') S = JSON.parse(JSON.stringify(DEF));
@@ -1643,7 +1648,7 @@
       rq.onerror = () => res();
     } catch (e) { res(); }
   });
-  function idbPut(k, v) { return dbReady.then(() => new Promise(r => { if (!db) return r(); const tx = db.transaction('img', 'readwrite'); tx.objectStore('img').put(v, k); tx.oncomplete = r; tx.onerror = r; })); }
+  function idbPut(k, v) { return dbReady.then(() => new Promise(r => { if (!db) return r(); const tx = db.transaction('img', 'readwrite'); tx.objectStore('img').put(v, k); tx.oncomplete = r; tx.onerror = tx.onabort = r; })); }
   function idbGet(k) { return dbReady.then(() => new Promise(r => { if (!db) return r(null); const q = db.transaction('img').objectStore('img').get(k); q.onsuccess = () => r(q.result); q.onerror = () => r(null); })); }
   // lịch sử các đợt (IndexedDB 'hist'), xoá ảnh theo danh sách
   function idb(store, mode, fn) { return dbReady.then(() => new Promise(r => { if (!db) return r(null); let out = null; try { const tx = db.transaction(store, mode), q = fn(tx.objectStore(store)); if (q) q.onsuccess = () => out = q.result; tx.oncomplete = () => r(out); tx.onerror = tx.onabort = () => r(null); } catch (e) { r(null); } })); }
@@ -1663,7 +1668,7 @@
     if (!S.sound) return;
     try {
       actx = actx || new (window.AudioContext || window.webkitAudioContext)();
-      const seq = ok ? [[1046, 0, .12]] : [[440, 0, .14], [330, .18, .18]];
+      const seq = ok === 'w' ? [[784, 0, .1], [784, .17, .1]] : ok ? [[1046, 0, .12]] : [[440, 0, .14], [330, .18, .18]];
       for (const [f, t0, d] of seq) {
         const o = actx.createOscillator(), g = actx.createGain(); o.frequency.value = f; o.connect(g); g.connect(actx.destination);
         g.gain.setValueAtTime(.25, actx.currentTime + t0); g.gain.exponentialRampToValueAtTime(.001, actx.currentTime + t0 + d);
@@ -1826,7 +1831,8 @@
       else if (rec.read.lopState) f.push(['lopTrong', `Mã lớp tô chưa rõ – tính vào lớp ${rec.cls}`]);
     }
     const wk = weakParts(rec, s);
-    if (wk.length && !(rec.ov && rec.ov.lechOk)) f.push(['lech', 'Ảnh lệch, app có thể đọc sót (đối chiếu khung vàng với bài làm): ' + wk.map(x => x.lab).join(', ')]);
+    if (rec.read.che && !(rec.ov && rec.ov.lechOk)) f.push(['lech', 'Có chỗ bị che hoặc mờ khi chụp, có thể đọc sót – đối chiếu ảnh với bài làm']);
+    else if (wk.length && !(rec.ov && rec.ov.lechOk)) f.push(['lech', 'Ảnh lệch, app có thể đọc sót (đối chiếu khung vàng với bài làm): ' + wk.map(x => x.lab).join(', ')]);
     const dq = [], mq = [], lq = [];
     s.i1.forEach((x, i) => { if (i >= s.n1 && s.hasKey) return; if (x.state === 'doubt') dq.push(i + 1); if (x.state === 'multi') mq.push(i + 1); if (x.light && !x.fixed) lq.push(i + 1); });
     s.i2.forEach((q, i) => { if (!q.has && s.hasKey) return; q.items.forEach((x, j) => { const l = 'II.' + (i + 1) + 'abcd'[j]; if (x.state === 'doubt') dq.push(l); if (x.state === 'multi') mq.push(l); if (x.light && !x.fixed) lq.push(l); }); });
@@ -1948,7 +1954,7 @@
       p3: r.p3.map(q => ({ state: q.state, str: q.str, cols: q.cols.map(pk) })) };
     if (tp.sbd) { read.sbd = r.sbd; read.sbdState = r.sbdState; }
     if (r.weak && r.weak.length) read.weak = r.weak; // khối căn không khớp: có thể đọc sót
-    return { ok: true, read, pts: r.pts, warp: OMR.warpT(img, r.H, tp, tp.unit === 'px' ? 0.5 : 6) };
+    return { ok: true, read, che: r.che || 0, pts: r.pts, warp: OMR.warpT(img, r.H, tp, tp.unit === 'px' ? 0.5 : 6) };
   }
   function readImage(source, w, h, tplId, pts, crop) {
     const P = readPixels(source, w, h, crop), res = analyze(P.px, P.w, P.h, tplId, pts, S.ink);
@@ -2272,6 +2278,8 @@
     saveRes(); renderResults();
   }
   // Mỗi học sinh chỉ giữ 1 bài: lưu trùng STT → bài giống hệt thì giữ ảnh rõ hơn; khác thì hỏi thay bài cũ
+  // số câu/ý đọc khác nhau giữa hai bài (khác mã đề coi như khác hẳn)
+  const lechBai = (a, b) => { const x = eff(a), y = eff(b), v = e => [...e.p1.map(q => q.state === 'ok' ? q.pick : q.state[0]), ...e.p2.flat().map(q => q.state === 'ok' ? q.pick : q.state[0]), ...e.p3.map(q => q.state === 'ok' ? q.str : q.state[0])], p = v(x), q = v(y); return x.ma !== y.ma || p.length !== q.length ? 99 : p.filter((k, i) => k !== q[i]).length; };
   const sigOf = r => { const e = eff(r); return JSON.stringify([e.ma, e.p1.map(q => q.state === 'ok' ? q.pick : q.state[0]), e.p2.map(q => q.map(x => x.state === 'ok' ? x.pick : x.state[0])), e.p3.map(q => q.state === 'ok' ? q.str : q.state[0])]); };
   async function saveRec(rec, base, quiet) {
     const st = eff(rec).stt, old = st == null ? [] : R.filter(o => o.id !== rec.id && o.cls === rec.cls && eff(o).stt === st);
@@ -2299,7 +2307,7 @@
       const s = score(rec); toast('Đã lưu: ' + (nameOf(rec.cls, s.e.stt) || 'STT ' + s.e.stt) + ' – ' + fmt(s.diem) + ' điểm');
     }
     const v = reloc && !reloc.isNew ? reloc : isNew ? {} : cur, nv = v.navTit === 'rà soát' && v.nav, tit = v.navTit, nx = nv ? R.find(x => x.id === nv[nv.indexOf(rec.id) + 1]) : null;
-    closeReview(); if (isNew) maybeAskDone();
+    const lt = isNew && cur.fromCam && S.autoSave && S.camMode !== 'manual'; closeReview(); if (lt) cam.hit(rec, score(rec).e.stt == null ? 'Đã lưu. Chưa rõ học sinh, xem lại sau' : needLook({ f: flags(rec) }) ? 'Đã lưu. Có chỗ chưa rõ, xem lại sau' : ''); if (isNew) maybeAskDone();
     if (nx) openRec(nx, nv).then(() => { if (cur) { cur.navTit = tit; renderNav(); } }); // đang rà soát: Lưu xong sang bài tiếp
     else if (nv) { toast('✔ Đã xem hết ' + nv.length + ' bài'); maybeAskDone(); }
   }
@@ -2313,7 +2321,8 @@
     const dd = doiDiem(b0); $('#keysMsg').innerHTML = `<b style="color:#12a34a">✔ Đã lưu đáp án mã ${pad3(ma)} từ phiếu chụp.</b>` + esc(ac) + esc(dd);
     toast('Đã lưu mã ' + pad3(ma) + ' – đưa phiếu đáp án mã tiếp theo vào khung'); closeReview(); cam.paintTarget();
   }
-  function closeReview() { stopAuto(); $('#rv').classList.remove('show', 'key'); $('#rvSave').disabled = false; $('#rvSave').textContent = '✔ Lưu'; const wasCam = cur && cur.fromCam, st = cur && (cur.rec.isKey ? eff(cur.rec).ma : eff(cur.rec).stt); cur = null; if (wasCam) { cam.armedAfterSave(); cam.doneStt = st; } }
+  const soTo = rd => rd.sbd ?? rd.stt; // số học sinh tô trên phiếu
+  function closeReview() { stopAuto(); $('#rv').classList.remove('show', 'key'); $('#rvSave').disabled = false; $('#rvSave').textContent = '✔ Lưu'; if (cur && cur.fromCam && !cur.rec.isKey) cam.doneRd = cur.rec.read; const wasCam = cur && cur.fromCam, st = cur && (cur.rec.isKey ? eff(cur.rec).ma : soTo(cur.rec.read)); cur = null; if (wasCam) { cam.armedAfterSave(); cam.doneStt = st; } }
   $('#rvSave').onclick = doSave;
   $('#rvRetake').onclick = () => { if (!cur) return; stopAuto(); $('#rv').classList.remove('show'); cur = null; cam.rearm(); $('#camMsg').textContent = 'Chụp lại: giữ phiếu trong khung…'; };
   $('#rvSkip').onclick = () => { if (cur && cur.reloc) { const o = cur.reloc; openReview(o.rec, o.base, o.isNew); Object.assign(cur, { nav: o.nav, navTit: o.navTit, failId: o.failId }); renderNav(); return; } if (cur && cur.rec.isKey) { closeReview(); cam.stop(); return; } if (cur && !cur.isNew && confirm('Xoá bài này khỏi kết quả?')) { R = R.filter(x => x.id !== cur.rec.id); saveRes(); renderResults(); } closeReview(); };
@@ -2395,7 +2404,7 @@
         catch (e2) { toast('Không mở được camera: ' + e2.name + '. Hãy mở app qua địa chỉ https và cho phép camera.', 1); return; }
       }
       const v = $('#video'); v.srcObject = this.stream; await v.play().catch(() => { });
-      this.on = true; this.count = 0; this.rearm(); $('#camBox').classList.add('on'); document.body.classList.add('camon'); $('#btnCam').textContent = '■ Tắt camera'; this.paintMode();
+      this.on = true; this.net = []; this.pre = null; this.cheT = 0; this.netT = 0; this.lan = 0; this.moi = 0; $('#camHit').classList.remove('show'); this.rearm(); $('#camBox').classList.add('on'); document.body.classList.add('camon'); $('#btnCam').textContent = '■ Tắt camera'; this.paintMode();
       this.paintTarget();
       try { this.wake = await navigator.wakeLock.request('screen'); } catch (e) { }
       const tr = this.stream.getVideoTracks()[0];
@@ -2405,18 +2414,21 @@
       try { this.ic = window.ImageCapture ? new ImageCapture(tr) : null; } catch (e) { this.ic = null; }
       this.loop();
     },
-    paintTarget() { $('#camTpl').textContent = this.keyMode ? '📝 Chụp phiếu đáp án · ' + shortTpl(S.tpl) + ' · ' + (Object.keys(keysOf(S.tpl)).length ? 'đã có mã ' + Object.keys(keysOf(S.tpl)).map(pad3).join(', ') : 'chưa có mã nào') : (S.ten || '') + ' · lớp ' + (S.cur || '?') + (this.target ? ` · chấm lại: còn ${this.target.left.size}/${this.target.n} em` : ''); },
+    paintTarget() { $('#camTpl').textContent = this.keyMode ? '📝 Chụp phiếu đáp án · ' + shortTpl(S.tpl) + ' · ' + (Object.keys(keysOf(S.tpl)).length ? 'đã có mã ' + Object.keys(keysOf(S.tpl)).map(pad3).join(', ') : 'chưa có mã nào') : (S.ten || '') + ' · lớp ' + (S.cur || '?') + (this.target ? ` · chấm lại: còn ${this.target.left.size}/${this.target.n} em` : ` · đã chấm ${R.filter(r => r.cls === S.cur).length}/${students(S.cur).length}` + (n => n ? ` · ${n} bài cần xem lại` : '')(S.autoSave ? this.canXem() : 0)); },
+    canXem() { return R.filter(r => r.cls === S.cur && needLook({ f: flags(r) })).length; },
     stop() {
       this.on = false; this.target = null; this.keyMode = false; this.zoom = null; $('#btnTorch').textContent = '🔦 Đèn'; $('#btnTorch').classList.remove('pulse'); if (this.stream) this.stream.getTracks().forEach(t => t.stop()); this.stream = null; this.torch = false;
       $('#camBox').classList.remove('on'); document.body.classList.remove('camon'); $('#btnCam').textContent = '📷 Bật camera chấm nhanh';
       try { this.wake && this.wake.release(); } catch (e) { }
     },
-    paintMode() { const m = S.camMode || 'auto'; $('#camBox').classList.toggle('manual', m === 'manual'); $$('#camMode button').forEach(b => b.classList.toggle('on', b.dataset.cm === m)); },
+    paintMode() { const m = S.camMode || 'auto'; $('#camBox').classList.toggle('manual', m === 'manual'); $$('#camMode button').forEach(b => b.classList.toggle('on', b.dataset.cm === (m === 'auto' && S.autoSave ? 'lt' : m))); if (m === 'manual' || !S.autoSave) $('#camHit').classList.remove('show'); },
     armedAfterSave() { this.armed = false; this.missing = 0; this.stable = 0; this.sharpMax = 0; this.prev = null; this.chkT = Date.now(); },
     // tờ vừa chấm vẫn trong khung: cứ ~1 giây đọc thử, thấy STT khác (đặt tờ mới đè lên) thì chấm luôn, không cần rút phiếu ra
     async checkNew() {
-      if (this.busy || this.armed || Date.now() - (this.chkT || 0) < 900) return; this.busy = true; this.chkT = Date.now();
-      try { const r = await this.readFrame(await this.grab()), v = r.ok ? (this.keyMode ? r.read.ma : r.read.stt) : null; if (v != null && v !== this.doneStt) { this.armed = true; this.stable = 0; beep(true); $('#camMsg').textContent = 'Tờ mới – đang chấm…'; } }
+      if (this.busy || this.armed || Date.now() - (this.chkT || 0) < (S.autoSave ? 400 : 900)) return; this.busy = true; this.chkT = Date.now();
+      try { const r = await this.docKhung(), v = r.ok ? (this.keyMode ? r.read.ma : soTo(r.read)) : null; // Liên tục: tờ mới không đọc được số, hoặc tô trùng số tờ trước → nhận ra nhờ bài làm khác hẳn (khác ít thì phải hai lần đọc liền)
+        const khac = !(S.autoSave && !this.keyMode && r.ok && this.doneRd) ? 0 : lechBai({ ov: {}, tpl: S.tpl, cls: S.cur, read: r.read }, { ov: {}, tpl: S.tpl, cls: S.cur, read: this.doneRd }); this.khacN = khac > 5 && !r.che ? 2 : khac > 2 ? (this.khacN || 0) + 1 : 0;
+        if ((v != null && v !== this.doneStt) || this.khacN >= 2) { this.khacN = 0; this.armed = true; this.stable = 0; if (S.autoSave && !this.keyMode) { this.lan = 0; this.cheT = 0; this.pre = r.ok && !r.che ? { t: Date.now(), read: r.read } : null; $('#camHit').classList.remove('show'); } else beep(true); $('#camMsg').textContent = 'Tờ mới – đang chấm…'; } }
       finally { this.busy = false; this.chkT = Date.now(); }
     },
     rearm() { this.armed = true; this.missing = 0; this.stable = 0; this.sharpMax = 0; this.last = null; this.prev = null; },
@@ -2433,7 +2445,7 @@
         const nSeen = m ? 4 : this.countCorners(img);
         this.drawOverlay(m ? m[0] : null, w, h, nSeen); this.seen = m ? Date.now() : this.seen; this.lastSmall = img; this.autoZoom(m ? m[0] : null, w, h);
         $('#btnShot').classList.toggle('ready', !!m);
-        if (!m) { this.missing++; this.stable = 0; this.sharpMax = 0; if (this.missing >= 3) this.armed = true;
+        if (!m) { this.missing++; this.stable = 0; this.sharpMax = 0; if (this.missing >= 3) { this.armed = true; this.pre = null; this.rut = true; this.lan = 0; this.cheT = 0; }
           // thấy rõ 3 góc liền mấy nhịp: thử chụp đọc trên ảnh lớn (góc thứ 4 thường chỉ bị mờ ở khung nhỏ); app tự kiểm tra đủ 4 góc trước khi chấm
           this.three = nSeen === 3 ? (this.three || 0) + 1 : 0;
           if (!manual && this.armed && this.three >= 4 && !this.busy && Date.now() - (this.try3 || 0) > 1500) { this.try3 = Date.now(); this.last = null; this.capture(true); }
@@ -2448,13 +2460,13 @@
           const sh = sharpness(img, p); if (this.stable <= 1) this.sharpMax = sh; else this.sharpMax = Math.max(this.sharpMax, sh);
           const hint = frameHint(img, p) || (this.inFrame < 4 && this.stable < need ? { msg: 'Đưa 4 góc phiếu vào đúng 4 khung ngắm', block: false } : null);
           if (manual) $('#camMsg').textContent = hint ? hint.msg : 'Khung xanh: bấm nút tròn để chụp';
-          else if (!this.armed) { $('#camMsg').textContent = 'Đã chấm tờ này – đổi tờ tiếp theo'; if (this.stable >= 1) this.checkNew(); }
+          else if (!this.armed) { $('#camMsg').textContent = S.autoSave && !this.keyMode ? 'Xong. Rút tờ này ra' : 'Đã chấm tờ này – đổi tờ tiếp theo'; if (this.stable >= 1) this.checkNew(); }
           else if (hint && (hint.block || this.stable < need)) $('#camMsg').textContent = hint.msg;
           else {
             // tự chụp: đứng yên đủ thời gian đã chọn và đang nét gần bằng khung nét nhất vừa thấy
-            const sharpOk = sh >= this.sharpMax * 0.85;
-            $('#camMsg').textContent = this.stable >= need && sharpOk ? 'Đang chấm…' : 'Giữ yên…';
-            if (this.stable >= need && sharpOk) this.capture(true);
+            const sharpOk = sh >= this.sharpMax * 0.85 && this.duNet(sh);
+            $('#camMsg').textContent = this.stable >= need && sharpOk ? 'Đang chấm…' : this.netT ? 'Đang lấy nét…' : 'Giữ yên…';
+            if (this.stable >= need && sharpOk) { this.lastSh = sh; this.capture(true); }
           }
         }
       }
@@ -2462,7 +2474,8 @@
     },
     // tự phóng to nhẹ khi phiếu nhỏ giữa khung (như app quét QR), thu lại khi phiếu sát mép hoặc mất phiếu
     autoZoom(p, w, h) {
-      const z = this.cap && this.cap.zoom; if (!z || this.zoom == null || Date.now() - this.zoomT < 700 || this.busy) return;
+      const z = this.cap && this.cap.zoom; if (p && S.autoSave && this.net && this.net.length) return; // liên tục: đang chấm xấp thì giữ nguyên độ phóng
+      if (!z || this.zoom == null || Date.now() - this.zoomT < 700 || this.busy) return;
       const zmax = Math.min(z.max || 1, (z.min || 1) * 2.5); let nz = this.zoom;
       if (p) {
         const xs = p.map(q => q[0]), ys = p.map(q => q[1]), fill = Math.max((Math.max(...xs) - Math.min(...xs)) / w, (Math.max(...ys) - Math.min(...ys)) / h);
@@ -2517,15 +2530,44 @@
       c.strokeStyle = this.armed || (S.camMode === 'manual') ? '#22c55e' : '#94a3b8'; c.lineWidth = 3; c.beginPath();
       p.forEach((q, i) => i ? c.lineTo(q[0], q[1]) : c.moveTo(q[0], q[1])); c.closePath(); c.stroke();
     },
-    // lấy 1 khung hình độ phân giải đầy đủ (Android: ảnh chụp thật; máy khác: khung video)
+    // liên tục: khung mờ hơn hẳn các tờ vừa chấm thì chờ máy lấy nét (tối đa 1 giây, sau đó vẫn phải qua hai lần đọc khớp nhau)
+    duNet(sh) {
+      if (!S.autoSave || this.keyMode || !this.net || this.net.length < 3) return true;
+      const m = [...this.net].sort((a, b) => a - b)[(this.net.length - 1) >> 1]; if (sh >= m * 0.5) { this.netT = 0; return true; }
+      this.netT = this.netT || Date.now(); if (Date.now() - this.netT < 1000) return false; this.netT = 0; this.net = []; return true;
+    },
+    async docKhung() { const f = await this.grab(); try { return await this.readFrame(f); } finally { if (f.close) f.close(); } },
+    // LIÊN TỤC: không ai xem bài trước khi lưu, nên chỉ chốt khi hai khung cách nhau đọc giống hệt (kể cả ô bỏ trống).
+    // Số báo danh/STT, mã đề, mã lớp khác nhau → bỏ cả hai, đọc lại; ba lượt vẫn khác → để trống cho app dừng lại hỏi.
+    // Câu trả lời khác nhau → đọc khung thứ ba; chỉ nhận khi khung lẻ là khung không chắc, còn lại ghi "tô mờ" để xem lại.
+    async chac(res) {
+      const rd = res.read, cho = msg => { this.stable = 0; this.pre = null; $('#camMsg').textContent = msg; return false; };
+      if (res.che) { this.cheT = this.cheT || Date.now(); if (Date.now() - this.cheT < 3000) return cho('Có chỗ bị che – bỏ tay ra khỏi phiếu'); rd.che = 1; }
+      const so = ['stt', 'sbd', 'ma', 'lop'], khopSo = o => so.every(k => (o[k] ?? null) === (rd[k] ?? null)), doc = async () => { await new Promise(r => setTimeout(r, 180)); const r = await this.docKhung(); return r.ok && (!r.che || rd.che) ? r.read : null; };
+      const p = this.pre; this.pre = null; let b = p && Date.now() - p.t < 1500 && khopSo(p.read) ? p.read : await doc();
+      if (!b) return cho('Giữ yên…');
+      const o = r => [...r.p1, ...(r.p2 || []).flat(), ...(r.p3 || [])], v = q => q.state === 'ok' ? 'ok' + (q.str ?? q.pick) : q.state, A = o(rd), B = o(b), kho = ['doubt', 'light'];
+      // khác quá nhiều câu: hai khung là hai tờ khác nhau (đang đổi tờ) → bỏ, đọc lại từ đầu, không trộn hai bài
+      if (A.filter((q, i) => v(q) !== v(B[i])).length > 5 && ++this.lan < 8) return cho('Giữ yên…');
+      if (rd.stt == null && (rd.sbd == null) || rd.ma == null) { if (++this.lan < 2) return cho('Đang đọc lại để chắc chắn…'); }
+      if (!khopSo(b)) { this.lan++; if (this.lan < 4) return cho('Đang đọc lại để chắc chắn…'); so.forEach(k => { if ((b[k] ?? null) !== (rd[k] ?? null)) { if (k === 'sbd') rd.stt = null; rd[k] = null; } }); }
+      if (A.some((q, i) => v(q) !== v(B[i]))) {
+        const c = await doc(); if (!c) return cho('Giữ yên…'); const C = o(c); if ((!khopSo(c) || A.filter((q, i) => v(q) !== v(C[i])).length > 5) && ++this.lan < 8) return cho('Đang đọc lại để chắc chắn…');
+        A.forEach((q, i) => { const a = v(q), x = v(B[i]), y = v(C[i]); if (a === x) return;
+          if (y === x && (kho.includes(a) || q.light)) Object.assign(q, B[i]); else if (y === a && (kho.includes(x) || B[i].light)) return; else q.state = 'doubt'; });
+      }
+      this.lan = 0; this.cheT = 0; return true;
+    },
+    // lấy 1 khung hình độ phân giải đầy đủ của video
     async grab() {
       if (this.ic && this.ic.grabFrame && !/iPhone|iPad|Macintosh/.test(navigator.userAgent)) { try { const bm = await this.ic.grabFrame(); return bm; } catch (e) { } }
       const v = $('#video'), c = document.createElement('canvas'); c.width = v.videoWidth; c.height = v.videoHeight; c.getContext('2d').drawImage(v, 0, 0); return c;
     },
-    hit(rec, warn) {
-      this.count = (this.count || 0) + 1; const s = score(rec), nm = nameOf(rec.cls, s.e.stt) || 'STT ' + (s.e.stt ?? '?');
-      const el = $('#camHit'); el.innerHTML = `<div style="${warn ? 'background:rgba(217,119,6,.92)' : ''}">${warn ? '⚠' : '✓'} ${esc(nm)} – ${fmt(s.diem)} điểm<br><small>Đã chấm ${this.count} bài · đổi tờ tiếp</small></div>`;
-      el.classList.add('show'); clearTimeout(this.hitT); this.hitT = setTimeout(() => el.classList.remove('show'), 1800);
+    // dải kết quả của chế độ Liên tục: tên, điểm; đứng yên tới bài sau để kịp nhìn
+    hit(rec, ghi) {
+      const s = score(rec), nm = nameOf(rec.cls, s.e.stt) || 'STT ' + (s.e.stt ?? '?');
+      $('#camHit').innerHTML = `<div class="${ghi === 'g' ? 'g' : ghi ? 'w' : ''}"><span><b>${esc(nm)}</b><small>Mã đề ${s.e.ma == null ? '?' : pad3(s.e.ma)} · ${ghi === 'g' ? 'Phiếu này đã chấm, không lưu thêm' : esc(ghi || 'Đã lưu. Đưa phiếu tiếp theo')}</small><small class="sua">Sai tên? Chạm để sửa</small></span><em>${fmt(s.diem)}</em></div>`;
+      $('#camHit').dataset.id = rec.id; $('#camHit').classList.add('show'); this.paintTarget();
     },
     // chọn 4 góc bằng tay trên ảnh vừa chụp
     async pick(frame, why) {
@@ -2569,15 +2611,16 @@
         const t0 = performance.now(), main = await this.grab();
         const res = await this.readFrame(main);
         if (!res.ok) { this.stable = 0; $('#camMsg').textContent = res.reason; if (S.camMode === 'manual') this.pick(main, res.reason); return; }
+        if (main.close) main.close();
         const bad = q => q.state === 'doubt' || (auto && q.er); // tô 2 ô rõ ràng (lệch <25%) không cần đọc lại
         const rd = res.read, items = [...rd.p1.map((q, i) => [r => r.p1[i], v => { rd.p1[i] = v; }]), ...(rd.p2 || []).flatMap((q, i) => q.map((x, j) => [r => r.p2[i] && r.p2[i][j], v => { rd.p2[i][j] = v; }]))];
-        if (items.some(([g]) => bad(g(rd))) || rd.stt == null || rd.ma == null) {
+        if (!(auto && S.autoSave && !this.keyMode) && (items.some(([g]) => bad(g(rd))) || rd.stt == null || rd.ma == null)) { // chấm liên tục có cách đọc lại riêng: chac()
           $('#camMsg').textContent = 'Đang đọc lại để chắc chắn…';
           const others = [];
           // đọc thêm từng khung; mọi câu chưa chắc đã có 2 lần đọc trùng nhau thì dừng sớm (thường chỉ cần 1 khung nữa)
           const settled = () => items.every(([g]) => { const q = g(rd); if (!bad(q)) return true; const x = others[0] && g(others[0]); return q.state === 'ok' && x && x.state === 'ok' && x.pick === q.pick; })
             && ['stt', 'ma'].every(k => rd[k] != null || (others[0] && others[0][k] != null && others[1] && others[1][k] === others[0][k]));
-          for (let i = 0; i < 2; i++) { await new Promise(r => setTimeout(r, 40)); const r = await this.readFrame(await this.grab()); if (r.ok) others.push(r.read); if (others.length === 1 && settled()) break; }
+          for (let i = 0; i < 2; i++) { await new Promise(r => setTimeout(r, 40)); const r = await this.docKhung(); if (r.ok) others.push(r.read); if (others.length === 1 && settled()) break; }
           if (others.length) {
             const all = [rd, ...others];
             items.forEach(([g, set]) => { const q = g(rd); if (!bad(q)) return;
@@ -2592,18 +2635,27 @@
         }
         this.lastMs = Math.round(performance.now() - t0);
         if (this.keyMode) { await this.onKey(res); return; }
+        const lt = auto && S.autoSave; if (lt && !(await this.chac(res))) return; if (!this.on || cur) return;
         const rec = makeRec(res.read, S.cur, 'camera', S.tpl);
-        const f = flags(rec);
-        const block = f.some(x => BLOCK.includes(x[0]));
-        beep(!block); if (block) try { navigator.vibrate && navigator.vibrate([120, 80, 120]); } catch (e) { }
+        const f = flags(rec), so = soTo(rec.read), tho = o => ({ ov: {}, tpl: o.tpl, cls: o.cls, read: o.read });
+        // so với số học sinh tô trên phiếu, nên bài đã sửa STT bằng tay vẫn nhận ra
+        const cu = lt && so != null && !cam.target ? R.filter(o => o.cls === rec.cls && soTo(o.read) === so && o.tpl === rec.tpl && lechBai(tho(o), tho(rec)) <= 2) : [];
+        // Liên tục: vẫn tờ vừa chấm (hoặc tờ đã chấm rồi) nằm trong khung → bỏ qua, không lưu lần hai, không hỏi
+        if (cu.length) { const lap = this.doneStt === so && !this.rut; this.armedAfterSave(); this.lan = 0; this.cheT = 0; this.doneStt = so; this.doneRd = rec.read; this.rut = false; if (!lap) { beep('w'); this.hit(cu[0], 'g'); } return; }
+        // Liên tục: câu tô mờ, ảnh lệch thì vẫn lưu, để dành ở Rà soát lỗi; chưa rõ học sinh, mã đề, trùng bài thì dừng lại hỏi ngay
+        const chuaLop = lt && maLopOf(rec.cls) != null && f.some(x => x[0] === 'lopTrong'), nhe = lt && (chuaLop || f.some(x => ['doubt', 'lech', 'multi'].includes(x[0]))), block = f.some(x => BLOCK.includes(x[0]) && !(lt && ['doubt', 'lech'].includes(x[0])));
+        beep(block ? false : nhe ? 'w' : true); if (block || nhe) try { navigator.vibrate && navigator.vibrate([120, 80, 120]); } catch (e) { }
         // Chụp xong luôn mở bài cho thầy cô xem, bấm Lưu mới lưu (thầy An chốt 09/12/2026).
         // Riêng chế độ Tự chụp + tuỳ chọn "lưu nhanh": bài không lỗi lưu ngay (chụp lại cùng STT, bài giống hệt → giữ ảnh rõ hơn)
         if (auto && S.autoSave && !block) {
           rec.sharp = this.sharpMax || 0; if (!(await saveRec(rec, res.base, true))) { openReview(rec, res.base, true); cur.fromCam = true; renderReview(); return; }
-          this.armedAfterSave(); this.hit(rec); maybeAskDone(); return;
+          if (saveLoi) { beep(false); $('#camHit').innerHTML = '<div class="r"><span><b>CHƯA lưu được bài này</b><small>Bộ nhớ trình duyệt đầy – tắt camera, xuất Excel và sao lưu trước</small></span></div>'; $('#camHit').classList.add('show'); this.armedAfterSave(); this.lan = 0; this.cheT = 0; this.doneStt = so; this.doneRd = rec.read; return; }
+          this.armedAfterSave(); this.lan = 0; this.cheT = 0; this.doneStt = so; this.doneRd = rec.read; this.rut = false; this.moi++; if (this.lastSh) { this.net.push(this.lastSh); if (this.net.length > 5) this.net.shift(); }
+          this.hit(rec, nhe && (f.some(x => ['doubt', 'multi'].includes(x[0])) ? 'Đã lưu. Có câu tô chưa rõ, xem lại sau' : chuaLop && !f.some(x => x[0] === 'lech') ? 'Đã lưu vào ' + rec.cls + '. Phiếu chưa tô lớp' : 'Đã lưu. Ảnh chưa rõ, xem lại sau'));
+          if (lopFull(rec.cls) && !S.lops.every(lopFull)) toast('✔ Lớp ' + rec.cls + ' đã đủ bài'); maybeAskDone(); return;
         }
         rec.sharp = this.sharpMax || 0;
-        openReview(rec, res.base, true); cur.fromCam = true; renderReview();
+        $('#camHit').classList.remove('show'); this.moi++; this.rut = false; openReview(rec, res.base, true); cur.fromCam = true; renderReview();
       } finally { this.busy = false; }
     }
   };
@@ -2666,7 +2718,7 @@
     if (s) { $('#helpModal').classList.remove('show'); const sel = $('#stTpl'); if (sel.value !== s.dataset.tpsel) { sel.value = s.dataset.tpsel; sel.onchange({ target: sel }); } }
   });
   renderTplPrev();
-  $('#camMode').addEventListener('click', e => { const b = e.target.closest('button'); if (!b) return; S.camMode = b.dataset.cm; saveCfg(); cam.paintMode(); cam.rearm(); });
+  $('#camMode').addEventListener('click', e => { const b = e.target.closest('button'); if (!b) return; const lt = b.dataset.cm === 'lt'; S.camMode = lt ? 'auto' : b.dataset.cm; if (S.camMode === 'auto') { S.autoSave = lt; $('#optAuto').checked = lt; } saveCfg(); cam.paintMode(); cam.rearm(); });
   $('#btnShot').onclick = async () => { if (cam.busy || cur) return;
     if (Date.now() - cam.seen > 700) { cam.busy = true; try { const f = await cam.grab(); cam.busy = false; await cam.pick(f, 'Chưa thấy đủ 4 ô vuông đen ở góc phiếu'); } finally { cam.busy = false; } return; } // không thấy góc: chụp rồi chạm 4 góc
     cam.capture(); };
@@ -2729,7 +2781,21 @@
   $('#optInk').onchange = e => { S.ink = e.target.value; saveCfg(); };
   $('#optHold').onchange = e => { S.hold = +e.target.value; saveCfg(); };
   $('#btnCam').onclick = () => cam.on ? cam.stop() : cam.start();
-  $('#btnCamOff').onclick = e => { e.stopPropagation(); cam.stop(); };
+  $('#btnCamOff').onclick = e => { e.stopPropagation(); const lt = S.autoSave && S.camMode !== 'manual' && !cam.keyMode && !cam.target && cam.moi; cam.stop(); if (lt) tomTatLop(); };
+  $('#camHit').addEventListener('click', e => { e.stopPropagation(); const r = !cur && !cam.busy && R.find(x => x.id === $('#camHit').dataset.id); if (r) { $('#camHit').classList.remove('show'); openRec(r); } });
+  // tắt camera sau khi chấm liên tục: còn thiếu em nào, còn mấy bài cần xem
+  async function tomTatLop() {
+    const c = S.cur, v = (S.vang && S.vang[c]) || [], has = new Set(R.filter(r => r.cls === c).map(r => eff(r).stt)), st = students(c), thieu = st.filter(x => !has.has(x.stt) && !v.includes(x.stt)), n = cam.canXem(), ex = isExam(c);
+    const L = thieu.slice(0, 12).map(x => `${esc(x.ten)} (${esc(String(ex ? x.sbd : x.stt))})`).join(', ') + (thieu.length > 12 ? ` và ${thieu.length - 12} em nữa` : '');
+    const k = await ask(`<h3>Lớp ${esc(c)}: đã chấm ${st.filter(x => has.has(x.stt)).length}/${st.length}</h3><p class="help">${thieu.length ? 'Chưa có bài: ' + L + '.' : 'Đã có bài của mọi học sinh' + (v.length ? ' (trừ em vắng)' : '') + '.'}</p>${n ? `<p class="help"><b>${n} bài cần xem lại.</b></p>` : ''}`, [n ? `Xem lại ${n} bài` : 'Xong', 'Chấm tiếp']);
+    if (k === 1) return cam.start(); if (k === 0 && n) { XV = { cls: c, f: 'all', pick: null }; renderChDone(); const el = $('#chDone .rsBox'); if (el) el.scrollIntoView({ block: 'start', behavior: 'smooth' }); }
+  }
+  // chuyển sang app khác, có cuộc gọi rồi quay lại: xin giữ sáng màn hình lần nữa, camera bị ngắt thì mở lại
+  document.addEventListener('visibilitychange', async () => {
+    if (document.hidden || !cam.on) return; const tr = cam.stream && cam.stream.getVideoTracks()[0];
+    if (!tr || tr.readyState === 'ended') { const t = cam.target, k = cam.keyMode, m = cam.moi; cam.stop(); cam.target = t; cam.keyMode = k; await cam.start(); cam.moi = m; return; }
+    $('#video').play().catch(() => { }); try { cam.wake = await navigator.wakeLock.request('screen'); } catch (e) { }
+  });
   $('#video').addEventListener('click', ev => { if (cam.on) cam.focusAt(ev); });
   $('#btnTorch').onclick = async () => { try { const tr = cam.stream.getVideoTracks()[0]; cam.torch = !cam.torch; $('#btnTorch').classList.remove('pulse'); $('#btnTorch').textContent = cam.torch ? '🔦 Tắt đèn' : '🔦 Đèn'; await tr.applyConstraints({ advanced: [{ torch: cam.torch }] }); } catch (e) { toast('Máy không hỗ trợ đèn', 1); } };
 
@@ -5572,10 +5638,11 @@
         <li>Chấm xong cả lớp, chọn lớp khác ở ô Lớp.</li></ol>
         <p>Không bấm được nút camera? Thường do đợt chưa có đáp án đủ hoặc chưa tick lớp – app sẽ chỉ chỗ cần sửa.</p>`],
       ['', 'Nên chụp kiểu nào?', `<table class="ht"><tr><th>Cách</th><th>Dùng khi</th></tr>
-        <tr><td><b>Tự chụp</b></td><td>Chấm cả lớp, phiếu phẳng, đủ sáng. Chỉ việc đặt tờ, app tự lấy nét và chụp. Nhanh nhất.</td></tr>
-        <tr><td><b>Bấm nút chụp</b></td><td>Phiếu nhàu, cong, chỗ tối, tờ A4 chưa cắt rời, hoặc Tự chụp mãi không bắt. Khung xanh hiện thì bấm nút tròn; không thấy góc thì chạm 4 góc trên ảnh.</td></tr>
+        <tr><td><b>Liên tục</b></td><td>Chấm cả xấp, nhanh nhất. Cầm máy yên trên xấp bài, rút từng tờ ra: app tự chấm, tự lưu, hiện tên và điểm. Dải xanh: xong. Dải cam: đã lưu, có câu cần xem lại ở Rà soát lỗi. Dải xám: phiếu đã chấm rồi. Sai tên thì chạm vào dải để sửa. Chưa rõ học sinh, mã đề hoặc trùng bài thì app dừng lại hỏi.</td></tr>
+        <tr><td><b>Từng bài</b></td><td>App tự chụp, hiện bài cho thầy cô xem, bấm Lưu mới lưu. Dùng khi muốn kiểm từng em.</td></tr>
+        <tr><td><b>Bấm nút</b></td><td>Phiếu nhàu, cong, chỗ tối, tờ A4 chưa cắt rời, hoặc app mãi không tự chụp. Khung xanh hiện thì bấm nút tròn; không thấy góc thì chạm 4 góc trên ảnh.</td></tr>
         <tr><td><b>🖼 Chọn ảnh có sẵn</b></td><td>Ảnh học sinh gửi qua Zalo, ảnh scan, hoặc đã chụp hàng loạt bằng camera điện thoại để chấm sau. Chọn nhiều ảnh một lần.</td></tr></table>
-        <p>Đổi Tự chụp / Bấm nút chụp ngay trên màn hình camera (góc trên bên trái).</p>`],
+        <p>Đổi Liên tục / Từng bài / Bấm nút ngay trên màn hình camera (góc trên bên trái).</p>`],
       ['', 'Nét tô và Tự chụp chốt khi…', `<ul>
         <li><b>Nét tô Mặc định</b>: học sinh tô bút bi, bút chì đậm. <b>Nhạt (bút chì)</b>: bút chì mờ, app hay báo "bỏ trống" dù em có tô. <b>Rất nhạt</b>: chỉ dùng khi Nhạt vẫn sót; dễ nhận nhầm vết tẩy.</li>
         <li><b>Tự chụp chốt khi – Nhanh</b>: người đã quen tay. <b>Giữ yên 0,5–1 giây</b>: tay hay rung, hoặc app chụp lúc tờ còn đang đặt xuống. <b>2 giây</b>: chỗ thiếu sáng.</li></ul>`],
@@ -5643,13 +5710,14 @@
         <li>Ảnh bài chiếm nhiều bộ nhớ. <b>🖼 Xoá ảnh, giữ điểm</b>: bỏ ảnh nhưng điểm và bài làm vẫn còn. Nên tải ảnh (.zip) trước nếu cần giữ.</li>
         <li><b>💾 Sao lưu cả năm học</b>: file gồm lớp, đáp án, điểm mọi đợt (không kèm ảnh). Khôi phục ở Thiết lập › ⚙ Tuỳ chọn.</li></ul>`]] },
     cam: { t: 'Hướng dẫn chụp', s: [
-      ['', 'Tự chụp hay Bấm nút chụp?', `<ul>
-        <li><b>Tự chụp</b>: phiếu phẳng, đủ sáng, chấm cả lớp. Góc phiếu vào khung là app tự chụp.</li>
-        <li><b>Bấm nút chụp</b>: phiếu nhàu, cong, chỗ tối, tờ A4 chưa cắt, hoặc Tự chụp mãi không bắt. Khung xanh hiện thì bấm nút tròn.</li></ul>`],
+      ['', 'Liên tục, Từng bài hay Bấm nút?', `<ul>
+        <li><b>Liên tục</b>: chấm cả xấp. Cầm máy yên, rút từng tờ; app tự lưu, hiện tên và điểm.</li>
+        <li><b>Từng bài</b>: app tự chụp, hiện bài để xem, bấm Lưu mới lưu.</li>
+        <li><b>Bấm nút</b>: phiếu nhàu, cong, chỗ tối, tờ A4 chưa cắt, hoặc app mãi không tự chụp. Khung xanh hiện thì bấm nút tròn.</li></ul>`],
       ['', 'App không bắt được phiếu', `<ul>
         <li>Lùi điện thoại ra cho thấy <b>đủ 4 ô vuông đen</b>, giữ máy song song mặt giấy.</li>
         <li><b>Chạm màn hình</b> để lấy nét; tối thì bật <b>🔦 Đèn</b>; tránh bóng tay đè lên phiếu.</li>
-        <li>Vẫn không được: chuyển <b>Bấm nút chụp</b>, chụp rồi chạm 4 góc trên ảnh.</li></ul>`],
+        <li>Vẫn không được: chuyển <b>Bấm nút</b>, chụp rồi chạm 4 góc trên ảnh.</li></ul>`],
       ['', 'Sau khi chụp', `<ul><li>App hiện bài: kiểm tra học sinh, mã đề, câu vàng/đỏ, bấm <b>✔ Lưu</b>. Camera tự bật lại; đặt tờ mới đè lên là chấm tiếp.</li>
         <li>Bấm <b>✕ Tắt</b> để thoát camera.</li></ul>`]] }
   };

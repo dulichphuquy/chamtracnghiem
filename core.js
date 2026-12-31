@@ -714,7 +714,8 @@
   function readT(img, tp, H, pts) {
     const R = tp.legacy ? [1.3, 1.45] : [1.15, 1.27];
     const imR = img.r ? { w: img.w, h: img.h, g: img.r } : img; // phiếu Bộ in màu hồng: đọc ô tô trên kênh đỏ (màu hồng gần như biến mất)
-    const D = b => sampleB(imR, H, b, R), G = bs => (typeof window !== "undefined" && window.__noAlign ? bs : alignGroup(img, H, bs, tp.align)).map(D);
+    const nhom = [], nhin = bs => { if (bs[0] && bs[0].r) nhom.push(bs); return bs; }; // các nhóm ô đã căn, để biết có chỗ nào bị che
+    const D = b => sampleB(imR, H, b, R), G = bs => nhin(typeof window !== "undefined" && window.__noAlign ? bs : alignGroup(img, H, bs, tp.align)).map(D);
     // phiếu Bộ: ô số nằm sát đường kẻ ô (dễ kéo lệch khi căn) – vị trí đã chính xác nhờ 58 vạch nên đọc thẳng
     const GN = tp.official ? bs => bs.map(D) : G;
     const regroup = (q, vals) => vals.reduce((a, v, i) => { (a[Math.floor(i / q[0].length)] = a[Math.floor(i / q[0].length)] || []).push(v); return a; }, []);
@@ -735,7 +736,7 @@
       // Tỉ lệ ô tròn in sẵn thật sự thấy được viền ở đúng chỗ. Đúng vị trí: gần 1 dù ảnh nhạt, mờ; sai vị trí: chỉ khoảng một nửa.
       { const v = []; blks.forEach((bs, i) => { for (const b of bs) v.push(ringFit(img, H, [b], off[i].dx, off[i].dy)); });
         const m = [...v].sort((a, b) => a - b)[Math.floor(v.length * 0.6)]; share = m <= 3 ? 0 : v.filter(x => x > m * 0.4).length / v.length; }
-      let ib = 0; const F = (bs, o) => alignGroup(img, H, shift(bs, o)).map(D);
+      let ib = 0; const F = (bs, o) => nhin(alignGroup(img, H, shift(bs, o))).map(D);
       const p1 = []; for (let k = 0; k < tp.p1.length; k += 10) { const blk = tp.p1.slice(k, k + 10), o = off[ib++]; blk.forEach(q => p1.push(F(q, o))); }
       const p2 = []; for (let k = 0; k < tp.p2.length; k += 2) { const blk = tp.p2.slice(k, k + 2), o = off[ib++]; blk.forEach(q => p2.push(regroup(q, F(q.flat(), o)))); }
       // cột số: mỗi cột tô 1 ô → dời cột (dọc tới ±1,6 mm) sao cho ô đậm nhất nổi rõ nhất; cột trống không bị ảnh hưởng
@@ -771,6 +772,9 @@
       if (st.slice(first).some(s => s !== 'ok')) return { val: null, state: 'doubt', cols: cs };
       return { val: cs.reduce((v, c) => v * 10 + (c.state === 'ok' ? c.pick : 0), 0), state: 'ok', cols: cs };
     };
+    // che: số nhóm (câu, cột số) có quá 30% ô tròn in sẵn không thấy viền (tay, tờ khác đè lên). Không đổi cách đọc; camera chấm liên tục dùng để chờ.
+    let che = 0;
+    if (nhom.length) { const V = nhom.map(bs => bs.map(b => ringFit(img, H, [b], 0, 0))), m = V.flat().sort((a, b) => a - b), k = m[Math.floor(m.length * 0.6)] * 0.3; che = k <= 0 ? 0 : V.filter(v => v.filter(x => x > k).length < v.length * 0.7).length; }
     const S = num(raw.stt), Lp = num(raw.lop), SB = num(raw.sbd);
     let M;
     if (tp.legacy) { const m = C(raw.ma[0]); M = { val: m.state === 'ok' ? tp.fixedCodes[m.pick] : null, state: m.state, cols: [m] }; } // phiếu cũ: 4 ô mã in sẵn
@@ -782,7 +786,7 @@
     const p1 = raw.p1.map(C), p2 = raw.p2.map(q => q.map(C));
     const p3 = raw.p3.map((q, k) => { const cols = q.map(C); return Object.assign({ cols }, p3String(cols, tp.p3[k])); });
     const sbd = tp.sbd && SB.val != null ? String(SB.val).padStart(tp.sbd.length, '0') : null;
-    return { ok: true, H, pts, fit: fits, share, weak, sbd, sbdState: SB.state, sbdRaw: SB.cols, stt, sttState, sttRaw: S.cols, ma: M.val, maState: M.state, maRaw: M.cols,
+    return { ok: true, H, pts, fit: fits, share, weak, che, sbd, sbdState: SB.state, sbdRaw: SB.cols, stt, sttState, sttRaw: S.cols, ma: M.val, maState: M.state, maRaw: M.cols,
       lop: Lp.val, lopState: Lp.state, lopRaw: Lp.cols, p1, p2, p3 };
   }
   function warpT(img, H, tp, scale) {

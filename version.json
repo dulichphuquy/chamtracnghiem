@@ -2,6 +2,7 @@
  "version": "3.0.5",
  "date": "31/12/2026",
  "notes": [
+  "Camera có chế độ Liên tục: cầm máy trên xấp bài, rút từng tờ, app tự chấm, tự lưu, hiện tên và điểm. Bài chưa rõ học sinh hoặc mã đề thì dừng lại hỏi.",
   "Trang Kết quả và Phân tích có thêm ô chọn Năm học, giống trang Chấm bài và Lịch sử.",
   "Thêm nút Báo cáo PDF ở Phân tích và Lịch sử: gửi qua Zalo xem được ngay, không hiện dạng mã như file HTML.",
   "Xuất Phân tích ra Excel trình bày như trên app: trang chung cả đợt, trang so sánh các lớp, mỗi lớp một trang, mỗi mã đề một trang. \"Excel cả đợt\" cũng có các trang này.",

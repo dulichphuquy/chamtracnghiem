@@ -60,9 +60,9 @@
   #btnShot { position:absolute; left:50%; bottom:52px; transform:translateX(-50%); width:70px; height:70px; border-radius:50%; border:5px solid #fff; background:rgba(255,255,255,.35); display:none; }
   #btnShot.ready { background:#22c55e; }
   #camBox.manual #btnShot { display:block; }
-  #camTpl { position:absolute; top:48px; left:8px; background:rgba(0,0,0,.5); color:#fff; font-size:12px; padding:3px 8px; border-radius:10px; }
-  #camHit { position:absolute; left:8px; right:8px; top:50%; transform:translateY(-50%); text-align:center; display:none; }
-  #camHit.show { display:block; } #camHit div { display:inline-block; background:rgba(18,163,74,.92); color:#fff; font-weight:700; font-size:18px; padding:10px 16px; border-radius:14px; }
+  #camTpl { position:absolute; top:48px; left:8px; background:rgba(0,0,0,.5); color:#fff; font-size:15px; font-weight:600; padding:4px 10px; border-radius:10px; right:8px; width:fit-content; }
+  #camHit { position:absolute; left:10px; right:10px; bottom:calc(122px + env(safe-area-inset-bottom)); display:none; cursor:pointer; z-index:2; }
+  #camHit.show { display:block; } #camHit div { display:flex; align-items:center; gap:12px; max-width:520px; margin:0 auto; background:rgba(21,128,61,.96); color:#fff; padding:10px 10px 10px 16px; border-radius:14px; } #camHit div.w { background:rgba(180,83,9,.96); } #camHit div.g { background:rgba(71,85,105,.96); } #camHit div.r { background:rgba(185,28,28,.97); } #camHit span { flex:1; min-width:0; } #camHit b { display:block; font-size:20px; line-height:1.25; } #camHit small { display:block; font-size:14px; } #camHit .sua { opacity:.85; text-decoration:underline; margin-top:2px; } #camHit em { flex:none; font:800 30px/1 Arial,sans-serif; background:#fff; color:#c81e1e; border-radius:10px; padding:11px 12px; }
   .camopt { margin-top:8px; } .camopt label { font-size:13px; }
   #cornerPick { position:fixed; inset:0; background:#000; z-index:40; display:none; flex-direction:column; padding-top:env(safe-area-inset-top); padding-bottom:env(safe-area-inset-bottom); } #cornerPick.show { display:flex; }
   #cornerPick canvas { flex:1; width:100%; min-height:0; object-fit:contain; touch-action:none; }
@@ -414,7 +414,7 @@
   </div>
   <details class="card" id="stMore"><summary><span class="tt">⚙ Tuỳ chọn, cài app, sao lưu</span></summary>
     <h4>Tuỳ chọn</h4>
-    <label class="sw"><input type="checkbox" id="optAuto"> Tự chụp – lưu nhanh: bài không có lỗi lưu ngay, không mở màn hình bài (dùng khi chấm số lượng lớn). Mặc định tắt: chụp xong xem bài, bấm Lưu mới lưu.</label>
+    <label class="sw"><input type="checkbox" id="optAuto"> Chụp liên tục: bài đọc rõ thì lưu ngay, hiện tên và điểm rồi chấm tờ tiếp theo (giống nút Liên tục trên màn hình camera). Mặc định tắt: chụp xong xem bài, bấm Lưu mới lưu.</label>
     <label class="sw"><input type="checkbox" id="optSound"> Âm báo và rung</label>
     <h4>Cài đặt và chia sẻ app</h4>
     <button class="big" data-inst="go">📲 Cài app vào màn hình chính</button>
@@ -429,7 +429,7 @@
   </details>
 </section>
 
-<div id="camBox"><video id="video" playsinline muted autoplay></video><canvas id="overlay"></canvas><button id="btnTorch" style="display:none">🔦 Đèn</button><div id="focusRing"></div><div id="camMode"><button data-cm="auto">Tự chụp</button><button data-cm="manual">Bấm nút chụp</button></div><button id="btnShot" aria-label="Chụp"></button><div id="camTpl"></div><div id="camHit"></div><div id="camMsg">Đưa phiếu vào khung</div><button id="btnCamHelp" data-help="cam" >❓ Hướng dẫn</button><button id="btnCamOff" aria-label="Tắt camera">✕ Tắt</button></div>
+<div id="camBox"><video id="video" playsinline muted autoplay></video><canvas id="overlay"></canvas><button id="btnTorch" style="display:none">🔦 Đèn</button><div id="focusRing"></div><div id="camMode"><button data-cm="lt">Liên tục</button><button data-cm="auto">Từng bài</button><button data-cm="manual">Bấm nút</button></div><button id="btnShot" aria-label="Chụp"></button><div id="camTpl"></div><div id="camHit"></div><div id="camMsg">Đưa phiếu vào khung</div><button id="btnCamHelp" data-help="cam" >❓ Hướng dẫn</button><button id="btnCamOff" aria-label="Tắt camera">✕ Tắt</button></div>
 <div id="kPick"></div>
 <div id="askModal"><div class="im"><div id="askBody"></div></div></div>
 <div id="rv"><div class="panel">
