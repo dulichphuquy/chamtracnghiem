@@ -2029,7 +2029,8 @@
   $('#lopTbl').addEventListener('click', e => { const b = e.target.closest('[data-lv]'); if (!b) return; LV = LV === b.dataset.lv ? '' : b.dataset.lv; ED = null; renderSetup(); if (LV) setTimeout(() => $('#clsNow').scrollIntoView({ block: 'start' }), 50); });
   $('#btnStartCham').onclick = () => { if (!S.lops.includes(S.cur)) S.cur = S.lops[0] || ''; saveCfg(); $('nav button[data-tab=tCham]').click(); window.scrollTo(0, 0); };
   function renderSetup() {
-    $('#stNam').innerHTML = namOpts(S.nam); $('#chNam').innerHTML = namOpts(S.nam);
+    $('#stNam').innerHTML = namOpts(S.nam); $('#chNam').innerHTML = namOpts(S.nam); $$('.namSel').forEach(s => s.innerHTML = namOpts(S.nam, 1));
+    { const nd = openDots(S.nam).length ? 0 : doneDots(S.nam).length; $$('.namHint').forEach(h => { h.style.display = nd ? '' : 'none'; h.innerHTML = nd ? `Năm học ${esc(S.nam)} có ${nd} đợt đã chấm xong: xem điểm và xuất Excel, báo cáo ở <a href="#" data-go="tLs">Lịch sử</a>.` : ''; }); }
     setH($('#stTpl'), TPL.LIST.map(([id, nm]) => `<option value="${id}" ${id === S.tpl ? 'selected' : ''}>${esc(nm)}</option>`).join('')); $('#stTpl').value = S.tpl;
     if (document.activeElement !== $('#stTen')) $('#stTen').value = S.ten;
     $('#dotHome').style.display = EDD ? 'none' : ''; $('#dotEd').style.display = EDD ? '' : 'none';
@@ -2907,7 +2908,7 @@
     const set = new Set([S.nam, namNow(), ...Object.keys(S.lopBy).filter(y => Object.keys(S.lopBy[y] || {}).length), ...histCache.map(d => d.nam)]);
     return [...set].filter(Boolean).sort().reverse();
   }
-  const namOpts = sel => namList().map(n => `<option ${n === sel ? 'selected' : ''}>${esc(n)}</option>`).join('') + '<option value="__new">＋ Năm học khác…</option>';
+  const namOpts = (sel, coSan) => namList().map(n => `<option ${n === sel ? 'selected' : ''}>${esc(n)}</option>`).join('') + (coSan ? '' : '<option value="__new">＋ Năm học khác…</option>');
   async function pickNam(sel) {
     const v = sel.value; if (v !== '__new') return switchNam(v);
     const y = +namNow().slice(0, 4), s = prompt(`Nhập năm học, ví dụ ${y + 1}–${y + 2}:`); sel.value = S.nam;
@@ -2918,6 +2919,7 @@
   }
   $('#stNam').onchange = e => pickNam(e.target);
   $('#chNam').onchange = e => pickNam(e.target);
+  $$('.namSel').forEach(s => s.onchange = () => switchNam(s.value)); // Kết quả, Phân tích: chỉ chọn năm đã có, không tạo năm mới
   // Sang năm học mới (từ 1/8): lần đầu mở app hỏi có chép danh sách lớp năm trước không
   async function askNewYear() {
     const nn = namNow(); if (S.namAsked === nn || S.nam > nn || (S.lopBy[nn] && Object.keys(S.lopBy[nn]).length)) return;

@@ -293,7 +293,7 @@
 
 <section class="tab" id="tKq">
   <button class="hlp" data-help="tKq">❓ Hướng dẫn</button>
-  <div class="card"><label>Đợt chấm <select id="rsDot" class="dotSel"></select></label><div class="row"><label>Lớp <select id="rsCls"></select></label><label id="rsSubL" style="display:none">Lọc <select id="rsSub"></select></label></div><div id="rsSum" class="help"></div></div>
+  <div class="card"><div class="row"><label style="flex:0 0 38%">Năm học <select class="namSel"></select></label><label>Đợt chấm <select id="rsDot" class="dotSel"></select></label></div><p class="help namHint" style="display:none"></p><div class="row"><label>Lớp <select id="rsCls"></select></label><label id="rsSubL" style="display:none">Lọc <select id="rsSub"></select></label></div><div id="rsSum" class="help"></div></div>
   <div class="card"><h3>Rà soát lỗi</h3><div id="rsErr"></div><button class="big sec" id="btnDedup" style="display:none"></button></div>
   <div class="card"><table id="rsTable"><thead><tr><th>STT</th><th>Họ tên</th><th>Mã</th><th>Đúng</th><th>Điểm</th><th></th></tr></thead><tbody></tbody></table>
     <p class="help">Chạm vào một dòng để xem ảnh bài đã chấm và sửa.</p></div>
@@ -308,7 +308,7 @@
 
 <section class="tab" id="tPt">
   <button class="hlp" data-help="tPt">❓ Hướng dẫn</button>
-  <div class="card"><label>Đợt chấm <select id="ptDot" class="dotSel"></select></label><div class="row"><label>Lớp <select id="ptCls"></select></label><label>Mã đề <select id="ptMa"></select></label></div>
+  <div class="card"><div class="row"><label style="flex:0 0 38%">Năm học <select class="namSel"></select></label><label>Đợt chấm <select id="ptDot" class="dotSel"></select></label></div><p class="help namHint" style="display:none"></p><div class="row"><label>Lớp <select id="ptCls"></select></label><label>Mã đề <select id="ptMa"></select></label></div>
     <label>Thứ tự câu <select id="ptSort"><option value="so">Theo số câu</option><option value="kho">Câu khó nhất lên đầu</option></select></label>
     <button class="big sec" id="btnPtXlsx">⬇ Xuất Excel phân tích</button>
     <button class="big sec" id="btnPtHtml">⬇ Xuất báo cáo (HTML, mở bằng trình duyệt, in được)</button>
@@ -445,7 +445,7 @@
 <div id="instModal"><div class="im"><button class="imx" data-im="close" aria-label="Đóng">✕</button><div id="imBody"></div></div><div id="imArrow">⬇</div></div>
 <div id="cornerPick"><canvas id="cpCanvas"></canvas><div class="bar2"><span id="cpWhy" style="color:#fbbf24"></span><span id="cpMsg"></span><button class="big sec" id="cpRot" title="Xoay ảnh 90°">⟳ Xoay</button><button class="big sec" id="cpUndo" style="flex:0 0 80px">↶</button><button class="big sec" id="cpCancel" style="flex:0 0 80px">Huỷ</button></div></div>
 <button id="shareNow"></button><div id="toast"></div>
-<script>window.APP_VER = {"version": "3.0.4", "date": "31/12/2026", "notes": ["Xuất Phân tích ra Excel trình bày như trên app: trang chung cả đợt, trang so sánh các lớp, mỗi lớp một trang, mỗi mã đề một trang. \"Excel cả đợt\" cũng có các trang này.", "Thêm nút xuất báo cáo HTML: một file mở bằng trình duyệt, có thẻ chung và thẻ từng lớp, in hoặc lưu PDF được, không có tên học sinh.", "Phổ điểm từng mức 0,25 chia mức như phổ điểm của Bộ (trên 4,25 đến 4,5 là một cột). Điểm của học sinh không đổi.", "Đợt đã chấm xong: vào Lịch sử xuất lại Excel hoặc báo cáo HTML kiểu mới, không phải chấm lại.", "Mẫu 6 (phiếu của Bộ): dãy vạch đen bên phải bị cắt cụt, in mờ hoặc mất hẳn thì app dựa vào hai góc trái và hàng vạch dưới để tự định vị.", "Mẫu 6 (phiếu của Bộ): vạch đen ở góc bị cắt cụt, rỗng hoặc mất khi photo thì app vẫn tự định vị, nhờ suy ra từ các vạch còn lại và các ô tròn in sẵn.", "App tự kiểm lại vị trí bằng ô tròn in sẵn: tờ nào không khớp thì đưa vào \"Ảnh chưa định vị được\", không chấm ra điểm sai.", "Bài đã chấm bằng bản cũ không tự đổi. Lô nào có nhiều ảnh lỗi định vị thì chọn lại cả lô rồi bấm \"Chấm lại, thay bài cũ\".", "Chấm ảnh quét nhanh hơn: app mở và đọc nhiều ảnh cùng lúc. Cách đọc ô tô không đổi, điểm và thứ tự bài như cũ.", "Ảnh nào đọc quá lâu thì app tự đọc lại theo cách cũ, không đứng cả đợt.", "Mẫu 6 (phiếu của Bộ): phiếu in có vạch đen ở góc bị rỗng, lấm tấm không còn làm app bắt nhầm góc và nghiêng cả tờ."]};</script>
+<script>window.APP_VER = {"version": "3.0.5", "date": "31/12/2026", "notes": ["Trang Kết quả và Phân tích có thêm ô chọn Năm học, giống trang Chấm bài và Lịch sử.", "Xuất Phân tích ra Excel trình bày như trên app: trang chung cả đợt, trang so sánh các lớp, mỗi lớp một trang, mỗi mã đề một trang. \"Excel cả đợt\" cũng có các trang này.", "Thêm nút xuất báo cáo HTML: một file mở bằng trình duyệt, có thẻ chung và thẻ từng lớp, in hoặc lưu PDF được, không có tên học sinh.", "Phổ điểm từng mức 0,25 chia mức như phổ điểm của Bộ (trên 4,25 đến 4,5 là một cột). Điểm của học sinh không đổi.", "Đợt đã chấm xong: vào Lịch sử xuất lại Excel hoặc báo cáo HTML kiểu mới, không phải chấm lại.", "Mẫu 6 (phiếu của Bộ): dãy vạch đen bên phải bị cắt cụt, in mờ hoặc mất hẳn thì app dựa vào hai góc trái và hàng vạch dưới để tự định vị.", "Mẫu 6 (phiếu của Bộ): vạch đen ở góc bị cắt cụt, rỗng hoặc mất khi photo thì app vẫn tự định vị, nhờ suy ra từ các vạch còn lại và các ô tròn in sẵn.", "App tự kiểm lại vị trí bằng ô tròn in sẵn: tờ nào không khớp thì đưa vào \"Ảnh chưa định vị được\", không chấm ra điểm sai.", "Bài đã chấm bằng bản cũ không tự đổi. Lô nào có nhiều ảnh lỗi định vị thì chọn lại cả lô rồi bấm \"Chấm lại, thay bài cũ\".", "Chấm ảnh quét nhanh hơn: app mở và đọc nhiều ảnh cùng lúc. Cách đọc ô tô không đổi, điểm và thứ tự bài như cũ.", "Ảnh nào đọc quá lâu thì app tự đọc lại theo cách cũ, không đứng cả đợt."]};</script>
 <script>window.FB_CFG = {"apiKey": "AIzaSyB8pBfDivN8_-N2dc6qM7ILHuBWnb4uuAU", "authDomain": "cham-trac-nghiem-1d9ec.firebaseapp.com", "projectId": "cham-trac-nghiem-1d9ec", "storageBucket": "cham-trac-nghiem-1d9ec.firebasestorage.app", "messagingSenderId": "395939554139", "appId": "1:395939554139:web:0bc28530e2dde2bd7d707e"};</script>
 <script id="sCore">
 /* Lõi nhận dạng phiếu trả lời 20 câu – không phụ thuộc thư viện.
@@ -3562,7 +3562,8 @@
   $('#lopTbl').addEventListener('click', e => { const b = e.target.closest('[data-lv]'); if (!b) return; LV = LV === b.dataset.lv ? '' : b.dataset.lv; ED = null; renderSetup(); if (LV) setTimeout(() => $('#clsNow').scrollIntoView({ block: 'start' }), 50); });
   $('#btnStartCham').onclick = () => { if (!S.lops.includes(S.cur)) S.cur = S.lops[0] || ''; saveCfg(); $('nav button[data-tab=tCham]').click(); window.scrollTo(0, 0); };
   function renderSetup() {
-    $('#stNam').innerHTML = namOpts(S.nam); $('#chNam').innerHTML = namOpts(S.nam);
+    $('#stNam').innerHTML = namOpts(S.nam); $('#chNam').innerHTML = namOpts(S.nam); $$('.namSel').forEach(s => s.innerHTML = namOpts(S.nam, 1));
+    { const nd = openDots(S.nam).length ? 0 : doneDots(S.nam).length; $$('.namHint').forEach(h => { h.style.display = nd ? '' : 'none'; h.innerHTML = nd ? `Năm học ${esc(S.nam)} có ${nd} đợt đã chấm xong: xem điểm và xuất Excel, báo cáo ở <a href="#" data-go="tLs">Lịch sử</a>.` : ''; }); }
     setH($('#stTpl'), TPL.LIST.map(([id, nm]) => `<option value="${id}" ${id === S.tpl ? 'selected' : ''}>${esc(nm)}</option>`).join('')); $('#stTpl').value = S.tpl;
     if (document.activeElement !== $('#stTen')) $('#stTen').value = S.ten;
     $('#dotHome').style.display = EDD ? 'none' : ''; $('#dotEd').style.display = EDD ? '' : 'none';
@@ -4440,7 +4441,7 @@
     const set = new Set([S.nam, namNow(), ...Object.keys(S.lopBy).filter(y => Object.keys(S.lopBy[y] || {}).length), ...histCache.map(d => d.nam)]);
     return [...set].filter(Boolean).sort().reverse();
   }
-  const namOpts = sel => namList().map(n => `<option ${n === sel ? 'selected' : ''}>${esc(n)}</option>`).join('') + '<option value="__new">＋ Năm học khác…</option>';
+  const namOpts = (sel, coSan) => namList().map(n => `<option ${n === sel ? 'selected' : ''}>${esc(n)}</option>`).join('') + (coSan ? '' : '<option value="__new">＋ Năm học khác…</option>');
   async function pickNam(sel) {
     const v = sel.value; if (v !== '__new') return switchNam(v);
     const y = +namNow().slice(0, 4), s = prompt(`Nhập năm học, ví dụ ${y + 1}–${y + 2}:`); sel.value = S.nam;
@@ -4451,6 +4452,7 @@
   }
   $('#stNam').onchange = e => pickNam(e.target);
   $('#chNam').onchange = e => pickNam(e.target);
+  $$('.namSel').forEach(s => s.onchange = () => switchNam(s.value)); // Kết quả, Phân tích: chỉ chọn năm đã có, không tạo năm mới
   // Sang năm học mới (từ 1/8): lần đầu mở app hỏi có chép danh sách lớp năm trước không
   async function askNewYear() {
     const nn = namNow(); if (S.namAsked === nn || S.nam > nn || (S.lopBy[nn] && Object.keys(S.lopBy[nn]).length)) return;
@@ -5579,7 +5581,7 @@
         <li>Từng em: <b>Xem</b> bài, <b>Chấm lại</b>. Nhiều em: <b>Chọn nhiều em</b>, tick rồi Chấm lại (camera đếm số em còn lại) hoặc Xoá bài.</li>
         <li><b>↻ Chấm lại cả lớp</b>: khi chấm nhầm đợt/lớp hoặc muốn chụp lại từ đầu.</li></ul>`]] },
     tKq: { t: 'Hướng dẫn trang Kết quả', s: [
-      ['', 'Xem điểm', `<ul><li>Chọn <b>Đợt chấm</b> và <b>Lớp</b> (hoặc <b>Tất cả lớp</b>). Bảng hiện điểm từng em; bấm vào một em để xem lại ảnh bài, sửa đáp án đã đọc.</li></ul>`],
+      ['', 'Xem điểm', `<ul><li>Chọn <b>Năm học</b>, <b>Đợt chấm</b> và <b>Lớp</b> (hoặc <b>Tất cả lớp</b>). Bảng hiện điểm từng em; bấm vào một em để xem lại ảnh bài, sửa đáp án đã đọc.</li></ul>`],
       ['', 'Rà soát lỗi trước khi xuất', `<ul>
         <li>Ô <b>Rà soát lỗi</b> đếm từng loại: STT lỗi, trùng STT, mã đề lỗi, câu nghi ngờ, tô nhiều ô… Ô đỏ nên sửa hết; ô vàng nên xem qua.</li>
         <li>Bấm vào một loại để chỉ hiện các bài đó, rồi bấm từng bài để sửa.</li>
@@ -5594,7 +5596,7 @@
       ['', 'Chấm xong đợt', `<ul><li>Cuối trang có nút <b>✓ Chấm xong đợt</b>. Bấm vào, app tóm tắt: số bài, em chưa có bài, em vắng, bài còn trong Rà soát lỗi, ảnh chưa định vị được. Bấm <b>✓ Chấm xong đợt</b> để chuyển đợt vào Lịch sử, hoặc <b>Chưa, chấm tiếp</b> để đóng lại.</li><li>Chấm mỗi ngày một lớp thì cứ để đợt mở, chấm hết các lớp rồi mới bấm. Lỡ bấm nhầm: vào Lịch sử bấm Mở lại.</li></ul>`]] },
     tPt: { t: 'Hướng dẫn trang Phân tích', s: [
       ['', 'Đọc trang phân tích', `<ul>
-        <li>Chọn <b>Đợt</b>, <b>Lớp</b> (hoặc Tất cả lớp) và <b>Mã đề</b>. Đầu trang là số bài, điểm trung bình, cao nhất, thấp nhất, tỉ lệ đạt; tiếp theo là phổ điểm và xếp loại.</li>
+        <li>Chọn <b>Năm học</b>, <b>Đợt</b>, <b>Lớp</b> (hoặc Tất cả lớp) và <b>Mã đề</b>. Đầu trang là số bài, điểm trung bình, cao nhất, thấp nhất, tỉ lệ đạt; tiếp theo là phổ điểm và xếp loại.</li>
         <li><b>Phổ điểm</b> có 2 kiểu xem, bấm nút phía trên biểu đồ để đổi (máy nhớ lựa chọn): <b>Từng mức 0,25</b> – mỗi cột một mức điểm, thấy rõ từng điểm cụ thể (chia như phổ điểm của Bộ: trên 4,25 đến 4,5 là một cột); <b>10 khoảng</b> – gộp thành 10 khoảng đều nhau, gọn để so sánh. Chạm vào cột để xem số bài. File Excel có cả hai bảng và bảng từng điểm cụ thể.</li>
         <li>Chọn <b>Tất cả lớp</b> để có bảng <b>So sánh giữa các lớp</b> (lớp điểm TB cao nhất tô xanh, thấp nhất tô đỏ).</li></ul>`],
       ['', 'Từng câu: câu nào cần giảng lại?', `<ul>

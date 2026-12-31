@@ -1,7 +1,8 @@
 {
- "version": "3.0.4",
+ "version": "3.0.5",
  "date": "31/12/2026",
  "notes": [
+  "Trang Kết quả và Phân tích có thêm ô chọn Năm học, giống trang Chấm bài và Lịch sử.",
   "Xuất Phân tích ra Excel trình bày như trên app: trang chung cả đợt, trang so sánh các lớp, mỗi lớp một trang, mỗi mã đề một trang. \"Excel cả đợt\" cũng có các trang này.",
   "Thêm nút xuất báo cáo HTML: một file mở bằng trình duyệt, có thẻ chung và thẻ từng lớp, in hoặc lưu PDF được, không có tên học sinh.",
   "Phổ điểm từng mức 0,25 chia mức như phổ điểm của Bộ (trên 4,25 đến 4,5 là một cột). Điểm của học sinh không đổi.",
@@ -11,7 +12,6 @@
   "App tự kiểm lại vị trí bằng ô tròn in sẵn: tờ nào không khớp thì đưa vào \"Ảnh chưa định vị được\", không chấm ra điểm sai.",
   "Bài đã chấm bằng bản cũ không tự đổi. Lô nào có nhiều ảnh lỗi định vị thì chọn lại cả lô rồi bấm \"Chấm lại, thay bài cũ\".",
   "Chấm ảnh quét nhanh hơn: app mở và đọc nhiều ảnh cùng lúc. Cách đọc ô tô không đổi, điểm và thứ tự bài như cũ.",
-  "Ảnh nào đọc quá lâu thì app tự đọc lại theo cách cũ, không đứng cả đợt.",
-  "Mẫu 6 (phiếu của Bộ): phiếu in có vạch đen ở góc bị rỗng, lấm tấm không còn làm app bắt nhầm góc và nghiêng cả tờ."
+  "Ảnh nào đọc quá lâu thì app tự đọc lại theo cách cũ, không đứng cả đợt."
  ]
 }

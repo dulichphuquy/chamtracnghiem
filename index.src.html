@@ -293,7 +293,7 @@
 
 <section class="tab" id="tKq">
   <button class="hlp" data-help="tKq">❓ Hướng dẫn</button>
-  <div class="card"><label>Đợt chấm <select id="rsDot" class="dotSel"></select></label><div class="row"><label>Lớp <select id="rsCls"></select></label><label id="rsSubL" style="display:none">Lọc <select id="rsSub"></select></label></div><div id="rsSum" class="help"></div></div>
+  <div class="card"><div class="row"><label style="flex:0 0 38%">Năm học <select class="namSel"></select></label><label>Đợt chấm <select id="rsDot" class="dotSel"></select></label></div><p class="help namHint" style="display:none"></p><div class="row"><label>Lớp <select id="rsCls"></select></label><label id="rsSubL" style="display:none">Lọc <select id="rsSub"></select></label></div><div id="rsSum" class="help"></div></div>
   <div class="card"><h3>Rà soát lỗi</h3><div id="rsErr"></div><button class="big sec" id="btnDedup" style="display:none"></button></div>
   <div class="card"><table id="rsTable"><thead><tr><th>STT</th><th>Họ tên</th><th>Mã</th><th>Đúng</th><th>Điểm</th><th></th></tr></thead><tbody></tbody></table>
     <p class="help">Chạm vào một dòng để xem ảnh bài đã chấm và sửa.</p></div>
@@ -308,7 +308,7 @@
 
 <section class="tab" id="tPt">
   <button class="hlp" data-help="tPt">❓ Hướng dẫn</button>
-  <div class="card"><label>Đợt chấm <select id="ptDot" class="dotSel"></select></label><div class="row"><label>Lớp <select id="ptCls"></select></label><label>Mã đề <select id="ptMa"></select></label></div>
+  <div class="card"><div class="row"><label style="flex:0 0 38%">Năm học <select class="namSel"></select></label><label>Đợt chấm <select id="ptDot" class="dotSel"></select></label></div><p class="help namHint" style="display:none"></p><div class="row"><label>Lớp <select id="ptCls"></select></label><label>Mã đề <select id="ptMa"></select></label></div>
     <label>Thứ tự câu <select id="ptSort"><option value="so">Theo số câu</option><option value="kho">Câu khó nhất lên đầu</option></select></label>
     <button class="big sec" id="btnPtXlsx">⬇ Xuất Excel phân tích</button>
     <button class="big sec" id="btnPtHtml">⬇ Xuất báo cáo (HTML, mở bằng trình duyệt, in được)</button>
