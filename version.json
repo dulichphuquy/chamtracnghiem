@@ -3,6 +3,7 @@
  "date": "31/12/2026",
  "notes": [
   "Trang Kết quả và Phân tích có thêm ô chọn Năm học, giống trang Chấm bài và Lịch sử.",
+  "Thêm nút Báo cáo PDF ở Phân tích và Lịch sử: gửi qua Zalo xem được ngay, không hiện dạng mã như file HTML.",
   "Xuất Phân tích ra Excel trình bày như trên app: trang chung cả đợt, trang so sánh các lớp, mỗi lớp một trang, mỗi mã đề một trang. \"Excel cả đợt\" cũng có các trang này.",
   "Thêm nút xuất báo cáo HTML: một file mở bằng trình duyệt, có thẻ chung và thẻ từng lớp, in hoặc lưu PDF được, không có tên học sinh.",
   "Phổ điểm từng mức 0,25 chia mức như phổ điểm của Bộ (trên 4,25 đến 4,5 là một cột). Điểm của học sinh không đổi.",

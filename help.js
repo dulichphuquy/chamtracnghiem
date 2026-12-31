@@ -108,13 +108,14 @@
         </ul>`],
       ['', 'Xuất phân tích: Excel, HTML', `<ul>
         <li><b>⬇ Xuất Excel phân tích</b>: trình bày như trên app. Trang <b>Phan tich</b> là chung cả đợt, <b>So sanh lop</b> xếp các lớp theo điểm trung bình, mỗi lớp một trang <b>PT 10A1</b>…, mỗi mã đề một trang <b>Ma 101</b>…, trang <b>So lieu</b> là số liệu để làm báo cáo. Muốn có đủ các lớp thì chọn <b>Tất cả lớp</b> trước khi xuất.</li>
-        <li><b>⬇ Xuất báo cáo (HTML)</b>: một file mở bằng trình duyệt, không cần mạng, có thẻ Chung cả đợt, So sánh các lớp, từng lớp, từng câu. Trên 6 lớp thì các lớp gom vào thẻ <b>Từng lớp</b>: bấm để mở, bấm lần nữa để thu gọn. Bấm <b>In / lưu PDF</b> để in thẻ đang xem. Báo cáo không có tên học sinh nên gửi được cho tổ, nhóm.</li>
+        <li><b>📄 Báo cáo PDF</b>: nên dùng khi gửi cho người khác qua Zalo, bấm vào là xem được. Ở hộp in của máy, chọn <b>Lưu dưới dạng PDF</b> rồi bấm Lưu.</li>
+        <li><b>⬇ Xuất báo cáo (HTML)</b>: một file mở bằng trình duyệt, không cần mạng, có thẻ Chung cả đợt, So sánh các lớp, từng lớp, từng câu. Trên 6 lớp thì các lớp gom vào thẻ <b>Từng lớp</b>: bấm để mở, bấm lần nữa để thu gọn. Bấm <b>In / lưu PDF</b> để in thẻ đang xem. Báo cáo không có tên học sinh. Zalo hiện file này dạng mã nên người nhận dễ ngại, gửi cho người khác thì dùng PDF.</li>
         <li>Phần trăm từng câu của một lớp chỉ tính khi có từ 5 bài làm cùng mã đề.</li>
         <li>Đợt đã chấm xong: vào <b>Lịch sử</b> xuất lại, không phải chấm lại, xoá ảnh rồi vẫn xuất được.</li></ul>`]] },
     tLs: { t: 'Hướng dẫn trang Lịch sử', s: [
       ['', 'Tìm lại đợt đã chấm xong', `<ul>
         <li>Đợt đã bấm <b>✓ Chấm xong đợt</b> nằm ở đây. Chọn <b>Năm học</b>, rồi chọn một <b>Đợt kiểm tra</b> để xem bảng từng lớp.</li>
-        <li>Mỗi đợt: <b>⬇ Excel cả đợt</b> (có cả phần phân tích), <b>⬇ Báo cáo HTML</b>, <b>⬇ Ảnh cả đợt</b>, <b>📂 Mở lại</b> (đưa về Đang chấm để chấm thêm, sửa), <b>🗑 Xoá đợt</b>.</li></ul>`],
+        <li>Mỗi đợt: <b>⬇ Excel cả đợt</b> (có cả phần phân tích), <b>📄 Báo cáo PDF</b>, <b>⬇ Báo cáo HTML</b>, <b>⬇ Ảnh cả đợt</b>, <b>📂 Mở lại</b> (đưa về Đang chấm để chấm thêm, sửa), <b>🗑 Xoá đợt</b>.</li></ul>`],
       ['', 'Giải phóng bộ nhớ, sao lưu', `<ul>
         <li>Ảnh bài chiếm nhiều bộ nhớ. <b>🖼 Xoá ảnh, giữ điểm</b>: bỏ ảnh nhưng điểm và bài làm vẫn còn. Nên tải ảnh (.zip) trước nếu cần giữ.</li>
         <li><b>💾 Sao lưu cả năm học</b>: file gồm lớp, đáp án, điểm mọi đợt (không kèm ảnh). Khôi phục ở Thiết lập › ⚙ Tuỳ chọn.</li></ul>`]] },
