@@ -3041,7 +3041,7 @@
       h += `<div class="card dc"><h3>${esc(d.ten)}<br><small>${esc(tplName(d.tpl))} · tạo ${day(d.created)} · chấm xong ${day(d.saved)}</small></h3>
         <div class="help">${d.R.length} bài · ${st.length} lớp · ảnh: ${ni ? ni + ' ảnh, ' + MB(nb) : 'không còn ảnh'}</div>
         <table class="chk"><thead><tr><th>Lớp</th><th>Bài</th><th>Điểm TB</th><th></th></tr></thead><tbody>${st.map(([c, n, tb, ns]) => `<tr><td><b>${esc(c)}</b></td><td>${n}${ns ? '/' + ns : ''}</td><td>${tb != null ? fmt(tb) : '–'}</td><td><button data-ls="lop" data-c="${esc(c)}" data-id="${d.id}">${LSV === c ? 'Thu gọn' : 'Xem'}</button></td></tr>` + (LSV === c ? `<tr><td colspan="4">${lsClass(d, c)}</td></tr>` : '')).join('')}</tbody></table>
-        <div class="acts"><button data-ls="xlsx" data-id="${d.id}">⬇ Excel cả đợt</button><button data-ls="pdf" data-id="${d.id}">📄 Báo cáo PDF</button><button data-ls="html" data-id="${d.id}">⬇ Báo cáo HTML</button><button data-ls="imgs" data-id="${d.id}" ${ni ? '' : 'disabled'}>⬇ Ảnh cả đợt</button><button class="go" data-ls="open" data-id="${d.id}">📂 Mở lại</button><button data-ls="noimg" data-id="${d.id}" ${ni ? '' : 'disabled'}>🖼 Xoá ảnh, giữ điểm</button><button class="del" data-ls="del" data-id="${d.id}">🗑 Xoá đợt</button></div>
+        <div class="acts"><button data-ls="xlsx" data-id="${d.id}">⬇ Excel cả đợt</button><button data-ls="pdf" data-id="${d.id}">⬇ PDF</button><button data-ls="html" data-id="${d.id}">⬇ HTML</button><button data-ls="imgs" data-id="${d.id}" ${ni ? '' : 'disabled'}>⬇ Ảnh cả đợt</button><button class="go" data-ls="open" data-id="${d.id}">📂 Mở lại</button><button data-ls="noimg" data-id="${d.id}" ${ni ? '' : 'disabled'}>🖼 Xoá ảnh, giữ điểm</button><button class="del" data-ls="del" data-id="${d.id}">🗑 Xoá đợt</button></div>
         <p class="help">Mở lại: đợt trở về Thiết lập › Đợt chấm (Đang chấm) để chấm thêm, chấm lại hoặc sửa đáp án.</p></div>`;
     } else {
       if (!dots.length) h += `<div class="card"><p class="help">Năm học ${esc(sel)} chưa có đợt nào chấm xong.</p></div>`;
@@ -3050,7 +3050,7 @@
         h += `<div class="card dc"><h3>${esc(d.ten)}<br><small>${esc(tplName(d.tpl))} · tạo ${day(d.created)} · chấm xong ${day(d.saved)}</small></h3>
           <div class="help">${d.R.length} bài · ảnh: ${ni ? ni + ' ảnh, ' + MB(nb) : 'không còn ảnh'}</div>
           <div class="lsl">${st.map(([c, n, tb]) => `<span><b>${esc(c)}</b>: ${n} bài${tb != null ? ' · TB ' + fmt(tb) : ''}</span>`).join('') || '<span>chưa có bài</span>'}</div>
-          <div class="acts"><button class="go" data-ls="see" data-id="${d.id}">Xem từng lớp</button><button data-ls="xlsx" data-id="${d.id}">⬇ Excel</button><button data-ls="pdf" data-id="${d.id}">📄 Báo cáo PDF</button><button data-ls="html" data-id="${d.id}">⬇ Báo cáo HTML</button><button data-ls="open" data-id="${d.id}">📂 Mở lại</button><button class="del" data-ls="del" data-id="${d.id}">🗑 Xoá</button></div></div>`;
+          <div class="acts"><button class="go" data-ls="see" data-id="${d.id}">Xem từng lớp</button><button data-ls="xlsx" data-id="${d.id}">⬇ Excel</button><button data-ls="pdf" data-id="${d.id}">⬇ PDF</button><button data-ls="html" data-id="${d.id}">⬇ HTML</button><button data-ls="open" data-id="${d.id}">📂 Mở lại</button><button class="del" data-ls="del" data-id="${d.id}">🗑 Xoá</button></div></div>`;
       });
       if (dots.length) h += `<button class="big sec" data-ls="noimgAll">🖼 Xoá ảnh mọi đợt đã xong của năm ${esc(sel)} (giữ điểm)</button>`;
     }

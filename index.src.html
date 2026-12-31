@@ -257,6 +257,13 @@
   .tpCap { flex:1; min-width:180px; font-size:14px; line-height:1.45; color:#334155; } .tpNo { padding:18px; color:#64748b; font-size:14px; }
   .tpCard { border:1px solid #e2e8f0; border-radius:12px; padding:10px; margin:10px 0; } .tpCard.on { border:2px solid #0f766e; background:#f0fdfa; } .tpCard .tpImg { max-width:none; margin-bottom:6px; } .tpCard .tpImg svg { max-height:200px; } .tpCard .big { margin-top:8px; }
   .tpBig { overflow-x:auto; border:1px solid var(--line); border-radius:8px; background:#fff; } .tpBig svg { display:block; width:760px; max-width:none; height:auto; }
+.xuatT{font-weight:600;margin:12px 0 6px}
+.xuat{display:grid;grid-template-columns:repeat(3,1fr);gap:10px;margin-bottom:12px}
+.xuat button{display:flex;align-items:center;justify-content:center;gap:12px;padding:12px 10px;background:#fff;border:1px solid #cfdcd8;border-radius:12px;color:#0f3f3a;font:inherit;cursor:pointer;text-align:left;min-width:0}
+.xuat button:hover{background:#f1f7f5;border-color:#0f766e}
+.xuat i{flex:none;font:700 12px/1 Arial,sans-serif;color:#fff;border-radius:6px;padding:11px 7px;letter-spacing:.5px}
+.xuat b{display:block;font-size:16px}.xuat small{display:block;color:#5b6b68;font-size:13px;line-height:1.3}
+@media(max-width:560px){.xuat{gap:8px}.xuat button{flex-direction:column;justify-content:flex-start;gap:7px;text-align:center;padding:12px 4px}.xuat small{font-size:12px}}
 </style>
 </head>
 <body>
@@ -310,9 +317,12 @@
   <button class="hlp" data-help="tPt">❓ Hướng dẫn</button>
   <div class="card"><div class="row"><label style="flex:0 0 38%">Năm học <select class="namSel"></select></label><label>Đợt chấm <select id="ptDot" class="dotSel"></select></label></div><p class="help namHint" style="display:none"></p><div class="row"><label>Lớp <select id="ptCls"></select></label><label>Mã đề <select id="ptMa"></select></label></div>
     <label>Thứ tự câu <select id="ptSort"><option value="so">Theo số câu</option><option value="kho">Câu khó nhất lên đầu</option></select></label>
-    <button class="big sec" id="btnPtXlsx">⬇ Xuất Excel phân tích</button>
-    <button class="big sec" id="btnPtPdf">📄 Báo cáo PDF (gửi Zalo, in giấy)</button>
-    <button class="big sec" id="btnPtHtml">⬇ Xuất báo cáo (HTML, mở bằng trình duyệt, in được)</button>
+    <div class="xuatT">Xuất báo cáo</div>
+    <div class="xuat">
+      <button id="btnPtXlsx"><i style="background:#15803d">XLS</i><span><b>Excel</b><small>số liệu, chỉnh sửa được</small></span></button>
+      <button id="btnPtPdf"><i style="background:#c62828">PDF</i><span><b>PDF</b><small>gửi Zalo, in giấy</small></span></button>
+      <button id="btnPtHtml"><i style="background:#c2570c">WEB</i><span><b>HTML</b><small>xem trên trình duyệt</small></span></button>
+    </div>
     <p class="help">Tổng quan và so sánh lớp tính trên mọi mã đề; thống kê từng câu tính riêng cho mã đề đã chọn (các mã thường đảo câu, đảo phương án).</p></div>
   <div id="ptOut"></div>
 </section>

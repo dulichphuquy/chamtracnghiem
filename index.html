@@ -257,6 +257,13 @@
   .tpCap { flex:1; min-width:180px; font-size:14px; line-height:1.45; color:#334155; } .tpNo { padding:18px; color:#64748b; font-size:14px; }
   .tpCard { border:1px solid #e2e8f0; border-radius:12px; padding:10px; margin:10px 0; } .tpCard.on { border:2px solid #0f766e; background:#f0fdfa; } .tpCard .tpImg { max-width:none; margin-bottom:6px; } .tpCard .tpImg svg { max-height:200px; } .tpCard .big { margin-top:8px; }
   .tpBig { overflow-x:auto; border:1px solid var(--line); border-radius:8px; background:#fff; } .tpBig svg { display:block; width:760px; max-width:none; height:auto; }
+.xuatT{font-weight:600;margin:12px 0 6px}
+.xuat{display:grid;grid-template-columns:repeat(3,1fr);gap:10px;margin-bottom:12px}
+.xuat button{display:flex;align-items:center;justify-content:center;gap:12px;padding:12px 10px;background:#fff;border:1px solid #cfdcd8;border-radius:12px;color:#0f3f3a;font:inherit;cursor:pointer;text-align:left;min-width:0}
+.xuat button:hover{background:#f1f7f5;border-color:#0f766e}
+.xuat i{flex:none;font:700 12px/1 Arial,sans-serif;color:#fff;border-radius:6px;padding:11px 7px;letter-spacing:.5px}
+.xuat b{display:block;font-size:16px}.xuat small{display:block;color:#5b6b68;font-size:13px;line-height:1.3}
+@media(max-width:560px){.xuat{gap:8px}.xuat button{flex-direction:column;justify-content:flex-start;gap:7px;text-align:center;padding:12px 4px}.xuat small{font-size:12px}}
 </style>
 </head>
 <body>
@@ -310,9 +317,12 @@
   <button class="hlp" data-help="tPt">❓ Hướng dẫn</button>
   <div class="card"><div class="row"><label style="flex:0 0 38%">Năm học <select class="namSel"></select></label><label>Đợt chấm <select id="ptDot" class="dotSel"></select></label></div><p class="help namHint" style="display:none"></p><div class="row"><label>Lớp <select id="ptCls"></select></label><label>Mã đề <select id="ptMa"></select></label></div>
     <label>Thứ tự câu <select id="ptSort"><option value="so">Theo số câu</option><option value="kho">Câu khó nhất lên đầu</option></select></label>
-    <button class="big sec" id="btnPtXlsx">⬇ Xuất Excel phân tích</button>
-    <button class="big sec" id="btnPtPdf">📄 Báo cáo PDF (gửi Zalo, in giấy)</button>
-    <button class="big sec" id="btnPtHtml">⬇ Xuất báo cáo (HTML, mở bằng trình duyệt, in được)</button>
+    <div class="xuatT">Xuất báo cáo</div>
+    <div class="xuat">
+      <button id="btnPtXlsx"><i style="background:#15803d">XLS</i><span><b>Excel</b><small>số liệu, chỉnh sửa được</small></span></button>
+      <button id="btnPtPdf"><i style="background:#c62828">PDF</i><span><b>PDF</b><small>gửi Zalo, in giấy</small></span></button>
+      <button id="btnPtHtml"><i style="background:#c2570c">WEB</i><span><b>HTML</b><small>xem trên trình duyệt</small></span></button>
+    </div>
     <p class="help">Tổng quan và so sánh lớp tính trên mọi mã đề; thống kê từng câu tính riêng cho mã đề đã chọn (các mã thường đảo câu, đảo phương án).</p></div>
   <div id="ptOut"></div>
 </section>
@@ -4575,7 +4585,7 @@
       h += `<div class="card dc"><h3>${esc(d.ten)}<br><small>${esc(tplName(d.tpl))} · tạo ${day(d.created)} · chấm xong ${day(d.saved)}</small></h3>
         <div class="help">${d.R.length} bài · ${st.length} lớp · ảnh: ${ni ? ni + ' ảnh, ' + MB(nb) : 'không còn ảnh'}</div>
         <table class="chk"><thead><tr><th>Lớp</th><th>Bài</th><th>Điểm TB</th><th></th></tr></thead><tbody>${st.map(([c, n, tb, ns]) => `<tr><td><b>${esc(c)}</b></td><td>${n}${ns ? '/' + ns : ''}</td><td>${tb != null ? fmt(tb) : '–'}</td><td><button data-ls="lop" data-c="${esc(c)}" data-id="${d.id}">${LSV === c ? 'Thu gọn' : 'Xem'}</button></td></tr>` + (LSV === c ? `<tr><td colspan="4">${lsClass(d, c)}</td></tr>` : '')).join('')}</tbody></table>
-        <div class="acts"><button data-ls="xlsx" data-id="${d.id}">⬇ Excel cả đợt</button><button data-ls="pdf" data-id="${d.id}">📄 Báo cáo PDF</button><button data-ls="html" data-id="${d.id}">⬇ Báo cáo HTML</button><button data-ls="imgs" data-id="${d.id}" ${ni ? '' : 'disabled'}>⬇ Ảnh cả đợt</button><button class="go" data-ls="open" data-id="${d.id}">📂 Mở lại</button><button data-ls="noimg" data-id="${d.id}" ${ni ? '' : 'disabled'}>🖼 Xoá ảnh, giữ điểm</button><button class="del" data-ls="del" data-id="${d.id}">🗑 Xoá đợt</button></div>
+        <div class="acts"><button data-ls="xlsx" data-id="${d.id}">⬇ Excel cả đợt</button><button data-ls="pdf" data-id="${d.id}">⬇ PDF</button><button data-ls="html" data-id="${d.id}">⬇ HTML</button><button data-ls="imgs" data-id="${d.id}" ${ni ? '' : 'disabled'}>⬇ Ảnh cả đợt</button><button class="go" data-ls="open" data-id="${d.id}">📂 Mở lại</button><button data-ls="noimg" data-id="${d.id}" ${ni ? '' : 'disabled'}>🖼 Xoá ảnh, giữ điểm</button><button class="del" data-ls="del" data-id="${d.id}">🗑 Xoá đợt</button></div>
         <p class="help">Mở lại: đợt trở về Thiết lập › Đợt chấm (Đang chấm) để chấm thêm, chấm lại hoặc sửa đáp án.</p></div>`;
     } else {
       if (!dots.length) h += `<div class="card"><p class="help">Năm học ${esc(sel)} chưa có đợt nào chấm xong.</p></div>`;
@@ -4584,7 +4594,7 @@
         h += `<div class="card dc"><h3>${esc(d.ten)}<br><small>${esc(tplName(d.tpl))} · tạo ${day(d.created)} · chấm xong ${day(d.saved)}</small></h3>
           <div class="help">${d.R.length} bài · ảnh: ${ni ? ni + ' ảnh, ' + MB(nb) : 'không còn ảnh'}</div>
           <div class="lsl">${st.map(([c, n, tb]) => `<span><b>${esc(c)}</b>: ${n} bài${tb != null ? ' · TB ' + fmt(tb) : ''}</span>`).join('') || '<span>chưa có bài</span>'}</div>
-          <div class="acts"><button class="go" data-ls="see" data-id="${d.id}">Xem từng lớp</button><button data-ls="xlsx" data-id="${d.id}">⬇ Excel</button><button data-ls="pdf" data-id="${d.id}">📄 Báo cáo PDF</button><button data-ls="html" data-id="${d.id}">⬇ Báo cáo HTML</button><button data-ls="open" data-id="${d.id}">📂 Mở lại</button><button class="del" data-ls="del" data-id="${d.id}">🗑 Xoá</button></div></div>`;
+          <div class="acts"><button class="go" data-ls="see" data-id="${d.id}">Xem từng lớp</button><button data-ls="xlsx" data-id="${d.id}">⬇ Excel</button><button data-ls="pdf" data-id="${d.id}">⬇ PDF</button><button data-ls="html" data-id="${d.id}">⬇ HTML</button><button data-ls="open" data-id="${d.id}">📂 Mở lại</button><button class="del" data-ls="del" data-id="${d.id}">🗑 Xoá</button></div></div>`;
       });
       if (dots.length) h += `<button class="big sec" data-ls="noimgAll">🖼 Xoá ảnh mọi đợt đã xong của năm ${esc(sel)} (giữ điểm)</button>`;
     }
@@ -5620,15 +5630,15 @@
         <li>Câu gần như cả lớp sai: kiểm tra lại đáp án đã nhập (Thiết lập › Sửa đợt).</li>
         </ul>`],
       ['', 'Xuất phân tích: Excel, HTML', `<ul>
-        <li><b>⬇ Xuất Excel phân tích</b>: trình bày như trên app. Trang <b>Phan tich</b> là chung cả đợt, <b>So sanh lop</b> xếp các lớp theo điểm trung bình, mỗi lớp một trang <b>PT 10A1</b>…, mỗi mã đề một trang <b>Ma 101</b>…, trang <b>So lieu</b> là số liệu để làm báo cáo. Muốn có đủ các lớp thì chọn <b>Tất cả lớp</b> trước khi xuất.</li>
-        <li><b>📄 Báo cáo PDF</b>: nên dùng khi gửi cho người khác qua Zalo, bấm vào là xem được. Ở hộp in của máy, chọn <b>Lưu dưới dạng PDF</b> rồi bấm Lưu.</li>
-        <li><b>⬇ Xuất báo cáo (HTML)</b>: một file mở bằng trình duyệt, không cần mạng, có thẻ Chung cả đợt, So sánh các lớp, từng lớp, từng câu. Trên 6 lớp thì các lớp gom vào thẻ <b>Từng lớp</b>: bấm để mở, bấm lần nữa để thu gọn. Bấm <b>In / lưu PDF</b> để in thẻ đang xem. Báo cáo không có tên học sinh. Zalo hiện file này dạng mã nên người nhận dễ ngại, gửi cho người khác thì dùng PDF.</li>
+        <li><b>Excel</b>: trình bày như trên app. Trang <b>Phan tich</b> là chung cả đợt, <b>So sanh lop</b> xếp các lớp theo điểm trung bình, mỗi lớp một trang <b>PT 10A1</b>…, mỗi mã đề một trang <b>Ma 101</b>…, trang <b>So lieu</b> là số liệu để làm báo cáo. Muốn có đủ các lớp thì chọn <b>Tất cả lớp</b> trước khi xuất.</li>
+        <li><b>PDF</b>: nên dùng khi gửi cho người khác qua Zalo, bấm vào là xem được. Ở hộp in của máy, chọn <b>Lưu dưới dạng PDF</b> rồi bấm Lưu.</li>
+        <li><b>HTML</b>: một file mở bằng trình duyệt, không cần mạng, có thẻ Chung cả đợt, So sánh các lớp, từng lớp, từng câu. Trên 6 lớp thì các lớp gom vào thẻ <b>Từng lớp</b>: bấm để mở, bấm lần nữa để thu gọn. Bấm <b>In / lưu PDF</b> để in thẻ đang xem. Báo cáo không có tên học sinh. Zalo hiện file này dạng mã nên người nhận dễ ngại, gửi cho người khác thì dùng PDF.</li>
         <li>Phần trăm từng câu của một lớp chỉ tính khi có từ 5 bài làm cùng mã đề.</li>
         <li>Đợt đã chấm xong: vào <b>Lịch sử</b> xuất lại, không phải chấm lại, xoá ảnh rồi vẫn xuất được.</li></ul>`]] },
     tLs: { t: 'Hướng dẫn trang Lịch sử', s: [
       ['', 'Tìm lại đợt đã chấm xong', `<ul>
         <li>Đợt đã bấm <b>✓ Chấm xong đợt</b> nằm ở đây. Chọn <b>Năm học</b>, rồi chọn một <b>Đợt kiểm tra</b> để xem bảng từng lớp.</li>
-        <li>Mỗi đợt: <b>⬇ Excel cả đợt</b> (có cả phần phân tích), <b>📄 Báo cáo PDF</b>, <b>⬇ Báo cáo HTML</b>, <b>⬇ Ảnh cả đợt</b>, <b>📂 Mở lại</b> (đưa về Đang chấm để chấm thêm, sửa), <b>🗑 Xoá đợt</b>.</li></ul>`],
+        <li>Mỗi đợt: <b>⬇ Excel cả đợt</b> (có cả phần phân tích), <b>⬇ PDF</b>, <b>⬇ HTML</b>, <b>⬇ Ảnh cả đợt</b>, <b>📂 Mở lại</b> (đưa về Đang chấm để chấm thêm, sửa), <b>🗑 Xoá đợt</b>.</li></ul>`],
       ['', 'Giải phóng bộ nhớ, sao lưu', `<ul>
         <li>Ảnh bài chiếm nhiều bộ nhớ. <b>🖼 Xoá ảnh, giữ điểm</b>: bỏ ảnh nhưng điểm và bài làm vẫn còn. Nên tải ảnh (.zip) trước nếu cần giữ.</li>
         <li><b>💾 Sao lưu cả năm học</b>: file gồm lớp, đáp án, điểm mọi đợt (không kèm ảnh). Khôi phục ở Thiết lập › ⚙ Tuỳ chọn.</li></ul>`]] },
