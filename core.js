@@ -563,12 +563,38 @@
     const area = p.reduce((s, a, i) => { const b = p[(i + 1) % 4]; return s + a[0] * b[1] - b[0] * a[1]; }, 0), q = area < 0 ? p.slice().reverse() : p;
     return [0, 1, 2, 3].map(r => [0, 1, 2, 3].map(k => q[(k + r) % 4]));
   }
-  // độ đậm trung bình của vạch góc nhạt nhất so với vạch mép điển hình (1 = đủ đậm, ~0 = chỗ đó không có vạch)
-  function cornerInk(img, H, tp) {
-    const { w, h } = tp.dash, P = (x, y) => { const [u, v] = apply(H, x, y), xi = Math.round(u), yi = Math.round(v); return xi < 0 || yi < 0 || xi >= img.w || yi >= img.h ? 255 : img.g[yi * img.w + xi]; };
-    const v = tp.timing.map(([x, y]) => { let s = 0, o = 0;
-      for (let i = -3; i <= 3; i++) { for (const j of [-0.25, 0, 0.25]) s += P(x + i * w * 0.12, y + j * h) / 3; o += (P(x + i * w * 0.12, y - h * 1.6) + P(x + i * w * 0.12, y + h * 1.6)) / 2; } return (o - s) / 7; });
-    const m = [...v].sort((a, b) => a - b)[v.length >> 1]; return Math.min(...v.slice(0, 4)) / Math.max(1, m);
+  // Vạch góc mất, rỗng hoặc bị cắt cụt (photo lệch lề): phiếu có kích thước cố định nên chỉ cần 2 vạch rõ, cách xa nhau, ở mép phải
+  // là suy ra vị trí, độ nghiêng, tỉ lệ của cả tờ. Vạch đó là vạch góc hay vạch kế bên thì thử cả, chấm bằng toàn bộ vạch mép.
+  function edgeSheet(img, tp, cl) {
+    const bl = findDashSheet1(img, tp, { blobs: 'full' }, cl) || []; if (bl.length < 12) return [];
+    const C = tp.corner.pts, side = tp.timing.slice(4), rt = [C[1]].concat(side.filter(p => p[0] === C[1][0]), [C[2]]), quick = { timing: side.filter((_, i) => i % 4 === 0), dash: tp.dash };
+    const dirs = [[1, 1], [-1, 1], [-1, -1], [1, -1]], ext = dirs.map(([a, c]) => bl.slice().sort((p, q) => (a * p[0] + c * p[1]) - (a * q[0] + c * q[1])).slice(0, 12)), top = [], S = Math.min(img.w, img.h);
+    for (let r = 0; r < 4; r++) for (const t of ext[(1 + r) % 4]) for (const b of ext[(2 + r) % 4]) {
+      const vx = b[0] - t[0], vy = b[1] - t[1]; if (Math.hypot(vx, vy) < S * 0.4) continue;
+      for (const p of rt.slice(0, 4)) for (const q of rt.slice(-4)) { const k = 1 / (q[1] - p[1]), dx = vx * k, dy = vy * k, m = Math.hypot(dx, dy); // px trên ảnh ứng với 1 mm dọc
+        if (m * tp.W > Math.max(img.w, img.h) * 1.15 || m * tp.W < S * 0.4) continue;
+        const H = [dy, dx, t[0] - dy * p[0] - dx * p[1], -dx, dy, t[1] + dx * p[0] - dy * p[1], 0, 0, 1];
+        const sc = dashScore(img, H, quick); if (sc >= 25) top.push({ sc, H }); } }
+    const out = []; for (const t of top.sort((a, b) => b.sc - a.sc)) { // bỏ các bộ gần như trùng nhau
+      const o = apply(t.H, C[0][0], C[0][1]); if (out.every(u => { const v = apply(u, C[0][0], C[0][1]); return Math.hypot(v[0] - o[0], v[1] - o[1]) > S * 0.015; })) out.push(t.H); if (out.length >= 3) break; }
+    return out;
+  }
+  function edgeFinish(img, tp, H) {
+    const side = tp.timing.slice(4), sc = { timing: side, dash: tp.dash }, pxmm = Math.hypot(...[0, 1].map(i => apply(H, 100, 150)[i] - apply(H, 101, 150)[i]));
+    const blks = [tp.sbd.flat(), tp.ma.flat()]; for (let k = 0; k < tp.p1.length; k += 10) blks.push(tp.p1.slice(k, k + 10).flat());
+    for (let k = 0; k < tp.p2.length; k += 2) blks.push(tp.p2.slice(k, k + 2).flat(2)); tp.p3.forEach(q => blks.push(q.flat()));
+    const fit = (src, dst) => { const h = lsqHomography(src, dst); if (!h) return null;
+      const err = src.map((p, i) => { const q = apply(h, p[0], p[1]); return Math.hypot(q[0] - dst[i][0], q[1] - dst[i][1]); }), lim = Math.max(pxmm * 0.6, [...err].sort((a, b) => a - b)[Math.floor(err.length * 0.8)] * 2);
+      return lsqHomography(src.filter((_, i) => err[i] <= lim), dst.filter((_, i) => err[i] <= lim)); };
+    for (let it = 0; it < 4; it++) { const src = [], dst = [];
+      side.forEach(p => { const e = apply(H, p[0], p[1]), q = refineDash(img, e, pxmm * 1.6); if (q && Math.hypot(q[0] - e[0], q[1] - e[1]) <= pxmm * 1.2) { src.push(p); dst.push(q); } });
+      if (src.length < side.length * 0.5) return null;
+      if (it) for (const bs of blks) { const o = alignBlock(img, H, bs, 10, 12); if (!(o.s >= 8)) continue;
+        const xs = bs.map(b => b.x), ys = bs.map(b => b.y); // 4 góc khối cùng một độ dời: giữ được cả hướng của khối
+        for (const x of [Math.min(...xs), Math.max(...xs)]) for (const y of [Math.min(...ys), Math.max(...ys)]) { src.push([x, y]); dst.push(apply(H, x + o.dx, y + o.dy)); } }
+      const h = fit(src, dst); if (!h) return null; H = h; }
+    if (dashScore(img, H, sc) < 25) return null;
+    const r = readT(img, tp, H, tp.corner.pts.map(p => apply(H, p[0], p[1]))); return r.ok ? r : null;
   }
   function processDash(img, tp, opt) {
     let H, pts;
@@ -584,19 +610,15 @@
       let b = null; for (const t of top) { const sc = dashScore(img, t.H, tp); if (!b || sc > b.sc) b = Object.assign(t, { sc }); }
       if (!b) return { ok: false, reason: 'Không tính được phối cảnh' }; H = b.H; pts = b.pts; }
     else { // tự tìm: lần 1 như thường; không thấy hoặc đọc ra ô lệch (chọn nhầm góc) → lần 2 làm mờ + đóng lỗ (vạch in nhạt, lấm tấm khi scan)
-      // Vạch mép phải + mép dưới có thể khớp đẹp dù góc trái bắt nhầm nét chữ (vạch góc in lấm tấm) → kiểm bằng ô tròn in sẵn + 4 vạch góc.
-      // Nghi sai thì thử các bộ góc khác, chỉ thay khi ô tròn khớp hơn hẳn; không có bộ nào hơn thì giữ như cũ, trừ khi 4 góc không có vạch đen → báo để chọn góc bằng tay.
-      const med = r => r.ok && r.fit ? [...r.fit].sort((a, b) => a - b)[r.fit.length >> 1] : -1;
-      let first = null, best = null, last = null;
-      for (const cl of [false, true]) { const f = findDashSheet1(img, tp, null, cl); if (!f) continue;
-        for (const t of [f].concat(f.alts)) { const r = dashFinish(img, tp, t.H); if (!r.ok) { last = last || r; continue; }
-          if (!first) { first = best = r; if (med(r) >= 0.6 * dashScore(img, r.H, tp)) return r; }
-          else if (med(r) > med(best)) best = r; }
-        if (first && med(best) >= 0.6 * dashScore(img, best.H, tp)) break; }
-      if (!first) return last || { ok: false, reason: 'Không thấy đủ các vạch đen ở 4 góc và mép phiếu' };
-      const r = med(best) >= 1.8 * med(first) ? best : first;
-      if (med(r) < 0.35 * dashScore(img, r.H, tp) && cornerInk(img, r.H, tp) < 0.4) return { ok: false, reason: 'Định vị chưa đúng: góc phiếu không khớp vạch đen' };
-      return r;
+      // Vạch mép có thể khớp đẹp dù góc bắt nhầm nét chữ → không tin riêng vạch đen: chỉ nhận ngay khi ô tròn in sẵn nằm đúng chỗ (share ≥ 0,93).
+      // Chưa đạt thì thử thêm cách khác rồi lấy cách khớp nhất: lệch đúng một cột ô vẫn có thể đạt 0,8 vì các ô cách đều nhau.
+      let best = null, last = null; const put = (r, min) => { if (!r.ok) { last = last || r; return false; } if (!best || r.share > best.share) best = r; return best.share >= min; };
+      const f0 = findDashSheet1(img, tp, null, false); if (f0) { const r = dashFinish(img, tp, f0.H); if (put(r, 0.93)) return best; }
+      for (const cl of [false, true]) for (const h of edgeSheet(img, tp, cl)) { const r = edgeFinish(img, tp, h); if (r && put(r, 0.87)) return best; }
+      const f1 = findDashSheet1(img, tp, null, true), alts = (f1 ? [f1].concat(f1.alts) : []).concat(f0 ? f0.alts : []);
+      for (const t of alts) { const r = dashFinish(img, tp, t.H); if (put(r, 0.87)) return best; }
+      if (!best) return last || { ok: false, reason: 'Không thấy đủ các vạch đen ở 4 góc và mép phiếu' };
+      return best.share >= 0.85 ? best : { ok: false, reason: 'Định vị chưa đúng: ô tròn trên phiếu không khớp mẫu' };
     }
     return dashFinish(img, tp, H);
   }
@@ -683,7 +705,7 @@
     // phiếu Bộ: ô số nằm sát đường kẻ ô (dễ kéo lệch khi căn) – vị trí đã chính xác nhờ 58 vạch nên đọc thẳng
     const GN = tp.official ? bs => bs.map(D) : G;
     const regroup = (q, vals) => vals.reduce((a, v, i) => { (a[Math.floor(i / q[0].length)] = a[Math.floor(i / q[0].length)] || []).push(v); return a; }, []);
-    let raw, fits = null, weak = [];
+    let raw, fits = null, weak = [], share = 1;
     if (tp.official && !(typeof window !== 'undefined' && window.__noAlign)) {
       // phiếu Bộ (A4): căn cả khối trước (tìm rộng theo chiều dọc), rồi từng câu tinh chỉnh quanh chỗ đó
       // 14 khối: 4 cột phần I (10 câu/khối), 4 cặp câu Đ/S, 6 câu trả lời ngắn
@@ -697,6 +719,9 @@
       off.forEach((o, i) => { if (o.s >= mid * 0.75) return; const w = alignBlock(img, H, blks[i], 8, 12); if (w.s > o.s) off[i] = w; });
       off.forEach((o, i) => { if (o.s < mid * 0.5) weak.push(i); });
       fits = off.map(o => Math.round(o.s));
+      // Tỉ lệ ô tròn in sẵn thật sự thấy được viền ở đúng chỗ. Đúng vị trí: gần 1 dù ảnh nhạt, mờ; sai vị trí: chỉ khoảng một nửa.
+      { const v = []; blks.forEach((bs, i) => { for (const b of bs) v.push(ringFit(img, H, [b], off[i].dx, off[i].dy)); });
+        const m = [...v].sort((a, b) => a - b)[Math.floor(v.length * 0.6)]; share = m <= 3 ? 0 : v.filter(x => x > m * 0.4).length / v.length; }
       let ib = 0; const F = (bs, o) => alignGroup(img, H, shift(bs, o)).map(D);
       const p1 = []; for (let k = 0; k < tp.p1.length; k += 10) { const blk = tp.p1.slice(k, k + 10), o = off[ib++]; blk.forEach(q => p1.push(F(q, o))); }
       const p2 = []; for (let k = 0; k < tp.p2.length; k += 2) { const blk = tp.p2.slice(k, k + 2), o = off[ib++]; blk.forEach(q => p2.push(regroup(q, F(q.flat(), o)))); }
@@ -744,7 +769,7 @@
     const p1 = raw.p1.map(C), p2 = raw.p2.map(q => q.map(C));
     const p3 = raw.p3.map((q, k) => { const cols = q.map(C); return Object.assign({ cols }, p3String(cols, tp.p3[k])); });
     const sbd = tp.sbd && SB.val != null ? String(SB.val).padStart(tp.sbd.length, '0') : null;
-    return { ok: true, H, pts, fit: fits, weak, sbd, sbdState: SB.state, sbdRaw: SB.cols, stt, sttState, sttRaw: S.cols, ma: M.val, maState: M.state, maRaw: M.cols,
+    return { ok: true, H, pts, fit: fits, share, weak, sbd, sbdState: SB.state, sbdRaw: SB.cols, stt, sttState, sttRaw: S.cols, ma: M.val, maState: M.state, maRaw: M.cols,
       lop: Lp.val, lopState: Lp.state, lopRaw: Lp.cols, p1, p2, p3 };
   }
   function warpT(img, H, tp, scale) {
