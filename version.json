@@ -1,15 +1,17 @@
 {
- "version": "3.0.3",
+ "version": "3.0.4",
  "date": "31/12/2026",
  "notes": [
+  "Xuất Phân tích ra Excel trình bày như trên app: trang chung cả đợt, trang so sánh các lớp, mỗi lớp một trang, mỗi mã đề một trang. \"Excel cả đợt\" cũng có các trang này.",
+  "Thêm nút xuất báo cáo HTML: một file mở bằng trình duyệt, có thẻ chung và thẻ từng lớp, in hoặc lưu PDF được, không có tên học sinh.",
+  "Phổ điểm từng mức 0,25 chia mức như phổ điểm của Bộ (trên 4,25 đến 4,5 là một cột). Điểm của học sinh không đổi.",
+  "Đợt đã chấm xong: vào Lịch sử xuất lại Excel hoặc báo cáo HTML kiểu mới, không phải chấm lại.",
+  "Mẫu 6 (phiếu của Bộ): dãy vạch đen bên phải bị cắt cụt, in mờ hoặc mất hẳn thì app dựa vào hai góc trái và hàng vạch dưới để tự định vị.",
   "Mẫu 6 (phiếu của Bộ): vạch đen ở góc bị cắt cụt, rỗng hoặc mất khi photo thì app vẫn tự định vị, nhờ suy ra từ các vạch còn lại và các ô tròn in sẵn.",
   "App tự kiểm lại vị trí bằng ô tròn in sẵn: tờ nào không khớp thì đưa vào \"Ảnh chưa định vị được\", không chấm ra điểm sai.",
   "Bài đã chấm bằng bản cũ không tự đổi. Lô nào có nhiều ảnh lỗi định vị thì chọn lại cả lô rồi bấm \"Chấm lại, thay bài cũ\".",
   "Chấm ảnh quét nhanh hơn: app mở và đọc nhiều ảnh cùng lúc. Cách đọc ô tô không đổi, điểm và thứ tự bài như cũ.",
   "Ảnh nào đọc quá lâu thì app tự đọc lại theo cách cũ, không đứng cả đợt.",
-  "Mẫu 6 (phiếu của Bộ): phiếu in có vạch đen ở góc bị rỗng, lấm tấm không còn làm app bắt nhầm góc và nghiêng cả tờ.",
-  "Tờ nào app vẫn không khớp được 4 góc thì vào mục \"Ảnh chưa định vị được\" để thầy cô chọn 4 góc, không chấm ra điểm sai nữa.",
-  "Màn xem bài quét có nút \"Định vị lại 4 góc\": ảnh bị nghiêng, lệch ô thì chạm lại 4 góc để app đọc lại, bài cũ còn nguyên đến khi bấm Lưu.",
-  "Chọn lại ảnh đã chấm: có thêm nút chỉ chấm lại các ảnh chưa rõ học sinh, giữ nguyên các bài khác. Bài đã chấm bằng bản cũ không tự đổi điểm."
+  "Mẫu 6 (phiếu của Bộ): phiếu in có vạch đen ở góc bị rỗng, lấm tấm không còn làm app bắt nhầm góc và nghiêng cả tờ."
  ]
 }

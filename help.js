@@ -99,17 +99,22 @@
     tPt: { t: 'Hướng dẫn trang Phân tích', s: [
       ['', 'Đọc trang phân tích', `<ul>
         <li>Chọn <b>Đợt</b>, <b>Lớp</b> (hoặc Tất cả lớp) và <b>Mã đề</b>. Đầu trang là số bài, điểm trung bình, cao nhất, thấp nhất, tỉ lệ đạt; tiếp theo là phổ điểm và xếp loại.</li>
-        <li><b>Phổ điểm</b> có 2 kiểu xem, bấm nút phía trên biểu đồ để đổi (máy nhớ lựa chọn): <b>Từng mức 0,25</b> – mỗi cột một mức điểm, thấy rõ từng điểm cụ thể (điểm lẻ như 4,35 tính vào mức 4,25); <b>10 khoảng</b> – gộp thành 10 khoảng đều nhau, gọn để so sánh. Chạm vào cột để xem số bài. File Excel có cả hai bảng và bảng từng điểm cụ thể.</li>
+        <li><b>Phổ điểm</b> có 2 kiểu xem, bấm nút phía trên biểu đồ để đổi (máy nhớ lựa chọn): <b>Từng mức 0,25</b> – mỗi cột một mức điểm, thấy rõ từng điểm cụ thể (chia như phổ điểm của Bộ: trên 4,25 đến 4,5 là một cột); <b>10 khoảng</b> – gộp thành 10 khoảng đều nhau, gọn để so sánh. Chạm vào cột để xem số bài. File Excel có cả hai bảng và bảng từng điểm cụ thể.</li>
         <li>Chọn <b>Tất cả lớp</b> để có bảng <b>So sánh giữa các lớp</b> (lớp điểm TB cao nhất tô xanh, thấp nhất tô đỏ).</li></ul>`],
       ['', 'Từng câu: câu nào cần giảng lại?', `<ul>
         <li>Thanh <b>xanh</b> là đáp án đúng, thanh <b>cam</b> là phương án sai được chọn nhiều nhất – chỗ học sinh hay hiểu nhầm. Câu dưới 40% đúng có viền đỏ.</li>
         <li>Chọn <b>Câu khó nhất lên đầu</b> để thấy ngay các câu cần giảng lại.</li>
         <li>Câu gần như cả lớp sai: kiểm tra lại đáp án đã nhập (Thiết lập › Sửa đợt).</li>
-        <li><b>⬇ Xuất Excel phân tích</b> để lưu hoặc báo cáo tổ.</li></ul>`]] },
+        </ul>`],
+      ['', 'Xuất phân tích: Excel, HTML', `<ul>
+        <li><b>⬇ Xuất Excel phân tích</b>: trình bày như trên app. Trang <b>Phan tich</b> là chung cả đợt, <b>So sanh lop</b> xếp các lớp theo điểm trung bình, mỗi lớp một trang <b>PT 10A1</b>…, mỗi mã đề một trang <b>Ma 101</b>…, trang <b>So lieu</b> là số liệu để làm báo cáo. Muốn có đủ các lớp thì chọn <b>Tất cả lớp</b> trước khi xuất.</li>
+        <li><b>⬇ Xuất báo cáo (HTML)</b>: một file mở bằng trình duyệt, không cần mạng, có thẻ Chung cả đợt, So sánh các lớp, từng lớp, từng câu. Trên 6 lớp thì các lớp gom vào thẻ <b>Từng lớp</b>: bấm để mở, bấm lần nữa để thu gọn. Bấm <b>In / lưu PDF</b> để in thẻ đang xem. Báo cáo không có tên học sinh nên gửi được cho tổ, nhóm.</li>
+        <li>Phần trăm từng câu của một lớp chỉ tính khi có từ 5 bài làm cùng mã đề.</li>
+        <li>Đợt đã chấm xong: vào <b>Lịch sử</b> xuất lại, không phải chấm lại, xoá ảnh rồi vẫn xuất được.</li></ul>`]] },
     tLs: { t: 'Hướng dẫn trang Lịch sử', s: [
       ['', 'Tìm lại đợt đã chấm xong', `<ul>
         <li>Đợt đã bấm <b>✓ Chấm xong đợt</b> nằm ở đây. Chọn <b>Năm học</b>, rồi chọn một <b>Đợt kiểm tra</b> để xem bảng từng lớp.</li>
-        <li>Mỗi đợt: <b>⬇ Excel cả đợt</b>, <b>⬇ Ảnh cả đợt</b>, <b>📂 Mở lại</b> (đưa về Đang chấm để chấm thêm, sửa), <b>🗑 Xoá đợt</b>.</li></ul>`],
+        <li>Mỗi đợt: <b>⬇ Excel cả đợt</b> (có cả phần phân tích), <b>⬇ Báo cáo HTML</b>, <b>⬇ Ảnh cả đợt</b>, <b>📂 Mở lại</b> (đưa về Đang chấm để chấm thêm, sửa), <b>🗑 Xoá đợt</b>.</li></ul>`],
       ['', 'Giải phóng bộ nhớ, sao lưu', `<ul>
         <li>Ảnh bài chiếm nhiều bộ nhớ. <b>🖼 Xoá ảnh, giữ điểm</b>: bỏ ảnh nhưng điểm và bài làm vẫn còn. Nên tải ảnh (.zip) trước nếu cần giữ.</li>
         <li><b>💾 Sao lưu cả năm học</b>: file gồm lớp, đáp án, điểm mọi đợt (không kèm ảnh). Khôi phục ở Thiết lập › ⚙ Tuỳ chọn.</li></ul>`]] },
