@@ -19,8 +19,8 @@ const ok = (c, m) => { console.log((c ? 'OK  ' : 'FAIL') + ' ' + m); if (!c) pro
   ok(await p.evaluate(() => document.querySelector('#rv').classList.contains('show')) && await n() === 0, 'Tự chụp: mở màn hình bài, chưa lưu');
   // bảng đáp án: chạm câu 8 → chọn B
   ok(await p.$$eval('#rvGrid button', x => x.length) === 20, 'bảng đáp án 20 ô');
-  await p.click('#rvGrid [data-g="p1:7"]'); await p.click('#rvPick [data-v="1"]');
-  const c8 = await p.textContent('#rvGrid [data-g="p1:7"]'); ok(/✎/.test(c8) && /B/.test(c8), 'chạm ô bảng sửa câu 8 thành B: ' + c8);
+  await p.click('#rvGrid [data-g="p1:7"]'); const v8 = await p.textContent('#rvGrid [data-g="p1:7"]'), moi = /A/.test(v8.replace('ĐA', '')) ? 1 : 0; await p.click(`#rvPick [data-v="${moi}"]`); // chọn khác đáp án app đọc
+  const c8 = await p.textContent('#rvGrid [data-g="p1:7"]'); ok(/✎/.test(c8) && c8.includes('AB'[moi]), 'chạm ô bảng sửa câu 8: ' + c8);
   await p.click('#rvSave'); await p.waitForTimeout(300);
   ok(await n() === 1, 'bấm Lưu mới lưu: 1 bài');
   await p.waitForTimeout(4000);
@@ -29,12 +29,13 @@ const ok = (c, m) => { console.log((c ? 'OK  ' : 'FAIL') + ' ' + m); if (!c) pro
   await p.click('#camMode [data-cm=manual]'); await p.waitForTimeout(800); await p.click('#btnShot');
   await p.waitForSelector('#rv.show', { timeout: 10000 }).catch(() => { });
   ok(await p.evaluate(() => document.querySelector('#rv').classList.contains('show')) && await n() === 1, 'Bấm nút chụp: hiện bài, chưa lưu');
-  await p.click('#rvSave'); await p.waitForTimeout(300);
-  ok(await n() === 1 && dlg.length === 1, 'lưu lại cùng STT: hỏi thay bài cũ, vẫn 1 bài – ' + (dlg[0] || '').split('\n')[0]);
+  await p.click('#rvSave'); await p.waitForTimeout(300); // bài cũ đã sửa tay câu 8 → phải hỏi (hộp của app, từ 3.0.5)
+  const hoi = await p.isVisible('#askModal') ? await p.textContent('#askBody') : ''; if (hoi) await p.click('#askModal [data-ask="1"]'); await p.waitForTimeout(400);
+  ok(await n() === 1 && /sửa tay/.test(hoi) && !dlg.length, 'lưu lại cùng STT: hỏi thay bài cũ, vẫn 1 bài – ' + hoi.slice(0, 40));
   // bật lưu nhanh: tự chụp lại đúng tờ → giữ 1 bài, không hỏi
   await p.evaluate(() => { const S = window.__app.S(); S.autoSave = true; S.camMode = 'auto'; window.__cam.paintMode(); window.__cam.rearm(); });
   await p.waitForTimeout(4000);
-  ok(await n() === 1 && dlg.length === 1, 'lưu nhanh, chụp lại đúng tờ: vẫn 1 bài');
+  ok(await n() === 1 && !dlg.length && !await p.isVisible('#askModal'), 'lưu nhanh, chụp lại đúng tờ: vẫn 1 bài');
   ok(!errs.length, 'không lỗi JS ' + errs.join(' | '));
   await b.close();
 })();
