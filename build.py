@@ -1,11 +1,11 @@
 # Gộp index.src.html + core.js + templates.js + app.js thành một file index.html (đưa lên GitHub Pages)
 s = open('index.src.html', encoding='utf-8').read()
 import json
-v = json.load(open('version.json', encoding='utf-8'))
+v = json.load(open('version.json', encoding='utf-8')); v.pop('size', None)
 s = s.replace('<script>/*VER*/</script>', '<script>window.APP_VER = ' + json.dumps(v, ensure_ascii=False) + ';</script>', 1)
 parts = {'CORE': 'core.js', 'TPL': 'templates.js', 'APP': 'app.js'}
 import os
-app = open('app.js', encoding='utf-8').read().replace('/*SYNC*/', open('sync.js', encoding='utf-8').read(), 1).replace('/*HELP*/', open('help.js', encoding='utf-8').read(), 1)
+app = open('app.js', encoding='utf-8').read().replace('/*SYNC*/', open('sync.js', encoding='utf-8').read(), 1).replace('/*GIAODIEN*/', open('giaodien.js', encoding='utf-8').read(), 1).replace('/*HELP*/', open('help.js', encoding='utf-8').read(), 1)
 fb = json.load(open('firebase-config.json', encoding='utf-8')) if os.path.exists('firebase-config.json') else None
 s = s.replace('<script>/*FBCFG*/</script>', '<script>window.FB_CFG = ' + json.dumps(fb) + ';</script>', 1)
 for k, f in parts.items():
@@ -24,3 +24,5 @@ except Exception as ex:
     print('không nhúng được ảnh phiếu Bộ:', ex); s = s.replace('/*BO25IMG*/', 'tai_ve/phieu_bo25_xem.png', 1)
 open('index.html', 'w', encoding='utf-8').write(s)
 print(len(s), 'phiên bản', v['version'])
+# cỡ trang (byte, chưa nén) để app tính % khi tải bản mới
+v['size'] = os.path.getsize('index.html'); open('version.json', 'w', encoding='utf-8').write(json.dumps(v, ensure_ascii=False, indent=1) + '\n')

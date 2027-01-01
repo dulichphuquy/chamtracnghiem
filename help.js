@@ -49,10 +49,11 @@
         <li>Chấm xong cả lớp, chọn lớp khác ở ô Lớp.</li></ol>
         <p>Không bấm được nút camera? Thường do đợt chưa có đáp án đủ hoặc chưa tick lớp – app sẽ chỉ chỗ cần sửa.</p>`],
       ['', 'Nên chụp kiểu nào?', `<table class="ht"><tr><th>Cách</th><th>Dùng khi</th></tr>
-        <tr><td><b>Tự chụp</b></td><td>Chấm cả lớp, phiếu phẳng, đủ sáng. Chỉ việc đặt tờ, app tự lấy nét và chụp. Nhanh nhất.</td></tr>
-        <tr><td><b>Bấm nút chụp</b></td><td>Phiếu nhàu, cong, chỗ tối, tờ A4 chưa cắt rời, hoặc Tự chụp mãi không bắt. Khung xanh hiện thì bấm nút tròn; không thấy góc thì chạm 4 góc trên ảnh.</td></tr>
+        <tr><td><b>Liên tục</b></td><td>Chấm cả xấp, nhanh nhất. Cầm máy yên trên xấp bài, rút từng tờ ra: app tự chấm, tự lưu, hiện tên và điểm. Dải xanh: xong. Dải cam: đã lưu, có câu cần xem lại ở Rà soát lỗi. Dải xám: phiếu đã chấm rồi. Sai tên thì chạm vào dải để sửa. Chưa rõ học sinh, mã đề hoặc trùng bài thì app dừng lại hỏi.</td></tr>
+        <tr><td><b>Từng bài</b></td><td>App tự chụp, hiện bài cho thầy cô xem, bấm Lưu mới lưu. Dùng khi muốn kiểm từng em.</td></tr>
+        <tr><td><b>Bấm nút</b></td><td>Phiếu nhàu, cong, chỗ tối, tờ A4 chưa cắt rời, hoặc app mãi không tự chụp. Khung xanh hiện thì bấm nút tròn; không thấy góc thì chạm 4 góc trên ảnh.</td></tr>
         <tr><td><b>🖼 Chọn ảnh có sẵn</b></td><td>Ảnh học sinh gửi qua Zalo, ảnh scan, hoặc đã chụp hàng loạt bằng camera điện thoại để chấm sau. Chọn nhiều ảnh một lần.</td></tr></table>
-        <p>Đổi Tự chụp / Bấm nút chụp ngay trên màn hình camera (góc trên bên trái).</p>`],
+        <p>Đổi Liên tục / Từng bài / Bấm nút ngay trên màn hình camera (góc trên bên trái).</p>`],
       ['', 'Nét tô và Tự chụp chốt khi…', `<ul>
         <li><b>Nét tô Mặc định</b>: học sinh tô bút bi, bút chì đậm. <b>Nhạt (bút chì)</b>: bút chì mờ, app hay báo "bỏ trống" dù em có tô. <b>Rất nhạt</b>: chỉ dùng khi Nhạt vẫn sót; dễ nhận nhầm vết tẩy.</li>
         <li><b>Tự chụp chốt khi – Nhanh</b>: người đã quen tay. <b>Giữ yên 0,5–1 giây</b>: tay hay rung, hoặc app chụp lúc tờ còn đang đặt xuống. <b>2 giây</b>: chỗ thiếu sáng.</li></ul>`],
@@ -83,7 +84,7 @@
         <li>Từng em: <b>Xem</b> bài, <b>Chấm lại</b>. Nhiều em: <b>Chọn nhiều em</b>, tick rồi Chấm lại (camera đếm số em còn lại) hoặc Xoá bài.</li>
         <li><b>↻ Chấm lại cả lớp</b>: khi chấm nhầm đợt/lớp hoặc muốn chụp lại từ đầu.</li></ul>`]] },
     tKq: { t: 'Hướng dẫn trang Kết quả', s: [
-      ['', 'Xem điểm', `<ul><li>Chọn <b>Đợt chấm</b> và <b>Lớp</b> (hoặc <b>Tất cả lớp</b>). Bảng hiện điểm từng em; bấm vào một em để xem lại ảnh bài, sửa đáp án đã đọc.</li></ul>`],
+      ['', 'Xem điểm', `<ul><li>Chọn <b>Năm học</b>, <b>Đợt chấm</b> và <b>Lớp</b> (hoặc <b>Tất cả lớp</b>). Bảng hiện điểm từng em; bấm vào một em để xem lại ảnh bài, sửa đáp án đã đọc.</li></ul>`],
       ['', 'Rà soát lỗi trước khi xuất', `<ul>
         <li>Ô <b>Rà soát lỗi</b> đếm từng loại: STT lỗi, trùng STT, mã đề lỗi, câu nghi ngờ, tô nhiều ô… Ô đỏ nên sửa hết; ô vàng nên xem qua.</li>
         <li>Bấm vào một loại để chỉ hiện các bài đó, rồi bấm từng bài để sửa.</li>
@@ -98,7 +99,7 @@
       ['', 'Chấm xong đợt', `<ul><li>Cuối trang có nút <b>✓ Chấm xong đợt</b>. Bấm vào, app tóm tắt: số bài, em chưa có bài, em vắng, bài còn trong Rà soát lỗi, ảnh chưa định vị được. Bấm <b>✓ Chấm xong đợt</b> để chuyển đợt vào Lịch sử, hoặc <b>Chưa, chấm tiếp</b> để đóng lại.</li><li>Chấm mỗi ngày một lớp thì cứ để đợt mở, chấm hết các lớp rồi mới bấm. Lỡ bấm nhầm: vào Lịch sử bấm Mở lại.</li></ul>`]] },
     tPt: { t: 'Hướng dẫn trang Phân tích', s: [
       ['', 'Đọc trang phân tích', `<ul>
-        <li>Chọn <b>Đợt</b>, <b>Lớp</b> (hoặc Tất cả lớp) và <b>Mã đề</b>. Đầu trang là số bài, điểm trung bình, cao nhất, thấp nhất, tỉ lệ đạt; tiếp theo là phổ điểm và xếp loại.</li>
+        <li>Chọn <b>Năm học</b>, <b>Đợt</b>, <b>Lớp</b> (hoặc Tất cả lớp) và <b>Mã đề</b>. Đầu trang là số bài, điểm trung bình, cao nhất, thấp nhất, tỉ lệ đạt; tiếp theo là phổ điểm và xếp loại.</li>
         <li><b>Phổ điểm</b> có 2 kiểu xem, bấm nút phía trên biểu đồ để đổi (máy nhớ lựa chọn): <b>Từng mức 0,25</b> – mỗi cột một mức điểm, thấy rõ từng điểm cụ thể (chia như phổ điểm của Bộ: trên 4,25 đến 4,5 là một cột); <b>10 khoảng</b> – gộp thành 10 khoảng đều nhau, gọn để so sánh. Chạm vào cột để xem số bài. File Excel có cả hai bảng và bảng từng điểm cụ thể.</li>
         <li>Chọn <b>Tất cả lớp</b> để có bảng <b>So sánh giữa các lớp</b> (lớp điểm TB cao nhất tô xanh, thấp nhất tô đỏ).</li></ul>`],
       ['', 'Từng câu: câu nào cần giảng lại?', `<ul>
@@ -107,25 +108,27 @@
         <li>Câu gần như cả lớp sai: kiểm tra lại đáp án đã nhập (Thiết lập › Sửa đợt).</li>
         </ul>`],
       ['', 'Xuất phân tích: Excel, HTML', `<ul>
-        <li><b>⬇ Xuất Excel phân tích</b>: trình bày như trên app. Trang <b>Phan tich</b> là chung cả đợt, <b>So sanh lop</b> xếp các lớp theo điểm trung bình, mỗi lớp một trang <b>PT 10A1</b>…, mỗi mã đề một trang <b>Ma 101</b>…, trang <b>So lieu</b> là số liệu để làm báo cáo. Muốn có đủ các lớp thì chọn <b>Tất cả lớp</b> trước khi xuất.</li>
-        <li><b>⬇ Xuất báo cáo (HTML)</b>: một file mở bằng trình duyệt, không cần mạng, có thẻ Chung cả đợt, So sánh các lớp, từng lớp, từng câu. Trên 6 lớp thì các lớp gom vào thẻ <b>Từng lớp</b>: bấm để mở, bấm lần nữa để thu gọn. Bấm <b>In / lưu PDF</b> để in thẻ đang xem. Báo cáo không có tên học sinh nên gửi được cho tổ, nhóm.</li>
+        <li><b>Excel</b>: trình bày như trên app. Trang <b>Phan tich</b> là chung cả đợt, <b>So sanh lop</b> xếp các lớp theo điểm trung bình, mỗi lớp một trang <b>PT 10A1</b>…, mỗi mã đề một trang <b>Ma 101</b>…, trang <b>So lieu</b> là số liệu để làm báo cáo. Muốn có đủ các lớp thì chọn <b>Tất cả lớp</b> trước khi xuất.</li>
+        <li><b>PDF</b>: nên dùng khi gửi cho người khác qua Zalo, bấm vào là xem được. Ở hộp in của máy, chọn <b>Lưu dưới dạng PDF</b> rồi bấm Lưu.</li>
+        <li><b>HTML</b>: một file mở bằng trình duyệt, không cần mạng, có thẻ Chung cả đợt, So sánh các lớp, từng lớp, từng câu. Trên 6 lớp thì các lớp gom vào thẻ <b>Từng lớp</b>: bấm để mở, bấm lần nữa để thu gọn. Bấm <b>In / lưu PDF</b> để in thẻ đang xem. Báo cáo không có tên học sinh. Zalo hiện file này dạng mã nên người nhận dễ ngại, gửi cho người khác thì dùng PDF.</li>
         <li>Phần trăm từng câu của một lớp chỉ tính khi có từ 5 bài làm cùng mã đề.</li>
         <li>Đợt đã chấm xong: vào <b>Lịch sử</b> xuất lại, không phải chấm lại, xoá ảnh rồi vẫn xuất được.</li></ul>`]] },
     tLs: { t: 'Hướng dẫn trang Lịch sử', s: [
       ['', 'Tìm lại đợt đã chấm xong', `<ul>
         <li>Đợt đã bấm <b>✓ Chấm xong đợt</b> nằm ở đây. Chọn <b>Năm học</b>, rồi chọn một <b>Đợt kiểm tra</b> để xem bảng từng lớp.</li>
-        <li>Mỗi đợt: <b>⬇ Excel cả đợt</b> (có cả phần phân tích), <b>⬇ Báo cáo HTML</b>, <b>⬇ Ảnh cả đợt</b>, <b>📂 Mở lại</b> (đưa về Đang chấm để chấm thêm, sửa), <b>🗑 Xoá đợt</b>.</li></ul>`],
+        <li>Mỗi đợt: <b>⬇ Excel cả đợt</b> (có cả phần phân tích), <b>⬇ PDF</b>, <b>⬇ HTML</b>, <b>⬇ Ảnh cả đợt</b>, <b>📂 Mở lại</b> (đưa về Đang chấm để chấm thêm, sửa), <b>🗑 Xoá đợt</b>.</li></ul>`],
       ['', 'Giải phóng bộ nhớ, sao lưu', `<ul>
         <li>Ảnh bài chiếm nhiều bộ nhớ. <b>🖼 Xoá ảnh, giữ điểm</b>: bỏ ảnh nhưng điểm và bài làm vẫn còn. Nên tải ảnh (.zip) trước nếu cần giữ.</li>
         <li><b>💾 Sao lưu cả năm học</b>: file gồm lớp, đáp án, điểm mọi đợt (không kèm ảnh). Khôi phục ở Thiết lập › ⚙ Tuỳ chọn.</li></ul>`]] },
     cam: { t: 'Hướng dẫn chụp', s: [
-      ['', 'Tự chụp hay Bấm nút chụp?', `<ul>
-        <li><b>Tự chụp</b>: phiếu phẳng, đủ sáng, chấm cả lớp. Góc phiếu vào khung là app tự chụp.</li>
-        <li><b>Bấm nút chụp</b>: phiếu nhàu, cong, chỗ tối, tờ A4 chưa cắt, hoặc Tự chụp mãi không bắt. Khung xanh hiện thì bấm nút tròn.</li></ul>`],
+      ['', 'Liên tục, Từng bài hay Bấm nút?', `<ul>
+        <li><b>Liên tục</b>: chấm cả xấp. Cầm máy yên, rút từng tờ; app tự lưu, hiện tên và điểm.</li>
+        <li><b>Từng bài</b>: app tự chụp, hiện bài để xem, bấm Lưu mới lưu. Lưu xong thì đặt tờ tiếp theo vào khung; muốn chụp lại chính tờ đó thì bấm Chấm lại.</li>
+        <li><b>Bấm nút</b>: phiếu nhàu, cong, chỗ tối, tờ A4 chưa cắt, hoặc app mãi không tự chụp. Khung xanh hiện thì bấm nút tròn.</li></ul>`],
       ['', 'App không bắt được phiếu', `<ul>
         <li>Lùi điện thoại ra cho thấy <b>đủ 4 ô vuông đen</b>, giữ máy song song mặt giấy.</li>
         <li><b>Chạm màn hình</b> để lấy nét; tối thì bật <b>🔦 Đèn</b>; tránh bóng tay đè lên phiếu.</li>
-        <li>Vẫn không được: chuyển <b>Bấm nút chụp</b>, chụp rồi chạm 4 góc trên ảnh.</li></ul>`],
+        <li>Vẫn không được: chuyển <b>Bấm nút</b>, chụp rồi chạm 4 góc trên ảnh.</li></ul>`],
       ['', 'Sau khi chụp', `<ul><li>App hiện bài: kiểm tra học sinh, mã đề, câu vàng/đỏ, bấm <b>✔ Lưu</b>. Camera tự bật lại; đặt tờ mới đè lên là chấm tiếp.</li>
         <li>Bấm <b>✕ Tắt</b> để thoát camera.</li></ul>`]] }
   };

@@ -665,7 +665,13 @@
       if (!b) return { ok: false, reason: 'Không tính được phối cảnh' };
       return readT(img, tp, b.H, b.q);
     }
-    const ds = downscale(img, 900), g = tplGeom(tp);
+    const r0 = processT1(img, tp, 900);
+    // phiếu nhỏ trong khung, ảnh hơi nhoè: thu nhỏ làm ô góc mờ mất → tìm lại trên ảnh to hơn (mọi điều kiện kiểm tra mẫu vẫn như cũ)
+    if (!r0.ok && Math.ceil(img.w / 900) > Math.ceil(img.w / 1500)) { const r1 = processT1(img, tp, 1500); if (r1.ok) return r1; }
+    return r0;
+  }
+  function processT1(img, tp, maxW) {
+    const ds = downscale(img, maxW), g = tplGeom(tp);
     const m = findMarkers(ds.img, { ratio: g.ratio, rel: g.rel, all4: true, maxAreaRatio: tp.legacy ? 3 : 2.2, multi: tp.marks ? 40 : 0 });
     if (!m) return { ok: false, reason: 'Không tìm thấy đủ 4 ô vuông định vị' };
     const cache = new Map(); // mỗi ô góc chỉ tinh chỉnh 1 lần dù nằm trong nhiều bộ
@@ -714,7 +720,8 @@
   function readT(img, tp, H, pts) {
     const R = tp.legacy ? [1.3, 1.45] : [1.15, 1.27];
     const imR = img.r ? { w: img.w, h: img.h, g: img.r } : img; // phiếu Bộ in màu hồng: đọc ô tô trên kênh đỏ (màu hồng gần như biến mất)
-    const D = b => sampleB(imR, H, b, R), G = bs => (typeof window !== "undefined" && window.__noAlign ? bs : alignGroup(img, H, bs, tp.align)).map(D);
+    const nhom = []; let ten = ['so', 0]; const la = (k, i, f) => { const t = ten; ten = [k, i]; const r = f(); ten = t; return r; }, nhin = bs => { if (bs[0] && bs[0].r) nhom.push(Object.assign(bs.slice(), { ten })); return bs; }; // các nhóm ô đã căn, để biết có chỗ nào bị che
+    const D = b => sampleB(imR, H, b, R), G = bs => nhin(typeof window !== "undefined" && window.__noAlign ? bs : alignGroup(img, H, bs, tp.align)).map(D);
     // phiếu Bộ: ô số nằm sát đường kẻ ô (dễ kéo lệch khi căn) – vị trí đã chính xác nhờ 58 vạch nên đọc thẳng
     const GN = tp.official ? bs => bs.map(D) : G;
     const regroup = (q, vals) => vals.reduce((a, v, i) => { (a[Math.floor(i / q[0].length)] = a[Math.floor(i / q[0].length)] || []).push(v); return a; }, []);
@@ -735,17 +742,17 @@
       // Tỉ lệ ô tròn in sẵn thật sự thấy được viền ở đúng chỗ. Đúng vị trí: gần 1 dù ảnh nhạt, mờ; sai vị trí: chỉ khoảng một nửa.
       { const v = []; blks.forEach((bs, i) => { for (const b of bs) v.push(ringFit(img, H, [b], off[i].dx, off[i].dy)); });
         const m = [...v].sort((a, b) => a - b)[Math.floor(v.length * 0.6)]; share = m <= 3 ? 0 : v.filter(x => x > m * 0.4).length / v.length; }
-      let ib = 0; const F = (bs, o) => alignGroup(img, H, shift(bs, o)).map(D);
-      const p1 = []; for (let k = 0; k < tp.p1.length; k += 10) { const blk = tp.p1.slice(k, k + 10), o = off[ib++]; blk.forEach(q => p1.push(F(q, o))); }
-      const p2 = []; for (let k = 0; k < tp.p2.length; k += 2) { const blk = tp.p2.slice(k, k + 2), o = off[ib++]; blk.forEach(q => p2.push(regroup(q, F(q.flat(), o)))); }
+      let ib = 0; const F = (bs, o) => nhin(alignGroup(img, H, shift(bs, o))).map(D);
+      const p1 = []; for (let k = 0; k < tp.p1.length; k += 10) { const blk = tp.p1.slice(k, k + 10), o = off[ib++]; blk.forEach((q, j) => p1.push(la('p1', k + j, () => F(q, o)))); }
+      const p2 = []; for (let k = 0; k < tp.p2.length; k += 2) { const blk = tp.p2.slice(k, k + 2), o = off[ib++]; blk.forEach((q, j) => p2.push(la('p2', k + j, () => regroup(q, F(q.flat(), o))))); }
       // cột số: mỗi cột tô 1 ô → dời cột (dọc tới ±1,6 mm) sao cho ô đậm nhất nổi rõ nhất; cột trống không bị ảnh hưởng
       const NC = col => { let best = null; for (let i = -1; i <= 1; i++) for (let j = -9; j <= 9; j++) {
         const v = shift(col, { dx: i * 0.36, dy: j * 0.18 }).map(D), o = v.slice().sort((a, b) => b - a), g = o[0] - o[1] - Math.abs(j) * 0.3;
         if (!best || g > best.g) best = { g, v }; } return best.v; };
       raw = { sbd: tp.sbd.map(NC), stt: [], ma: tp.ma.map(NC), lop: [], p1, p2,
-        p3: tp.p3.map(q => { const o = off[ib++]; return q.map(c => F(c, o)); }) };
-    } else raw = { sbd: (tp.sbd || []).map(GN), stt: tp.stt.map(G), ma: tp.legacy ? [G(tp.ma)] : tp.ma.map(GN), lop: tp.lop.map(G), p1: tp.p1.map(G),
-      p2: tp.p2.map(q => regroup(q, G(q.flat()))), p3: tp.p3.map(q => q.map(G)) };
+        p3: tp.p3.map((q, i) => { const o = off[ib++]; return q.map(c => la('p3', i, () => F(c, o))); }) };
+    } else raw = { sbd: (tp.sbd || []).map(GN), stt: tp.stt.map(G), ma: tp.legacy ? [G(tp.ma)] : tp.ma.map(GN), lop: tp.lop.map(G), p1: tp.p1.map((q, i) => la('p1', i, () => G(q))),
+      p2: tp.p2.map((q, i) => la('p2', i, () => regroup(q, G(q.flat())))), p3: tp.p3.map((q, i) => q.map(c => la('p3', i, () => G(c)))) };
     // vòng ô tròn không khớp ở một khối dù đã căn → giấy cong/nhăn quá, đọc tiếp dễ sai
     if (fits && Math.min(...fits) < 8) return { ok: false, reason: 'Phiếu bị cong, nhăn hoặc ảnh mờ – vuốt phẳng phiếu rồi chụp lại' };
     const all = [].concat(...raw.sbd, ...raw.stt, ...raw.ma, ...raw.lop, ...raw.p1, ...raw.p2.flat(), ...raw.p3.flat()).sort((a, b) => a - b);
@@ -781,8 +788,14 @@
     if (Lp.val === 0) { Lp.val = null; Lp.state = 'doubt'; }
     const p1 = raw.p1.map(C), p2 = raw.p2.map(q => q.map(C));
     const p3 = raw.p3.map((q, k) => { const cols = q.map(C); return Object.assign({ cols }, p3String(cols, tp.p3[k])); });
+    // che: các nhóm (câu, cột số) có quá 30% ô tròn in sẵn không thấy viền (tay, tờ khác đè lên), dạng [phần, câu]. Không đổi cách đọc; camera chấm liên tục dùng để chờ.
+    // Câu phần I, II đã đọc rõ đáp án thì không tính: viền các ô còn lại chỉ bị nhạt, không mất thông tin.
+    let che = [];
+    if (nhom.length) { const V = nhom.map(bs => bs.map(b => ringFit(img, H, [b], 0, 0))), m = V.flat().sort((a, b) => a - b), k = m[Math.floor(m.length * 0.6)] * 0.3;
+      const ro = ([p, i]) => p === 'p1' ? p1[i].state === 'ok' : p === 'p2' && p2[i].every(a => a.state === 'ok');
+      if (k > 0) V.forEach((v, i) => { if (v.filter(x => x > k).length < v.length * 0.7 && !ro(nhom[i].ten)) che.push(nhom[i].ten); }); }
     const sbd = tp.sbd && SB.val != null ? String(SB.val).padStart(tp.sbd.length, '0') : null;
-    return { ok: true, H, pts, fit: fits, share, weak, sbd, sbdState: SB.state, sbdRaw: SB.cols, stt, sttState, sttRaw: S.cols, ma: M.val, maState: M.state, maRaw: M.cols,
+    return { ok: true, H, pts, fit: fits, share, weak, che, sbd, sbdState: SB.state, sbdRaw: SB.cols, stt, sttState, sttRaw: S.cols, ma: M.val, maState: M.state, maRaw: M.cols,
       lop: Lp.val, lopState: Lp.state, lopRaw: Lp.cols, p1, p2, p3 };
   }
   function warpT(img, H, tp, scale) {
