@@ -128,7 +128,9 @@
   const curDot = () => ({ id: S.dotId, nam: S.nam, ten: S.ten, tpl: S.tpl, keysBy: S.keysBy, ptsBy: S.ptsBy, vang: S.vang || {}, created: S.dotCreated, lops: S.lops || [], askedDone: S.askedDone || 0, done: false, R });
   const clean = o => JSON.parse(JSON.stringify(o));
   async function localView() {
-    const dots = {}; (await histAll()).forEach(d => { dots[d.id] = clean(d); });
+    // đọc lại cho đúng lúc: cửa sổ khác vừa lưu, hoặc thầy cô vừa đổi đợt ngay trong lúc đang đọc
+    let H, k; syncFromStore(); do { k = S.dotId; H = await histAll(); } while (k !== S.dotId);
+    const dots = {}; H.forEach(d => { dots[d.id] = clean(d); });
     if (!blankCur()) dots[S.dotId] = clean(curDot()); // đợt trống (chưa đặt tên, chưa có đáp án) không đẩy lên
     return { cfg: clean({ nam: S.nam, lopBy: S.lopBy, maLopBy: S.maLopBy || {} }), dots };
   }
@@ -146,15 +148,20 @@
       for (const id in base.dots) if (!(id in idx.dots)) delete remote.dots[id];
       for (const id in idx.dots) if (idx.dots[id] !== (base.idx.dots || {})[id] || !(id in base.dots)) { const d = await SY.be.get('dots/' + id); if (d) remote.dots[id] = await decObj(d.d); else delete remote.dots[id]; }
       if (!idx.cfg) remote.cfg = undefined;
-      const local = await localView();
+      const local = await localView(), goc = await giuBaiMat(base.dots, local.dots);
       const first = !base.cfg && !!remote.cfg; // máy này lần đầu nối vào tài khoản đã có dữ liệu
       // gộp
       const cfg = remote.cfg ? m3(base.cfg, local.cfg, remote.cfg, first) : local.cfg; delete cfg.dotId;
       const dots = {};
-      new Set([...Object.keys(local.dots), ...Object.keys(remote.dots)]).forEach(id => { const v = mDot(base.dots[id], local.dots[id], remote.dots[id]); if (v) dots[id] = v; });
+      new Set([...Object.keys(local.dots), ...Object.keys(remote.dots)]).forEach(id => { const v = mDot(goc.dots[id], local.dots[id], remote.dots[id]); if (v) dots[id] = v; });
       // áp vào máy này (nếu khác)
       const changedLocal = !eq(cfg, local.cfg) || Object.keys(dots).some(id => !eq(dots[id], local.dots[id])) || Object.keys(local.dots).some(id => !dots[id]);
-      if (changedLocal) await applyLocal(cfg, dots, local);
+      if (changedLocal) {
+        // vừa chấm, sửa thêm trong lúc đang gộp → không áp bản cũ đè lên, gộp lại lượt sau
+        const nay = await localView(); if (!eq(nay, local)) { SY.again = true; SY.st = 'run'; return; }
+        const ap = applyLocal(cfg, dots, local); await racDongBo(local.dots, dots); await ap;
+      }
+      if (goc.n && changedLocal) setTimeout(() => toast(`Đã lấy lại ${goc.n} bài bị thiếu từ bản đồng bộ`), 400);
       // đẩy lên phần khác máy chủ
       const now = Date.now(), v0 = idx.v || 0, nidx = { cfg: idx.cfg || 0, dots: Object.assign({}, idx.dots), dev: SY.dev, t: now, v: v0 + 1 };
       const sets = [], dels = [];
@@ -214,7 +221,7 @@
       }
       if (S.cur && !S.lops.includes(S.cur)) S.cur = S.lops.find(c => S.classes[c]) || '';
       for (const id in dots) if (id !== S.dotId && !eq(dots[id], local.dots[id])) { const d = dots[id]; if (!d.classes) d.classes = clean(S.lopBy[d.nam] || {}); await histPut(d); }
-      for (const id in local.dots) if (!dots[id] && id !== S.dotId) { await histDel(id); await imgDel((local.dots[id].R || []).map(r => r.id)); }
+      for (const id in local.dots) if (!dots[id] && id !== S.dotId) { await histDel(id); } // ảnh giữ cùng bài trong Thùng rác
       saveCfg(); saveRes(); await loadDots(); await ensureActive();
       ED = null; XV = null; renderAll();
     } finally { SY.applying = false; }
