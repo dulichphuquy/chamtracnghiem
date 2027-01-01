@@ -72,7 +72,10 @@
   #camHit { position:absolute; left:10px; right:10px; bottom:calc(122px + env(safe-area-inset-bottom)); display:none; cursor:pointer; z-index:2; }
   #camHit i { font-style:normal; display:flex; flex-direction:column; align-items:stretch; gap:6px; }
   #camHit [data-lai] { display:block; padding:9px 10px; font-size:15px; white-space:nowrap; font-weight:700; border:0; border-radius:10px; background:#fff; color:#0f172a; }
-  #rvWhy [data-act] { display:block; margin-top:8px; padding:10px 16px; font-size:17px; font-weight:700; border:0; border-radius:10px; background:#15803d; color:#fff; }
+  #rvName [data-suan] { float:right; padding:7px 12px; min-height:38px; font-size:15px; font-weight:600; border:1px solid var(--line); border-radius:10px; background:#fff; color:var(--pri); }
+  #rv.key #rvName [data-suan] { display:none; }
+  #rvNhanh .nh { margin:6px 0 10px; } #rvNhanh .nh span { font-size:15px; font-weight:600; } #rvNhanh .nh small { font-weight:400; color:#64748b; } #rvNhanh .nh div { display:flex; flex-wrap:wrap; gap:8px; margin-top:5px; }
+  #rvNhanh button { min-height:46px; min-width:64px; padding:0 14px; font-size:18px; font-weight:700; border:1.5px solid var(--line); border-radius:10px; background:#fff; color:#0f172a; } #rvNhanh .goi { border-color:#15803d; color:#15803d; } #rvNhanh .on { background:var(--pri); border-color:var(--pri); color:#fff; }
   #camHit.show { display:block; } #camHit div { display:flex; align-items:center; gap:12px; max-width:520px; margin:0 auto; background:rgba(21,128,61,.96); color:#fff; padding:10px 10px 10px 16px; border-radius:14px; } #camHit div.w { background:rgba(180,83,9,.96); } #camHit div.g { background:rgba(71,85,105,.96); } #camHit div.r { background:rgba(185,28,28,.97); } #camHit span { flex:1; min-width:0; } #camHit b { display:block; font-size:20px; line-height:1.25; } #camHit small { display:block; font-size:14px; } #camHit .sua { opacity:.85; text-decoration:underline; margin-top:2px; } #camHit em { flex:none; text-align:center; font:800 30px/1 Arial,sans-serif; background:#fff; color:#c81e1e; border-radius:10px; padding:11px 12px; }
   .camopt { margin-top:8px; } .camopt label { font-size:13px; }
   #cornerPick { position:fixed; inset:0; background:#000; z-index:40; display:none; flex-direction:column; padding-top:env(safe-area-inset-top); padding-bottom:env(safe-area-inset-bottom); } #cornerPick.show { display:flex; }
@@ -485,6 +488,7 @@
   <div id="rvNav" style="display:none"></div>
   <div id="rvName"></div><div id="rvScore"></div>
   <div id="rvWhy"></div>
+  <div id="rvNhanh" class="rvWho"></div>
   <div id="rvDup"></div>
   <button id="rvLoc" class="big sec" style="display:none;padding:8px;font-size:14px" title="Dùng khi ảnh bị nghiêng hoặc vòng tô lệch khỏi ô">✋ Ảnh nghiêng, lệch ô? Định vị lại 4 góc</button>
   <div id="rvZoom"><canvas id="rvCanvas"></canvas><div class="zb"><button data-z="in" aria-label="Phóng to">＋</button><button data-z="out" aria-label="Thu nhỏ">－</button><button data-z="fit" aria-label="Vừa khung">⤢</button></div></div>
@@ -1888,7 +1892,8 @@
         if (mine == null && t0 && t0 !== rec.cls && !(rec.ov && rec.ov.lopOk)) f.push(['lop', `Phiếu tô mã lớp ${pad2(L)} = lớp ${t0}, không phải lớp ${rec.cls} đang chấm`]);
         else if (mine == null) f.push(['lopGan', `Lớp ${rec.cls} chưa gán mã lớp – phiếu tô mã ${pad2(L)}`]);
         else if (L !== mine && !(rec.ov && rec.ov.lopOk)) { const t = clsOfMaLop(L); f.push(['lop', `Phiếu tô mã lớp ${pad2(L)}` + (t ? ` = lớp ${t}` : ' (chưa gán cho lớp nào)') + `, không phải lớp ${rec.cls} (mã ${pad2(mine)})`]); }
-      } else if (rec.read.lopState === 'blank') f.push(['lopTrong', `Phiếu bỏ trống mã lớp – tính vào lớp ${rec.cls}`]);
+      } else if (rec.ov && rec.ov.lopOk) { /* thầy cô đã chọn lớp */ }
+      else if (rec.read.lopState === 'blank') f.push(['lopTrong', `Phiếu bỏ trống mã lớp – tính vào lớp ${rec.cls}`]);
       else if (rec.read.lopState) f.push(['lopTrong', `Mã lớp tô chưa rõ – tính vào lớp ${rec.cls}`]);
     }
     const wk = weakParts(rec, s);
@@ -2126,7 +2131,7 @@
     const s = score(rec), f = flags(rec);
     const nm = s.e.stt != null ? nameOf(rec.cls, s.e.stt) : null;
     const stR = s.e.stt != null ? stuOf(rec.cls, s.e.stt) : null;
-    $('#rvName').innerHTML = (nm ? esc(nm) : '<span class="bad">Chưa rõ học sinh</span>') + ' <small>' + (stR && stR.sbd ? 'SBD ' + esc(stR.sbd) + ' · lớp ' + esc(stR.lop || '?') + ' · phòng ' + esc(stR.phong || '?') : 'STT ' + (s.e.stt ?? '?')) + ' · ' + esc(rec.cls || '') + '</small>';
+    $('#rvName').innerHTML = (nm ? esc(nm) : '<span class="bad">Chưa rõ học sinh</span>') + ' <small>' + (stR && stR.sbd ? 'SBD ' + esc(stR.sbd) + ' · lớp ' + esc(stR.lop || '?') + ' · phòng ' + esc(stR.phong || '?') : 'STT ' + (s.e.stt ?? '?')) + ' · ' + esc(rec.cls || '') + '</small> <button data-suan aria-label="Sửa học sinh, mã đề, lớp">✎ Sửa</button>';
     $('#rvScore').innerHTML = '<b>' + fmt(s.diem) + '</b><small> điểm · ' + esc(s.rightTxt) + ' · mã ' + (s.e.ma != null ? pad3(s.e.ma) : '?') + '</small>';
     // khung kết quả ngay dưới bảng đáp án: học sinh + mã đề + điểm (đầu trang cuộn đi vẫn thấy); nút Lưu ghi kèm điểm
     $('#rvRes').className = f.length ? 'w' : '';
@@ -2139,10 +2144,15 @@
       $('#rvFind').closest('.rvFind').classList.toggle('need', s.e.stt == null); }
     $('#rvMa').innerHTML = '<option value="">–</option>' + Object.keys(keysOf(rec.tpl)).map(m => `<option value="${m}" ${+m === s.e.ma ? 'selected' : ''}>${pad3(m)}</option>`).join('');
     // lý do cần xem hiện ngay dưới tên (không phải cuộn xuống dưới bảng mới thấy); chạm để tới chỗ sửa
-    $('#rvWhy').innerHTML = f.length ? `<a href="#" data-why class="${f.some(([k]) => BLOCK.includes(k)) ? '' : 'w'}">⚠ ${f.map(([, t]) => esc(t.replace(/\s*\(.*?\)/, ''))).join(' · ')} <b>↓ Sửa</b></a>${s.maGoiY && s.e.ma == null ? `<button data-act="doiMa" data-ma="${s.maGoiY}">✓ Dùng mã ${pad3(s.maGoiY)}</button>` : ''}` : '';
+    $('#rvWhy').innerHTML = f.length ? `<a href="#" data-why class="${f.some(([k]) => BLOCK.includes(k)) ? '' : 'w'}">⚠ ${f.map(([, t]) => esc(t.replace(/\s*\(.*?\)/, ''))).join(' · ')} <b>↓ Sửa</b></a>` : '';
     $('#rvFlags').innerHTML = f.length ? f.map(([k, t]) => `<div class="flag ${BLOCK.includes(k) ? 'blk' : ''}">⚠ ${esc(t)}${k === 'maNham' ? ` <button data-act="doiMa" data-ma="${s.maGoiY}">${s.e.ma == null ? 'Dùng mã' : 'Đổi sang'} ${pad3(s.maGoiY)}</button>${s.e.ma == null ? '' : ' <button data-act="giuMa">Giữ</button>'}` : ''}${k === 'lech' ? ' <button data-act="lechOk">✓ Đã xem</button>' : ''}${k === 'multi' ? ' <button data-act="multiOk">✓ Đã xem</button>' : ''}${k === 'doubt' ? ' <button data-act="doubtOk">✓ Đã xem</button>' : ''}${k === 'light' ? ' <button data-act="lightOk">✓ Đã xem</button>' : ''}${k === 'dup' ? ' <button data-act="dupRep">Thay bài cũ bằng bài này</button> <button data-act="dupStt">' + (isExam(rec.cls) ? 'Sửa SBD' : 'Sửa STT') + '</button>' : ''}${k === 'lop' ? (clsOfMaLop(rec.read.lop) ? ` <button data-act="moveCls" data-cls="${esc(clsOfMaLop(rec.read.lop))}">Chuyển sang ${esc(clsOfMaLop(rec.read.lop))}</button>` : '') + ` <button data-act="lopOk">Giữ ở ${esc(rec.cls)}</button>` : ''}${k === 'lopGan' ? ` <button data-act="ganLop">Gán mã ${pad2(rec.read.lop)} = ${esc(rec.cls)}</button>` : ''}${k === 'phong' ? ' <button data-act="phongOk">Vẫn chấm</button>' : ''}${k === 'stt' ? ` <button data-act="dupStt">${isExam(rec.cls) ? 'Gõ SBD' : 'Chọn học sinh'}</button>` : ''}${k === 'dup' ? '' : ''}</div>`).join('') : '<div class="okmsg">✔ Không có lỗi</div>';
     renderDup(rec);
-    { const o = $('#rvFind').closest('.rvFind'), tren = s.e.stt == null && cur.isNew, cho = tren ? $('#rvWhy') : $('#rvRes'); if (o.previousElementSibling !== cho && document.activeElement !== $('#rvFind')) cho.after(o); } // chưa rõ học sinh: đưa ô gõ STT/tên lên ngay đầu trang
+    // khung sửa nhanh ngay dưới tên: chưa rõ học sinh → ô gõ STT/tên; chưa rõ mã đề → hàng nút mã đề; phiếu không tô hoặc tô khác lớp → chọn lớp. Chạm ✎ cạnh tên thì hiện đủ cả ba
+    { const o = $('#rvFind').closest('.rvFind'), het = !!cur.suaNhanh, tren = het || (s.e.stt == null && cur.isNew), cho = tren ? $('#rvWhy') : $('#rvRes'); if (o.previousElementSibling !== cho && document.activeElement !== $('#rvFind')) cho.after(o);
+      const co = k => f.some(x => x[0] === k), ms = Object.keys(keysOf(rec.tpl)), moi = cur.isNew, ma = (het || moi && (co('ma') || co('maNham'))) && ms.length, lop = !isExam(rec.cls) && (het || moi && (co('lopTrong') || co('lop')));
+      const ls = [...new Set([...S.lops, rec.cls])].filter(c => S.classes[c]), L = rec.read.lop;
+      $('#rvNhanh').innerHTML = (ma ? `<div class="nh"><span>Mã đề${s.maGoiY ? ` <small>bài làm khớp nhất với mã ${pad3(s.maGoiY)}</small>` : ''}</span><div>${ms.map(m => `<button data-nma="${m}" class="${+m === s.e.ma ? 'on' : +m === s.maGoiY ? 'goi' : ''}">${+m === s.maGoiY ? '✓ ' : ''}${pad3(m)}</button>`).join('')}</div></div>` : '') +
+        (lop && ls.length > 1 ? `<div class="nh"><span>Lớp <small>${L != null ? 'phiếu tô mã lớp ' + pad2(L) : rec.read.lopState === 'blank' ? 'phiếu không tô mã lớp' : rec.read.lopState ? 'mã lớp tô chưa rõ' : ''}</small></span><div>${ls.map(c => `<button data-nlop="${esc(c)}" class="${c === rec.cls ? 'on' : ''}">${esc(c)}</button>`).join('')}</div></div>` : ''); }
     renderGrid(s);
     $('#rvSkip').textContent = cur.reloc ? 'Giữ bài cũ' : cur.isNew ? 'Bỏ qua' : 'Xoá bài'; $('#rvRetake').style.display = cur.isNew && cur.fromCam ? '' : 'none';
     $('#rvLoc').style.display = cur.fromCam || rec.src === 'camera' || !rec.src ? 'none' : '';
@@ -2310,6 +2320,11 @@
   $('#rvFind').addEventListener('keydown', e => { if (e.key === 'Enter') { e.preventDefault(); const b = $('#rvFindR [data-fs]'); if (b) b.click(); } });
   $('#rvFindR').addEventListener('click', e => { const b = e.target.closest('[data-fs]'); if (!b || !cur) return; cur.rec.ov.stt = +b.dataset.fs; ghiSua(cur.rec, 'stt'); $('#rvFind').value = ''; $('#rvFind').blur(); afterEdit(); toast('Đã gán bài cho ' + (nameOf(cur.rec.cls, +b.dataset.fs) || '')); });
   $('#rvStt').addEventListener('change', e => { stopAuto(); cur.rec.ov.stt = e.target.value ? +e.target.value : null; ghiSua(cur.rec, 'stt'); afterEdit(); });
+  $('#rvName').addEventListener('click', e => { if (!e.target.closest('[data-suan]') || !cur) return; stopAuto(); cur.suaNhanh = !cur.suaNhanh; renderReview(); });
+  $('#rvNhanh').addEventListener('click', e => { const b = e.target.closest('button'); if (!b || !cur) return; stopAuto();
+    if (b.dataset.nma) { cur.rec.ov.ma = +b.dataset.nma; cur.rec.ov.maOk = true; ghiSua(cur.rec, 'ma'); }
+    if (b.dataset.nlop) { const t = b.dataset.nlop; if (!S.classes[t]) return; if (t !== cur.rec.cls) { cur.rec.cls = t; toast('Đã chuyển bài sang lớp ' + t + (cur.isNew ? ' – bấm Lưu' : '')); } cur.rec.ov.lopOk = true; }
+    afterEdit(); });
   $('#rvMa').addEventListener('change', e => { stopAuto(); cur.rec.ov.ma = e.target.value ? +e.target.value : null; cur.rec.ov.maOk = true; ghiSua(cur.rec, 'ma'); afterEdit(); });
   $('#rvFlags').addEventListener('click', e => {
     const b = e.target.closest('button'); if (!b) return; stopAuto();
