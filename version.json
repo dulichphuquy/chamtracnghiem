@@ -1,10 +1,11 @@
 {
  "version": "3.0.5",
- "date": "31/12/2026",
+ "date": "01/01/2027",
  "notes": [
   "Camera có chế độ Liên tục: cầm máy trên xấp bài, rút từng tờ, app tự chấm, tự lưu, hiện tên và điểm. Bài chưa rõ học sinh hoặc mã đề thì dừng lại hỏi.",
   "Giao diện mới: 5 kiểu màu (Xanh ngọc, Xanh kỹ thuật, Tím oải hương, Hồng sen, Than chì), bấm 🎨 để đổi; trên điện thoại nút này nằm trong ⋯. Màu đúng, sai, cảnh báo giữ nguyên.",
   "Góc phải có chuông báo bản mới và tin nhắn, nút ⟳ tải lại và nút Cài app. Khi tải có hiện %, mất mạng giữa chừng thì app vẫn dùng bản cũ.",
+  "Bài thiếu số báo danh, mã đề hoặc lớp: ô sửa nằm ngay trên đầu, không phải cuộn xuống dưới. Bài khác bấm ✎ Sửa cạnh tên.",
   "Trang Kết quả và Phân tích có thêm ô chọn Năm học, giống trang Chấm bài và Lịch sử.",
   "Thêm nút Báo cáo PDF ở Phân tích và Lịch sử: gửi qua Zalo xem được ngay, không hiện dạng mã như file HTML.",
   "Xuất Phân tích ra Excel trình bày như trên app: trang chung cả đợt, trang so sánh các lớp, mỗi lớp một trang, mỗi mã đề một trang. \"Excel cả đợt\" cũng có các trang này.",
@@ -18,5 +19,5 @@
   "Chấm ảnh quét nhanh hơn: app mở và đọc nhiều ảnh cùng lúc. Cách đọc ô tô không đổi, điểm và thứ tự bài như cũ.",
   "Ảnh nào đọc quá lâu thì app tự đọc lại theo cách cũ, không đứng cả đợt."
  ],
- "size": 765913
+ "size": 766081
 }
