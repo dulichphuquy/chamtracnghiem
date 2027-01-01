@@ -2107,7 +2107,7 @@
     const cls = Object.keys(S.classes).sort(cmpVi), noDot = blankCur();
     $('#lopTbl').innerHTML = (noDot ? `<p class="help bad">Chưa có đợt đang chấm – tạo đợt ở mục <a href="#" data-gs="dot">Đợt chấm</a> rồi mới tick lớp.</p>` : '') +
       (cls.map(c => { const on = S.lops.includes(c), n = R.filter(r => r.cls === c).length;
-        return `<div class="lr${on ? ' on' : ''}"><label class="sw"><input type="checkbox" data-lt="${esc(c)}" ${on ? 'checked' : ''} ${noDot || (on && n) ? 'disabled' : ''}> ${esc(c)}</label><span class="m">${students(c).length} ${isExam(c) ? 'thí sinh' : 'HS'}${n ? ' · ' + n + ' bài' : ''}</span><button data-lv="${esc(c)}">${LV === c ? 'Đóng' : 'Xem / sửa'}</button></div>`; }).join('') ||
+        return `<div class="lr${on ? ' on' : ''}${LV === c ? ' mo' : ''}"><label class="sw"><input type="checkbox" data-lt="${esc(c)}" ${on ? 'checked' : ''} ${noDot || (on && n) ? 'disabled' : ''}> ${esc(c)}</label><span class="m">${students(c).length} ${isExam(c) ? 'thí sinh' : 'HS'}${n ? ' · ' + n + ' bài' : ''}</span><button data-lv="${esc(c)}">${LV === c ? '▲ Thu gọn' : 'Xem / sửa'}</button></div>`; }).join('') ||
       '<p class="help">Năm học này chưa có lớp nào. Thêm lớp ở khung bên dưới.</p>');
     $('#btnStartCham').style.display = !noDot && S.lops.length ? '' : 'none';
     if (!cls.length) $('#addBox').open = true;
@@ -2150,7 +2150,7 @@
     $('#curTpl').innerHTML = blank ? '' : 'Mẫu phiếu: <b>' + esc(tplName(S.tpl)) + '</b> · ' + ks.length + ' mã đề' + (ks.length ? ': ' + ks.slice(0, 8).map(pad3).join(', ') + (ks.length > 8 ? '…' : '') : '') + ' · <a href="#" data-gs="edit">sửa đợt</a>';
     // dòng 1: đợt · lớp; dòng 2: năm học · mẫu phiếu (tách riêng để điện thoại không ngắt giữa chừng)
     const l1 = document.createElement('span'), l2 = document.createElement('span');
-    l1.textContent = blank ? 'Chưa chọn đợt chấm' : S.ten + (S.cur ? ' · Lớp ' + S.cur : ''); l2.textContent = S.nam + ' · ' + shortTpl(S.tpl);
+    l1.dataset.v = 'v' + ((window.APP_VER || {}).version || '') + ' · '; l1.textContent = blank ? 'Chưa chọn đợt chấm' : S.ten + (S.cur ? ' · Lớp ' + S.cur : ''); l2.textContent = S.nam + ' · ' + shortTpl(S.tpl);
     $('#curCls').replaceChildren(l1, l2);
     const st = students($('#stCls').value);
     const dupNames = st.map(x => x.ten.toLowerCase()).filter((n, i, a) => a.indexOf(n) !== i);
@@ -2872,7 +2872,7 @@
   function renderCopy() {
     const src = []; for (const y in S.lopBy) if (y !== S.nam) for (const c in S.lopBy[y]) src.push([y, c, S.lopBy[y][c].length]);
     src.sort((a, b) => b[0].localeCompare(a[0]) || a[1].localeCompare(b[1]));
-    $('#copyBox').innerHTML = src.length ? `<div class="sub" style="border:1px dashed #99d5c9;border-radius:10px;padding:8px 10px;margin:8px 0"><b>📋 Chép lớp từ năm học khác</b>
+    $('#copyBox').innerHTML = src.length ? `<div class="sub" style="border:1px dashed var(--tl);border-radius:10px;padding:8px 10px;margin:8px 0"><b>📋 Chép lớp từ năm học khác</b>
       <p class="help">Dùng lại danh sách cũ cho lớp mới, rồi bấm ✏ Sửa lớp để thêm/bớt vài em.</p>
       <select id="cpSrc">${src.map(([y, c, n]) => `<option value="${esc(y)}|${esc(c)}">${esc(y)} · ${esc(c)} (${n} HS)</option>`).join('')}</select>
       <div class="row" style="margin-top:6px"><input id="cpName" placeholder="Tên lớp năm nay, VD: 11A2"><button class="big sec" id="cpGo" style="flex:0 0 100px">📋 Chép</button></div></div>` : '';
@@ -3343,7 +3343,7 @@
       `<div class="phoW"><div class="pho${m25 ? ' m25' : ''}"${m25 ? ` style="min-width:${P.bins.length * (cw + 2)}px"` : ''}>` + P.bins.map(b => {
         const n0 = D.recs.filter(x => P.of(x.s.diem) === b).length;
         return `<div class="pc" data-ph="${esc(P.tip(b))}: ${n0} bài${all && n0 ? ' (' + groups.map((g, k) => D.clsList[k] + ' ' + g.filter(x => P.of(x.s.diem) === b).length).filter(t => !/ 0$/.test(t)).join(', ') + ')' : ''}"><div class="pbars">` +
-        groups.map((g, k) => { const n = g.filter(x => P.of(x.s.diem) === b).length, p = pct(n, g.length); return `<i style="height:${p / mx * 100}%;background:${all ? COLS[k % COLS.length] : '#0f766e'}"><em>${all ? '' : n || ''}</em></i>`; }).join('') +
+        groups.map((g, k) => { const n = g.filter(x => P.of(x.s.diem) === b).length, p = pct(n, g.length); return `<i style="height:${p / mx * 100}%;background:${all ? COLS[k % COLS.length] : 'var(--pri)'}"><em>${all ? '' : n || ''}</em></i>`; }).join('') +
         `</div><span>${P.lab(b)}</span></div>`; }).join('') + '</div></div>' +
       (m25 ? '<p class="help">Mỗi cột là một mức 0,25 điểm, chia như phổ điểm của Bộ: gồm bài trên mức trước đến hết mức đó, ví dụ cột số 4 là trên 3,75 đến 4. Số trên cột là số bài. Chạm vào cột để xem số bài' + (all ? ' từng lớp' : '') + '. Phổ dài thì vuốt ngang để xem.</p>'
         : `<p class="help">Mỗi cột là một khoảng điểm, ví dụ cột ${fmt(THANG * .2)} đến ${fmt(THANG * .3)} gồm các bài từ ${fmt(THANG * .2)} đến dưới ${fmt(THANG * .3)};`+' cột cuối gồm cả điểm tối đa. Chạm vào cột để xem số bài.</p>');
@@ -3637,8 +3637,8 @@
   const inApp = /Zalo|FBAN|FBAV|Messenger|Instagram|Line\//i.test(UA), iosNotSafari = isIOS && /CriOS|FxiOS|EdgiOS|GSA/i.test(UA);
   const standalone = () => window.matchMedia('(display-mode: standalone)').matches || navigator.standalone === true;
   let deferredPrompt = null;
-  window.addEventListener('beforeinstallprompt', e => { e.preventDefault(); deferredPrompt = e; showInstBanner(); });
-  window.addEventListener('appinstalled', () => { deferredPrompt = null; $('#instBanner').style.display = 'none'; showModal(doneMsg('Android')); });
+  window.addEventListener('beforeinstallprompt', e => { e.preventDefault(); deferredPrompt = e; if (LUU.get('inst_xong')) ghi('inst_xong', ''); showInstBanner(); /* trình duyệt còn mời cài = máy chưa cài (hoặc đã gỡ) */ });
+  window.addEventListener('appinstalled', () => { deferredPrompt = null; ghi('inst_xong', '1'); showInstBanner(); showModal(doneMsg('Android')); });
   const doneMsg = os => `<div class="bigok">✅</div><h3 style="text-align:center">Đã cài vào màn hình chính</h3>
     <p class="done">Biểu tượng “Chấm TN” đã có trên màn hình chính.</p>
     <ol><li>Thoát ${os === 'iOS' ? 'Safari' : 'trình duyệt'} (vuốt lên hoặc bấm nút Home).</li><li>Mở biểu tượng <b>Chấm TN</b> <img src="icons/icon-192.png" alt="" style="width:26px;height:26px;border-radius:6px;vertical-align:middle"> trên màn hình chính.</li><li>Từ nay dùng app từ biểu tượng này – chạy được cả khi không có mạng.</li></ol>
@@ -3657,19 +3657,14 @@
   $('#instModal').addEventListener('click', async e => {
     const b = e.target.closest('[data-im]'); if (!b) { if (e.target.id === 'instModal') $('#instModal').classList.remove('show'); return; }
     if (b.dataset.im === 'close') $('#instModal').classList.remove('show');
-    if (b.dataset.im === 'iosdone') { $('#instBanner').style.display = 'none'; try { localStorage.setItem('inst_later', Date.now() + 365 * 864e5); } catch (er) { } showModal(doneMsg(isIOS ? 'iOS' : 'Android')); }
+    if (b.dataset.im === 'iosdone') { ghi('inst_xong', '1'); showInstBanner(); showModal(doneMsg(isIOS ? 'iOS' : 'Android')); }
     if (b.dataset.im === 'copy') { try { await navigator.clipboard.writeText(APP_URL); toast('Đã chép link app'); } catch (er) { prompt('Chép link app:', APP_URL); } }
   });
-  function showInstBanner() {
-    let later = 0; try { later = +localStorage.getItem('inst_later') || 0; } catch (e) { }
-    $('#instBanner').style.display = !standalone() && Date.now() - later > 3 * 864e5 && (deferredPrompt || isIOS || inApp) ? '' : 'none';
-  }
   document.addEventListener('click', async e => {
     const b = e.target.closest('[data-inst]'); if (!b) return;
-    if (b.dataset.inst === 'later') { try { localStorage.setItem('inst_later', Date.now()); } catch (er) { } $('#instBanner').style.display = 'none'; return; }
     if (deferredPrompt) { // Android Chrome: hộp cài đặt của hệ thống; cài xong sự kiện appinstalled hiện thông báo
       deferredPrompt.prompt(); const r = await deferredPrompt.userChoice.catch(() => ({})); deferredPrompt = null;
-      if (r.outcome === 'accepted') { $('#instBanner').style.display = 'none'; showModal(doneMsg('Android')); }
+      if (r.outcome === 'accepted') { ghi('inst_xong', '1'); showInstBanner(); showModal(doneMsg('Android')); }
       return;
     }
     showModal(instGuide(), isIOS && !inApp && !iosNotSafari && !standalone());
@@ -3681,33 +3676,9 @@
   };
   $('#instHelp').innerHTML = standalone() ? '<p class="okmsg">✔ Đang dùng app từ màn hình chính.</p>' : '';
   if (standalone()) { try { if (!localStorage.getItem('inst_ok')) { localStorage.setItem('inst_ok', 1); setTimeout(() => toast('✔ Đã mở app từ màn hình chính – lần sau mở bằng biểu tượng Chấm TN'), 800); } } catch (e) { } }
-  showInstBanner();
   if ('serviceWorker' in navigator && /^https?:$/.test(location.protocol)) navigator.serviceWorker.register('sw.js').catch(() => { });
 
-  // ---------------- THÔNG BÁO BẢN CẬP NHẬT ----------------
-  // Mỗi lần mở app / quay lại app: đọc version.json trên GitHub Pages (không dùng bộ nhớ đệm), so với bản đang chạy.
-  const VER = window.APP_VER || { version: '0' };
-  const newer = (a, b) => { const x = String(a).split('.').map(Number), y = String(b).split('.').map(Number); for (let i = 0; i < Math.max(x.length, y.length); i++) { if ((x[i] || 0) !== (y[i] || 0)) return (x[i] || 0) > (y[i] || 0); } return false; };
-  let updSkip = '';
-  async function checkUpdate(manual) {
-    if (location.protocol !== 'https:' && location.protocol !== 'http:') { if (manual) toast('Chỉ kiểm tra được khi mở app qua địa chỉ web', 1); return; }
-    try {
-      const r = await fetch('version.json?t=' + Date.now(), { cache: 'no-store' }); if (!r.ok) throw 0;
-      const v = await r.json();
-      if (!newer(v.version, VER.version)) { if (manual) toast('Đang dùng bản mới nhất (' + VER.version + ')'); return; }
-      if (!manual && updSkip === v.version) return;
-      $('#updTitle').textContent = 'Có bản cập nhật mới ' + v.version + (v.date ? ' (' + v.date + ')' : '') + ':';
-      $('#updNotes').innerHTML = (v.notes || []).map(n => '<li>' + esc(n) + '</li>').join('');
-      $('#upd').classList.add('show'); $('#upd').dataset.v = v.version;
-    } catch (e) { if (manual) toast('Không kiểm tra được – máy đang không có mạng?', 1); }
-  }
-  $('#updGo').onclick = () => { if (cam.on) cam.stop(); location.replace(location.pathname + '?v=' + encodeURIComponent($('#upd').dataset.v || Date.now())); };
-  $('#updLater').onclick = () => { updSkip = $('#upd').dataset.v; $('#upd').classList.remove('show'); };
-  $('#btnCheckUpd').onclick = () => checkUpdate(true);
-  $('#verTag').textContent = 'v' + VER.version;
-  $('#verInfo').textContent = 'Phiên bản đang dùng: ' + VER.version + (VER.date ? ' (' + VER.date + ')' : '');
-  document.addEventListener('visibilitychange', () => { if (!document.hidden) checkUpdate(); });
-  setTimeout(() => checkUpdate(), 1500);
+  /*GIAODIEN*/
 
   renderSetup(); renderResults();
   // đồng bộ khi cửa sổ/tab khác của app vừa lưu: đọc lại để không giữ bản cũ trong bộ nhớ
