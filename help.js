@@ -117,6 +117,9 @@
       ['', 'Tìm lại đợt đã chấm xong', `<ul>
         <li>Đợt đã bấm <b>✓ Chấm xong đợt</b> nằm ở đây. Chọn <b>Năm học</b>, rồi chọn một <b>Đợt kiểm tra</b> để xem bảng từng lớp.</li>
         <li>Mỗi đợt: <b>⬇ Excel cả đợt</b> (có cả phần phân tích), <b>⬇ PDF</b>, <b>⬇ HTML</b>, <b>⬇ Ảnh cả đợt</b>, <b>📂 Mở lại</b> (đưa về Đang chấm để chấm thêm, sửa), <b>🗑 Xoá đợt</b>.</li></ul>`],
+      ['', 'Lấy lại bài lỡ xoá', `<ul>
+        <li>Cuối trang có <b>🗑 Thùng rác</b>: bài bị xoá trên máy này, kể cả do máy khác xoá rồi đồng bộ sang, được giữ 30 ngày. Bấm <b>↩ Lấy lại</b> để đưa bài về đúng đợt, đúng lớp; nếu đợt cũng đã xoá thì app dựng lại cả đợt, có đáp án.</li>
+        <li>Bài được chấm lại thì bản cũ vào Thùng rác chỉ còn điểm, không còn ảnh. <b>Xoá hẳn</b> thì không lấy lại được nữa.</li></ul>`],
       ['', 'Giải phóng bộ nhớ, sao lưu', `<ul>
         <li>Ảnh bài chiếm nhiều bộ nhớ. <b>🖼 Xoá ảnh, giữ điểm</b>: bỏ ảnh nhưng điểm và bài làm vẫn còn. Nên tải ảnh (.zip) trước nếu cần giữ.</li>
         <li><b>💾 Sao lưu cả năm học</b>: file gồm lớp, đáp án, điểm mọi đợt (không kèm ảnh). Khôi phục ở Thiết lập › ⚙ Tuỳ chọn.</li></ul>`]] },

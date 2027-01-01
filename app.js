@@ -23,7 +23,17 @@
   // (không có trong bản gốc mà cửa sổ này đọc lần trước) được giữ lại, không bị ghi đè mất.
   let baseCfg = localStorage.getItem('omr_cfg'), baseRes = localStorage.getItem('omr_res');
   const parse = t => { try { return JSON.parse(t); } catch (e) { return null; } };
+  // 'omr_res_dot': mã đợt của các bài trong omr_res, ghi SAU omr_res. Khác mã đợt trong omr_cfg = cửa sổ khác đang ghi dở, chưa được đọc.
+  let daCuu = '';
+  const capDu = () => { const c = parse(localStorage.getItem('omr_cfg')), d = localStorage.getItem('omr_res_dot'); return !c || !d || c.dotId === d; };
+  function cuuDot() { // cửa sổ khác đã mở đợt khác mà cửa sổ này chưa biết: cất đợt đó vào danh sách trước khi ghi đè
+    const c = localStorage.getItem('omr_cfg'); if (!c || c === baseCfg || c === daCuu) return; const st = parse(c);
+    if (!st || !st.dotId || st.dotId === S.dotId || !capDu()) return; daCuu = c;
+    const rs = parse(localStorage.getItem('omr_res')) || []; if (!st.ten && !rs.length && !Object.values(st.keysBy || {}).some(k => k && Object.keys(k).length)) return;
+    histPut({ id: st.dotId, nam: st.nam, ten: st.ten, tpl: st.tpl, keysBy: st.keysBy || {}, ptsBy: st.ptsBy || {}, vang: st.vang || {}, cur: st.cur, classes: (st.lopBy || {})[st.nam] || {}, lops: st.lops || [], askedDone: st.askedDone || 0, R: rs, created: st.dotCreated, saved: Date.now(), done: false });
+  }
   function saveCfg() {
+    try { cuuDot(); } catch (e) { }
     try {
       const cur = localStorage.getItem('omr_cfg');
       if (cur && cur !== baseCfg) {
@@ -47,13 +57,14 @@
   const newId = () => 'd' + Date.now().toString(36) + Math.random().toString(36).slice(2, 6);
   let saveLoi = false; // lần lưu gần nhất bị lỗi (bộ nhớ đầy)
   function saveRes() {
+    try { cuuDot(); } catch (e) { }
     try {
       const cur = localStorage.getItem('omr_res');
       if (cur && cur !== baseRes && (parse(cur) || [])) {
         const st = parse(cur) || [], had = new Set((parse(baseRes) || []).map(r => r.id)), mine = new Set(R.map(r => r.id)), cfg = parse(localStorage.getItem('omr_cfg')) || {};
         if (cfg.dotId === S.dotId) st.forEach(r => { if (!had.has(r.id) && !mine.has(r.id)) R.push(r); }); // bài cửa sổ khác vừa chấm cùng đợt
       }
-      const txt = JSON.stringify(R); localStorage.setItem('omr_res', txt); if (txt !== baseRes) setTimeout(syncHook, 0); baseRes = txt; saveLoi = false;
+      const txt = JSON.stringify(R); localStorage.setItem('omr_res', txt); if (txt !== baseRes) setTimeout(syncHook, 0); baseRes = txt; localStorage.setItem('omr_res_dot', S.dotId); saveLoi = false;
     } catch (e) { saveLoi = true; toast('Bộ nhớ trình duyệt đầy – hãy xuất Excel và sao lưu', 1); }
   }
   function migrate() {
@@ -104,7 +115,9 @@
   function idbGet(k) { return dbReady.then(() => new Promise(r => { if (!db) return r(null); const q = db.transaction('img').objectStore('img').get(k); q.onsuccess = () => r(q.result); q.onerror = () => r(null); })); }
   // lịch sử các đợt (IndexedDB 'hist'), xoá ảnh theo danh sách
   function idb(store, mode, fn) { return dbReady.then(() => new Promise(r => { if (!db) return r(null); let out = null; try { const tx = db.transaction(store, mode), q = fn(tx.objectStore(store)); if (q) q.onsuccess = () => out = q.result; tx.oncomplete = () => r(out); tx.onerror = tx.onabort = () => r(null); } catch (e) { r(null); } })); }
-  const histAll = () => idb('hist', 'readonly', st => st.getAll()).then(a => a || []);
+  // đợt đang mở vẫn còn một bản cất trong 'hist' (bản lúc mở), phòng khi trang bị tắt ngang hoặc cửa sổ khác ghi đè; histAll bỏ qua bản đó
+  const histRaw = () => idb('hist', 'readonly', st => st.getAll()).then(a => { if (!a) throw new Error('hist'); return a; });
+  const histAll = () => histRaw().catch(() => []).then(a => a.filter(d => !d || d.id !== S.dotId));
   const syncHook = () => { if (window.__syncSoon) window.__syncSoon(); };
   const histPut = d => idb('hist', 'readwrite', st => st.put(JSON.parse(JSON.stringify(d)), d.id)).then(x => (syncHook(), x));
   const histDel = id => idb('hist', 'readwrite', st => st.delete(id)).then(x => (syncHook(), x));
@@ -736,7 +749,7 @@
     if (b.dataset.act === 'dupStt') { $('#rvFind').scrollIntoView({ block: 'center' }); $('#rvFind').focus(); return; }
     if (b.dataset.act === 'dupRep') { const st = eff(cur.rec).stt, old = R.filter(o => o.id !== cur.rec.id && o.cls === cur.rec.cls && eff(o).stt === st);
       if (!confirm('Xoá ' + old.length + ' bài cũ cùng STT ' + st + ' và giữ bài này?')) return;
-      R = R.filter(o => !old.includes(o)); imgDel(old.map(o => o.id)); saveRes(); renderResults(); toast('Đã thay bài cũ – bấm Lưu để lưu bài này'); }
+      boRac(old, 'thay bằng bài chấm lại', { anh: false }); R = R.filter(o => !old.includes(o)); saveRes(); renderResults(); toast('Đã thay bài cũ – bấm Lưu để lưu bài này'); }
     afterEdit();
   });
   // "Đã xem"/"Giữ nguyên" câu nghi ngờ: câu chưa sửa tay lấy luôn ô đậm nhất máy gợi ý (không để câu đó 0 điểm âm thầm)
@@ -761,7 +774,7 @@
   async function saveRec(rec, base, quiet) {
     const st = eff(rec).stt, old = st == null ? [] : R.filter(o => o.id !== rec.id && o.cls === rec.cls && eff(o).stt === st);
     const tg = cam.target && cam.target.cls === rec.cls && st != null && cam.target.left.has(st) ? cam.target : null;
-    if (old.length && tg) { R = R.filter(o => !old.includes(o)); imgDel(old.map(o => o.id)); }
+    if (old.length && tg) { await boRac(old, 'thay bằng bài chấm lại', { anh: false }); R = R.filter(o => !old.includes(o)); }
     else if (old.length) {
       const nm = nameOf(rec.cls, st) || 'STT ' + st, same = old.every(o => sigOf(o) === sigOf(rec));
       if (same && quiet) { // tự chụp lại đúng tờ cũ: giữ ảnh nét hơn
@@ -771,7 +784,7 @@
         const c = await ask(`<h3>${esc(nm)} đã có bài ${fmt(score(old[0]).diem)} điểm</h3><p class="help">Bài vừa chụp được <b>${fmt(score(rec).diem)} điểm</b>${dsSua(old[0]).length ? '. Bài cũ có chỗ thầy cô đã sửa tay' : ''}. Nếu đây là học sinh khác tô nhầm STT thì bấm Quay lại để sửa ô Học sinh.</p>`, ['Giữ bài cũ', 'Thay bằng bài vừa chụp', 'Quay lại']);
         if (c === 0) return 'giu'; if (c !== 1) return null;
       }
-      R = R.filter(o => !old.includes(o)); imgDel(old.map(o => o.id));
+      await boRac(old, 'thay bằng bài chấm lại', same ? { dau: true } : { anh: false }); R = R.filter(o => !old.includes(o));
     }
     await idbPut(rec.id, await canvasToBlob(base, .8)); persist(rec);
     if (tg) { tg.left.delete(st); if (!tg.left.size) { cam.target = null; setTimeout(() => { if (cam.on) cam.stop(); toast('✔ Đã chấm lại xong ' + tg.n + ' em lớp ' + tg.cls); }, 900); } else cam.paintTarget(); }
@@ -1313,7 +1326,7 @@
             .concat([`Bỏ qua ${old.length} ảnh đã chấm` + (files.length > old.length ? `, chỉ chấm ${files.length - old.length} ảnh mới` : ''), `↻ Chấm lại ${old.length} ảnh, thay bài cũ`, 'Huỷ'])) - (unk.length ? 1 : 0);
         if (c === 0) files = files.filter(f => !old.includes(f));
         else if (c === 1 || c === -1 && unk.length) { const re = c === 1 ? old : unk; files = files.filter(f => !old.includes(f) || re.includes(f));
-          const ids = R.filter(r => r.cls === S.cur && re.some(f => f.name === r.src)).map(r => r.id); R = R.filter(r => !ids.includes(r.id)); await imgDel(ids); saveRes(); }
+          const bo = R.filter(r => r.cls === S.cur && re.some(f => f.name === r.src)); await boRac(bo, 'chấm lại ảnh, thay bài cũ', { anh: false }); R = R.filter(r => !bo.includes(r)); saveRes(); }
         else return;
         if (!files.length) { $('#upMsg').textContent = 'Không có ảnh mới để chấm.'; return; }
       } }
@@ -1434,7 +1447,7 @@
       ['🗑 Xoá ' + del + ' bài cũ', 'Huỷ']);
     if (c !== 0) return;
     const ids = new Set(dg.flatMap(g => g.slice(1).map(r => r.id)));
-    R = R.filter(r => !ids.has(r.id)); await imgDel([...ids]); saveRes(); renderAll(); toast('Đã xoá ' + ids.size + ' bài trùng');
+    await boRac(R.filter(r => ids.has(r.id)), 'dọn bài trùng'); R = R.filter(r => !ids.has(r.id)); saveRes(); renderAll(); toast('Đã xoá ' + ids.size + ' bài trùng');
   };
   $('#rsErr').addEventListener('click', e => { const g = e.target.closest('[data-gors]'); if (g) { e.preventDefault(); const c = S.cur || S.lops.find(x => R.some(r => r.cls === x)); document.querySelector('nav button[data-tab=tCham]').click(); if (c) { XV = { cls: c, f: 'all', pick: null }; renderChDone(); setTimeout(() => { const el = $('#chDone .rsBox'); if (el) el.scrollIntoView({ block: 'start', behavior: 'smooth' }); }, 50); } return; }
     const b = e.target.closest('[data-f]'); if (!b) return; filter = b.dataset.f; renderResults(); });
@@ -2060,8 +2073,8 @@
       return askDone(d);
     }
     if (act === 'del') {
-      const n = d.R.length, c = await ask(`<h3>Xoá đợt "${esc(d.ten)}"?</h3>` + (n ? `<p class="help bad">Đợt có <b>${n} bài</b> đã chấm. Xoá là mất cả điểm và ảnh, không lấy lại được. Nên tải Excel trước, hoặc bấm ✓ Chấm xong đợt để cất vào Lịch sử.</p>` : '<p class="help">Đợt chưa có bài nào.</p>'),
-        n ? ['⬇ Tải Excel trước', '🗑 Xoá hẳn ' + n + ' bài', 'Huỷ'] : ['🗑 Xoá đợt', 'Huỷ']);
+      const n = d.R.length, c = await ask(`<h3>Xoá đợt "${esc(d.ten)}"?</h3>` + (n ? `<p class="help bad">Đợt có <b>${n} bài</b> đã chấm. Bài xoá được giữ 30 ngày ở <b>Lịch sử › Thùng rác</b>, sau đó mất hẳn. Nên tải Excel trước, hoặc bấm ✓ Chấm xong đợt để cất vào Lịch sử.</p>` : '<p class="help">Đợt chưa có bài nào.</p>'),
+        n ? ['⬇ Tải Excel trước', '🗑 Xoá đợt và ' + n + ' bài', 'Huỷ'] : ['🗑 Xoá đợt', 'Huỷ']);
       if (n && c === 0) return dotBook(d);
       if (n ? c !== 1 : c !== 0) return;
       await deleteDot(id); toast('Đã xoá đợt "' + d.ten + '"');
@@ -2315,7 +2328,7 @@
     if (b.dataset.dsok) return dupSet(b.dataset.dsok);
     if (b.dataset.dopen) { const r = R.find(x => x.id === b.dataset.dopen), nv = cur.nav, tit = cur.navTit; if (!r) return; closeReview(); return openRec(r, nv).then(() => { if (cur) { cur.navTit = tit; if (nv && !nv.includes(r.id)) cur.nav = null; renderNav(); } }); }
     if (b.dataset.ddel) { const r = R.find(x => x.id === b.dataset.ddel); if (!r || !confirm('Xoá bài ' + srcName(r) + ' (bản scan thừa)?')) return;
-      R = R.filter(x => x.id !== r.id); await imgDel([r.id]); saveRes(); renderResults(); if (cur.nav) cur.nav = cur.nav.filter(x => x !== r.id); renderReview(); toast('Đã xoá bản thừa'); }
+      await boRac([r], 'xoá bản thừa'); R = R.filter(x => x.id !== r.id); saveRes(); renderResults(); if (cur.nav) cur.nav = cur.nav.filter(x => x !== r.id); renderReview(); toast('Đã xoá bản thừa'); }
   });
   $('#rvDup').addEventListener('keydown', e => { if (e.key === 'Enter' && e.target.dataset.dsf) { e.preventDefault(); dupSet(e.target.dataset.dsf); } });
   async function openRec(rec, nav) {
@@ -2374,13 +2387,13 @@
     const a = b.dataset.xa;
     if (a === 'rsk') { const g = lookGroups(c).find(x => x.k === b.dataset.k); if (!g) return; const q = g.L.map(r => r.id); return openRec(g.L[0], q).then(() => { if (cur) { cur.nav = q; cur.navTit = 'rà soát'; renderNav(); } }); }
     if (a === 'dfile') { const ids = sameFile(c); if (!ids.length || !confirm(`Xoá ${ids.length} bài chấm 2 lần từ cùng một ảnh? Mỗi ảnh giữ lại 1 bài (bài đã sửa tay, nếu không thì bài chấm trước).`)) return;
-      R = R.filter(r => !ids.includes(r.id)); await imgDel(ids); saveRes(); renderAll(); return toast('Đã xoá ' + ids.length + ' bài chấm 2 lần'); }
+      await boRac(R.filter(r => ids.includes(r.id)), 'xoá bài chấm 2 lần'); R = R.filter(r => !ids.includes(r.id)); saveRes(); renderAll(); return toast('Đã xoá ' + ids.length + ' bài chấm 2 lần'); }
     if (a === 'pick') { XV.pick = XV.pick ? null : new Set(); return renderChDone(); }
     if (a === 'redo') return retake(c, [...XV.pick]);
     if (a === 'delm') {
       const ks = XV.pick, recs = R.filter(r => r.cls === c && ks.has(eff(r).stt)); if (!recs.length) return toast('Các em đã chọn chưa có bài', 1);
-      if (!confirm(`Xoá ${recs.length} bài của ${ks.size} em lớp ${c}? Ảnh bài cũng bị xoá.`)) return;
-      R = R.filter(r => !recs.includes(r)); await imgDel(recs.map(r => r.id)); XV.pick = new Set(); saveRes(); renderAll(); return toast('Đã xoá ' + recs.length + ' bài');
+      if (!confirm(`Xoá ${recs.length} bài của ${ks.size} em lớp ${c}? Lấy lại được trong 30 ngày ở Lịch sử › Thùng rác.`)) return;
+      await boRac(recs, 'xoá bài đã chọn'); R = R.filter(r => !recs.includes(r)); XV.pick = new Set(); saveRes(); renderAll(); return toast('Đã xoá ' + recs.length + ' bài');
     }
     if (a === 'all') return redoClass(c);
   });
@@ -2418,8 +2431,8 @@
     if (ch === 0) return retake(c, students(c).map(x => x.stt));
     if (ch === 1) return moveClass(c);
     if (ch === 2) {
-      if (!confirm(`Xoá ${n} bài của lớp ${c} (cả ảnh)?`)) return;
-      R = R.filter(r => r.cls !== c); await imgDel(recs.map(r => r.id)); S.askedDone = 0; saveRes(); saveCfg(); renderAll(); toast('Đã xoá bài lớp ' + c);
+      if (!confirm(`Xoá ${n} bài của lớp ${c} (cả ảnh)? Lấy lại được trong 30 ngày ở Lịch sử › Thùng rác.`)) return;
+      await boRac(recs, 'xoá bài cả lớp'); R = R.filter(r => r.cls !== c); S.askedDone = 0; saveRes(); saveCfg(); renderAll(); toast('Đã xoá bài lớp ' + c);
       return retake(c, students(c).map(x => x.stt));
     }
   }
@@ -2456,7 +2469,7 @@
         ['＋ Tạo đợt mới dùng ' + esc(shortTpl(nt)), '🗑 Xoá ' + old.length + ' bài, đổi mẫu', 'Huỷ']);
       if (c === 0) { EDD = null; return openEditor(null, true, { tpl: nt, ptsBy: S.ptsBy, nam: S.nam }); }
       if (c !== 1 || !confirm(`Xoá ${old.length} bài (cả ảnh) của đợt "${S.ten}"?`)) return;
-      R = R.filter(r => r.tpl === nt); await imgDel(old.map(r => r.id)); saveRes();
+      await boRac(old, 'đổi mẫu phiếu'); R = R.filter(r => r.tpl === nt); saveRes();
     }
     S.tpl = nt; saveCfg(); renderSetup(); renderResults();
   };
@@ -2923,7 +2936,7 @@
     await histDel(S.dotId);
     saveCfg(); saveRes(); await loadDots(); renderAll(); toast('Đã khôi phục (ảnh bài làm không nằm trong file sao lưu)');
   };
-  $('#btnReset').onclick = async () => { if (!confirm('Xoá kết quả đã chấm của đợt "' + S.ten + '" (giữ đáp án, danh sách lớp và các đợt trong Lịch sử)?')) return; const ids = R.map(r => r.id); R = []; S.vang = {}; saveRes(); saveCfg(); await imgDel(ids); renderResults(); toast('Đã xoá kết quả'); };
+  $('#btnReset').onclick = async () => { if (!confirm('Xoá kết quả đã chấm của đợt "' + S.ten + '" (giữ đáp án, danh sách lớp và các đợt trong Lịch sử)? Lấy lại được trong 30 ngày ở Lịch sử › Thùng rác.')) return; await boRac(R, 'xoá kết quả cả đợt'); R = []; S.vang = {}; saveRes(); saveCfg(); renderResults(); toast('Đã xoá kết quả'); };
 
   // ---------------- NĂM HỌC, NHIỀU ĐỢT CHẤM SONG SONG, LỊCH SỬ (2.8) ----------------
   // Đợt đang mở nằm trong S/R. Các đợt khác nằm ở IndexedDB 'hist': done === false là đợt chưa chấm xong
@@ -2957,25 +2970,53 @@
   function blankInto(nam) { useNam(nam || S.nam); Object.assign(S, { ten: '', keysBy: {}, vang: {}, dotId: newId(), dotCreated: Date.now(), lops: [], askedDone: 0 }); R = []; S.cur = ''; }
   async function stash(done) { if (blankCur()) return; await histPut(Object.assign(snapCur(), { done: !!done })); }
   const archiveCur = () => stash(false);
-  async function commitSwitch() { await loadDots(); ED = null; XV = null; saveCfg(); saveRes(); renderAll(); }
-  async function activate(id) { // mở một đợt chưa xong để chấm/sửa; đợt đang mở cất lại vào danh sách
+  // ghi ngay sau khi đổi, không chờ gì ở giữa
+  async function commitSwitch() { ED = null; XV = null; saveCfg(); saveRes(); await loadDots(); renderAll(); }
+  // ---- đổi đợt: mỗi lúc chỉ một việc, kể cả giữa các cửa sổ; đợt đang mở cất xong mới mở đợt khác; mở xong không xoá bản cất ----
+  let hangDoi = Promise.resolve();
+  function motViec(fn) {
+    const chay = () => { if (!navigator.locks) return fn(); // cửa sổ khác giữ khoá quá lâu (máy cho ngủ) thì không chờ nữa
+      const ac = new AbortController(), t = setTimeout(() => ac.abort(), 3000); let vao = 0;
+      return navigator.locks.request('omr_dot', { signal: ac.signal }, () => { vao = 1; clearTimeout(t); return fn(); }).catch(e => { clearTimeout(t); if (vao) throw e; return fn(); }); };
+    const p = hangDoi.then(chay); hangDoi = p.catch(() => { }); return p;
+  }
+  // cất đợt đang mở; trong lúc cất mà có bài mới thì cất lại. Không cất được thì không cho đổi đợt.
+  async function catDot(done) {
+    syncFromStore();
+    for (let i = 0; i < 20; i++) {
+      if (blankCur()) return true;
+      const k = JSON.stringify([S.dotId, S.ten, S.tpl, S.keysBy, S.ptsBy, S.vang, S.lops, R]); if (!await histPut(Object.assign(snapCur(), { done: !!done }))) { toast('Chưa cất được đợt đang mở (bộ nhớ đầy?) – chưa đổi đợt. Hãy tải Excel và sao lưu.', 1); return false; }
+      if (k === JSON.stringify([S.dotId, S.ten, S.tpl, S.keysBy, S.ptsBy, S.vang, S.lops, R])) return true;
+    }
+    return true;
+  }
+  const layDot = id => idb('hist', 'readonly', st => st.get(id));
+  // R không đúng đợt (trang tắt giữa lúc ghi, bộ nhớ đầy): lấy lại bài của đợt từ bản cất
+  async function soatCap() {
+    const rd = localStorage.getItem('omr_res_dot'); if (!rd || rd === S.dotId || capDu()) return; const id = S.dotId, [y, x] = await Promise.all([layDot(id), layDot(rd)]); if (S.dotId !== id || capDu()) return;
+    if (y && x && R.length) { const X = new Set((x.R || []).map(r => r.id)); if (R.every(r => X.has(r.id))) { R = y.R || []; baseRes = localStorage.getItem('omr_res'); } }
+    saveRes(); renderAll();
+  }
+  const activate = id => motViec(() => moDot(id));
+  async function moDot(id) { // mở một đợt chưa xong để chấm/sửa; đợt đang mở cất lại vào danh sách
     if (!id || id === S.dotId) return;
     await loadDots(); const d = histCache.find(x => x.id === id); if (!d) return toast('Không tìm thấy đợt này', 1);
     if (cam.on) cam.stop();
-    await stash(false); loadIntoS(d); await histDel(id); await commitSwitch();
+    if (!await catDot(false)) return; const m = await layDot(id); if (id === S.dotId) return; loadIntoS(m || d); await commitSwitch();
   }
-  async function newDot(pre) {
+  const newDot = pre => motViec(() => taoDot(pre));
+  async function taoDot(pre) {
     if (cam.on) cam.stop();
-    await stash(false); blankInto(pre && pre.nam);
+    if (!await catDot(false)) return; blankInto(pre && pre.nam);
     if (pre) Object.assign(S, { ten: pre.ten || '', tpl: pre.tpl || S.tpl, keysBy: pre.keysBy ? JSON.parse(JSON.stringify(pre.keysBy)) : {}, ptsBy: pre.ptsBy ? JSON.parse(JSON.stringify(pre.ptsBy)) : S.ptsBy });
     await commitSwitch();
   }
   async function afterRemoveCur() { // đợt đang mở vừa chấm xong/bị xoá: mở đợt chưa xong gần nhất cùng năm, không có thì để trống
     await loadDots(); const nx = latestOpen(S.nam);
-    if (nx) { loadIntoS(nx); await histDel(nx.id); } else blankInto(S.nam);
+    if (nx) loadIntoS(nx); else blankInto(S.nam);
     await commitSwitch();
   }
-  async function ensureActive() { if (!blankCur()) return; await loadDots(); const d = latestOpen(S.nam); if (d) await activate(d.id); }
+  async function ensureActive() { if (!blankCur()) return; await loadDots(); const d = latestOpen(S.nam); if (d) await moDot(d.id); }
   // tóm tắt đợt trước khi chấm xong: số bài, em chưa có bài, vắng, bài còn cần rà soát, ảnh chưa định vị
   function doneSummary(d) {
     return withDot(d, () => {
@@ -2999,20 +3040,22 @@
     const t = d.ten; await finishDot(d.id); toast('Đợt "' + t + '" đã vào Lịch sử');
   }
   $('#btnDotDone').onclick = () => { const d = openDots().find(x => x.id === S.dotId); if (d) askDone(d); };
-  async function finishDot(id) {
-    if (id === S.dotId) { await stash(true); return afterRemoveCur(); }
+  const finishDot = id => motViec(() => xongDot(id));
+  async function xongDot(id) {
+    if (id === S.dotId) { if (!await catDot(true)) return; return afterRemoveCur(); }
     const d = histCache.find(x => x.id === id); if (!d) return; d.done = true; d.saved = Date.now(); await histPut(d); await loadDots(); renderAll();
   }
-  async function deleteDot(id) {
-    if (id === S.dotId) { await imgDel(R.map(r => r.id)); R = []; S.ten = ''; S.keysBy = {}; return afterRemoveCur(); }
-    const d = histCache.find(x => x.id === id); if (!d) return; await imgDel((d.R || []).map(r => r.id)); await histDel(id); await loadDots(); renderAll();
+  const deleteDot = id => motViec(() => xoaDot(id));
+  async function xoaDot(id) {
+    if (id === S.dotId) { await boRac(R, 'xoá cả đợt', { ca: true }); R = []; S.ten = ''; S.keysBy = {}; await histDel(id); return afterRemoveCur(); }
+    const d = histCache.find(x => x.id === id); if (!d) return; await boRac(d.R || [], 'xoá cả đợt', { d, ca: true }); await histDel(id); await loadDots(); renderAll();
   }
   async function reopenDot(id) { const d = histCache.find(x => x.id === id); if (!d) return; d.done = false; await histPut(d); await activate(id); }
   async function switchNam(nam) {
     if (!nam || nam === S.nam) return;
     await loadDots(); const d = latestOpen(nam); if (d) return activate(d.id);
     if (cam.on) cam.stop();
-    await stash(false); blankInto(nam); await commitSwitch();
+    await motViec(async () => { if (!await catDot(false)) return; blankInto(nam); await commitSwitch(); });
   }
   async function eachHist(fn) { await loadDots(); for (const d of histCache) if (fn(d)) await histPut(d); await loadDots(); }
   function namList() {
@@ -3144,7 +3187,7 @@
     const sizes = await imgSizes(), imgOf = d => d.R.reduce((a, r) => { const z = sizes.get(r.id); return z ? [a[0] + 1, a[1] + z] : a; }, [0, 0]);
     let tot = 0; sizes.forEach(z => tot += z);
     let est = ''; try { const e = navigator.storage && navigator.storage.estimate && await navigator.storage.estimate(); if (e && e.usage) est = ` · app đang dùng tổng cộng khoảng ${MB(e.usage)}`; } catch (e) { }
-    $('#lsMem').innerHTML = `Ảnh bài làm đang lưu: <b>${sizes.size}</b> ảnh, <b>${MB(tot)}</b>${est}. Muốn máy nhẹ hơn thì xoá ảnh các đợt cũ (vẫn giữ điểm). App không tự xoá gì; khi ảnh vượt 300 MB app sẽ nhắc để thầy cô quyết định.`;
+    $('#lsMem').innerHTML = `Ảnh bài làm đang lưu: <b>${sizes.size}</b> ảnh, <b>${MB(tot)}</b>${est}. Muốn máy nhẹ hơn thì xoá ảnh các đợt cũ (vẫn giữ điểm). App không tự xoá ảnh, trừ bài đã nằm trong Thùng rác quá 30 ngày; khi ảnh vượt 300 MB app sẽ nhắc để thầy cô quyết định.`;
     const day = t => t ? dayVN(t) : '';
     let h = '';
     if (dv) {
@@ -3166,7 +3209,7 @@
       if (dots.length) h += `<button class="big sec" data-ls="noimgAll">🖼 Xoá ảnh mọi đợt đã xong của năm ${esc(sel)} (giữ điểm)</button>`;
     }
     h += `<button class="big sec" data-ls="bak">💾 Sao lưu cả năm học ${esc(sel)}</button><p class="help">File sao lưu năm học gồm danh sách lớp, đáp án, điểm của mọi đợt trong năm (không kèm ảnh). Khôi phục ở Thiết lập → ⚙ Tuỳ chọn, cài app, sao lưu; đợt đã có trên máy không bị ghi đè.</p>`;
-    $('#lsOut').innerHTML = h;
+    $('#lsOut').innerHTML = h + await racHtml();
   }
   function lsClass(d, c) { // danh sách học sinh + điểm của 1 lớp trong đợt đã xong
     return withDot(d, () => {
@@ -3197,7 +3240,7 @@
       await imgDel(ds.flatMap(x => x.R.map(r => r.id))); toast('Đã xoá ảnh, giữ điểm'); return renderHistory();
     }
     if (act === 'del') {
-      if (!confirm(`Xoá hẳn đợt "${d.ten}" (${d.R.length} bài, cả điểm và ảnh)? Không lấy lại được – nên tải Excel hoặc Sao lưu năm học trước.`)) return;
+      if (!confirm(`Xoá đợt "${d.ten}" (${d.R.length} bài, cả điểm và ảnh)? Lấy lại được trong 30 ngày ở Thùng rác, cuối trang này.`)) return;
       await deleteDot(d.id); $('#lsDot').value = ''; toast('Đã xoá đợt'); return renderHistory();
     }
     if (act === 'bak') {
@@ -3698,7 +3741,10 @@
 
   renderSetup(); renderResults();
   // đồng bộ khi cửa sổ/tab khác của app vừa lưu: đọc lại để không giữ bản cũ trong bộ nhớ
+  let hutCap = 0, tCap = 0;
   function syncFromStore() {
+    if (!capDu() && hutCap < 6) { hutCap++; clearTimeout(tCap); tCap = setTimeout(syncFromStore, 60); return; } // cửa sổ khác đang ghi dở: đọc lại sau
+    if (capDu()) hutCap = 0;
     const c = localStorage.getItem('omr_cfg'), r = localStorage.getItem('omr_res'); let ch = false;
     if (c && c !== baseCfg) { S = Object.assign(JSON.parse(JSON.stringify(DEF)), parse(c) || {}); delete S.classes; S.classes = undefined; migrate(); baseCfg = c; ch = true; }
     if (r && r !== baseRes) { R = parse(r) || []; migrate(); baseRes = r; ch = true; }
@@ -3709,7 +3755,8 @@
   window.addEventListener('focus', syncFromStore);
   // mở app: nạp danh sách đợt; chưa có đợt nào thì mở Thiết lập; sang năm học mới thì hỏi chép lớp
   loadDots().then(async () => { await ensureActive(); renderAll(); if (blankCur() && !openDots(S.nam).length) goSet('dot'); askNewYear(); });
+/*THUNGRAC*/
 /*SYNC*/
   /*HELP*/
-  window.__app = { openReview, startReview: c => startReview(c), activate, newDot, finishDot, openEditor, goSet, loadDots, openDots: n => openDots(n), doneDots: n => doneDots(n), blankCur, saveKeysText, ask, cam: () => cam, checkStorage, renderHistory, parseClsRows, histAll, renderAnalysis, questions, S: () => S, R: () => R, score, flags, readImage, makeRec, parseKeys, keysToText, parseLong, readXlsx, drawResult };
+  window.__app = { rac: { all: racAll, don: racDon, luu: () => { saveCfg(); saveRes(); }, xoaDot: id => deleteDot(id), anh: idbPut, coAnh: k => idbGet(k).then(Boolean), xoa: async ids => { const bo = R.filter(r => ids.includes(r.id)); await boRac(bo, 'xoá bài đã chọn'); R = R.filter(r => !bo.includes(r)); saveRes(); }, gia: async n => { for (const e of await racAll()) { e.t -= n * 864e5; await idb('kv', 'readwrite', st => st.put(e, e.id)); } } }, openReview, startReview: c => startReview(c), activate, newDot, finishDot, openEditor, goSet, loadDots, openDots: n => openDots(n), doneDots: n => doneDots(n), blankCur, saveKeysText, ask, cam: () => cam, checkStorage, renderHistory, parseClsRows, histAll, renderAnalysis, questions, S: () => S, R: () => R, score, flags, readImage, makeRec, parseKeys, keysToText, parseLong, readXlsx, drawResult };
 })();

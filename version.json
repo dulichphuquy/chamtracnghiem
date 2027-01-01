@@ -1,7 +1,10 @@
 {
- "version": "3.0.5",
+ "version": "3.0.6",
  "date": "01/01/2027",
  "notes": [
+  "Sửa lỗi có thể làm mất cả đợt khi đổi đợt quá nhanh, tải lại trang đúng lúc đổi đợt, hoặc mở app ở hai cửa sổ.",
+  "Thùng rác giữ 30 ngày (cuối trang Lịch sử): bài, lớp hoặc cả đợt lỡ xoá đều bấm Lấy lại được, kể cả khi bị xoá từ máy khác rồi đồng bộ sang.",
+  "Đồng bộ an toàn hơn: bài tự dưng thiếu trên một máy mà thầy cô không bấm xoá thì app lấy về lại, không xoá theo ở các máy khác.",
   "Camera có chế độ Liên tục: cầm máy trên xấp bài, rút từng tờ, app tự chấm, tự lưu, hiện tên và điểm. Bài chưa rõ học sinh hoặc mã đề thì dừng lại hỏi.",
   "Giao diện mới: 5 kiểu màu (Xanh ngọc, Xanh kỹ thuật, Tím oải hương, Hồng sen, Than chì), bấm 🎨 để đổi; trên điện thoại nút này nằm trong ⋯. Màu đúng, sai, cảnh báo giữ nguyên.",
   "Góc phải có chuông báo bản mới và tin nhắn, nút ⟳ tải lại và nút Cài app. Khi tải có hiện %, mất mạng giữa chừng thì app vẫn dùng bản cũ.",
@@ -19,5 +22,5 @@
   "Chấm ảnh quét nhanh hơn: app mở và đọc nhiều ảnh cùng lúc. Cách đọc ô tô không đổi, điểm và thứ tự bài như cũ.",
   "Ảnh nào đọc quá lâu thì app tự đọc lại theo cách cũ, không đứng cả đợt."
  ],
- "size": 766081
+ "size": 784343
 }
