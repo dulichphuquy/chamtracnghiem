@@ -261,13 +261,13 @@
   function flags(rec) {
     const s = score(rec), f = [], e = s.e;
     const ex = isExam(rec.cls), tp = TPL.get(rec.tpl);
-    if (e.stt == null) f.push(['stt', rec.read.sbdLa && !(rec.ov && rec.ov.stt !== undefined) ? 'SBD ' + rec.read.sbd + ' không có trong danh sách' : ex && tp.sbd ? 'Không đọc được SBD' : 'Không đọc được STT']);
+    if (e.stt == null) f.push(['stt', rec.read.sbdLa && !(rec.ov && rec.ov.stt !== undefined) ? 'SBD ' + rec.read.sbd + ' không có trong danh sách' : (rec.read.bl || '').includes('s') ? 'Học sinh không tô ' + (ex && tp.sbd ? 'SBD' : 'STT') : ex && tp.sbd ? 'Không đọc được SBD' : 'Không đọc được STT']);
     else if (!nameOf(rec.cls, e.stt)) f.push(['stt', 'STT ' + e.stt + ' không có trong danh sách lớp']);
     else { const o = R.find(o => o.id !== rec.id && o.cls === rec.cls && eff(o).stt === e.stt); if (o) { const st = students(rec.cls).find(x => x.stt === e.stt), src = o.src === 'camera' ? 'bài chụp lúc ' + new Date(o.t).toLocaleTimeString('vi-VN', { hour: '2-digit', minute: '2-digit' }) : 'ảnh ' + o.src; f.push(['dup', (ex && st && st.sbd ? 'Trùng SBD ' + st.sbd : 'Trùng STT ' + e.stt) + ' với ' + src]); } }
     if (cam.target && cam.target.cls === rec.cls && e.stt != null && !cam.target.left.has(e.stt) && R.every(o => o.id !== rec.id)) f.push(['ngoai', (nameOf(rec.cls, e.stt) || 'STT ' + e.stt) + ' không nằm trong số em đang chấm lại']);
-    if (e.ma == null && !s.maGoiY) f.push(['ma', 'Không đọc được mã đề']);
+    if (e.ma == null && !s.maGoiY) f.push(['ma', (rec.read.bl || '').includes('m') ? 'Học sinh không tô mã đề' : 'Không đọc được mã đề']);
     else if (e.ma != null && !s.hasKey) f.push(['ma', 'Mã đề ' + pad3(e.ma) + ' không có trong đợt "' + (S.ten || '') + '" (đợt có mã ' + (Object.keys(keysOf(rec.tpl)).map(pad3).join(', ') || '–') + ')']);
-    if (s.maGoiY) f.push(['maNham', e.ma == null ? 'Không đọc được mã đề – bài làm khớp nhất với mã ' + pad3(s.maGoiY) : 'Có thể tô nhầm mã đề (khớp mã ' + pad3(s.maGoiY) + ' tốt hơn)']);
+    if (s.maGoiY) f.push(['maNham', e.ma == null ? ((rec.read.bl || '').includes('m') ? 'Học sinh không tô mã đề' : 'Không đọc được mã đề') + ' – bài làm khớp nhất với mã ' + pad3(s.maGoiY) : 'Có thể tô nhầm mã đề (khớp mã ' + pad3(s.maGoiY) + ' tốt hơn)']);
     // kì thi chung: đang chấm túi bài của 1 phòng mà gặp bài phòng khác
     const st = e.stt != null ? stuOf(rec.cls, e.stt) : null;
     if (ex && S.phongCham && st && st.phong && String(st.phong) !== S.phongCham && !(rec.ov && rec.ov.phongOk)) f.push(['phong', `Bài của phòng ${st.phong} (lớp ${st.lop || '?'}), không thuộc túi phòng ${S.phongCham} đang chấm`]);
@@ -405,6 +405,7 @@
     const read = { stt: r.stt, ma: r.ma, lop: r.lop, lopState: r.lopState, p1: r.p1.map(pk), p2: r.p2.map(q => q.map(pk)),
       p3: r.p3.map(q => ({ state: q.state, str: q.str, cols: q.cols.map(pk) })) };
     if (tp.sbd) { read.sbd = r.sbd; read.sbdState = r.sbdState; }
+    { const bl = (r.sttState === 'blank' ? 's' : '') + (r.maState === 'blank' ? 'm' : ''); if (bl) read.bl = bl; } // học sinh không tô STT (s), mã đề (m): khác với tô mà đọc không ra
     if (r.weak && r.weak.length) read.weak = r.weak; // khối căn không khớp: có thể đọc sót
     return { ok: true, read, che: r.che || [], pts: r.pts, warp: OMR.warpT(img, r.H, tp, tp.unit === 'px' ? 0.5 : 6) };
   }
@@ -532,6 +533,7 @@
     $('#rvWhy').innerHTML = f.length ? `<a href="#" data-why class="${f.some(([k]) => BLOCK.includes(k)) ? '' : 'w'}">⚠ ${f.map(([, t]) => esc(t.replace(/\s*\(.*?\)/, ''))).join(' · ')} <b>↓ Sửa</b></a>${s.maGoiY && s.e.ma == null ? `<button data-act="doiMa" data-ma="${s.maGoiY}">✓ Dùng mã ${pad3(s.maGoiY)}</button>` : ''}` : '';
     $('#rvFlags').innerHTML = f.length ? f.map(([k, t]) => `<div class="flag ${BLOCK.includes(k) ? 'blk' : ''}">⚠ ${esc(t)}${k === 'maNham' ? ` <button data-act="doiMa" data-ma="${s.maGoiY}">${s.e.ma == null ? 'Dùng mã' : 'Đổi sang'} ${pad3(s.maGoiY)}</button>${s.e.ma == null ? '' : ' <button data-act="giuMa">Giữ</button>'}` : ''}${k === 'lech' ? ' <button data-act="lechOk">✓ Đã xem</button>' : ''}${k === 'multi' ? ' <button data-act="multiOk">✓ Đã xem</button>' : ''}${k === 'doubt' ? ' <button data-act="doubtOk">✓ Đã xem</button>' : ''}${k === 'light' ? ' <button data-act="lightOk">✓ Đã xem</button>' : ''}${k === 'dup' ? ' <button data-act="dupRep">Thay bài cũ bằng bài này</button> <button data-act="dupStt">' + (isExam(rec.cls) ? 'Sửa SBD' : 'Sửa STT') + '</button>' : ''}${k === 'lop' ? (clsOfMaLop(rec.read.lop) ? ` <button data-act="moveCls" data-cls="${esc(clsOfMaLop(rec.read.lop))}">Chuyển sang ${esc(clsOfMaLop(rec.read.lop))}</button>` : '') + ` <button data-act="lopOk">Giữ ở ${esc(rec.cls)}</button>` : ''}${k === 'lopGan' ? ` <button data-act="ganLop">Gán mã ${pad2(rec.read.lop)} = ${esc(rec.cls)}</button>` : ''}${k === 'phong' ? ' <button data-act="phongOk">Vẫn chấm</button>' : ''}${k === 'stt' ? ` <button data-act="dupStt">${isExam(rec.cls) ? 'Gõ SBD' : 'Chọn học sinh'}</button>` : ''}${k === 'dup' ? '' : ''}</div>`).join('') : '<div class="okmsg">✔ Không có lỗi</div>';
     renderDup(rec);
+    { const o = $('#rvFind').closest('.rvFind'), tren = s.e.stt == null && cur.isNew, cho = tren ? $('#rvWhy') : $('#rvRes'); if (o.previousElementSibling !== cho && document.activeElement !== $('#rvFind')) cho.after(o); } // chưa rõ học sinh: đưa ô gõ STT/tên lên ngay đầu trang
     renderGrid(s);
     $('#rvSkip').textContent = cur.reloc ? 'Giữ bài cũ' : cur.isNew ? 'Bỏ qua' : 'Xoá bài'; $('#rvRetake').style.display = cur.isNew && cur.fromCam ? '' : 'none';
     $('#rvLoc').style.display = cur.fromCam || rec.src === 'camera' || !rec.src ? 'none' : '';
@@ -780,6 +782,7 @@
     const dd = doiDiem(b0); $('#keysMsg').innerHTML = `<b style="color:#12a34a">✔ Đã lưu đáp án mã ${pad3(ma)} từ phiếu chụp.</b>` + esc(ac) + esc(dd);
     toast('Đã lưu mã ' + pad3(ma) + ' – đưa phiếu đáp án mã tiếp theo vào khung'); closeReview(); cam.paintTarget();
   }
+  const khongTo = (rds, ...ks) => ks.every(k => rds.every(r => (r.bl || '').includes(k))); // mọi lần đọc đều thấy cột số để trống
   const soTo = rd => rd.sbd ?? rd.stt; // số học sinh tô trên phiếu
   function closeReview() { stopAuto(); $('#rv').classList.remove('show', 'key'); $('#rvSave').disabled = false; $('#rvSave').textContent = '✔ Lưu'; if (cur && cur.fromCam && !cur.rec.isKey) cam.doneRd = cur.rec.read; const wasCam = cur && cur.fromCam, st = cur && (cur.rec.isKey ? eff(cur.rec).ma : soTo(cur.rec.read)); cur = null; if (wasCam) { cam.armedAfterSave(); cam.doneStt = st; } }
   $('#rvSave').onclick = doSave;
@@ -1016,13 +1019,16 @@
       const o = r => [...r.p1, ...(r.p2 || []).flat(), ...(r.p3 || [])], v = q => q.state === 'ok' ? 'ok' + (q.str ?? q.pick) : q.state, A = o(rd), B = o(b), kho = ['doubt', 'light'];
       // khác quá nhiều câu: hai khung là hai tờ khác nhau (đang đổi tờ) → bỏ, đọc lại từ đầu, không trộn hai bài
       if (A.filter((q, i) => v(q) !== v(B[i])).length > 5 && ++this.lan < 8) return cho('Giữ yên…');
-      if (rd.stt == null && (rd.sbd == null) || rd.ma == null) { if (++this.lan < 4) return cho('Đang đọc lại để chắc chắn…'); }
+      if ((rd.stt == null && (rd.sbd == null) && !khongTo([rd, b], 's')) || (rd.ma == null && !khongTo([rd, b], 'm'))) { if (++this.lan < 4) return cho('Đang đọc lại để chắc chắn…'); }
       if (!khopSo(b)) { this.lan++; if (this.lan < 4) return cho('Đang đọc lại để chắc chắn…'); so.forEach(k => { if ((b[k] ?? null) !== (rd[k] ?? null)) { if (k === 'sbd') rd.stt = null; rd[k] = null; } }); }
       if (A.some((q, i) => v(q) !== v(B[i]))) {
         const c = await doc(); if (!c) return cho('Giữ yên…'); const C = o(c); if ((!khopSo(c) || A.filter((q, i) => v(q) !== v(C[i])).length > 5) && ++this.lan < 8) return cho('Đang đọc lại để chắc chắn…');
         A.forEach((q, i) => { const a = v(q), x = v(B[i]), y = v(C[i]); if (a === x) return;
           if (y === x && (kho.includes(a) || q.light)) Object.assign(q, B[i]); else if (y === a && (kho.includes(x) || B[i].light)) return; else q.state = 'doubt'; });
       }
+      // trả lời ngắn vẫn chưa chắc: đọc thêm hai khung của đúng tờ này, cả hai cùng ra một số thì nhận, không thì để cam cho thầy cô xem
+      const ch = (rd.p3 || []).slice(0, ptsOf(S.tpl).c3 ?? 99).map((q, i) => i).filter(i => !['ok', 'blank'].includes(rd.p3[i].state));
+      if (ch.length) { const c = await doc(), d = c && khopSo(c) && await doc(); if (d && khopSo(d)) ch.forEach(i => { const x = c.p3[i], y = d.p3[i]; if (x.state === 'ok' && y.state === 'ok' && x.str === y.str) rd.p3[i] = x; }); }
       this.lan = 0; this.cheT = 0; return true;
     },
     // lấy 1 khung hình độ phân giải đầy đủ của video
@@ -1033,11 +1039,11 @@
     // dải kết quả của chế độ Liên tục: tên, điểm; đứng yên tới bài sau để kịp nhìn
     hit(rec, ghi) {
       const s = score(rec), nm = nameOf(rec.cls, s.e.stt) || 'STT ' + (s.e.stt ?? '?');
-      $('#camHit').innerHTML = `<div class="${ghi === 'g' ? 'g' : ghi ? 'w' : ''}"><span><b>${esc(nm)}</b><small>Mã đề ${s.e.ma == null ? '?' : pad3(s.e.ma)} · ${ghi === 'g' ? 'Tờ này đã chấm rồi, không lưu thêm' : esc(ghi || (S.autoSave ? 'Đã lưu. Đưa phiếu tiếp theo' : 'Đã lưu. Đặt tờ tiếp theo'))}</small><small class="sua">Sai tên? Chạm để sửa</small>${ghi === 'g' || !S.autoSave ? this.nutLai : ''}</span><em>${fmt(s.diem)}</em></div>`;
+      $('#camHit').innerHTML = `<div class="${ghi === 'g' ? 'g' : ghi ? 'w' : ''}"><span><b>${esc(nm)}</b><small>Mã đề ${s.e.ma == null ? '?' : pad3(s.e.ma)} · ${ghi === 'g' ? 'Đã chấm rồi, không lưu thêm' : esc(ghi || (S.autoSave ? 'Đã lưu. Đưa phiếu tiếp theo' : 'Đã lưu. Đặt tờ tiếp theo'))}</small><small class="sua">Sai tên? Chạm để sửa</small></span><i><em>${fmt(s.diem)}</em>${ghi === 'g' || !S.autoSave ? this.nutLai : ''}</i></div>`;
       $('#camHit').dataset.id = rec.id; $('#camHit').classList.add('show'); this.paintTarget();
     },
-    nutLai: '<button data-lai>↻ Chấm lại tờ này</button>',
-    boQua() { $('#camHit').innerHTML = '<div class="g"><span><b>Đã bỏ qua tờ này</b><small>Chưa lưu. Đặt tờ tiếp theo</small>' + this.nutLai + '</span></div>'; delete $('#camHit').dataset.id; $('#camHit').classList.add('show'); },
+    nutLai: '<button data-lai>↻ Chấm lại</button>',
+    boQua() { $('#camHit').innerHTML = '<div class="g"><span><b>Đã bỏ qua tờ này</b><small>Chưa lưu. Đặt tờ tiếp theo</small></span><i>' + this.nutLai + '</i></div>'; delete $('#camHit').dataset.id; $('#camHit').classList.add('show'); },
     chamLai() { $('#camHit').classList.remove('show'); this.rearm(); this.ep = true; this.lan = 0; this.cheT = 0; this.pre = null; $('#camMsg').textContent = 'Chấm lại: giữ phiếu trong khung…'; },
     // chọn 4 góc bằng tay trên ảnh vừa chụp
     async pick(frame, why) {
@@ -1085,17 +1091,20 @@
         if (!res.ok) { this.stable = 0; $('#camMsg').textContent = res.reason; if (S.camMode === 'manual') this.pick(main, res.reason); return; }
         if (main.close) main.close();
         const bad = q => q.state === 'doubt' || (auto && q.er); // tô 2 ô rõ ràng (lệch <25%) không cần đọc lại
-        const rd = res.read, items = [...rd.p1.map((q, i) => [r => r.p1[i], v => { rd.p1[i] = v; }]), ...(rd.p2 || []).flatMap((q, i) => q.map((x, j) => [r => r.p2[i] && r.p2[i][j], v => { rd.p2[i][j] = v; }]))];
-        if (!(auto && S.autoSave && !this.keyMode) && (items.some(([g]) => bad(g(rd))) || rd.stt == null || rd.ma == null)) { // chấm liên tục có cách đọc lại riêng: chac()
+        const rd = res.read, items = [...rd.p1.map((q, i) => [r => r.p1[i], v => { rd.p1[i] = v; }]), ...(rd.p2 || []).flatMap((q, i) => q.map((x, j) => [r => r.p2[i] && r.p2[i][j], v => { rd.p2[i][j] = v; }])), ...(rd.p3 || []).slice(0, ptsOf(S.tpl).c3 ?? 99).map((q, i) => [r => (r.p3 || [])[i], v => { rd.p3[i] = v; }, 1])];
+        const nhat = items.filter(([g]) => g(rd).light).length, mo = (q, k) => bad(q) || (k ? q.state !== 'ok' && q.state !== 'blank' : nhat >= 2 && q.light), gt = q => q.str ?? q.pick; // ảnh hơi nhoè: câu nhạt, số trả lời ngắn chưa chắc cũng đọc thêm khung
+        if (!(auto && S.autoSave && !this.keyMode) && (items.some(([g, , k]) => mo(g(rd), k)) || rd.stt == null || rd.ma == null)) { // chấm liên tục có cách đọc lại riêng: chac()
           $('#camMsg').textContent = 'Đang đọc lại để chắc chắn…';
           const others = [];
           // đọc thêm từng khung; mọi câu chưa chắc đã có 2 lần đọc trùng nhau thì dừng sớm (thường chỉ cần 1 khung nữa)
-          const settled = () => items.every(([g]) => { const q = g(rd); if (!bad(q)) return true; const x = others[0] && g(others[0]); return q.state === 'ok' && x && x.state === 'ok' && x.pick === q.pick; })
-            && ['stt', 'ma'].every(k => rd[k] != null || (others[0] && others[0][k] != null && others[1] && others[1][k] === others[0][k]));
-          for (let i = 0; i < 2; i++) { await new Promise(r => setTimeout(r, 40)); const r = await this.docKhung(); if (r.ok) others.push(r.read); if (others.length === 1 && settled()) break; }
+          const settled = () => items.every(([g, , k]) => { const q = g(rd); if (!mo(q, k)) return true; const x = others[0] && g(others[0]); return q.state === 'ok' && x && x.state === 'ok' && gt(x) === gt(q); })
+            && ['stt', 'ma'].every(k => rd[k] != null || khongTo([rd, ...others], k === 'ma' ? 'm' : 's') || (others[0] && others[0][k] != null && others[1] && others[1][k] === others[0][k]));
+          for (let i = 0; i < 2; i++) { await new Promise(r => setTimeout(r, 120)); const r = await this.docKhung(); if (r.ok && ['stt', 'ma'].every(k => r.read[k] == null || rd[k] == null || r.read[k] === rd[k])) others.push(r.read); if (others.length === 1 && settled()) break; }
           if (others.length) {
             const all = [rd, ...others];
-            items.forEach(([g, set]) => { const q = g(rd); if (!bad(q)) return;
+            items.forEach(([g, set, k]) => { const q = g(rd); if (!mo(q, k)) return;
+              if (k || !bad(q)) { const c = others.map(g).filter(x => x && x.state === 'ok' && !x.light); // phần III chưa chắc: hai khung kia phải cùng ra một số; câu nhạt: khung khác thấy rõ cùng đáp án thì hết nhạt
+                if (k ? c.length === 2 && gt(c[0]) === gt(c[1]) : c.length && c.every(x => gt(x) === gt(q))) set(c[0]); return; }
               const cnt = {}; all.forEach(r => { const x = g(r); if (x && x.state === 'ok') cnt[x.pick] = (cnt[x.pick] || 0) + 1; });
               const best = Object.entries(cnt).sort((a, b) => b[1] - a[1])[0];
               if (best && best[1] >= 2) { if (q.state !== 'ok' || q.pick !== +best[0]) set({ pick: +best[0], state: 'ok', light: 1 }); }

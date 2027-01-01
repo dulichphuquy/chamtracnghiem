@@ -123,7 +123,7 @@
     cam: { t: 'Hướng dẫn chụp', s: [
       ['', 'Liên tục, Từng bài hay Bấm nút?', `<ul>
         <li><b>Liên tục</b>: chấm cả xấp. Cầm máy yên, rút từng tờ; app tự lưu, hiện tên và điểm.</li>
-        <li><b>Từng bài</b>: app tự chụp, hiện bài để xem, bấm Lưu mới lưu. Lưu xong thì đặt tờ tiếp theo vào khung; muốn chụp lại chính tờ đó thì bấm Chấm lại tờ này.</li>
+        <li><b>Từng bài</b>: app tự chụp, hiện bài để xem, bấm Lưu mới lưu. Lưu xong thì đặt tờ tiếp theo vào khung; muốn chụp lại chính tờ đó thì bấm Chấm lại.</li>
         <li><b>Bấm nút</b>: phiếu nhàu, cong, chỗ tối, tờ A4 chưa cắt, hoặc app mãi không tự chụp. Khung xanh hiện thì bấm nút tròn.</li></ul>`],
       ['', 'App không bắt được phiếu', `<ul>
         <li>Lùi điện thoại ra cho thấy <b>đủ 4 ô vuông đen</b>, giữ máy song song mặt giấy.</li>
