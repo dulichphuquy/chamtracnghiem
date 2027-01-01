@@ -23,7 +23,17 @@
   // (không có trong bản gốc mà cửa sổ này đọc lần trước) được giữ lại, không bị ghi đè mất.
   let baseCfg = localStorage.getItem('omr_cfg'), baseRes = localStorage.getItem('omr_res');
   const parse = t => { try { return JSON.parse(t); } catch (e) { return null; } };
+  // 'omr_res_dot': mã đợt của các bài trong omr_res, ghi SAU omr_res. Khác mã đợt trong omr_cfg = cửa sổ khác đang ghi dở, chưa được đọc.
+  let daCuu = '';
+  const capDu = () => { const c = parse(localStorage.getItem('omr_cfg')), d = localStorage.getItem('omr_res_dot'); return !c || !d || c.dotId === d; };
+  function cuuDot() { // cửa sổ khác đã mở đợt khác mà cửa sổ này chưa biết: cất đợt đó vào danh sách trước khi ghi đè
+    const c = localStorage.getItem('omr_cfg'); if (!c || c === baseCfg || c === daCuu) return; const st = parse(c);
+    if (!st || !st.dotId || st.dotId === S.dotId || !capDu()) return; daCuu = c;
+    const rs = parse(localStorage.getItem('omr_res')) || []; if (!st.ten && !rs.length && !Object.values(st.keysBy || {}).some(k => k && Object.keys(k).length)) return;
+    histPut({ id: st.dotId, nam: st.nam, ten: st.ten, tpl: st.tpl, keysBy: st.keysBy || {}, ptsBy: st.ptsBy || {}, vang: st.vang || {}, cur: st.cur, classes: (st.lopBy || {})[st.nam] || {}, lops: st.lops || [], askedDone: st.askedDone || 0, R: rs, created: st.dotCreated, saved: Date.now(), done: false });
+  }
   function saveCfg() {
+    try { cuuDot(); } catch (e) { }
     try {
       const cur = localStorage.getItem('omr_cfg');
       if (cur && cur !== baseCfg) {
@@ -47,13 +57,14 @@
   const newId = () => 'd' + Date.now().toString(36) + Math.random().toString(36).slice(2, 6);
   let saveLoi = false; // lần lưu gần nhất bị lỗi (bộ nhớ đầy)
   function saveRes() {
+    try { cuuDot(); } catch (e) { }
     try {
       const cur = localStorage.getItem('omr_res');
       if (cur && cur !== baseRes && (parse(cur) || [])) {
         const st = parse(cur) || [], had = new Set((parse(baseRes) || []).map(r => r.id)), mine = new Set(R.map(r => r.id)), cfg = parse(localStorage.getItem('omr_cfg')) || {};
         if (cfg.dotId === S.dotId) st.forEach(r => { if (!had.has(r.id) && !mine.has(r.id)) R.push(r); }); // bài cửa sổ khác vừa chấm cùng đợt
       }
-      const txt = JSON.stringify(R); localStorage.setItem('omr_res', txt); if (txt !== baseRes) setTimeout(syncHook, 0); baseRes = txt; saveLoi = false;
+      const txt = JSON.stringify(R); localStorage.setItem('omr_res', txt); if (txt !== baseRes) setTimeout(syncHook, 0); baseRes = txt; localStorage.setItem('omr_res_dot', S.dotId); saveLoi = false;
     } catch (e) { saveLoi = true; toast('Bộ nhớ trình duyệt đầy – hãy xuất Excel và sao lưu', 1); }
   }
   function migrate() {
@@ -104,7 +115,9 @@
   function idbGet(k) { return dbReady.then(() => new Promise(r => { if (!db) return r(null); const q = db.transaction('img').objectStore('img').get(k); q.onsuccess = () => r(q.result); q.onerror = () => r(null); })); }
   // lịch sử các đợt (IndexedDB 'hist'), xoá ảnh theo danh sách
   function idb(store, mode, fn) { return dbReady.then(() => new Promise(r => { if (!db) return r(null); let out = null; try { const tx = db.transaction(store, mode), q = fn(tx.objectStore(store)); if (q) q.onsuccess = () => out = q.result; tx.oncomplete = () => r(out); tx.onerror = tx.onabort = () => r(null); } catch (e) { r(null); } })); }
-  const histAll = () => idb('hist', 'readonly', st => st.getAll()).then(a => a || []);
+  // đợt đang mở vẫn còn một bản cất trong 'hist' (bản lúc mở), phòng khi trang bị tắt ngang hoặc cửa sổ khác ghi đè; histAll bỏ qua bản đó
+  const histRaw = () => idb('hist', 'readonly', st => st.getAll()).then(a => { if (!a) throw new Error('hist'); return a; });
+  const histAll = () => histRaw().catch(() => []).then(a => a.filter(d => !d || d.id !== S.dotId));
   const syncHook = () => { if (window.__syncSoon) window.__syncSoon(); };
   const histPut = d => idb('hist', 'readwrite', st => st.put(JSON.parse(JSON.stringify(d)), d.id)).then(x => (syncHook(), x));
   const histDel = id => idb('hist', 'readwrite', st => st.delete(id)).then(x => (syncHook(), x));
@@ -2957,25 +2970,53 @@
   function blankInto(nam) { useNam(nam || S.nam); Object.assign(S, { ten: '', keysBy: {}, vang: {}, dotId: newId(), dotCreated: Date.now(), lops: [], askedDone: 0 }); R = []; S.cur = ''; }
   async function stash(done) { if (blankCur()) return; await histPut(Object.assign(snapCur(), { done: !!done })); }
   const archiveCur = () => stash(false);
-  async function commitSwitch() { await loadDots(); ED = null; XV = null; saveCfg(); saveRes(); renderAll(); }
-  async function activate(id) { // mở một đợt chưa xong để chấm/sửa; đợt đang mở cất lại vào danh sách
+  // ghi ngay sau khi đổi, không chờ gì ở giữa
+  async function commitSwitch() { ED = null; XV = null; saveCfg(); saveRes(); await loadDots(); renderAll(); }
+  // ---- đổi đợt: mỗi lúc chỉ một việc, kể cả giữa các cửa sổ; đợt đang mở cất xong mới mở đợt khác; mở xong không xoá bản cất ----
+  let hangDoi = Promise.resolve();
+  function motViec(fn) {
+    const chay = () => { if (!navigator.locks) return fn(); // cửa sổ khác giữ khoá quá lâu (máy cho ngủ) thì không chờ nữa
+      const ac = new AbortController(), t = setTimeout(() => ac.abort(), 3000); let vao = 0;
+      return navigator.locks.request('omr_dot', { signal: ac.signal }, () => { vao = 1; clearTimeout(t); return fn(); }).catch(e => { clearTimeout(t); if (vao) throw e; return fn(); }); };
+    const p = hangDoi.then(chay); hangDoi = p.catch(() => { }); return p;
+  }
+  // cất đợt đang mở; trong lúc cất mà có bài mới thì cất lại. Không cất được thì không cho đổi đợt.
+  async function catDot(done) {
+    syncFromStore();
+    for (let i = 0; i < 20; i++) {
+      if (blankCur()) return true;
+      const k = JSON.stringify([S.dotId, S.ten, S.tpl, S.keysBy, S.ptsBy, S.vang, S.lops, R]); if (!await histPut(Object.assign(snapCur(), { done: !!done }))) { toast('Chưa cất được đợt đang mở (bộ nhớ đầy?) – chưa đổi đợt. Hãy tải Excel và sao lưu.', 1); return false; }
+      if (k === JSON.stringify([S.dotId, S.ten, S.tpl, S.keysBy, S.ptsBy, S.vang, S.lops, R])) return true;
+    }
+    return true;
+  }
+  const layDot = id => idb('hist', 'readonly', st => st.get(id));
+  // R không đúng đợt (trang tắt giữa lúc ghi, bộ nhớ đầy): lấy lại bài của đợt từ bản cất
+  async function soatCap() {
+    const rd = localStorage.getItem('omr_res_dot'); if (!rd || rd === S.dotId || capDu()) return; const id = S.dotId, [y, x] = await Promise.all([layDot(id), layDot(rd)]); if (S.dotId !== id || capDu()) return;
+    if (y && x && R.length) { const X = new Set((x.R || []).map(r => r.id)); if (R.every(r => X.has(r.id))) { R = y.R || []; baseRes = localStorage.getItem('omr_res'); } }
+    saveRes(); renderAll();
+  }
+  const activate = id => motViec(() => moDot(id));
+  async function moDot(id) { // mở một đợt chưa xong để chấm/sửa; đợt đang mở cất lại vào danh sách
     if (!id || id === S.dotId) return;
     await loadDots(); const d = histCache.find(x => x.id === id); if (!d) return toast('Không tìm thấy đợt này', 1);
     if (cam.on) cam.stop();
-    await stash(false); loadIntoS(d); await histDel(id); await commitSwitch();
+    if (!await catDot(false)) return; const m = await layDot(id); if (id === S.dotId) return; loadIntoS(m || d); await commitSwitch();
   }
-  async function newDot(pre) {
+  const newDot = pre => motViec(() => taoDot(pre));
+  async function taoDot(pre) {
     if (cam.on) cam.stop();
-    await stash(false); blankInto(pre && pre.nam);
+    if (!await catDot(false)) return; blankInto(pre && pre.nam);
     if (pre) Object.assign(S, { ten: pre.ten || '', tpl: pre.tpl || S.tpl, keysBy: pre.keysBy ? JSON.parse(JSON.stringify(pre.keysBy)) : {}, ptsBy: pre.ptsBy ? JSON.parse(JSON.stringify(pre.ptsBy)) : S.ptsBy });
     await commitSwitch();
   }
   async function afterRemoveCur() { // đợt đang mở vừa chấm xong/bị xoá: mở đợt chưa xong gần nhất cùng năm, không có thì để trống
     await loadDots(); const nx = latestOpen(S.nam);
-    if (nx) { loadIntoS(nx); await histDel(nx.id); } else blankInto(S.nam);
+    if (nx) loadIntoS(nx); else blankInto(S.nam);
     await commitSwitch();
   }
-  async function ensureActive() { if (!blankCur()) return; await loadDots(); const d = latestOpen(S.nam); if (d) await activate(d.id); }
+  async function ensureActive() { if (!blankCur()) return; await loadDots(); const d = latestOpen(S.nam); if (d) await moDot(d.id); }
   // tóm tắt đợt trước khi chấm xong: số bài, em chưa có bài, vắng, bài còn cần rà soát, ảnh chưa định vị
   function doneSummary(d) {
     return withDot(d, () => {
@@ -2999,12 +3040,14 @@
     const t = d.ten; await finishDot(d.id); toast('Đợt "' + t + '" đã vào Lịch sử');
   }
   $('#btnDotDone').onclick = () => { const d = openDots().find(x => x.id === S.dotId); if (d) askDone(d); };
-  async function finishDot(id) {
-    if (id === S.dotId) { await stash(true); return afterRemoveCur(); }
+  const finishDot = id => motViec(() => xongDot(id));
+  async function xongDot(id) {
+    if (id === S.dotId) { if (!await catDot(true)) return; return afterRemoveCur(); }
     const d = histCache.find(x => x.id === id); if (!d) return; d.done = true; d.saved = Date.now(); await histPut(d); await loadDots(); renderAll();
   }
-  async function deleteDot(id) {
-    if (id === S.dotId) { await boRac(R, 'xoá cả đợt', { ca: true }); R = []; S.ten = ''; S.keysBy = {}; return afterRemoveCur(); }
+  const deleteDot = id => motViec(() => xoaDot(id));
+  async function xoaDot(id) {
+    if (id === S.dotId) { await boRac(R, 'xoá cả đợt', { ca: true }); R = []; S.ten = ''; S.keysBy = {}; await histDel(id); return afterRemoveCur(); }
     const d = histCache.find(x => x.id === id); if (!d) return; await boRac(d.R || [], 'xoá cả đợt', { d, ca: true }); await histDel(id); await loadDots(); renderAll();
   }
   async function reopenDot(id) { const d = histCache.find(x => x.id === id); if (!d) return; d.done = false; await histPut(d); await activate(id); }
@@ -3012,7 +3055,7 @@
     if (!nam || nam === S.nam) return;
     await loadDots(); const d = latestOpen(nam); if (d) return activate(d.id);
     if (cam.on) cam.stop();
-    await stash(false); blankInto(nam); await commitSwitch();
+    await motViec(async () => { if (!await catDot(false)) return; blankInto(nam); await commitSwitch(); });
   }
   async function eachHist(fn) { await loadDots(); for (const d of histCache) if (fn(d)) await histPut(d); await loadDots(); }
   function namList() {
@@ -3698,7 +3741,10 @@
 
   renderSetup(); renderResults();
   // đồng bộ khi cửa sổ/tab khác của app vừa lưu: đọc lại để không giữ bản cũ trong bộ nhớ
+  let hutCap = 0, tCap = 0;
   function syncFromStore() {
+    if (!capDu() && hutCap < 6) { hutCap++; clearTimeout(tCap); tCap = setTimeout(syncFromStore, 60); return; } // cửa sổ khác đang ghi dở: đọc lại sau
+    if (capDu()) hutCap = 0;
     const c = localStorage.getItem('omr_cfg'), r = localStorage.getItem('omr_res'); let ch = false;
     if (c && c !== baseCfg) { S = Object.assign(JSON.parse(JSON.stringify(DEF)), parse(c) || {}); delete S.classes; S.classes = undefined; migrate(); baseCfg = c; ch = true; }
     if (r && r !== baseRes) { R = parse(r) || []; migrate(); baseRes = r; ch = true; }

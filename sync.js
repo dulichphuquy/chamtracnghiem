@@ -129,7 +129,8 @@
   const clean = o => JSON.parse(JSON.stringify(o));
   async function localView() {
     // đọc lại cho đúng lúc: cửa sổ khác vừa lưu, hoặc thầy cô vừa đổi đợt ngay trong lúc đang đọc
-    let H, k; syncFromStore(); do { k = S.dotId; H = await histAll(); } while (k !== S.dotId);
+    // đọc danh sách đợt bị lỗi thì histRaw báo lỗi và dừng đồng bộ, không được coi là "không còn đợt nào"
+    let H, k; syncFromStore(); await soatCap(); do { k = S.dotId; H = await histRaw(); } while (k !== S.dotId); H = H.filter(d => d.id !== k);
     const dots = {}; H.forEach(d => { dots[d.id] = clean(d); });
     if (!blankCur()) dots[S.dotId] = clean(curDot()); // đợt trống (chưa đặt tên, chưa có đáp án) không đẩy lên
     return { cfg: clean({ nam: S.nam, lopBy: S.lopBy, maLopBy: S.maLopBy || {} }), dots };
@@ -158,8 +159,8 @@
       const changedLocal = !eq(cfg, local.cfg) || Object.keys(dots).some(id => !eq(dots[id], local.dots[id])) || Object.keys(local.dots).some(id => !dots[id]);
       if (changedLocal) {
         // vừa chấm, sửa thêm trong lúc đang gộp → không áp bản cũ đè lên, gộp lại lượt sau
-        const nay = await localView(); if (!eq(nay, local)) { SY.again = true; SY.st = 'run'; return; }
-        const ap = applyLocal(cfg, dots, local); await racDongBo(local.dots, dots); await ap;
+        const duoc = await motViec(async () => { const nay = await localView(); if (!eq(nay, local)) return false; const ap = applyLocal(cfg, dots, local); await racDongBo(local.dots, dots); await ap; return true; });
+        if (!duoc) { SY.again = true; SY.st = 'run'; return; }
       }
       if (goc.n && changedLocal) setTimeout(() => toast(`Đã lấy lại ${goc.n} bài bị thiếu từ bản đồng bộ`), 400);
       // đẩy lên phần khác máy chủ
