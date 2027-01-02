@@ -1897,9 +1897,8 @@
   async function dotBook(d) {
     toast('Đang làm file Excel…'); await new Promise(r => setTimeout(r, 30));
     const ca = await dotSach(d); if (!ca) return toast('Đợt này chưa có bài nào', 1);
-    const { files, sot } = await lopBooks(d); if (!files.length) return download(ca.blob, ca.name);
-    const zs = []; for (const f of [ca, ...files.map(f => ({ name: 'Tung lop/' + f.name, blob: f.blob }))]) zs.push({ name: f.name, data: new Uint8Array(await f.blob.arrayBuffer()) });
-    download(zip(zs), ca.name.replace(/xlsx$/, 'zip'));
+    const { files, sot } = await lopBooks(d); const zs = []; for (const f of [ca, ...files.map(f => ({ name: 'Tung lop/' + f.name, blob: f.blob }))]) zs.push({ name: f.name, data: new Uint8Array(await f.blob.arrayBuffer()) });
+    files.length ? download(zip(zs), ca.name.replace(/xlsx$/, 'zip')) : download(ca.blob, ca.name);
     if (sot) toast(`Còn ${sot} bài trùng hoặc chưa rõ học sinh: chỉ có trong file cả đợt, không có trong file lớp nào. Nên xử lý ở Rà soát lỗi rồi tải lại.`, 1);
   }
   // Ảnh bài đã chấm: cả đợt (mỗi lớp 1 thư mục trong file .zip) hoặc 1 lớp
