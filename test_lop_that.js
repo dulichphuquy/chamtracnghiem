@@ -10,7 +10,7 @@ const ok = (c, m) => { console.log((c ? 'OK  ' : 'FAIL') + ' ' + m); if (!c) pro
   await p.click('#btnNewDot'); await p.fill('#stTen', 'KTGK I – Vật lý'); await p.selectOption('#stTpl', 'bo25'); await p.waitForTimeout(200);
   await p.setInputFiles('#keyFile', k1); await p.waitForTimeout(600); await p.waitForTimeout(300);
   await p.setInputFiles('#keyFile', k2); await p.waitForTimeout(600); await p.click('#askModal [data-ask="0"]'); await p.waitForTimeout(300);
-  await p.click('#btnEdSave'); await p.waitForTimeout(400);
+  await p.click('#btnEdSave'); await require('./test_goi').luu(p); await p.waitForTimeout(400);
   await p.evaluate(() => document.querySelector('#addBox').open = true);
   await p.fill('#newCls', 'KHỐI 10'); await p.setInputFiles('#clsFile', ds); await p.waitForTimeout(800);
   if (await p.isVisible('#askModal.show')) await p.click('#askModal [data-ask="0"]'); await p.waitForTimeout(300);

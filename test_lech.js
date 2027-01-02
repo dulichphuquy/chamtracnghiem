@@ -33,7 +33,7 @@ const ok = (c, m) => { console.log((c ? 'OK  ' : 'FAIL') + ' ' + m); if (!c) pro
   // ---- báo "Ảnh lệch" ----
   await p.evaluate(() => window.__app.openEditor(null, true, { ten: 'Thử lệch', tpl: 'bo25' }));
   const tr0 = JSON.parse(fs.readFileSync(path.join(dir, files[0].replace('.jpg', '.json')))), f0 = path.join(dir, files[0]);
-  await p.$eval('#keysTxtBox', d => d.open = true); await p.fill('#keysTxt', tr0.ma + ': ' + 'ABCDABCDABCD | DSDS SDSD | 24 2 7 600'); await p.dispatchEvent('#keysTxt', 'change'); await p.click('#btnEdSave');
+  await p.$eval('#keysTxtBox', d => d.open = true); await p.fill('#keysTxt', tr0.ma + ': ' + 'ABCDABCDABCD | DSDS SDSD | 24 2 7 600'); await p.dispatchEvent('#keysTxt', 'change'); await p.click('#btnEdSave'); await require('./test_goi').luu(p);
   await p.evaluate(() => { const S = window.__app.S(); S.classes['10A2'] = Array.from({ length: 99 }, (_, i) => ({ stt: i + 1, ten: 'HS ' + (i + 1) })); S.cur = '10A2'; S.lops = ['10A2']; });
   await p.click('nav button[data-tab="tCham"]'); await p.setInputFiles('#fileIn', f0);
   await p.waitForFunction(() => window.__app.R().length > 0, null, { timeout: 60000 });

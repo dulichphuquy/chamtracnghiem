@@ -19,7 +19,7 @@ const ok = (c, m) => { console.log((c ? 'OK  ' : 'FAIL') + ' ' + m); if (!c) pro
   await p.locator('#stPts .banner').scrollIntoViewIfNeeded(); await p.screenshot({ path: out + '9a_tn7-thieu.png' });
   await p.fill('#stPts [data-pt=c1]', '40'); await p.dispatchEvent('#stPts [data-pt=c1]', 'change'); await p.waitForTimeout(200);
   t = await txt(); ok(/vượt/.test(t), 'Phần I 40 câu → báo vượt'); await p.locator('#stPts .banner').scrollIntoViewIfNeeded(); await p.screenshot({ path: out + '9_tn7-vuot.png' });
-  await p.click('#btnEdSave'); await p.waitForTimeout(300); ok(await p.isVisible('#stPts'), 'vượt → không cho lưu');
+  await p.click('#btnEdSave'); await require('./test_goi').luu(p); await p.waitForTimeout(300); ok(await p.isVisible('#stPts'), 'vượt → không cho lưu');
   await p.fill('#stPts [data-pt=c1]', '16'); await p.dispatchEvent('#stPts [data-pt=c1]', 'change'); await p.waitForTimeout(200);
   t = await txt(); ok(/✓ Tổng các phần 7/.test(t), 'Phần I 16 câu → đủ 7: ' + t.slice(-90));
   // đổi thang 10 → giữ tự luận 3

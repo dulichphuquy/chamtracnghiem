@@ -336,7 +336,7 @@
   const SB_IN = [], SB_RING = [];
   for (let a = -5; a <= 5; a++) for (let c = -5; c <= 5; c++) { const dx = a / 5 * 0.62, dy = c / 5 * 0.62; if (dx * dx + dy * dy <= 0.62 * 0.62 + 1e-12) SB_IN.push([dx, dy]); }
   for (let k = 0; k < 24; k++) { const an = k / 24 * Math.PI * 2; SB_RING.push([Math.cos(an), Math.sin(an)]); }
-  function sampleB(img, H, b, R) { // độ tối của 1 ô, có so với nền giấy quanh ô
+  function sampleB(img, H, b, R, nenMin) { // độ tối của 1 ô, có so với nền giấy quanh ô
     // ô nhỏ (vài mm) → phối cảnh quanh ô coi như affine: toạ độ ảnh = tâm + J·(dx, dy)
     const [cx, cy] = apply(H, b.x, b.y), [x1, y1] = apply(H, b.x + 1, b.y), [x2, y2] = apply(H, b.x, b.y + 1);
     const j0 = x1 - cx, j1 = x2 - cx, j2 = y1 - cy, j3 = y2 - cy, W = img.w, Hh = img.h, g = img.g, r = b.r;
@@ -347,7 +347,11 @@
     const ring = [];
     for (const [c, sn] of SB_RING) for (const rr of R) { const dx = c * r * rr, dy = sn * r * rr, xi = Math.round(cx + j0 * dx + j1 * dy), yi = Math.round(cy + j2 * dx + j3 * dy);
       if (xi >= 0 && yi >= 0 && xi < W && yi < Hh) ring.push(g[yi * W + xi]); }
-    ring.sort((p, q) => p - q); const bg = ring.length ? ring[Math.floor(ring.length * 0.75)] : 255;
+    ring.sort((p, q) => p - q); let bg = ring.length ? ring[Math.floor(ring.length * 0.75)] : 255;
+    // nenMin: nền quanh ô tối hơn hẳn các ô cùng câu → xem vòng rộng hơn: giấy ở đó sáng thì học sinh tô lem ra ngoài viền (lấy nền ở vòng rộng); vẫn tối thì là bóng đổ, giữ nguyên
+    if (nenMin) { const xa = []; for (const [c, sn] of SB_RING) for (const rr of [1.75, 1.95]) { const dx = c * r * rr, dy = sn * r * rr, xi = Math.round(cx + j0 * dx + j1 * dy), yi = Math.round(cy + j2 * dx + j3 * dy); if (xi >= 0 && yi >= 0 && xi < W && yi < Hh) xa.push(g[yi * W + xi]); }
+      xa.sort((p, q) => p - q); const nx = xa.length ? xa[Math.floor(xa.length * 0.75)] : bg; if (bg < nx * 0.85) bg = nx; }
+    sampleB.bg = bg;
     return Math.max(0, (bg - sum / n) / Math.max(bg, 30)) * 255;
   }
   function markScore(img, H, tp) { // ô đánh dấu chiều phải tối hơn nền xung quanh
@@ -361,7 +365,7 @@
     return s / tp.marks.pts.length;
   }
   // Mức nhận ô tô theo lựa chọn của thầy cô: mặc định / nhạt (bút chì) / rất nhạt
-  const INKS = { normal: { full: 0.55, amb: 0.25, light: 0.42, gap: 0.28, min: 0.32, noise: 0.2, er: 0.35 }, light: { full: 0.47, amb: 0.22, light: 0.34, gap: 0.24, min: 0.28, noise: 0.18, er: 0.32 }, vlight: { full: 0.4, amb: 0.18, light: 0.28, gap: 0.2, min: 0.24, noise: 0.15, er: 0.28 } };
+  const INKS = { normal: { full: 0.55, amb: 0.25, light: 0.42, gap: 0.28, min: 0.32, noise: 0.2, er: 0.35, ro: 0.4 }, light: { full: 0.47, amb: 0.22, light: 0.34, gap: 0.24, min: 0.28, noise: 0.18, er: 0.32, ro: 0.34 }, vlight: { full: 0.4, amb: 0.18, light: 0.28, gap: 0.2, min: 0.24, noise: 0.15, er: 0.28, ro: 0.29 } };
   let INK = INKS.normal;
   function setInk(k) { INK = INKS[k] || INKS.normal; }
   // Ô tô nhạt (bút chì mỏng, ảnh tối): một ô đậm vượt hẳn mọi ô còn lại trong câu → nhận ô đó, đánh dấu "nhạt" để thầy cô liếc lại
@@ -381,7 +385,8 @@
     // vết mờ dưới mức "có tô": chỉ hỏi khi nổi hẳn so với các ô còn lại (bụi chì, bóng in → coi là trống)
     if (a < INK.min) return a >= INK.amb && a - b >= 0.15 ? out('doubt', o[0][1]) : out('blank', -1);
     const lt = a < INK.full ? { light: true } : null;
-    if (b < INK.noise) return out('ok', o[0][1], lt);
+    // ro: tô nhạt nhưng vượt hẳn, các ô còn lại đều sạch → đọc chắc, không cần báo vàng (light vẫn giữ để camera đối chiếu các khung)
+    if (b < INK.noise) return out('ok', o[0][1], lt && a >= INK.ro ? { light: true, ro: true } : lt);
     const d = 1 - b / a;
     if (d >= REL.take) return out('ok', o[0][1], Object.assign({ erased: b >= INK.er }, lt, b >= INK.er ? { light: true } : null)); // ô kia ≥ 35%: vết tẩy chưa sạch
     if (d < REL.multi) return out('multi', -2, { pick2: [o[0][1], o[1][1]] });
@@ -721,9 +726,10 @@
     const R = tp.legacy ? [1.3, 1.45] : [1.15, 1.27];
     const imR = img.r ? { w: img.w, h: img.h, g: img.r } : img; // phiếu Bộ in màu hồng: đọc ô tô trên kênh đỏ (màu hồng gần như biến mất)
     const nhom = []; let ten = ['so', 0]; const la = (k, i, f) => { const t = ten; ten = [k, i]; const r = f(); ten = t; return r; }, nhin = bs => { if (bs[0] && bs[0].r) nhom.push(Object.assign(bs.slice(), { ten })); return bs; }; // các nhóm ô đã căn, để biết có chỗ nào bị che
-    const D = b => sampleB(imR, H, b, R), G = bs => nhin(typeof window !== "undefined" && window.__noAlign ? bs : alignGroup(img, H, bs, tp.align)).map(D);
+    // nền của một ô thấp dưới 0,85 lần nền sáng nhất trong cùng câu: có thể tô lem, đo lại nền
+    const GD = bs => { const bg = [], v = bs.map(b => { const x = sampleB(imR, H, b, R); bg.push(sampleB.bg); return x; }), m = Math.max(...bg) * 0.85; return v.map((x, i) => bg[i] < m ? sampleB(imR, H, bs[i], R, m) : x); }, D = b => sampleB(imR, H, b, R), G = bs => GD(nhin(typeof window !== "undefined" && window.__noAlign ? bs : alignGroup(img, H, bs, tp.align)));
     // phiếu Bộ: ô số nằm sát đường kẻ ô (dễ kéo lệch khi căn) – vị trí đã chính xác nhờ 58 vạch nên đọc thẳng
-    const GN = tp.official ? bs => bs.map(D) : G;
+    const GN = tp.official ? bs => GD(bs) : G;
     const regroup = (q, vals) => vals.reduce((a, v, i) => { (a[Math.floor(i / q[0].length)] = a[Math.floor(i / q[0].length)] || []).push(v); return a; }, []);
     let raw, fits = null, weak = [], share = 1;
     if (tp.official && !(typeof window !== 'undefined' && window.__noAlign)) {
@@ -742,12 +748,12 @@
       // Tỉ lệ ô tròn in sẵn thật sự thấy được viền ở đúng chỗ. Đúng vị trí: gần 1 dù ảnh nhạt, mờ; sai vị trí: chỉ khoảng một nửa.
       { const v = []; blks.forEach((bs, i) => { for (const b of bs) v.push(ringFit(img, H, [b], off[i].dx, off[i].dy)); });
         const m = [...v].sort((a, b) => a - b)[Math.floor(v.length * 0.6)]; share = m <= 3 ? 0 : v.filter(x => x > m * 0.4).length / v.length; }
-      let ib = 0; const F = (bs, o) => nhin(alignGroup(img, H, shift(bs, o))).map(D);
+      let ib = 0; const F = (bs, o) => GD(nhin(alignGroup(img, H, shift(bs, o))));
       const p1 = []; for (let k = 0; k < tp.p1.length; k += 10) { const blk = tp.p1.slice(k, k + 10), o = off[ib++]; blk.forEach((q, j) => p1.push(la('p1', k + j, () => F(q, o)))); }
       const p2 = []; for (let k = 0; k < tp.p2.length; k += 2) { const blk = tp.p2.slice(k, k + 2), o = off[ib++]; blk.forEach((q, j) => p2.push(la('p2', k + j, () => regroup(q, F(q.flat(), o))))); }
       // cột số: mỗi cột tô 1 ô → dời cột (dọc tới ±1,6 mm) sao cho ô đậm nhất nổi rõ nhất; cột trống không bị ảnh hưởng
       const NC = col => { let best = null; for (let i = -1; i <= 1; i++) for (let j = -9; j <= 9; j++) {
-        const v = shift(col, { dx: i * 0.36, dy: j * 0.18 }).map(D), o = v.slice().sort((a, b) => b - a), g = o[0] - o[1] - Math.abs(j) * 0.3;
+        const v = GD(shift(col, { dx: i * 0.36, dy: j * 0.18 })), o = v.slice().sort((a, b) => b - a), g = o[0] - o[1] - Math.abs(j) * 0.3;
         if (!best || g > best.g) best = { g, v }; } return best.v; };
       raw = { sbd: tp.sbd.map(NC), stt: [], ma: tp.ma.map(NC), lop: [], p1, p2,
         p3: tp.p3.map((q, i) => { const o = off[ib++]; return q.map(c => la('p3', i, () => F(c, o))); }) };
@@ -787,7 +793,9 @@
     if (stt === 0) { stt = null; sttState = 'doubt'; }
     if (Lp.val === 0) { Lp.val = null; Lp.state = 'doubt'; }
     const p1 = raw.p1.map(C), p2 = raw.p2.map(q => q.map(C));
-    const p3 = raw.p3.map((q, k) => { const cols = q.map(C); return Object.assign({ cols }, p3String(cols, tp.p3[k])); });
+    // yeu: số đọc ra được nhưng có cột chỉ hơi đậm (đọc chưa chắc, hoặc nhạt hẳn so với các cột khác của chính câu đó: bóng chữ in, khung camera nhoè) → báo thầy cô liếc lại, không tự đổi số
+    const yeuCot = cs => { const v = cs.filter(c => c.state === 'ok').map(c => [Math.max(...c.rs), c]), mx = Math.max(0, ...v.map(x => x[0])); return v.some(([a, c]) => c.light && (!c.ro || a < mx * 0.62)); };
+    const p3 = raw.p3.map((q, k) => { const cols = q.map(C), r = Object.assign({ cols }, p3String(cols, tp.p3[k])); if (r.state === 'ok' && yeuCot(cols)) r.yeu = true; return r; });
     // che: các nhóm (câu, cột số) có quá 30% ô tròn in sẵn không thấy viền (tay, tờ khác đè lên), dạng [phần, câu]. Không đổi cách đọc; camera chấm liên tục dùng để chờ.
     // Câu phần I, II đã đọc rõ đáp án thì không tính: viền các ô còn lại chỉ bị nhạt, không mất thông tin.
     let che = [];

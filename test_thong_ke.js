@@ -42,7 +42,7 @@ const chay = async mode => { const b = await chromium.launch(), ctx = await b.ne
   const cfg = { ex7: { tpl: 'bo25', ex: 1, n: 3, d: [.25, 1, .5], q: [12, 2, 4] }, l6: { tpl: 'bo25', n: 2, d: [.25, 1, .25], q: [12, 2, 4] }, l10: { tpl: 'tn20_4', n: 8, d: [.5, 0, 0], q: [20, 0, 0] }, l1: { tpl: 'tn20_4', n: 1, d: [.5, 0, 0], q: [20, 0, 0] } }[mode];
   await p.evaluate(c => window.__app.openEditor(null, true, { ten: 'Thử ' + c.tpl, tpl: c.tpl }), cfg);
   const k = c => 'ABCD'.repeat(9).slice(0, c.q[0]) + (c.q[1] ? ' | DSDS SDSD | 10 18,5 90 2' : '');
-  await p.$eval('#keysTxtBox', d => d.open = true); await p.fill('#keysTxt', [101, 102, 103, 104].map(m => m + ': ' + k(cfg)).join('\n')); await p.dispatchEvent('#keysTxt', 'change'); await p.click('#btnEdSave'); await p.waitForTimeout(300);
+  await p.$eval('#keysTxtBox', d => d.open = true); await p.fill('#keysTxt', [101, 102, 103, 104].map(m => m + ': ' + k(cfg)).join('\n')); await p.dispatchEvent('#keysTxt', 'change'); await p.click('#btnEdSave'); await require('./test_goi').luu(p); await p.waitForTimeout(300);
   if (await p.isVisible('#askModal')) await p.click('#askModal [data-ask="0"]');
   await p.evaluate(c => { const a = window.__app, S = a.S(), R = a.R(); let sd = 7; const rnd = () => (sd = sd * 16807 % 2147483647) / 2147483647;
     Object.assign(S.ptsBy[c.tpl] = S.ptsBy[c.tpl] || {}, { d1: c.d[0], d2: c.d[1], d3: c.d[2] }); const tp = TPL.get(c.tpl), cls = [];

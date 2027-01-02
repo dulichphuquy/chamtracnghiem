@@ -74,7 +74,7 @@
         <li><b>Trả lời ngắn</b> đọc sai: chạm ô TL trong bảng, gõ số (vd 600, -1,5; nút ± đổi dấu) rồi bấm ✔. Phía trên ô gõ là số app đọc từ ảnh; số gõ khác ô học sinh đã tô thì app <b>hỏi lại</b>. Bấm <b>Theo ảnh</b> để bỏ số đã sửa.</li>
         <li><b>Ảnh chưa định vị được</b> (app không tự tìm được 4 góc phiếu) hiện dưới nút chọn ảnh và là mục đầu trong khung <b>Rà soát lỗi</b>, kèm lý do: <b>Xem</b> ảnh, <b>✋ Chọn 4 góc</b> (chạm 4 vạch góc phiếu; phiếu scan nằm ngang thì bấm <b>⟳ Xoay</b> cho đứng thẳng trước) để chấm, hoặc <b>Bỏ</b>. Danh sách được lưu trên máy, tải lại trang vẫn còn; bài lưu xong thì ảnh tự ra khỏi danh sách.</li>
         <li>Bài đã đọc nhưng ảnh bị nghiêng, vòng tô lệch khỏi ô: mở bài, bấm <b>✋ Định vị lại 4 góc</b>, chạm 4 vạch đen ở góc phiếu rồi bấm Lưu. Chưa bấm Lưu thì bài cũ vẫn còn nguyên.</li>
-        <li><b>Khung Rà soát lỗi</b> (Chấm bài › Xem &amp; sửa): mỗi loại lỗi một mục kèm số bài, xếp theo thứ tự nên sửa (chưa rõ học sinh → trùng → mã đề → tô nhiều ô, tô mờ). Chạm mục để xem các bài: tô nhiều ô/tô mờ có ảnh cắt đúng câu và nút A B C D Trống để sửa ngay, hoặc <b>Giữ nguyên như máy đọc</b>; chưa rõ học sinh có ô gõ SBD. Mục nào xong thì tự ẩn. Nút <b>▶ Mở lần lượt</b> mở từng bài, Lưu là sang bài tiếp.</li>
+        <li><b>Khung Rà soát lỗi</b> (Chấm bài › Xem &amp; sửa): mỗi loại lỗi một mục kèm số bài, xếp theo thứ tự nên sửa (chưa rõ học sinh → trùng → mã đề → tô nhiều ô, tô mờ). Chạm mục để xem các bài: tô nhiều ô/tô mờ có ảnh cắt đúng câu và nút A B C D Trống để sửa ngay, hoặc <b>Giữ nguyên như máy đọc</b>; chưa rõ học sinh có ô gõ SBD. Trả lời ngắn có ảnh cả cột ô tô và ô gõ số để sửa tại chỗ. Câu <b>tô nhạt</b>, câu <b>bỏ trống</b> ở phần I, II cũng nằm trong khung này, xem rồi bấm giữ nguyên một lần cho cả nhóm. Mục nào xong thì tự ẩn. Nút <b>▶ Mở lần lượt</b> mở từng bài, Lưu là sang bài tiếp.</li>
         <li>Một em có 2 bài (tô trùng SBD với bạn): mở bài trùng, khung đỏ dưới tên hiện <b>đủ các bài cùng SBD</b> kèm ảnh cắt vùng SBD và mã đề. So số tô trên phiếu, bài nào app đọc sai thì gõ SBD đúng ở bài đó rồi bấm <b>Đổi</b> – bài còn lại hết trùng.</li>
         <li>Hai ảnh giống hệt nhau (phiếu bị scan 2 lần): app ghi rõ và có nút <b>🗑 Xoá bản thừa</b>.</li></ul>`],
       ['', 'Chấm lại, xem lại bài đã chấm', `<ul>
@@ -85,6 +85,11 @@
         <li><b>↻ Chấm lại cả lớp</b>: khi chấm nhầm đợt/lớp hoặc muốn chụp lại từ đầu.</li></ul>`]] },
     tKq: { t: 'Hướng dẫn trang Kết quả', s: [
       ['', 'Xem điểm', `<ul><li>Chọn <b>Năm học</b>, <b>Đợt chấm</b> và <b>Lớp</b> (hoặc <b>Tất cả lớp</b>). Bảng hiện điểm từng em; bấm vào một em để xem lại ảnh bài, sửa đáp án đã đọc.</li></ul>`],
+      ['', 'SBD tô sai một số', `<ul><li>Phiếu tô SBD không có trong danh sách hoặc trùng em khác: app gợi ý các em <b>còn thiếu bài</b> có SBD chỉ lệch một số. Đối chiếu tên trên phiếu rồi bấm vào tên để gán bài.</li></ul>`],
+      ['', 'Ghi đúng, tô sai', `<ul>
+        <li>App chấm theo <b>ô tô</b>. Em nào ghi đúng số mà tô nhầm ô thì câu đó chưa có điểm. Mục <b>Ghi đúng, tô sai?</b> ở cuối khung Rà soát lỗi gom các câu trả lời ngắn tô sai, kèm ảnh số em ghi; câu tô chỉ lệch đáp án một ô xếp lên đầu.</li>
+        <li>Từng câu: <b>Cho điểm</b> hoặc <b>Giữ nguyên</b>. Cả nhóm: <b>Chấp nhận hết</b> mở bảng xem nhanh để tick từng câu rồi mới cộng điểm; <b>Bỏ qua hết nhóm này</b> thì điểm giữ nguyên. Cả hai đều có nút <b>Hoàn tác</b>.</li>
+        <li>Câu được cộng có ghi trong nhật ký sửa và Excel: “GV chấp nhận theo số ghi”. Mục này không bắt buộc, và chỉ có ở phiếu Bộ (mẫu có ô ghi số).</li></ul>`],
       ['', 'Rà soát lỗi trước khi xuất', `<ul>
         <li>Ô <b>Rà soát lỗi</b> đếm từng loại: STT lỗi, trùng STT, mã đề lỗi, câu nghi ngờ, tô nhiều ô… Ô đỏ nên sửa hết; ô vàng nên xem qua.</li>
         <li>Bấm vào một loại để chỉ hiện các bài đó, rồi bấm từng bài để sửa.</li>
