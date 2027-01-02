@@ -1390,7 +1390,7 @@
     const v0 = $('#rsCls').value, cls = opts.includes(v0) || (v0 === ALL && opts.length > 1) ? v0 : opts.includes(S.cur) ? S.cur : opts[0] || '';
     $('#rsCls').innerHTML = (opts.map(c => `<option ${c === cls ? 'selected' : ''}>${esc(c)}</option>`).join('') + (opts.length > 1 ? `<option value="${ALL}" ${cls === ALL ? 'selected' : ''}>Tất cả lớp (${opts.length})</option>` : '')) || '<option value="">(chưa có lớp)</option>';
     const all = cls === ALL, clsL = all ? opts : cls ? [cls] : [];
-    $('#btnXlsx').style.display = $('#btnImgs').style.display = all ? 'none' : '';
+    $('#btnImgs').style.display = all || opts.length < 2 && !isPhone() ? 'none' : ''; // đợt chỉ có một danh sách: trùng với Ảnh cả đợt (điện thoại vẫn cần để lưu từng ảnh)
     // kì thi chung: lọc theo lớp / phòng
     const exR = !all && isExam(cls), sub = exR ? subOpts(cls) : [];
     $('#rsSubL').style.display = exR ? '' : 'none';
@@ -1714,7 +1714,7 @@
     if (dup) rows.push([tkO(`⚠ Có ${dup} bài trùng hoặc chưa rõ học sinh đang tính trong bảng này – xử lý xong ở app rồi xuất lại`, 'w')]);
     const S3 = cauSai(sh.sc || []); if (S3.length) { rows.push([''], [tkO('CÂU SAI NHIỀU NHẤT' + ten + ' (theo từng mã đề)', 't')]); S3.forEach((c, i) => rows.push([tkO(`${i + 1}. Mã ${pad3(c.ma)}, ${c.lab}: ${c.sai}/${c.n} em sai`)])); }
     const q2 = iTo >= 0 ? { T: rg(iTo), vals: [] } : tong && { T: tong.T, L: tong.all ? null : tong.L, C: `"${String(sh.lop).replace(/"/g, '""')}"`, vals: [] };
-    if (q2) bang(`THỐNG KÊ TỔNG ĐIỂM CẢ BÀI (tối đa 10 điểm)${ten} – tự tính khi nhập điểm tự luận${iTo >= 0 ? '' : ' ở trang Tong hop'}`, q2, 10);
+    if (q2) bang(`THỐNG KÊ TỔNG ĐIỂM CẢ BÀI (tối đa 10 điểm)${ten} – tự tính khi nhập điểm tự luận${tong ? ' ở trang Tong hop' : ''}`, q2, 10);
     return sh;
   }
   // cuối trang tổng: bảng so các lớp (mỗi lớp 1 dòng + dòng Chung); lớp trung bình cao nhất tô xanh, thấp nhất tô cam
@@ -1758,15 +1758,10 @@
     if (n1) rows.push(['Phần I: mỗi câu đúng ' + fmt(P.d1) + ' điểm']);
     if (nq) rows.push(['Phần II (Đ/S, D = Đúng, S = Sai): mỗi câu tối đa ' + fmt(P.d2) + ' điểm; ' + (P.d2mode === 'deu' ? 'mỗi ý đúng ' + fmt(P.d2 / 4) + ' điểm' : 'đúng 1/2/3/4 ý được ' + [1, 2, 3, 4].map(k => fmt(BO[k] * P.d2)).join('/') + ' điểm (theo Bộ)')]);
     if (n3) rows.push(['Phần III (trả lời ngắn): mỗi câu đúng ' + fmt(P.d3) + ' điểm, chấm theo ô tô trên phiếu']);
-    if (tnMax) rows.push(['Điểm trắc nghiệm tối đa: ' + fmt(tnMax) + (tnMax < 10 - 1e-9 ? '; tự luận ' + fmt(10 - tnMax) + ' điểm – thầy cô điền vào cột vàng "Điểm tự luận" ở trang Tong hop, cột Tổng tự cộng' : '')]);
+    if (tnMax) rows.push(['Điểm trắc nghiệm tối đa: ' + fmt(tnMax) + (tnMax < 10 - 1e-9 ? '; tự luận ' + fmt(10 - tnMax) + ' điểm – thầy cô điền vào cột vàng "Điểm tự luận" ở trang Tong hop, cột Tổng tự cộng, trang từng lớp tự hiện theo' : '')]);
     rows.push(['Màu ở trang từng lớp: xanh = đúng, đỏ = sai hoặc tô nhiều ô (*), cam = bỏ trống; ? = tô chưa rõ']);
     return { name: 'Dap an', rows, hd: 1, fc: 1 };
   }
-  $('#btnXlsx').onclick = () => {
-    const cls = $('#rsCls').value; if (!cls || cls === ALL) return toast('Chọn một lớp', 1);
-    const d = clsData(cls), pg = d.sheets || [{ name: 'Diem', lop: cls, sc: d.sc, rows: d.rows, hd: 1, fc: 2 }], tk = statSheet(pg[0].rows, d.tnMax, d.tl, pg[0].name), sheets = pg.map(s => s.lop ? themTK(s, d.tnMax) : themSoLop(s, d.tnMax)); sheets.splice(1, 0, tk); const all = sheets.concat(suaSheet([cls]), [keySheet(d.tnMax)]);
-    download(xlsx(null, all), `Diem_${fnSafe(cls)}_${fnSafe(S.ten)}.xlsx`);
-  };
   // Phân tích câu cả đợt: mỗi mã đề, mỗi câu – % đúng chung và từng lớp
   function qRows() {
     const keys = keysOf(S.tpl), lops = [...new Set(R.map(r => r.cls))].sort(cmpVi), P = ptsOf(S.tpl);
@@ -1849,6 +1844,16 @@
     if (rows.length === 1) rows.push(['', '', '', 'Không còn bài nào cần xem lại']);
     return { name: 'Can xem lai', rows, hd: 1, fc: 4 };
   }
+  // trang từng lớp của Excel cả đợt: đề có tự luận thì thêm cột Điểm tự luận + Tổng, tự lấy từ trang Tong hop theo SBD (hoặc Lớp + STT).
+  // Chỉ nhập ở một nơi để hai trang không lệch nhau; dò theo SBD nên sắp xếp lại trang Tong hop vẫn đúng.
+  function themTuLuan(sh, HT, vung) {
+    const H = sh.rows[0].map(String), iT = H.indexOf('Điểm'), iG = H.indexOf('Ghi chú'), tim = t => HT.findIndex(h => h.startsWith(t)), iTL = tim('Điểm tự luận');
+    if (iT < 0 || iTL < 0) return sh;
+    const khoa = (H.includes('SBD') && HT.includes('SBD') ? ['SBD'] : ['Lớp', 'STT']).map(k => `${vung(HT.indexOf(k))},$${colL(H.indexOf(k))}{r}`).join(',');
+    sh.rows = sh.rows.map((r, i) => { const a = r.slice(), co = i && typeof r[iT] === 'number'; if (!i) a[iT] = HT[tim('Điểm TN')];
+      a.splice(iT + 1, 0, i ? co ? { f: `IFERROR(AVERAGEIFS(${vung(iTL)},${khoa}),"")`, v: '' } : '' : HT[iTL], i ? co ? { f: 'IF([Điểm tự luận]{r}="","",ROUND([Điểm TN]{r}+[Điểm tự luận]{r},2))', v: '' } : '' : HT[tim('Tổng')]); return a; });
+    return sh;
+  }
   // Excel cả đợt: Tổng hợp (điểm từng phần, tự luận, tổng) + Thống kê + Cần xem lại + mỗi lớp 1 trang (từng câu, tô màu) + Đáp án + Phân tích câu
   async function dotBook(d) {
     const sheets = withDot(d, () => {
@@ -1861,6 +1866,7 @@
       const det = [].concat(...lops.map(c => { const x = clsData(c, { tl: false }); return x.sheets ? x.sheets.map((s, i) => Object.assign({}, s, { name: uniq(i ? s.name : 'Chi tiet ' + c) })) : [{ name: uniq('Lop ' + c), lop: c, sc: x.sc, rows: x.rows, hd: 1, fc: 2 }]; }));
       // thống kê: thêm sau khi trang Thong ke đã lấy vùng dữ liệu (chỉ gồm các dòng học sinh)
       const st = statSheet(tong, tnMax, tl, 'Tong hop'), HT = tong[0].map(String), iTo = HT.findIndex(h => h.startsWith('Tổng')), rT = i => `'Tong hop'!$${colL(i)}$2:$${colL(i)}$${tong.length}`, TG = iTo >= 0 ? { L: rT(HT.indexOf('Lớp')), T: rT(iTo) } : null;
+      if (TG) det.forEach(s => themTuLuan(s, HT, rT));
       det.forEach(s => themTK(s, tnMax, s.lop ? TG : TG && lops.length === 1 ? Object.assign({ all: 1 }, TG) : null)); const tg = themSoLop({ name: 'Tong hop', rows: tong, hd: 1, fc: ex ? 3 : 2 }, tnMax);
       // phân tích trình bày như trên app: trang chung ở đầu, trang "PT …" ngay sau trang điểm của lớp đó, từng mã đề ở cuối
       const bai = R.filter(r => r.tpl === S.tpl).map(r => ({ r, s: score(r) })).filter(x => x.s.hasKey), pt = bai.length ? trangPhanTich(phanTich(bai)) : { dau: [], lop: new Map(), ma: [], so: [] };
@@ -1868,6 +1874,33 @@
     });
     if (!sheets) return toast('Đợt này chưa có bài nào', 1);
     download(await xlsxNen(sheets), `Diem_${fnSafe(d.nam)}_${fnSafe(d.ten)}.xlsx`);
+  }
+  // Mỗi lớp 1 file Excel riêng để gửi giáo viên từng lớp (không có điểm lớp khác): điểm + thống kê, phân tích riêng lớp đó, đáp án.
+  // Kì thi chung chia theo lớp thật của học sinh. Nhiều lớp thì gói trong 1 file .zip.
+  async function lopBooks(d, san) { // san: lớp đang xem, chọn sẵn trong khung hỏi
+    const L = withDot(d, () => {
+      const out = [], cs = [...new Set(R.map(r => r.cls))].sort(cmpVi);
+      cs.forEach(c => { const x = clsData(c); (x.sheets ? x.sheets.slice(1) : [{ name: ('Lop ' + c).replace(/[\[\]:*?\/\\]/g, '-').slice(0, 31), lop: c, sc: x.sc, rows: x.rows, hd: 1, fc: 2 }]).forEach(s => { if (s.sc.length) out.push({ c, s, ten: s.lop, tnMax: x.tnMax }); }); });
+      const trong = new Set(out.flatMap(o => o.s.sc.map(x => x.r.id))); return { ds: out, sot: R.filter(r => !trong.has(r.id)).length };
+    });
+    if (!L.ds.length) return toast('Đợt này chưa có bài nào của lớp nào', 1);
+    const nhieu = new Set(L.ds.map(o => o.ten)).size < L.ds.length, ten = o => nhieu && o.c !== o.ten ? o.c + ' ' + o.ten : o.ten; let chon = L.ds;
+    if (L.ds.length > 1 || L.sot) {
+      const k = await ask(`<h3>Excel từng lớp, mỗi lớp 1 file</h3><p class="help">Mỗi file chỉ có điểm, thống kê và phân tích của lớp đó, gửi cho giáo viên lớp nào cũng không thấy điểm lớp khác.</p><label>Tải <select id="lopFile"><option value="">Tất cả ${L.ds.length} lớp (1 file .zip)</option>${L.ds.map((o, i) => `<option value="${i}" ${o.ten === san ? 'selected' : ''}>${esc(ten(o))} – ${o.s.sc.length} bài</option>`).join('')}</select></label>` +
+        (L.sot ? `<p class="help bad">Còn <b>${L.sot}</b> bài trùng hoặc chưa rõ học sinh, không nằm trong file lớp nào. Nên xử lý ở Rà soát lỗi trước.</p>` : ''), ['⬇ Tải về', 'Huỷ']);
+      if (k !== 0) return; const v = $('#lopFile').value; if (v !== '') chon = [L.ds[+v]];
+    }
+    toast('Đang làm file từng lớp…'); await new Promise(r => setTimeout(r, 30)); const files = [], da = new Set();
+    for (const o of chon) {
+      const sheets = withDot(d, () => { const bai = o.s.sc.filter(x => x.r.tpl === S.tpl && x.s.hasKey), pt = bai.length ? trangPhanTich(phanTich(bai)) : { dau: [], ma: [], so: [] };
+        const tk = statSheet(o.s.rows, o.tnMax, o.s.rows[0].some(h => String(h).startsWith('Tổng')), o.s.name), nk = suaSheet([o.c]).map(s => Object.assign(s, { rows: s.rows.filter((r, i) => !i || r[0] === o.ten) })).filter(s => s.rows.length > 1);
+        return [themTK(Object.assign({}, o.s, { rows: o.s.rows.slice() }), o.tnMax), tk, ...pt.dau, ...nk, keySheet(o.tnMax), ...pt.ma, ...pt.so]; });
+      let n = `Diem_${fnSafe(ten(o))}_${fnSafe(d.ten)}`, k = 2; while (da.has(n.toLowerCase())) n = `Diem_${fnSafe(ten(o))}_${k++}_${fnSafe(d.ten)}`; da.add(n.toLowerCase());
+      files.push({ name: n + '.xlsx', blob: await xlsxNen(sheets) });
+    }
+    if (files.length === 1) return download(files[0].blob, files[0].name);
+    const zs = []; for (const f of files) zs.push({ name: f.name, data: new Uint8Array(await f.blob.arrayBuffer()) });
+    download(zip(zs), `Diem_tung_lop_${fnSafe(d.ten)}.zip`);
   }
   // Ảnh bài đã chấm: cả đợt (mỗi lớp 1 thư mục trong file .zip) hoặc 1 lớp
   async function dotImgs(d, onlyCls) {
@@ -1891,7 +1924,8 @@
   $('#btnImgs').onclick = () => { const cls = $('#rsCls').value; if (!cls || cls === ALL) return toast('Chọn một lớp', 1); dotImgs(snapCur(), cls); };
   $('#btnImgsDot').onclick = () => dotImgs(snapCur());
   $('#btnXlsxDot').onclick = () => dotBook(snapCur());
-  if (isPhone()) { $('#btnImgs').textContent = '📤 Gửi / lưu ảnh bài đã chấm (file .zip gửi Zalo, hoặc lưu vào Ảnh)'; $('#rvDl').textContent = 'Lưu ảnh'; }
+  $('#btnXlsxTung').onclick = () => { const c = $('#rsCls').value, s = $('#rsSub').value; lopBooks(snapCur(), s && s[0] === 'L' && isExam(c) ? s.slice(2) : ''); };
+  if (isPhone()) { $('#btnImgs small').textContent = 'gửi Zalo, lưu vào Ảnh'; $('#rvDl').textContent = 'Lưu ảnh'; }
 
   // ---------------- THIẾT LẬP ----------------
   function capOf(tp) { return { n1: tp.p1.length, n2: tp.p2.length, n3: tp.p3.length }; }
@@ -3195,7 +3229,7 @@
       h += `<div class="card dc"><h3>${esc(d.ten)}<br><small>${esc(tplName(d.tpl))} · tạo ${day(d.created)} · chấm xong ${day(d.saved)}</small></h3>
         <div class="help">${d.R.length} bài · ${st.length} lớp · ảnh: ${ni ? ni + ' ảnh, ' + MB(nb) : 'không còn ảnh'}</div>
         <table class="chk"><thead><tr><th>Lớp</th><th>Bài</th><th>Điểm TB</th><th></th></tr></thead><tbody>${st.map(([c, n, tb, ns]) => `<tr><td><b>${esc(c)}</b></td><td>${n}${ns ? '/' + ns : ''}</td><td>${tb != null ? fmt(tb) : '–'}</td><td><button data-ls="lop" data-c="${esc(c)}" data-id="${d.id}">${LSV === c ? 'Thu gọn' : 'Xem'}</button></td></tr>` + (LSV === c ? `<tr><td colspan="4">${lsClass(d, c)}</td></tr>` : '')).join('')}</tbody></table>
-        <div class="acts"><button data-ls="xlsx" data-id="${d.id}">⬇ Excel cả đợt</button><button data-ls="pdf" data-id="${d.id}">⬇ PDF</button><button data-ls="html" data-id="${d.id}">⬇ HTML</button><button data-ls="imgs" data-id="${d.id}" ${ni ? '' : 'disabled'}>⬇ Ảnh cả đợt</button><button class="go" data-ls="open" data-id="${d.id}">📂 Mở lại</button><button data-ls="noimg" data-id="${d.id}" ${ni ? '' : 'disabled'}>🖼 Xoá ảnh, giữ điểm</button><button class="del" data-ls="del" data-id="${d.id}">🗑 Xoá đợt</button></div>
+        <div class="acts"><button data-ls="xlsx" data-id="${d.id}">⬇ Excel cả đợt</button><button data-ls="tung" data-id="${d.id}">⬇ Excel từng lớp</button><button data-ls="pdf" data-id="${d.id}">⬇ PDF</button><button data-ls="html" data-id="${d.id}">⬇ HTML</button><button data-ls="imgs" data-id="${d.id}" ${ni ? '' : 'disabled'}>⬇ Ảnh cả đợt</button><button class="go" data-ls="open" data-id="${d.id}">📂 Mở lại</button><button data-ls="noimg" data-id="${d.id}" ${ni ? '' : 'disabled'}>🖼 Xoá ảnh, giữ điểm</button><button class="del" data-ls="del" data-id="${d.id}">🗑 Xoá đợt</button></div>
         <p class="help">Mở lại: đợt trở về Thiết lập › Đợt chấm (Đang chấm) để chấm thêm, chấm lại hoặc sửa đáp án.</p></div>`;
     } else {
       if (!dots.length) h += `<div class="card"><p class="help">Năm học ${esc(sel)} chưa có đợt nào chấm xong.</p></div>`;
@@ -3204,7 +3238,7 @@
         h += `<div class="card dc"><h3>${esc(d.ten)}<br><small>${esc(tplName(d.tpl))} · tạo ${day(d.created)} · chấm xong ${day(d.saved)}</small></h3>
           <div class="help">${d.R.length} bài · ảnh: ${ni ? ni + ' ảnh, ' + MB(nb) : 'không còn ảnh'}</div>
           <div class="lsl">${st.map(([c, n, tb]) => `<span><b>${esc(c)}</b>: ${n} bài${tb != null ? ' · TB ' + fmt(tb) : ''}</span>`).join('') || '<span>chưa có bài</span>'}</div>
-          <div class="acts"><button class="go" data-ls="see" data-id="${d.id}">Xem từng lớp</button><button data-ls="xlsx" data-id="${d.id}">⬇ Excel</button><button data-ls="pdf" data-id="${d.id}">⬇ PDF</button><button data-ls="html" data-id="${d.id}">⬇ HTML</button><button data-ls="open" data-id="${d.id}">📂 Mở lại</button><button class="del" data-ls="del" data-id="${d.id}">🗑 Xoá</button></div></div>`;
+          <div class="acts"><button class="go" data-ls="see" data-id="${d.id}">Xem từng lớp</button><button data-ls="xlsx" data-id="${d.id}">⬇ Excel</button><button data-ls="tung" data-id="${d.id}">⬇ Excel từng lớp</button><button data-ls="pdf" data-id="${d.id}">⬇ PDF</button><button data-ls="html" data-id="${d.id}">⬇ HTML</button><button data-ls="open" data-id="${d.id}">📂 Mở lại</button><button class="del" data-ls="del" data-id="${d.id}">🗑 Xoá</button></div></div>`;
       });
       if (dots.length) h += `<button class="big sec" data-ls="noimgAll">🖼 Xoá ảnh mọi đợt đã xong của năm ${esc(sel)} (giữ điểm)</button>`;
     }
@@ -3224,6 +3258,7 @@
     if (act === 'see') { $('#lsDot').value = d.id; LSV = ''; return renderHistory(); }
     if (act === 'lop') { LSV = LSV === b.dataset.c ? '' : b.dataset.c; return renderHistory(); }
     if (act === 'xlsx') return dotBook(d);
+    if (act === 'tung') return lopBooks(d);
     if (act === 'html' || act === 'pdf') {
       const h = withDot(d, () => { const b = R.filter(r => r.tpl === S.tpl).map(r => ({ r, s: score(r) })).filter(x => x.s.hasKey); return b.length ? baoCaoHtml(phanTich(b)) : ''; });
       if (h && act === 'pdf') return inBaoCao(h, `Bao_cao_${fnSafe(d.nam)}_${fnSafe(d.ten)}`);

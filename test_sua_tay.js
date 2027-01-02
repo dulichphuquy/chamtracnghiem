@@ -40,9 +40,9 @@ const ok = (c, m) => { console.log((c ? 'OK  ' : 'FAIL') + ' ' + m); if (!c) pro
   // bài sửa từ bản cũ: có số sửa mà không có nhật ký
   await p.evaluate(() => { const r = window.__app.R()[0]; r.ov.p3s[3] = '2'; delete r.nk['p3:3']; }); await open('p3:3'); ok(/bỏ trống → 2 \(sửa từ bản cũ/.test(await T('#rvPick .suaLog')), 'bài sửa từ bản cũ: ' + await T('#rvPick .suaLog'));
   await p.click('#rvSave'); await p.waitForTimeout(400);
-  for (const [sel, nm] of [['#btnXlsx', 'Excel lớp']]) {
+  for (const [sel, nm] of [['#btnXlsxDot', 'Excel cả đợt']]) {
     await p.selectOption('#rsCls', '10A2').catch(() => { }); const [d] = await Promise.all([p.waitForEvent('download'), p.click(sel)]); const f = (out || '/tmp/') + 'sua_tay.xlsx'; await d.saveAs(f);
-    const z = fs.readFileSync(f).toString('utf8'); ok(/name="Nhat ky sua"/.test(z), nm + ' có trang Nhat ky sua'); ok(/✎ [^<]*TL3: 6, \(tô sai dạng\) → 60/.test(z), 'cột Sửa tay ghi rõ TL3'); ok(/không có \(sửa từ bản cũ\)/.test(z), 'dòng bản cũ ghi không có giờ');
+    const z = require('child_process').execFileSync('unzip', ['-p', f], { maxBuffer: 1 << 28 }).toString(); ok(/name="Nhat ky sua"/.test(z), nm + ' có trang Nhat ky sua'); ok(/✎ [^<]*TL3: 6, \(tô sai dạng\) → 60/.test(z), 'cột Sửa tay ghi rõ TL3'); ok(/không có \(sửa từ bản cũ\)/.test(z), 'dòng bản cũ ghi không có giờ');
   }
   // tải lại trang: nhật ký còn nguyên
   await p.reload(); await p.waitForTimeout(500); r = await rec(); ok(r.nk && r.nk['p3:2'] && r.nk['p1:0'], 'tải lại trang: nhật ký còn');

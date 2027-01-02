@@ -39,9 +39,9 @@ const ok = (c, m) => { console.log((c ? 'OK  ' : 'FAIL') + ' ' + m); if (!c) pro
   await p.selectOption('#rsSub', 'L:10A1'); const n1 = await p.$$eval('#rsTable tr[data-id]', x => x.length); const sum = await p.textContent('#rsSum');
   ok(n1 === 3 && /3\/6/.test(sum.replace(/\s/g, '')), 'lọc lớp 10A1: ' + n1 + ' bài · ' + sum.slice(0, 40));
   await p.selectOption('#rsSub', '');
-  const [dl] = await Promise.all([p.waitForEvent('download'), p.click('#btnXlsx')]); const xf = '/tmp/claude-0/exam_test.xlsx'; await dl.saveAs(xf);
+  const [dl] = await Promise.all([p.waitForEvent('download'), p.click('#btnXlsxDot')]); const xf = '/tmp/claude-0/exam_test.xlsx'; await dl.saveAs(xf);
   const wb = execSync(`unzip -p ${xf} xl/workbook.xml`).toString(); const names = [...wb.matchAll(/name="([^"]+)"/g)].map(m => m[1]);
-  ok(names.join('|') === 'Ca khoi|Thong ke|Lop 10A1|Lop 10A2|Lop 10A3|Dap an', 'Excel: ' + names.join(', '));
+  ok(['Tong hop', 'Lop 10A1', 'Lop 10A2', 'Lop 10A3', 'Dap an'].every(n => names.includes(n)), 'Excel: ' + names.join(', '));
   // mở 1 bài: tên có SBD, lớp, phòng
   await p.evaluate(() => [...document.querySelectorAll('#rsTable tr[data-id]')].find(t => t.cells[0].textContent.trim() !== '?').click()); await p.waitForTimeout(300); ok(/SBD .* lớp .* phòng/.test(await p.textContent('#rvName')), 'màn hình bài: ' + (await p.textContent('#rvName')));
   await p.click('#rvSave');
