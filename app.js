@@ -1390,7 +1390,7 @@
     const v0 = $('#rsCls').value, cls = opts.includes(v0) || (v0 === ALL && opts.length > 1) ? v0 : opts.includes(S.cur) ? S.cur : opts[0] || '';
     $('#rsCls').innerHTML = (opts.map(c => `<option ${c === cls ? 'selected' : ''}>${esc(c)}</option>`).join('') + (opts.length > 1 ? `<option value="${ALL}" ${cls === ALL ? 'selected' : ''}>Tất cả lớp (${opts.length})</option>` : '')) || '<option value="">(chưa có lớp)</option>';
     const all = cls === ALL, clsL = all ? opts : cls ? [cls] : [];
-    $('#btnXlsx').style.display = $('#btnImgs').style.display = all ? 'none' : '';
+    $('#btnImgs').style.display = all || opts.length < 2 && !isPhone() ? 'none' : ''; // đợt chỉ có một danh sách: trùng với Ảnh cả đợt (điện thoại vẫn cần để lưu từng ảnh)
     // kì thi chung: lọc theo lớp / phòng
     const exR = !all && isExam(cls), sub = exR ? subOpts(cls) : [];
     $('#rsSubL').style.display = exR ? '' : 'none';
@@ -1762,11 +1762,6 @@
     rows.push(['Màu ở trang từng lớp: xanh = đúng, đỏ = sai hoặc tô nhiều ô (*), cam = bỏ trống; ? = tô chưa rõ']);
     return { name: 'Dap an', rows, hd: 1, fc: 1 };
   }
-  $('#btnXlsx').onclick = () => {
-    const cls = $('#rsCls').value; if (!cls || cls === ALL) return toast('Chọn một lớp', 1);
-    const d = clsData(cls), pg = d.sheets || [{ name: 'Diem', lop: cls, sc: d.sc, rows: d.rows, hd: 1, fc: 2 }], tk = statSheet(pg[0].rows, d.tnMax, d.tl, pg[0].name), sheets = pg.map(s => s.lop ? themTK(s, d.tnMax) : themSoLop(s, d.tnMax)); sheets.splice(1, 0, tk); const all = sheets.concat(suaSheet([cls]), [keySheet(d.tnMax)]);
-    download(xlsx(null, all), `Diem_${fnSafe(cls)}_${fnSafe(S.ten)}.xlsx`);
-  };
   // Phân tích câu cả đợt: mỗi mã đề, mỗi câu – % đúng chung và từng lớp
   function qRows() {
     const keys = keysOf(S.tpl), lops = [...new Set(R.map(r => r.cls))].sort(cmpVi), P = ptsOf(S.tpl);
@@ -1882,7 +1877,7 @@
   }
   // Mỗi lớp 1 file Excel riêng để gửi giáo viên từng lớp (không có điểm lớp khác): điểm + thống kê, phân tích riêng lớp đó, đáp án.
   // Kì thi chung chia theo lớp thật của học sinh. Nhiều lớp thì gói trong 1 file .zip.
-  async function lopBooks(d) {
+  async function lopBooks(d, san) { // san: lớp đang xem, chọn sẵn trong khung hỏi
     const L = withDot(d, () => {
       const out = [], cs = [...new Set(R.map(r => r.cls))].sort(cmpVi);
       cs.forEach(c => { const x = clsData(c); (x.sheets ? x.sheets.slice(1) : [{ name: ('Lop ' + c).replace(/[\[\]:*?\/\\]/g, '-').slice(0, 31), lop: c, sc: x.sc, rows: x.rows, hd: 1, fc: 2 }]).forEach(s => { if (s.sc.length) out.push({ c, s, ten: s.lop, tnMax: x.tnMax }); }); });
@@ -1891,14 +1886,15 @@
     if (!L.ds.length) return toast('Đợt này chưa có bài nào của lớp nào', 1);
     const nhieu = new Set(L.ds.map(o => o.ten)).size < L.ds.length, ten = o => nhieu && o.c !== o.ten ? o.c + ' ' + o.ten : o.ten; let chon = L.ds;
     if (L.ds.length > 1 || L.sot) {
-      const k = await ask(`<h3>Excel từng lớp, mỗi lớp 1 file</h3><p class="help">Mỗi file chỉ có điểm, thống kê và phân tích của lớp đó, gửi cho giáo viên lớp nào cũng không thấy điểm lớp khác.</p><label>Tải <select id="lopFile"><option value="">Tất cả ${L.ds.length} lớp (1 file .zip)</option>${L.ds.map((o, i) => `<option value="${i}">${esc(ten(o))} – ${o.s.sc.length} bài</option>`).join('')}</select></label>` +
+      const k = await ask(`<h3>Excel từng lớp, mỗi lớp 1 file</h3><p class="help">Mỗi file chỉ có điểm, thống kê và phân tích của lớp đó, gửi cho giáo viên lớp nào cũng không thấy điểm lớp khác.</p><label>Tải <select id="lopFile"><option value="">Tất cả ${L.ds.length} lớp (1 file .zip)</option>${L.ds.map((o, i) => `<option value="${i}" ${o.ten === san ? 'selected' : ''}>${esc(ten(o))} – ${o.s.sc.length} bài</option>`).join('')}</select></label>` +
         (L.sot ? `<p class="help bad">Còn <b>${L.sot}</b> bài trùng hoặc chưa rõ học sinh, không nằm trong file lớp nào. Nên xử lý ở Rà soát lỗi trước.</p>` : ''), ['⬇ Tải về', 'Huỷ']);
       if (k !== 0) return; const v = $('#lopFile').value; if (v !== '') chon = [L.ds[+v]];
     }
     toast('Đang làm file từng lớp…'); await new Promise(r => setTimeout(r, 30)); const files = [], da = new Set();
     for (const o of chon) {
       const sheets = withDot(d, () => { const bai = o.s.sc.filter(x => x.r.tpl === S.tpl && x.s.hasKey), pt = bai.length ? trangPhanTich(phanTich(bai)) : { dau: [], ma: [], so: [] };
-        return [themTK(Object.assign({}, o.s, { rows: o.s.rows.slice() }), o.tnMax), ...pt.dau, keySheet(o.tnMax), ...pt.ma, ...pt.so]; });
+        const tk = statSheet(o.s.rows, o.tnMax, o.s.rows[0].some(h => String(h).startsWith('Tổng')), o.s.name), nk = suaSheet([o.c]).map(s => Object.assign(s, { rows: s.rows.filter((r, i) => !i || r[0] === o.ten) })).filter(s => s.rows.length > 1);
+        return [themTK(Object.assign({}, o.s, { rows: o.s.rows.slice() }), o.tnMax), tk, ...pt.dau, ...nk, keySheet(o.tnMax), ...pt.ma, ...pt.so]; });
       let n = `Diem_${fnSafe(ten(o))}_${fnSafe(d.ten)}`, k = 2; while (da.has(n.toLowerCase())) n = `Diem_${fnSafe(ten(o))}_${k++}_${fnSafe(d.ten)}`; da.add(n.toLowerCase());
       files.push({ name: n + '.xlsx', blob: await xlsxNen(sheets) });
     }
@@ -1928,8 +1924,8 @@
   $('#btnImgs').onclick = () => { const cls = $('#rsCls').value; if (!cls || cls === ALL) return toast('Chọn một lớp', 1); dotImgs(snapCur(), cls); };
   $('#btnImgsDot').onclick = () => dotImgs(snapCur());
   $('#btnXlsxDot').onclick = () => dotBook(snapCur());
-  $('#btnXlsxTung').onclick = () => lopBooks(snapCur());
-  if (isPhone()) { $('#btnImgs').textContent = '📤 Gửi / lưu ảnh bài đã chấm (file .zip gửi Zalo, hoặc lưu vào Ảnh)'; $('#rvDl').textContent = 'Lưu ảnh'; }
+  $('#btnXlsxTung').onclick = () => { const c = $('#rsCls').value, s = $('#rsSub').value; lopBooks(snapCur(), s && s[0] === 'L' && isExam(c) ? s.slice(2) : ''); };
+  if (isPhone()) { $('#btnImgs small').textContent = 'gửi Zalo, lưu vào Ảnh'; $('#rvDl').textContent = 'Lưu ảnh'; }
 
   // ---------------- THIẾT LẬP ----------------
   function capOf(tp) { return { n1: tp.p1.length, n2: tp.p2.length, n3: tp.p3.length }; }

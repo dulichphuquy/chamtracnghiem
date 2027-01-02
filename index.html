@@ -278,7 +278,8 @@
 .xuat button:hover{background:var(--soft);border-color:var(--pri)}
 .xuat i{flex:none;font:700 12px/1 Arial,sans-serif;color:#fff;border-radius:6px;padding:11px 7px;letter-spacing:.5px}
 .xuat b{display:block;font-size:16px}.xuat small{display:block;color:var(--mutd);font-size:13px;line-height:1.3}
-@media(max-width:560px){.xuat{gap:8px}.xuat button{flex-direction:column;justify-content:flex-start;gap:7px;text-align:center;padding:12px 4px}.xuat small{font-size:12px}}
+.xuat.hai{grid-template-columns:repeat(2,1fr);margin-bottom:0}#btnImgsDot:has(+[style*="none"]){grid-column:span 2}.xuat.hai button{justify-content:flex-start;padding-left:18px}.xuat.hai i{box-sizing:border-box;width:40px;padding-left:0;padding-right:0;text-align:center}
+@media(max-width:560px){.xuat{gap:8px}.xuat button{flex-direction:column;justify-content:flex-start;gap:7px;text-align:center;padding:12px 4px}.xuat small{font-size:12px}.xuat.hai button{flex-direction:row;text-align:left;padding:10px 8px;gap:8px;align-items:center}.xuat.hai i{width:34px;padding:9px 0;font-size:11px}.xuat.hai b{font-size:15px}}
 
   /* ---- đổ bóng nhẹ: khung, nút chính, thanh tiêu đề. Bảng điểm và ô đúng/sai để phẳng ---- */
   header { background-image:linear-gradient(180deg,rgba(255,255,255,.09),rgba(0,0,0,.13)); }
@@ -362,11 +363,12 @@
     <p class="help">Chạm vào một dòng để xem ảnh bài đã chấm và sửa.</p></div>
   <div class="card"><h3>Tỉ lệ đúng từng câu</h3><div id="rsQ"></div><div style="height:18px"></div></div>
   <div class="card"><h3>Xuất file</h3>
-    <button class="big" id="btnXlsxDot">⬇ Excel cả đợt (Tổng hợp + mỗi lớp 1 trang + Phân tích câu)</button>
-    <button class="big sec" id="btnXlsxTung">⬇ Excel từng lớp (mỗi lớp 1 file riêng)</button>
-    <button class="big sec" id="btnXlsx">⬇ Excel lớp này</button>
-    <button class="big sec" id="btnImgsDot">⬇ Ảnh bài cả đợt (.zip, mỗi lớp 1 thư mục)</button>
-    <button class="big sec" id="btnImgs">⬇ Tải ảnh bài lớp này (.zip)</button></div>
+    <div class="xuat hai">
+      <button id="btnXlsxDot"><i style="background:#15803d">XLS</i><span><b>Excel cả đợt</b><small>tổng hợp, mỗi lớp 1 trang</small></span></button>
+      <button id="btnXlsxTung"><i style="background:#15803d">XLS</i><span><b>Excel từng lớp</b><small>mỗi lớp 1 file riêng</small></span></button>
+      <button id="btnImgsDot"><i style="background:#1d6fb8">ZIP</i><span><b>Ảnh cả đợt</b><small>mỗi lớp 1 thư mục</small></span></button>
+      <button id="btnImgs"><i style="background:#1d6fb8">ZIP</i><span><b>Ảnh lớp này</b><small>lớp đang chọn ở trên</small></span></button>
+    </div></div>
   <div class="card" id="doneCard" style="display:none"><h3>Kết thúc đợt chấm</h3><p class="help">Chấm xong tất cả các lớp của đợt thì bấm nút dưới. App tóm tắt để thầy cô kiểm tra lần cuối rồi mới chuyển đợt vào <b>Lịch sử</b> (vẫn xem, xuất Excel, mở lại được).</p><button class="big" id="btnDotDone">✓ Chấm xong đợt</button></div>
 </section>
 
@@ -514,7 +516,7 @@
 <div id="instModal"><div class="im"><button class="imx" data-im="close" aria-label="Đóng">✕</button><div id="imBody"></div></div><div id="imArrow">⬇</div></div>
 <div id="cornerPick"><canvas id="cpCanvas"></canvas><div class="bar2"><span id="cpWhy" style="color:#fbbf24"></span><span id="cpMsg"></span><button class="big sec" id="cpRot" title="Xoay ảnh 90°">⟳ Xoay</button><button class="big sec" id="cpUndo" style="flex:0 0 80px">↶</button><button class="big sec" id="cpCancel" style="flex:0 0 80px">Huỷ</button></div></div>
 <button id="shareNow"></button><div id="toast"></div>
-<script>window.APP_VER = {"version": "3.0.7", "date": "02/01/2027", "notes": ["Excel cả đợt: trang từng lớp có thêm cột Điểm tự luận và Tổng. Thầy cô chỉ nhập điểm tự luận ở trang Tong hop, trang lớp tự hiện theo.", "Thêm nút Excel từng lớp ở Kết quả và Lịch sử: mỗi lớp 1 file riêng (điểm, thống kê, phân tích của lớp đó) để gửi giáo viên từng lớp.", "Sửa lỗi có thể làm mất cả đợt khi đổi đợt quá nhanh, tải lại trang đúng lúc đổi đợt, hoặc mở app ở hai cửa sổ.", "Thùng rác giữ 30 ngày (cuối trang Lịch sử): bài, lớp hoặc cả đợt lỡ xoá đều bấm Lấy lại được, kể cả khi bị xoá từ máy khác rồi đồng bộ sang.", "Đồng bộ an toàn hơn: bài tự dưng thiếu trên một máy mà thầy cô không bấm xoá thì app lấy về lại, không xoá theo ở các máy khác.", "Camera có chế độ Liên tục: cầm máy trên xấp bài, rút từng tờ, app tự chấm, tự lưu, hiện tên và điểm. Bài chưa rõ học sinh hoặc mã đề thì dừng lại hỏi.", "Giao diện mới: 5 kiểu màu (Xanh ngọc, Xanh kỹ thuật, Tím oải hương, Hồng sen, Than chì), bấm 🎨 để đổi; trên điện thoại nút này nằm trong ⋯. Màu đúng, sai, cảnh báo giữ nguyên.", "Góc phải có chuông báo bản mới và tin nhắn, nút ⟳ tải lại và nút Cài app. Khi tải có hiện %, mất mạng giữa chừng thì app vẫn dùng bản cũ.", "Bài thiếu số báo danh, mã đề hoặc lớp: ô sửa nằm ngay trên đầu, không phải cuộn xuống dưới. Bài khác bấm ✎ Sửa cạnh tên.", "Trang Kết quả và Phân tích có thêm ô chọn Năm học, giống trang Chấm bài và Lịch sử.", "Thêm nút Báo cáo PDF ở Phân tích và Lịch sử: gửi qua Zalo xem được ngay, không hiện dạng mã như file HTML.", "Xuất Phân tích ra Excel trình bày như trên app: trang chung cả đợt, trang so sánh các lớp, mỗi lớp một trang, mỗi mã đề một trang. \"Excel cả đợt\" cũng có các trang này.", "Thêm nút xuất báo cáo HTML: một file mở bằng trình duyệt, có thẻ chung và thẻ từng lớp, in hoặc lưu PDF được, không có tên học sinh.", "Phổ điểm từng mức 0,25 chia mức như phổ điểm của Bộ (trên 4,25 đến 4,5 là một cột). Điểm của học sinh không đổi.", "Đợt đã chấm xong: vào Lịch sử xuất lại Excel hoặc báo cáo HTML kiểu mới, không phải chấm lại.", "Mẫu 6 (phiếu của Bộ): dãy vạch đen bên phải bị cắt cụt, in mờ hoặc mất hẳn thì app dựa vào hai góc trái và hàng vạch dưới để tự định vị.", "Mẫu 6 (phiếu của Bộ): vạch đen ở góc bị cắt cụt, rỗng hoặc mất khi photo thì app vẫn tự định vị, nhờ suy ra từ các vạch còn lại và các ô tròn in sẵn.", "App tự kiểm lại vị trí bằng ô tròn in sẵn: tờ nào không khớp thì đưa vào \"Ảnh chưa định vị được\", không chấm ra điểm sai.", "Bài đã chấm bằng bản cũ không tự đổi. Lô nào có nhiều ảnh lỗi định vị thì chọn lại cả lô rồi bấm \"Chấm lại, thay bài cũ\".", "Chấm ảnh quét nhanh hơn: app mở và đọc nhiều ảnh cùng lúc. Cách đọc ô tô không đổi, điểm và thứ tự bài như cũ.", "Ảnh nào đọc quá lâu thì app tự đọc lại theo cách cũ, không đứng cả đợt."]};</script>
+<script>window.APP_VER = {"version": "3.0.7", "date": "02/01/2027", "notes": ["Excel cả đợt: trang từng lớp có thêm cột Điểm tự luận và Tổng. Thầy cô chỉ nhập điểm tự luận ở trang Tong hop, trang lớp tự hiện theo.", "Thêm nút Excel từng lớp ở Kết quả và Lịch sử: mỗi lớp 1 file riêng (điểm, thống kê, phân tích của lớp đó) để gửi giáo viên từng lớp.", "Khung Xuất file ở trang Kết quả gọn lại thành hai hàng: Excel và Ảnh.", "Sửa lỗi có thể làm mất cả đợt khi đổi đợt quá nhanh, tải lại trang đúng lúc đổi đợt, hoặc mở app ở hai cửa sổ.", "Thùng rác giữ 30 ngày (cuối trang Lịch sử): bài, lớp hoặc cả đợt lỡ xoá đều bấm Lấy lại được, kể cả khi bị xoá từ máy khác rồi đồng bộ sang.", "Đồng bộ an toàn hơn: bài tự dưng thiếu trên một máy mà thầy cô không bấm xoá thì app lấy về lại, không xoá theo ở các máy khác.", "Camera có chế độ Liên tục: cầm máy trên xấp bài, rút từng tờ, app tự chấm, tự lưu, hiện tên và điểm. Bài chưa rõ học sinh hoặc mã đề thì dừng lại hỏi.", "Giao diện mới: 5 kiểu màu (Xanh ngọc, Xanh kỹ thuật, Tím oải hương, Hồng sen, Than chì), bấm 🎨 để đổi; trên điện thoại nút này nằm trong ⋯. Màu đúng, sai, cảnh báo giữ nguyên.", "Góc phải có chuông báo bản mới và tin nhắn, nút ⟳ tải lại và nút Cài app. Khi tải có hiện %, mất mạng giữa chừng thì app vẫn dùng bản cũ.", "Bài thiếu số báo danh, mã đề hoặc lớp: ô sửa nằm ngay trên đầu, không phải cuộn xuống dưới. Bài khác bấm ✎ Sửa cạnh tên.", "Trang Kết quả và Phân tích có thêm ô chọn Năm học, giống trang Chấm bài và Lịch sử.", "Thêm nút Báo cáo PDF ở Phân tích và Lịch sử: gửi qua Zalo xem được ngay, không hiện dạng mã như file HTML.", "Xuất Phân tích ra Excel trình bày như trên app: trang chung cả đợt, trang so sánh các lớp, mỗi lớp một trang, mỗi mã đề một trang. \"Excel cả đợt\" cũng có các trang này.", "Thêm nút xuất báo cáo HTML: một file mở bằng trình duyệt, có thẻ chung và thẻ từng lớp, in hoặc lưu PDF được, không có tên học sinh.", "Phổ điểm từng mức 0,25 chia mức như phổ điểm của Bộ (trên 4,25 đến 4,5 là một cột). Điểm của học sinh không đổi.", "Đợt đã chấm xong: vào Lịch sử xuất lại Excel hoặc báo cáo HTML kiểu mới, không phải chấm lại.", "Mẫu 6 (phiếu của Bộ): dãy vạch đen bên phải bị cắt cụt, in mờ hoặc mất hẳn thì app dựa vào hai góc trái và hàng vạch dưới để tự định vị.", "Mẫu 6 (phiếu của Bộ): vạch đen ở góc bị cắt cụt, rỗng hoặc mất khi photo thì app vẫn tự định vị, nhờ suy ra từ các vạch còn lại và các ô tròn in sẵn.", "App tự kiểm lại vị trí bằng ô tròn in sẵn: tờ nào không khớp thì đưa vào \"Ảnh chưa định vị được\", không chấm ra điểm sai.", "Bài đã chấm bằng bản cũ không tự đổi. Lô nào có nhiều ảnh lỗi định vị thì chọn lại cả lô rồi bấm \"Chấm lại, thay bài cũ\".", "Chấm ảnh quét nhanh hơn: app mở và đọc nhiều ảnh cùng lúc. Cách đọc ô tô không đổi, điểm và thứ tự bài như cũ.", "Ảnh nào đọc quá lâu thì app tự đọc lại theo cách cũ, không đứng cả đợt."]};</script>
 <script>window.FB_CFG = {"apiKey": "AIzaSyB8pBfDivN8_-N2dc6qM7ILHuBWnb4uuAU", "authDomain": "cham-trac-nghiem-1d9ec.firebaseapp.com", "projectId": "cham-trac-nghiem-1d9ec", "storageBucket": "cham-trac-nghiem-1d9ec.firebasestorage.app", "messagingSenderId": "395939554139", "appId": "1:395939554139:web:0bc28530e2dde2bd7d707e"};</script>
 <script id="sCore">
 /* Lõi nhận dạng phiếu trả lời 20 câu – không phụ thuộc thư viện.
@@ -3005,7 +3007,7 @@
     const v0 = $('#rsCls').value, cls = opts.includes(v0) || (v0 === ALL && opts.length > 1) ? v0 : opts.includes(S.cur) ? S.cur : opts[0] || '';
     $('#rsCls').innerHTML = (opts.map(c => `<option ${c === cls ? 'selected' : ''}>${esc(c)}</option>`).join('') + (opts.length > 1 ? `<option value="${ALL}" ${cls === ALL ? 'selected' : ''}>Tất cả lớp (${opts.length})</option>` : '')) || '<option value="">(chưa có lớp)</option>';
     const all = cls === ALL, clsL = all ? opts : cls ? [cls] : [];
-    $('#btnXlsx').style.display = $('#btnImgs').style.display = all ? 'none' : '';
+    $('#btnImgs').style.display = all || opts.length < 2 && !isPhone() ? 'none' : ''; // đợt chỉ có một danh sách: trùng với Ảnh cả đợt (điện thoại vẫn cần để lưu từng ảnh)
     // kì thi chung: lọc theo lớp / phòng
     const exR = !all && isExam(cls), sub = exR ? subOpts(cls) : [];
     $('#rsSubL').style.display = exR ? '' : 'none';
@@ -3377,11 +3379,6 @@
     rows.push(['Màu ở trang từng lớp: xanh = đúng, đỏ = sai hoặc tô nhiều ô (*), cam = bỏ trống; ? = tô chưa rõ']);
     return { name: 'Dap an', rows, hd: 1, fc: 1 };
   }
-  $('#btnXlsx').onclick = () => {
-    const cls = $('#rsCls').value; if (!cls || cls === ALL) return toast('Chọn một lớp', 1);
-    const d = clsData(cls), pg = d.sheets || [{ name: 'Diem', lop: cls, sc: d.sc, rows: d.rows, hd: 1, fc: 2 }], tk = statSheet(pg[0].rows, d.tnMax, d.tl, pg[0].name), sheets = pg.map(s => s.lop ? themTK(s, d.tnMax) : themSoLop(s, d.tnMax)); sheets.splice(1, 0, tk); const all = sheets.concat(suaSheet([cls]), [keySheet(d.tnMax)]);
-    download(xlsx(null, all), `Diem_${fnSafe(cls)}_${fnSafe(S.ten)}.xlsx`);
-  };
   // Phân tích câu cả đợt: mỗi mã đề, mỗi câu – % đúng chung và từng lớp
   function qRows() {
     const keys = keysOf(S.tpl), lops = [...new Set(R.map(r => r.cls))].sort(cmpVi), P = ptsOf(S.tpl);
@@ -3497,7 +3494,7 @@
   }
   // Mỗi lớp 1 file Excel riêng để gửi giáo viên từng lớp (không có điểm lớp khác): điểm + thống kê, phân tích riêng lớp đó, đáp án.
   // Kì thi chung chia theo lớp thật của học sinh. Nhiều lớp thì gói trong 1 file .zip.
-  async function lopBooks(d) {
+  async function lopBooks(d, san) { // san: lớp đang xem, chọn sẵn trong khung hỏi
     const L = withDot(d, () => {
       const out = [], cs = [...new Set(R.map(r => r.cls))].sort(cmpVi);
       cs.forEach(c => { const x = clsData(c); (x.sheets ? x.sheets.slice(1) : [{ name: ('Lop ' + c).replace(/[\[\]:*?\/\\]/g, '-').slice(0, 31), lop: c, sc: x.sc, rows: x.rows, hd: 1, fc: 2 }]).forEach(s => { if (s.sc.length) out.push({ c, s, ten: s.lop, tnMax: x.tnMax }); }); });
@@ -3506,14 +3503,15 @@
     if (!L.ds.length) return toast('Đợt này chưa có bài nào của lớp nào', 1);
     const nhieu = new Set(L.ds.map(o => o.ten)).size < L.ds.length, ten = o => nhieu && o.c !== o.ten ? o.c + ' ' + o.ten : o.ten; let chon = L.ds;
     if (L.ds.length > 1 || L.sot) {
-      const k = await ask(`<h3>Excel từng lớp, mỗi lớp 1 file</h3><p class="help">Mỗi file chỉ có điểm, thống kê và phân tích của lớp đó, gửi cho giáo viên lớp nào cũng không thấy điểm lớp khác.</p><label>Tải <select id="lopFile"><option value="">Tất cả ${L.ds.length} lớp (1 file .zip)</option>${L.ds.map((o, i) => `<option value="${i}">${esc(ten(o))} – ${o.s.sc.length} bài</option>`).join('')}</select></label>` +
+      const k = await ask(`<h3>Excel từng lớp, mỗi lớp 1 file</h3><p class="help">Mỗi file chỉ có điểm, thống kê và phân tích của lớp đó, gửi cho giáo viên lớp nào cũng không thấy điểm lớp khác.</p><label>Tải <select id="lopFile"><option value="">Tất cả ${L.ds.length} lớp (1 file .zip)</option>${L.ds.map((o, i) => `<option value="${i}" ${o.ten === san ? 'selected' : ''}>${esc(ten(o))} – ${o.s.sc.length} bài</option>`).join('')}</select></label>` +
         (L.sot ? `<p class="help bad">Còn <b>${L.sot}</b> bài trùng hoặc chưa rõ học sinh, không nằm trong file lớp nào. Nên xử lý ở Rà soát lỗi trước.</p>` : ''), ['⬇ Tải về', 'Huỷ']);
       if (k !== 0) return; const v = $('#lopFile').value; if (v !== '') chon = [L.ds[+v]];
     }
     toast('Đang làm file từng lớp…'); await new Promise(r => setTimeout(r, 30)); const files = [], da = new Set();
     for (const o of chon) {
       const sheets = withDot(d, () => { const bai = o.s.sc.filter(x => x.r.tpl === S.tpl && x.s.hasKey), pt = bai.length ? trangPhanTich(phanTich(bai)) : { dau: [], ma: [], so: [] };
-        return [themTK(Object.assign({}, o.s, { rows: o.s.rows.slice() }), o.tnMax), ...pt.dau, keySheet(o.tnMax), ...pt.ma, ...pt.so]; });
+        const tk = statSheet(o.s.rows, o.tnMax, o.s.rows[0].some(h => String(h).startsWith('Tổng')), o.s.name), nk = suaSheet([o.c]).map(s => Object.assign(s, { rows: s.rows.filter((r, i) => !i || r[0] === o.ten) })).filter(s => s.rows.length > 1);
+        return [themTK(Object.assign({}, o.s, { rows: o.s.rows.slice() }), o.tnMax), tk, ...pt.dau, ...nk, keySheet(o.tnMax), ...pt.ma, ...pt.so]; });
       let n = `Diem_${fnSafe(ten(o))}_${fnSafe(d.ten)}`, k = 2; while (da.has(n.toLowerCase())) n = `Diem_${fnSafe(ten(o))}_${k++}_${fnSafe(d.ten)}`; da.add(n.toLowerCase());
       files.push({ name: n + '.xlsx', blob: await xlsxNen(sheets) });
     }
@@ -3543,8 +3541,8 @@
   $('#btnImgs').onclick = () => { const cls = $('#rsCls').value; if (!cls || cls === ALL) return toast('Chọn một lớp', 1); dotImgs(snapCur(), cls); };
   $('#btnImgsDot').onclick = () => dotImgs(snapCur());
   $('#btnXlsxDot').onclick = () => dotBook(snapCur());
-  $('#btnXlsxTung').onclick = () => lopBooks(snapCur());
-  if (isPhone()) { $('#btnImgs').textContent = '📤 Gửi / lưu ảnh bài đã chấm (file .zip gửi Zalo, hoặc lưu vào Ảnh)'; $('#rvDl').textContent = 'Lưu ảnh'; }
+  $('#btnXlsxTung').onclick = () => { const c = $('#rsCls').value, s = $('#rsSub').value; lopBooks(snapCur(), s && s[0] === 'L' && isExam(c) ? s.slice(2) : ''); };
+  if (isPhone()) { $('#btnImgs small').textContent = 'gửi Zalo, lưu vào Ảnh'; $('#rvDl').textContent = 'Lưu ảnh'; }
 
   // ---------------- THIẾT LẬP ----------------
   function capOf(tp) { return { n1: tp.p1.length, n2: tp.p2.length, n3: tp.p3.length }; }
@@ -6103,7 +6101,7 @@
         <li>Đề có tự luận (trắc nghiệm dưới 10 điểm): trang Tong hop có cột vàng <b>Điểm tự luận</b> để thầy cô điền, cột <b>Tổng</b>, trang từng lớp và trang Thống kê tự tính lại. Chỉ nhập ở trang Tong hop, trang từng lớp tự hiện theo.</li>
         <li>Cột <b>Nhắc học sinh</b> ghi câu em tô nhiều ô, bỏ trống, tô nhạt, tẩy chưa sạch, để nhắc trước kì thi sau.</li>
         <li><b>Excel từng lớp</b>: mỗi lớp 1 file riêng để gửi giáo viên lớp đó, không có điểm lớp khác. Chọn tải tất cả (1 file .zip) hoặc một lớp; kì thi chung chia theo lớp thật của học sinh. Đề có tự luận thì nhập điểm tự luận ngay trong file của lớp, không tự lấy từ file cả đợt.</li>
-        <li><b>Excel lớp này</b>: chỉ lớp đang chọn. Ô đáp án tô xanh (đúng), đỏ (sai, tô nhiều ô), cam (bỏ trống).</li>
+        <li>Trong trang từng lớp, ô đáp án tô xanh (đúng), đỏ (sai, tô nhiều ô), cam (bỏ trống).</li>
         <li><b>Mức điểm trong thống kê</b> tự theo điểm tối đa của đợt: 10 điểm chia Giỏi, Khá, Trung bình, Yếu, Kém (8 – 6,5 – 5 – 3,5); 7 điểm chia 7 – 5 – 3,5; điểm tối đa khác thì quy theo tỉ lệ, đạt là từ một nửa. Đợt có tự luận: nhập điểm vào cột vàng ở <b>Tong hop</b>, thống kê tổng điểm cả bài tự tính.</li>
         <li><b>Ảnh bài</b>: file .zip, cả đợt thì mỗi lớp một thư mục. Danh sách kì thi chung (có cột Lớp) thì ảnh chia theo lớp thật của học sinh (10A1, 10A2…), bài chưa rõ học sinh ở thư mục riêng; Excel cũng có trang Ca khoi và mỗi lớp thật một trang. Trên iPhone, chọn Lưu vào Tệp hoặc gửi Zalo ở bảng chia sẻ.</li></ul>`],
       ['', 'Chấm xong đợt', `<ul><li>Cuối trang có nút <b>✓ Chấm xong đợt</b>. Bấm vào, app tóm tắt: số bài, em chưa có bài, em vắng, bài còn trong Rà soát lỗi, ảnh chưa định vị được. Bấm <b>✓ Chấm xong đợt</b> để chuyển đợt vào Lịch sử, hoặc <b>Chưa, chấm tiếp</b> để đóng lại.</li><li>Chấm mỗi ngày một lớp thì cứ để đợt mở, chấm hết các lớp rồi mới bấm. Lỡ bấm nhầm: vào Lịch sử bấm Mở lại.</li></ul>`]] },
