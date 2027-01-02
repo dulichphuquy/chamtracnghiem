@@ -26,7 +26,7 @@ const ok = (c, m) => { console.log((c ? 'OK  ' : 'FAIL') + ' ' + m); if (!c) pro
   const wd = [...new Set(want)].sort();
   ok(names.length === files.length && names.every(n => n.split('/').length === 2), `${names.length} ảnh, mỗi ảnh trong 1 thư mục lớp`);
   ok(JSON.stringify(dirs) === JSON.stringify(wd), 'thư mục = các lớp thật của bài đã chấm');
-  const [dx] = await Promise.all([p.waitForEvent('download', { timeout: 60000 }), p.click('#btnXlsxDot')]); await dx.saveAs(out + 'diem.xlsx');
+  const [dx] = await Promise.all([p.waitForEvent('download', { timeout: 60000 }), p.click('#btnXlsxDot')]); await dx.saveAs(out + 'diem.xlsx'); require('./test_goi')(out + 'diem.xlsx');
   const sh = execSync(`python3 -c "import openpyxl,sys;print('|'.join(openpyxl.load_workbook(sys.argv[1]).sheetnames))" ${out}diem.xlsx`).toString().trim(); console.log('  trang Excel:', sh);
   ok(wd.filter(l => l !== 'Chua ro hoc sinh').every(l => sh.includes('Lop ' + l)), 'Excel có mỗi lớp thật 1 trang');
   // điện thoại, 1 lớp: hỏi .zip hay từng ảnh

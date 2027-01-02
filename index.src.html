@@ -278,8 +278,8 @@
 .xuat button:hover{background:var(--soft);border-color:var(--pri)}
 .xuat i{flex:none;font:700 12px/1 Arial,sans-serif;color:#fff;border-radius:6px;padding:11px 7px;letter-spacing:.5px}
 .xuat b{display:block;font-size:16px}.xuat small{display:block;color:var(--mutd);font-size:13px;line-height:1.3}
-.xuat.hai{grid-template-columns:repeat(2,1fr);margin-bottom:0}#btnImgsDot:has(+[style*="none"]){grid-column:span 2}.xuat.hai button{justify-content:flex-start;padding-left:18px}.xuat.hai i{box-sizing:border-box;width:40px;padding-left:0;padding-right:0;text-align:center}
-@media(max-width:560px){.xuat{gap:8px}.xuat button{flex-direction:column;justify-content:flex-start;gap:7px;text-align:center;padding:12px 4px}.xuat small{font-size:12px}.xuat.hai button{flex-direction:row;text-align:left;padding:10px 8px;gap:8px;align-items:center}.xuat.hai i{width:34px;padding:9px 0;font-size:11px}.xuat.hai b{font-size:15px}}
+.xuat.hai{margin-bottom:0}.xuat.hai:has(#btnImgs[style*="none"]){grid-template-columns:repeat(2,1fr)}.xuat.hai button{justify-content:flex-start;padding-left:18px}.xuat.hai i{box-sizing:border-box;width:40px;padding-left:0;padding-right:0;text-align:center}
+@media(max-width:560px){.xuat{gap:8px}.xuat button{flex-direction:column;justify-content:flex-start;gap:7px;text-align:center;padding:12px 4px}.xuat small{font-size:12px}.xuat.hai{grid-template-columns:repeat(2,1fr)}.xuat.hai:not(:has(#btnImgs[style*="none"])) #btnXlsxDot{grid-column:span 2}.xuat.hai button{flex-direction:row;text-align:left;padding:10px 8px;gap:8px;align-items:center}.xuat.hai i{width:34px;padding:9px 0;font-size:11px}.xuat.hai b{font-size:15px}}
 
   /* ---- đổ bóng nhẹ: khung, nút chính, thanh tiêu đề. Bảng điểm và ô đúng/sai để phẳng ---- */
   header { background-image:linear-gradient(180deg,rgba(255,255,255,.09),rgba(0,0,0,.13)); }
@@ -364,8 +364,7 @@
   <div class="card"><h3>Tỉ lệ đúng từng câu</h3><div id="rsQ"></div><div style="height:18px"></div></div>
   <div class="card"><h3>Xuất file</h3>
     <div class="xuat hai">
-      <button id="btnXlsxDot"><i style="background:#15803d">XLS</i><span><b>Excel cả đợt</b><small>tổng hợp, mỗi lớp 1 trang</small></span></button>
-      <button id="btnXlsxTung"><i style="background:#15803d">XLS</i><span><b>Excel từng lớp</b><small>mỗi lớp 1 file riêng</small></span></button>
+      <button id="btnXlsxDot"><i style="background:#15803d">XLS</i><span><b>Excel</b><small>file chung + mỗi lớp 1 file</small></span></button>
       <button id="btnImgsDot"><i style="background:#1d6fb8">ZIP</i><span><b>Ảnh cả đợt</b><small>mỗi lớp 1 thư mục</small></span></button>
       <button id="btnImgs"><i style="background:#1d6fb8">ZIP</i><span><b>Ảnh lớp này</b><small>lớp đang chọn ở trên</small></span></button>
     </div></div>

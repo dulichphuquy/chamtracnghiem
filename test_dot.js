@@ -60,7 +60,7 @@ const ok = (c, m) => { console.log((c ? 'OK  ' : 'FAIL') + ' ' + m); if (!c) pro
   // Excel cả đợt
   await p.click('nav button[data-tab=tKq]');
   const [dl] = await Promise.all([p.waitForEvent('download', { timeout: 8000 }).catch(() => null), p.click('#btnXlsxDot')]);
-  if (dl) { const f = path.join(os.tmpdir(), 'dot28.xlsx'); await dl.saveAs(f); const l = execSync('unzip -l ' + f).toString(); ok(/sheet3\.xml/.test(l), 'Excel cả đợt: Tổng hợp + lớp + Phân tích câu (' + (l.match(/sheet\d\.xml/g) || []).length + ' trang)'); } else ok(false, 'Excel cả đợt: không tải được');
+  if (dl) { const f = path.join(os.tmpdir(), 'dot28.xlsx'); await dl.saveAs(f); require('./test_goi')(f); const l = execSync('unzip -l ' + f).toString(); ok(/sheet3\.xml/.test(l), 'Excel cả đợt: Tổng hợp + lớp + Phân tích câu (' + (l.match(/sheet\d\.xml/g) || []).length + ' trang)'); } else ok(false, 'Excel cả đợt: không tải được');
   // chấm xong → Lịch sử → mở lại
   await A(() => window.__app.finishDot(window.__app.S().dotId)); await p.waitForTimeout(400);
   ok(await A(() => window.__app.S().ten === 'KT 1 tiết' && window.__app.doneDots().length === 1), 'Chấm xong: đợt vào Lịch sử, app mở đợt còn lại');

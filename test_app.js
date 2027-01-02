@@ -67,7 +67,7 @@ const T = ['tn20_4', 'tn40_3', 'p3_2', 'tnds_3', 'tnl_2', 'leg'];
   // xuất Excel
   await p.click('nav button[data-tab="tKq"]');
   const [dl] = await Promise.all([p.waitForEvent('download'), p.click('#btnXlsxDot')]);
-  await dl.saveAs(path.join(imgRoot, '..', 'diem.xlsx'));
+  await dl.saveAs(path.join(imgRoot, '..', 'diem.xlsx')); require('./test_goi')(path.join(imgRoot, '..', 'diem.xlsx'));
   console.log('TỔNG', total, 'bài lỗi', bad, 'lỗi JS', errs);
   await b.close();
 })();

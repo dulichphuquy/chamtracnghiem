@@ -90,10 +90,11 @@
         <li>Bấm vào một loại để chỉ hiện các bài đó, rồi bấm từng bài để sửa.</li>
         <li>Có nút <b>Dọn bài trùng</b> khi một em có nhiều bài: app cho xem trước, mỗi em giữ bài chấm sau cùng.</li></ul>`],
       ['', 'Xuất Excel và ảnh', `<ul>
-        <li><b>Excel cả đợt</b> gồm: <b>Tong hop</b> (số câu đúng và điểm từng phần, Ghi chú, Nhắc học sinh, tên ảnh), <b>Thong ke</b> (bảng so sánh các lớp, đồ thị mức điểm và phổ điểm, danh sách em chưa có bài), <b>Can xem lai</b> (bài còn cảnh báo, cột Đã xem để đánh dấu), mỗi lớp 1 trang chi tiết từng câu, cuối trang có bảng thống kê của lớp, <b>Dap an</b> (đáp án các mã + cách tính điểm), <b>Phan tich cau</b>.</li>
+        <li><b>Excel</b>: bấm một lần, tải về 1 file .zip gồm file chung cả đợt và thư mục <b>Tung lop</b> có mỗi lớp 1 file riêng (đợt chỉ một lớp thì tải thẳng file Excel). Trên máy tính, bấm chuột phải vào file .zip, chọn <b>Giải nén (Extract All)</b> rồi mới mở và nhập điểm, mở thẳng trong file nén thì có thể không lưu được.</li>
+        <li><b>File chung cả đợt</b> gồm: <b>Tong hop</b> (số câu đúng và điểm từng phần, Ghi chú, Nhắc học sinh, tên ảnh), <b>Thong ke</b> (bảng so sánh các lớp, đồ thị mức điểm và phổ điểm, danh sách em chưa có bài), <b>Can xem lai</b> (bài còn cảnh báo, cột Đã xem để đánh dấu), mỗi lớp 1 trang chi tiết từng câu, cuối trang có bảng thống kê của lớp, <b>Dap an</b> (đáp án các mã + cách tính điểm), <b>Phan tich cau</b>.</li>
         <li>Đề có tự luận (trắc nghiệm dưới 10 điểm): trang Tong hop có cột vàng <b>Điểm tự luận</b> để thầy cô điền, cột <b>Tổng</b>, trang từng lớp và trang Thống kê tự tính lại. Chỉ nhập ở trang Tong hop, trang từng lớp tự hiện theo.</li>
         <li>Cột <b>Nhắc học sinh</b> ghi câu em tô nhiều ô, bỏ trống, tô nhạt, tẩy chưa sạch, để nhắc trước kì thi sau.</li>
-        <li><b>Excel từng lớp</b>: mỗi lớp 1 file riêng để gửi giáo viên lớp đó, không có điểm lớp khác. Chọn tải tất cả (1 file .zip) hoặc một lớp; kì thi chung chia theo lớp thật của học sinh. Đề có tự luận thì nhập điểm tự luận ngay trong file của lớp, không tự lấy từ file cả đợt.</li>
+        <li><b>File từng lớp</b> để gửi giáo viên lớp đó, không có điểm lớp khác; kì thi chung chia theo lớp thật của học sinh. Đề có tự luận thì nhập điểm tự luận ngay trong file của lớp, không tự lấy từ file chung.</li>
         <li>Trong trang từng lớp, ô đáp án tô xanh (đúng), đỏ (sai, tô nhiều ô), cam (bỏ trống).</li>
         <li><b>Mức điểm trong thống kê</b> tự theo điểm tối đa của đợt: 10 điểm chia Giỏi, Khá, Trung bình, Yếu, Kém (8 – 6,5 – 5 – 3,5); 7 điểm chia 7 – 5 – 3,5; điểm tối đa khác thì quy theo tỉ lệ, đạt là từ một nửa. Đợt có tự luận: nhập điểm vào cột vàng ở <b>Tong hop</b>, thống kê tổng điểm cả bài tự tính.</li>
         <li><b>Ảnh bài</b>: file .zip, cả đợt thì mỗi lớp một thư mục. Danh sách kì thi chung (có cột Lớp) thì ảnh chia theo lớp thật của học sinh (10A1, 10A2…), bài chưa rõ học sinh ở thư mục riêng; Excel cũng có trang Ca khoi và mỗi lớp thật một trang. Trên iPhone, chọn Lưu vào Tệp hoặc gửi Zalo ở bảng chia sẻ.</li></ul>`],
@@ -117,7 +118,7 @@
     tLs: { t: 'Hướng dẫn trang Lịch sử', s: [
       ['', 'Tìm lại đợt đã chấm xong', `<ul>
         <li>Đợt đã bấm <b>✓ Chấm xong đợt</b> nằm ở đây. Chọn <b>Năm học</b>, rồi chọn một <b>Đợt kiểm tra</b> để xem bảng từng lớp.</li>
-        <li>Mỗi đợt: <b>⬇ Excel cả đợt</b> (có cả phần phân tích), <b>⬇ PDF</b>, <b>⬇ HTML</b>, <b>⬇ Ảnh cả đợt</b>, <b>📂 Mở lại</b> (đưa về Đang chấm để chấm thêm, sửa), <b>🗑 Xoá đợt</b>.</li></ul>`],
+        <li>Mỗi đợt: <b>⬇ Excel</b> (file chung có cả phần phân tích, kèm mỗi lớp 1 file), <b>⬇ PDF</b>, <b>⬇ HTML</b>, <b>⬇ Ảnh cả đợt</b>, <b>📂 Mở lại</b> (đưa về Đang chấm để chấm thêm, sửa), <b>🗑 Xoá đợt</b>.</li></ul>`],
       ['', 'Lấy lại bài lỡ xoá', `<ul>
         <li>Cuối trang có <b>🗑 Thùng rác</b>: bài bị xoá trên máy này, kể cả do máy khác xoá rồi đồng bộ sang, được giữ 30 ngày. Bấm <b>↩ Lấy lại</b> để đưa bài về đúng đợt, đúng lớp; nếu đợt cũng đã xoá thì app dựng lại cả đợt, có đáp án.</li>
         <li>Bài được chấm lại thì bản cũ vào Thùng rác chỉ còn điểm, không còn ảnh. <b>Xoá hẳn</b> thì không lấy lại được nữa.</li></ul>`],

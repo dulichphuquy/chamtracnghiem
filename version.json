@@ -1,10 +1,9 @@
 {
- "version": "3.0.7",
+ "version": "3.0.8",
  "date": "02/01/2027",
  "notes": [
+  "Chỉ còn một nút Excel: bấm một lần, tải về file nén có sẵn file chung cả đợt và mỗi lớp 1 file riêng. Đợt chỉ một lớp thì tải thẳng file Excel.",
   "Excel cả đợt: trang từng lớp có thêm cột Điểm tự luận và Tổng. Thầy cô chỉ nhập điểm tự luận ở trang Tong hop, trang lớp tự hiện theo.",
-  "Thêm nút Excel từng lớp ở Kết quả và Lịch sử: mỗi lớp 1 file riêng (điểm, thống kê, phân tích của lớp đó) để gửi giáo viên từng lớp.",
-  "Khung Xuất file ở trang Kết quả gọn lại thành hai hàng: Excel và Ảnh.",
   "Sửa lỗi có thể làm mất cả đợt khi đổi đợt quá nhanh, tải lại trang đúng lúc đổi đợt, hoặc mở app ở hai cửa sổ.",
   "Thùng rác giữ 30 ngày (cuối trang Lịch sử): bài, lớp hoặc cả đợt lỡ xoá đều bấm Lấy lại được, kể cả khi bị xoá từ máy khác rồi đồng bộ sang.",
   "Đồng bộ an toàn hơn: bài tự dưng thiếu trên một máy mà thầy cô không bấm xoá thì app lấy về lại, không xoá theo ở các máy khác.",
@@ -25,5 +24,5 @@
   "Chấm ảnh quét nhanh hơn: app mở và đọc nhiều ảnh cùng lúc. Cách đọc ô tô không đổi, điểm và thứ tự bài như cũ.",
   "Ảnh nào đọc quá lâu thì app tự đọc lại theo cách cũ, không đứng cả đợt."
  ],
- "size": 790303
+ "size": 789805
 }
