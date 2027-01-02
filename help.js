@@ -91,7 +91,7 @@
         <li>Có nút <b>Dọn bài trùng</b> khi một em có nhiều bài: app cho xem trước, mỗi em giữ bài chấm sau cùng.</li></ul>`],
       ['', 'Xuất Excel và ảnh', `<ul>
         <li><b>Excel cả đợt</b> gồm: <b>Tong hop</b> (số câu đúng và điểm từng phần, Ghi chú, Nhắc học sinh, tên ảnh), <b>Thong ke</b> (bảng so sánh các lớp, đồ thị mức điểm và phổ điểm, danh sách em chưa có bài), <b>Can xem lai</b> (bài còn cảnh báo, cột Đã xem để đánh dấu), mỗi lớp 1 trang chi tiết từng câu, cuối trang có bảng thống kê của lớp, <b>Dap an</b> (đáp án các mã + cách tính điểm), <b>Phan tich cau</b>.</li>
-        <li>Đề có tự luận (trắc nghiệm dưới 10 điểm): trang Tong hop có cột vàng <b>Điểm tự luận</b> để thầy cô điền, cột <b>Tổng</b> và trang Thống kê tự tính lại.</li>
+        <li>Đề có tự luận (trắc nghiệm dưới 10 điểm): trang Tong hop có cột vàng <b>Điểm tự luận</b> để thầy cô điền, cột <b>Tổng</b>, trang từng lớp và trang Thống kê tự tính lại. Chỉ nhập ở trang Tong hop, trang từng lớp tự hiện theo.</li>
         <li>Cột <b>Nhắc học sinh</b> ghi câu em tô nhiều ô, bỏ trống, tô nhạt, tẩy chưa sạch, để nhắc trước kì thi sau.</li>
         <li><b>Excel lớp này</b>: chỉ lớp đang chọn. Ô đáp án tô xanh (đúng), đỏ (sai, tô nhiều ô), cam (bỏ trống).</li>
         <li><b>Mức điểm trong thống kê</b> tự theo điểm tối đa của đợt: 10 điểm chia Giỏi, Khá, Trung bình, Yếu, Kém (8 – 6,5 – 5 – 3,5); 7 điểm chia 7 – 5 – 3,5; điểm tối đa khác thì quy theo tỉ lệ, đạt là từ một nửa. Đợt có tự luận: nhập điểm vào cột vàng ở <b>Tong hop</b>, thống kê tổng điểm cả bài tự tính.</li>

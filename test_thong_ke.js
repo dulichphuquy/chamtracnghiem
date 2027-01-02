@@ -59,6 +59,7 @@ const chay = async mode => { const b = await chromium.launch(), ctx = await b.ne
   const c0 = await p.evaluate(() => window.__app.S().cur); await p.selectOption('#rsCls', c0); await p.waitForTimeout(200);
   const tai = async (s, n) => { const [d] = await Promise.all([p.waitForEvent('download', { timeout: 30000 }), p.evaluate(s => document.querySelector(s).click(), s)]); await d.saveAs(out + mode + n); return doc(out + mode + n); };
   soi(mode, await tai('#btnXlsxDot', '_dot.xlsx'), cfg.n);
+  { const w = doc(out + mode + '_dot.xlsx'), co = mode === 'ex7' || mode === 'l6', L = w.names.filter(n => /^Lop /.test(n)); ok(L.every(n => { const r = w.o[n].rows, H = r[0], i = H.findIndex(h => /^Điểm tự luận/.test(h)), so = r.slice(1, 1 + r.slice(1).findIndex(x => !x.length)).filter(x => typeof x[i - 1] === 'number').length; return co ? i > 0 && /^Điểm TN/.test(H[i - 1]) && /^Tổng/.test(H[i + 1]) && w.o[n].f.filter(f => /^IFERROR\(AVERAGEIFS\('Tong hop'/.test(f)).length >= so && so > 0 : i < 0 && H.includes('Điểm'); }), `${mode}: trang từng lớp ${co ? 'có cột Điểm tự luận, Tổng lấy từ Tong hop' : 'không có cột tự luận (trắc nghiệm đủ 10 điểm)'}`); }
   const w1 = await tai('#btnXlsx', '_lop.xlsx'); ok(w1.names.includes('Thong ke') && w1.charts >= 1, `${mode}: Excel lớp này cũng có trang Thong ke và đồ thị`);
   // phân tích: trang chung, so sánh lớp, mỗi lớp một trang "PT …", mỗi mã một trang; số bài và trung bình khớp trang Thong ke; Excel không báo lỗi file
   await p.click('nav button[data-tab="tPt"]'); await p.waitForTimeout(200); if (!cfg.ex && cfg.n > 1) await p.selectOption('#ptCls', { label: 'Tất cả các lớp' });
@@ -79,4 +80,4 @@ const chay = async mode => { const b = await chromium.launch(), ctx = await b.ne
   const cu = await tai('#lsOut [data-ls=xlsx]', '_cu.xlsx'), hh = await Promise.all([p.waitForEvent('download'), p.click('#lsOut [data-ls=html]')]); await hh[0].saveAs(out + mode + '_cu.html');
   const bo = o => JSON.stringify(['Phan tich', 'So sanh lop', 'So lieu', 'Thong ke'].map(n => o.o[n] && o.o[n].rows)); ok(dk !== 'Thử ' + cfg.tpl && bo(cu) === bo(w) && fs.readFileSync(out + mode + '_cu.html', 'utf8') === fs.readFileSync(out + mode + '.html', 'utf8'), `${mode}: xuất lại đợt cũ từ Lịch sử giống hệt lúc đang chấm (app đang mở "${dk}")`);
   await b.close(); };
-Promise.all(['ex7', 'l6', 'l10', 'l1'].map(chay)).catch(e => { console.log('FAIL', e.message); process.exitCode = 1; }).finally(() => fs.rmSync(out, { recursive: true, force: true }));
+Promise.all(['ex7', 'l6', 'l10', 'l1'].map(chay)).catch(e => { console.log('FAIL', e.message); process.exitCode = 1; }).finally(() => process.env.GIU ? console.log(out) : fs.rmSync(out, { recursive: true, force: true }));

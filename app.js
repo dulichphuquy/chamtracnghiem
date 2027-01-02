@@ -1714,7 +1714,7 @@
     if (dup) rows.push([tkO(`⚠ Có ${dup} bài trùng hoặc chưa rõ học sinh đang tính trong bảng này – xử lý xong ở app rồi xuất lại`, 'w')]);
     const S3 = cauSai(sh.sc || []); if (S3.length) { rows.push([''], [tkO('CÂU SAI NHIỀU NHẤT' + ten + ' (theo từng mã đề)', 't')]); S3.forEach((c, i) => rows.push([tkO(`${i + 1}. Mã ${pad3(c.ma)}, ${c.lab}: ${c.sai}/${c.n} em sai`)])); }
     const q2 = iTo >= 0 ? { T: rg(iTo), vals: [] } : tong && { T: tong.T, L: tong.all ? null : tong.L, C: `"${String(sh.lop).replace(/"/g, '""')}"`, vals: [] };
-    if (q2) bang(`THỐNG KÊ TỔNG ĐIỂM CẢ BÀI (tối đa 10 điểm)${ten} – tự tính khi nhập điểm tự luận${iTo >= 0 ? '' : ' ở trang Tong hop'}`, q2, 10);
+    if (q2) bang(`THỐNG KÊ TỔNG ĐIỂM CẢ BÀI (tối đa 10 điểm)${ten} – tự tính khi nhập điểm tự luận${tong ? ' ở trang Tong hop' : ''}`, q2, 10);
     return sh;
   }
   // cuối trang tổng: bảng so các lớp (mỗi lớp 1 dòng + dòng Chung); lớp trung bình cao nhất tô xanh, thấp nhất tô cam
@@ -1758,7 +1758,7 @@
     if (n1) rows.push(['Phần I: mỗi câu đúng ' + fmt(P.d1) + ' điểm']);
     if (nq) rows.push(['Phần II (Đ/S, D = Đúng, S = Sai): mỗi câu tối đa ' + fmt(P.d2) + ' điểm; ' + (P.d2mode === 'deu' ? 'mỗi ý đúng ' + fmt(P.d2 / 4) + ' điểm' : 'đúng 1/2/3/4 ý được ' + [1, 2, 3, 4].map(k => fmt(BO[k] * P.d2)).join('/') + ' điểm (theo Bộ)')]);
     if (n3) rows.push(['Phần III (trả lời ngắn): mỗi câu đúng ' + fmt(P.d3) + ' điểm, chấm theo ô tô trên phiếu']);
-    if (tnMax) rows.push(['Điểm trắc nghiệm tối đa: ' + fmt(tnMax) + (tnMax < 10 - 1e-9 ? '; tự luận ' + fmt(10 - tnMax) + ' điểm – thầy cô điền vào cột vàng "Điểm tự luận" ở trang Tong hop, cột Tổng tự cộng' : '')]);
+    if (tnMax) rows.push(['Điểm trắc nghiệm tối đa: ' + fmt(tnMax) + (tnMax < 10 - 1e-9 ? '; tự luận ' + fmt(10 - tnMax) + ' điểm – thầy cô điền vào cột vàng "Điểm tự luận" ở trang Tong hop, cột Tổng tự cộng, trang từng lớp tự hiện theo' : '')]);
     rows.push(['Màu ở trang từng lớp: xanh = đúng, đỏ = sai hoặc tô nhiều ô (*), cam = bỏ trống; ? = tô chưa rõ']);
     return { name: 'Dap an', rows, hd: 1, fc: 1 };
   }
@@ -1849,6 +1849,16 @@
     if (rows.length === 1) rows.push(['', '', '', 'Không còn bài nào cần xem lại']);
     return { name: 'Can xem lai', rows, hd: 1, fc: 4 };
   }
+  // trang từng lớp của Excel cả đợt: đề có tự luận thì thêm cột Điểm tự luận + Tổng, tự lấy từ trang Tong hop theo SBD (hoặc Lớp + STT).
+  // Chỉ nhập ở một nơi để hai trang không lệch nhau; dò theo SBD nên sắp xếp lại trang Tong hop vẫn đúng.
+  function themTuLuan(sh, HT, vung) {
+    const H = sh.rows[0].map(String), iT = H.indexOf('Điểm'), iG = H.indexOf('Ghi chú'), tim = t => HT.findIndex(h => h.startsWith(t)), iTL = tim('Điểm tự luận');
+    if (iT < 0 || iTL < 0) return sh;
+    const khoa = (H.includes('SBD') && HT.includes('SBD') ? ['SBD'] : ['Lớp', 'STT']).map(k => `${vung(HT.indexOf(k))},$${colL(H.indexOf(k))}{r}`).join(',');
+    sh.rows = sh.rows.map((r, i) => { const a = r.slice(), co = i && typeof r[iT] === 'number'; if (!i) a[iT] = HT[tim('Điểm TN')];
+      a.splice(iT + 1, 0, i ? co ? { f: `IFERROR(AVERAGEIFS(${vung(iTL)},${khoa}),"")`, v: '' } : '' : HT[iTL], i ? co ? { f: 'IF([Điểm tự luận]{r}="","",ROUND([Điểm TN]{r}+[Điểm tự luận]{r},2))', v: '' } : '' : HT[tim('Tổng')]); return a; });
+    return sh;
+  }
   // Excel cả đợt: Tổng hợp (điểm từng phần, tự luận, tổng) + Thống kê + Cần xem lại + mỗi lớp 1 trang (từng câu, tô màu) + Đáp án + Phân tích câu
   async function dotBook(d) {
     const sheets = withDot(d, () => {
@@ -1861,6 +1871,7 @@
       const det = [].concat(...lops.map(c => { const x = clsData(c, { tl: false }); return x.sheets ? x.sheets.map((s, i) => Object.assign({}, s, { name: uniq(i ? s.name : 'Chi tiet ' + c) })) : [{ name: uniq('Lop ' + c), lop: c, sc: x.sc, rows: x.rows, hd: 1, fc: 2 }]; }));
       // thống kê: thêm sau khi trang Thong ke đã lấy vùng dữ liệu (chỉ gồm các dòng học sinh)
       const st = statSheet(tong, tnMax, tl, 'Tong hop'), HT = tong[0].map(String), iTo = HT.findIndex(h => h.startsWith('Tổng')), rT = i => `'Tong hop'!$${colL(i)}$2:$${colL(i)}$${tong.length}`, TG = iTo >= 0 ? { L: rT(HT.indexOf('Lớp')), T: rT(iTo) } : null;
+      if (TG) det.forEach(s => themTuLuan(s, HT, rT));
       det.forEach(s => themTK(s, tnMax, s.lop ? TG : TG && lops.length === 1 ? Object.assign({ all: 1 }, TG) : null)); const tg = themSoLop({ name: 'Tong hop', rows: tong, hd: 1, fc: ex ? 3 : 2 }, tnMax);
       // phân tích trình bày như trên app: trang chung ở đầu, trang "PT …" ngay sau trang điểm của lớp đó, từng mã đề ở cuối
       const bai = R.filter(r => r.tpl === S.tpl).map(r => ({ r, s: score(r) })).filter(x => x.s.hasKey), pt = bai.length ? trangPhanTich(phanTich(bai)) : { dau: [], lop: new Map(), ma: [], so: [] };
