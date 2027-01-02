@@ -7,7 +7,7 @@ const ok = (c, m) => { console.log((c ? 'OK   ' : 'FAIL ') + m); if (!c) process
   await p.goto('file://' + html); await p.waitForTimeout(500); await p.evaluate(() => document.querySelector('[data-inst=later]')?.click());
   await p.evaluate(() => { document.querySelectorAll('details').forEach(d => d.open = true); window.__app.openEditor(null, true); });
   await p.fill('#stTen', 'Thử'); await p.press('#stTen', 'Tab'); await p.selectOption('#stTpl', 'bo25'); await p.$eval('#keysTxtBox', d => d.open = true);
-  await p.fill('#keysTxt', '201: ABCDABCDABCD | DDDDSSSS | 1; 2; 3; 4'); await p.dispatchEvent('#keysTxt', 'change'); await p.click('#btnEdSave');
+  await p.fill('#keysTxt', '201: ABCDABCDABCD | DDDDSSSS | 1; 2; 3; 4'); await p.dispatchEvent('#keysTxt', 'change'); await p.click('#btnEdSave'); await require('./test_goi').luu(p);
   await p.evaluate(() => { document.querySelector('#addBox').open = true; }); await p.fill('#newCls', 'KHỐI'); await p.fill('#newList', fs.readFileSync(list, 'utf8')); await p.click('#btnAddCls'); await p.waitForTimeout(300);
   await p.click('nav button[data-tab="tCham"]'); await p.setInputFiles('#fileIn', [scan, nosbd]); await p.waitForFunction(() => /Đã chấm/.test(document.querySelector('#upMsg').textContent), null, { timeout: 60000 });
   const recs = () => p.evaluate(() => window.__app.R().map(r => ({ id: r.id, t: r.t, src: r.src, ov: r.ov, read: JSON.stringify([r.read.sbd, r.read.ma, r.read.p1.map(x => x.pick ?? x.state), r.read.p2, r.read.p3.map(x => x.str || x.state)]) })));

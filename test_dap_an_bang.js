@@ -66,7 +66,7 @@ const ok = (c, m) => { console.log((c ? 'OK  ' : 'FAIL') + ' ' + m); if (!c) pro
   await p.click('#kPick [data-kv="A"]'); await p.waitForTimeout(100); await p.keyboard.press('Escape');
   s = await sum(); ok(/⚠ 1\/9 mã đề chưa đủ/.test(s) && /Mã 303/.test(s), 'mã 303 thiếu → cảnh báo: ' + s.slice(0, 100)); await shot('5_ma-moi');
   // Lưu đợt khi còn thiếu → hỏi; Sửa tiếp giữ màn sửa
-  await p.click('#btnEdSave'); await p.waitForTimeout(200);
+  await p.click('#btnEdSave'); await require('./test_goi').luu(p); await p.waitForTimeout(200);
   ok(await p.isVisible('#askModal') && /Đáp án còn thiếu/.test(await p.textContent('#askModal')), 'Lưu đợt còn thiếu → hỏi'); await shot('6_luu-thieu');
   await p.click('#askModal [data-ask="0"]'); await p.waitForTimeout(200); ok(await p.isVisible('#btnEdSave'), 'Sửa tiếp → vẫn ở màn sửa đợt');
   // xoá mã 303
@@ -77,7 +77,7 @@ const ok = (c, m) => { console.log((c ? 'OK  ' : 'FAIL') + ' ' + m); if (!c) pro
   const t0 = await p.inputValue('#keysTxt'); ok(/^101\|B C/.test(t0.replace(/(\w)(?=\w)/, '$1 ')) || t0.startsWith('101|BC'), 'ô chữ theo bảng: ' + t0.split('\n')[0].slice(0, 30));
   await p.fill('#keysTxt', t0.replace(/^101\|BC/, '101|DD')); await p.waitForTimeout(1300);
   ok((await p.textContent(cell(101, 1, 0))).trim() === 'D', 'gõ ô chữ → bảng tự cập nhật (không cần bấm lưu)');
-  await p.click('#btnEdSave'); await p.waitForTimeout(400);
+  await p.click('#btnEdSave'); await require('./test_goi').luu(p); await p.waitForTimeout(400);
   ok(!(await p.isVisible('#askModal')) && !(await p.isVisible('#btnEdSave')), 'đủ đáp án → Lưu đợt không hỏi');
   console.log('ERR', errs); ok(!errs.length, 'không lỗi JS'); await b.close();
 })();

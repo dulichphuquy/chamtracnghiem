@@ -12,7 +12,7 @@ const ok = (c, m) => { console.log((c ? 'OK  ' : 'FAIL') + ' ' + m); if (!c) pro
   const files = fs.readdirSync(boDir).filter(f => f.endsWith('.jpg')).sort(), tr = files.map(f => JSON.parse(fs.readFileSync(path.join(boDir, f.replace('.jpg', '.json')))));
   await p.evaluate(() => window.__app.openEditor(null, true));
   await p.fill('#stTen', 'CK1'); await p.press('#stTen', 'Tab'); await p.selectOption('#stTpl', 'bo25');
-  await p.$eval('#keysTxtBox', d => d.open = true); await p.fill('#keysTxt', '101: ' + 'ABCD'.repeat(10)); await p.dispatchEvent('#keysTxt', 'change'); await p.click('#btnEdSave'); await p.evaluate(() => { document.querySelector('#addBox').open = true; });
+  await p.$eval('#keysTxtBox', d => d.open = true); await p.fill('#keysTxt', '101: ' + 'ABCD'.repeat(10)); await p.dispatchEvent('#keysTxt', 'change'); await p.click('#btnEdSave'); await require('./test_goi').luu(p); await p.evaluate(() => { document.querySelector('#addBox').open = true; });
   // danh sách theo phòng thi: STT đánh lại từng phòng (trùng) – ảnh 0..4 có trong danh sách (ảnh 1: SBD 8 số), ảnh 5 không có
   const rows = [['STT', 'SBD', 'Họ và tên', 'Lớp', 'Phòng']];
   tr.slice(0, 5).forEach((t, i) => rows.push([i % 3 + 1, i === 1 ? '01' + t.sbd : t.sbd, 'Học sinh ' + i, i < 3 ? '10a1' : '10A2', i % 2 ? '02' : '01']));
@@ -39,7 +39,7 @@ const ok = (c, m) => { console.log((c ? 'OK  ' : 'FAIL') + ' ' + m); if (!c) pro
   await p.selectOption('#rsSub', 'L:10A1'); const n1 = await p.$$eval('#rsTable tr[data-id]', x => x.length); const sum = await p.textContent('#rsSum');
   ok(n1 === 3 && /3\/6/.test(sum.replace(/\s/g, '')), 'lọc lớp 10A1: ' + n1 + ' bài · ' + sum.slice(0, 40));
   await p.selectOption('#rsSub', '');
-  const [dl] = await Promise.all([p.waitForEvent('download'), p.click('#btnXlsxDot')]); const xf = '/tmp/claude-0/exam_test.xlsx'; await dl.saveAs(xf);
+  const [dl] = await Promise.all([p.waitForEvent('download'), p.click('#btnXlsxDot')]); const xf = '/tmp/claude-0/exam_test.xlsx'; await dl.saveAs(xf); require('./test_goi')(xf);
   const wb = execSync(`unzip -p ${xf} xl/workbook.xml`).toString(); const names = [...wb.matchAll(/name="([^"]+)"/g)].map(m => m[1]);
   ok(['Tong hop', 'Lop 10A1', 'Lop 10A2', 'Lop 10A3', 'Dap an'].every(n => names.includes(n)), 'Excel: ' + names.join(', '));
   // mở 1 bài: tên có SBD, lớp, phòng
@@ -48,7 +48,7 @@ const ok = (c, m) => { console.log((c ? 'OK  ' : 'FAIL') + ' ' + m); if (!c) pro
   // ---- Mã lớp, 5 mẫu trên lớp ----
   await p.evaluate(() => window.__app.openEditor(null, true)); await p.fill('#stTen', 'KT 15p');
   const tf = fs.readdirSync(tnDir).filter(f => f.endsWith('.jpg')).sort().slice(0, 3), tt = tf.map(f => JSON.parse(fs.readFileSync(path.join(tnDir, f.replace('.jpg', '.json')))));
-  await p.selectOption('#stTpl', 'tn20_4'); await p.$eval('#keysTxtBox', d => d.open = true); await p.fill('#keysTxt', [...new Set(tt.map(t => t.ma))].map(m => m + ': ' + 'ABCD'.repeat(5)).join('\n')); await p.dispatchEvent('#keysTxt', 'change'); await p.click('#btnEdSave'); await p.evaluate(() => { document.querySelector('#addBox').open = true; });
+  await p.selectOption('#stTpl', 'tn20_4'); await p.$eval('#keysTxtBox', d => d.open = true); await p.fill('#keysTxt', [...new Set(tt.map(t => t.ma))].map(m => m + ': ' + 'ABCD'.repeat(5)).join('\n')); await p.dispatchEvent('#keysTxt', 'change'); await p.click('#btnEdSave'); await require('./test_goi').luu(p); await p.evaluate(() => { document.querySelector('#addBox').open = true; });
   await p.evaluate(() => document.querySelectorAll('details').forEach(d => d.open = true)); await p.fill('#newCls', '10A2'); await p.fill('#newList', Array.from({ length: 40 }, (_, i) => (i + 1) + '\tHS ' + (i + 1)).join('\n')); await p.click('#btnAddCls');
   await p.evaluate(() => document.querySelectorAll('details').forEach(d => d.open = true)); await p.fill('#newCls', '10A5'); await p.fill('#newList', Array.from({ length: 40 }, (_, i) => (i + 1) + '\tEm ' + (i + 1)).join('\n')); await p.click('#btnAddCls');
   ok(await p.isVisible('#stMaLop'), 'có ô mã lớp');

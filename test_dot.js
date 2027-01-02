@@ -16,7 +16,7 @@ const ok = (c, m) => { console.log((c ? 'OK  ' : 'FAIL') + ' ' + m); if (!c) pro
     await p.click('nav button[data-tab=tSet]'); await p.click('#setSeg [data-seg=dot]'); await p.click('#btnNewDot'); await p.waitForTimeout(200);
     await p.fill('#stTen', ten); await p.press('#stTen', 'Tab'); await p.selectOption('#stTpl', 'tn20_4');
     if (keys) { await p.$eval('#keysTxtBox', d => d.open = true); await p.fill('#keysTxt', keys); await p.dispatchEvent('#keysTxt', 'change'); }
-    await p.click('#btnEdSave'); await p.waitForTimeout(300);
+    await p.click('#btnEdSave'); await require('./test_goi').luu(p); await p.waitForTimeout(300);
   }
   await mkDot('KT 15p', '305|DCCACCDBCCABCDAAAAAA');
   ok(await vis('#segLop') && await vis('#lopTbl'), 'lưu đợt xong tự mở Lớp & danh sách');
@@ -56,11 +56,11 @@ const ok = (c, m) => { console.log((c ? 'OK  ' : 'FAIL') + ' ' + m); if (!c) pro
   await A(() => window.__app.openEditor(window.__app.S().dotId, false)); await p.waitForTimeout(300);
   await p.$eval('#keysTxtBox', d => d.open = true); await p.fill('#keysTxt', '305|ACCACCDBCCABCDAAAAAA'); await p.dispatchEvent('#keysTxt', 'change'); await p.waitForTimeout(200);
   ok(/đổi điểm/.test(await p.textContent('#keysMsg')), 'sửa đáp án: chấm lại, báo số em đổi điểm – ' + (await p.textContent('#keysMsg')).slice(-60));
-  await p.click('#btnEdSave'); await p.waitForTimeout(300);
+  await p.click('#btnEdSave'); await require('./test_goi').luu(p); await p.waitForTimeout(300);
   // Excel cả đợt
   await p.click('nav button[data-tab=tKq]');
   const [dl] = await Promise.all([p.waitForEvent('download', { timeout: 8000 }).catch(() => null), p.click('#btnXlsxDot')]);
-  if (dl) { const f = path.join(os.tmpdir(), 'dot28.xlsx'); await dl.saveAs(f); const l = execSync('unzip -l ' + f).toString(); ok(/sheet3\.xml/.test(l), 'Excel cả đợt: Tổng hợp + lớp + Phân tích câu (' + (l.match(/sheet\d\.xml/g) || []).length + ' trang)'); } else ok(false, 'Excel cả đợt: không tải được');
+  if (dl) { const f = path.join(os.tmpdir(), 'dot28.xlsx'); await dl.saveAs(f); require('./test_goi')(f); const l = execSync('unzip -l ' + f).toString(); ok(/sheet3\.xml/.test(l), 'Excel cả đợt: Tổng hợp + lớp + Phân tích câu (' + (l.match(/sheet\d\.xml/g) || []).length + ' trang)'); } else ok(false, 'Excel cả đợt: không tải được');
   // chấm xong → Lịch sử → mở lại
   await A(() => window.__app.finishDot(window.__app.S().dotId)); await p.waitForTimeout(400);
   ok(await A(() => window.__app.S().ten === 'KT 1 tiết' && window.__app.doneDots().length === 1), 'Chấm xong: đợt vào Lịch sử, app mở đợt còn lại');

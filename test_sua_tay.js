@@ -13,7 +13,7 @@ const ok = (c, m) => { console.log((c ? 'OK  ' : 'FAIL') + ' ' + m); if (!c) pro
   await p.goto('file://' + html); await p.waitForTimeout(400); await p.evaluate(() => document.querySelector('[data-inst=later]')?.click());
   await p.evaluate(() => window.__app.openEditor(null, true, { ten: 'Thử sửa tay', tpl: 'bo25' }));
   const ma = JSON.parse(fs.readFileSync(img.replace(/\.jpg$/, '.json'))).ma;
-  await p.$eval('#keysTxtBox', d => d.open = true); await p.fill('#keysTxt', ma + ': ABCDABCDABCD | DSDS SDSD | 10 18,5 90 2'); await p.dispatchEvent('#keysTxt', 'change'); await p.click('#btnEdSave');
+  await p.$eval('#keysTxtBox', d => d.open = true); await p.fill('#keysTxt', ma + ': ABCDABCDABCD | DSDS SDSD | 10 18,5 90 2'); await p.dispatchEvent('#keysTxt', 'change'); await p.click('#btnEdSave'); await require('./test_goi').luu(p);
   await p.evaluate(() => { const S = window.__app.S(); S.classes['10A2'] = Array.from({ length: 9 }, (_, i) => ({ stt: i + 1, ten: 'HS ' + (i + 1) })); S.cur = '10A2'; S.lops = ['10A2']; });
   await p.click('nav button[data-tab="tCham"]'); await p.setInputFiles('#fileIn', img); await p.waitForFunction(() => window.__app.R().length > 0, null, { timeout: 60000 });
   // dựng đúng tình huống thật: TL3 tô 6 và dấu phẩy; TL1 đọc rõ 10; TL2 tô mờ (đoán 24); TL4 bỏ trống
@@ -41,7 +41,7 @@ const ok = (c, m) => { console.log((c ? 'OK  ' : 'FAIL') + ' ' + m); if (!c) pro
   await p.evaluate(() => { const r = window.__app.R()[0]; r.ov.p3s[3] = '2'; delete r.nk['p3:3']; }); await open('p3:3'); ok(/bỏ trống → 2 \(sửa từ bản cũ/.test(await T('#rvPick .suaLog')), 'bài sửa từ bản cũ: ' + await T('#rvPick .suaLog'));
   await p.click('#rvSave'); await p.waitForTimeout(400);
   for (const [sel, nm] of [['#btnXlsxDot', 'Excel cả đợt']]) {
-    await p.selectOption('#rsCls', '10A2').catch(() => { }); const [d] = await Promise.all([p.waitForEvent('download'), p.click(sel)]); const f = (out || '/tmp/') + 'sua_tay.xlsx'; await d.saveAs(f);
+    await p.selectOption('#rsCls', '10A2').catch(() => { }); const [d] = await Promise.all([p.waitForEvent('download'), p.click(sel)]); const f = (out || '/tmp/') + 'sua_tay.xlsx'; await d.saveAs(f); require('./test_goi')(f);
     const z = require('child_process').execFileSync('unzip', ['-p', f], { maxBuffer: 1 << 28 }).toString(); ok(/name="Nhat ky sua"/.test(z), nm + ' có trang Nhat ky sua'); ok(/✎ [^<]*TL3: 6, \(tô sai dạng\) → 60/.test(z), 'cột Sửa tay ghi rõ TL3'); ok(/không có \(sửa từ bản cũ\)/.test(z), 'dòng bản cũ ghi không có giờ');
   }
   // tải lại trang: nhật ký còn nguyên

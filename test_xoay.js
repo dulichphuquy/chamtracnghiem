@@ -7,7 +7,7 @@ const ok = (c, m) => { console.log((c ? 'OK  ' : 'FAIL') + ' ' + m); if (!c) pro
   await p.goto('file://' + html); await p.waitForTimeout(500); await p.evaluate(() => document.querySelector('[data-inst=later]')?.click());
   await p.click('#btnNewDot'); await p.fill('#stTen', 'KT'); await p.selectOption('#stTpl', 'bo25'); await p.waitForTimeout(200);
   await p.setInputFiles('#keyFile', k1); await p.waitForTimeout(600); await p.waitForTimeout(300);
-  await p.click('#btnEdSave'); await p.waitForTimeout(400);
+  await p.click('#btnEdSave'); await require('./test_goi').luu(p); await p.waitForTimeout(400);
   await p.evaluate(() => document.querySelector('#addBox').open = true); await p.fill('#newCls', 'KHỐI 10'); await p.setInputFiles('#clsFile', ds); await p.waitForTimeout(800);
   if (await p.isVisible('#askModal.show')) await p.click('#askModal [data-ask="0"]'); await p.waitForTimeout(300);
   await p.click('#btnAddCls'); await p.waitForTimeout(500); await p.click('#btnStartCham'); await p.waitForTimeout(300);

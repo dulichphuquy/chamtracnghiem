@@ -74,7 +74,7 @@
         <li><b>Trả lời ngắn</b> đọc sai: chạm ô TL trong bảng, gõ số (vd 600, -1,5; nút ± đổi dấu) rồi bấm ✔. Phía trên ô gõ là số app đọc từ ảnh; số gõ khác ô học sinh đã tô thì app <b>hỏi lại</b>. Bấm <b>Theo ảnh</b> để bỏ số đã sửa.</li>
         <li><b>Ảnh chưa định vị được</b> (app không tự tìm được 4 góc phiếu) hiện dưới nút chọn ảnh và là mục đầu trong khung <b>Rà soát lỗi</b>, kèm lý do: <b>Xem</b> ảnh, <b>✋ Chọn 4 góc</b> (chạm 4 vạch góc phiếu; phiếu scan nằm ngang thì bấm <b>⟳ Xoay</b> cho đứng thẳng trước) để chấm, hoặc <b>Bỏ</b>. Danh sách được lưu trên máy, tải lại trang vẫn còn; bài lưu xong thì ảnh tự ra khỏi danh sách.</li>
         <li>Bài đã đọc nhưng ảnh bị nghiêng, vòng tô lệch khỏi ô: mở bài, bấm <b>✋ Định vị lại 4 góc</b>, chạm 4 vạch đen ở góc phiếu rồi bấm Lưu. Chưa bấm Lưu thì bài cũ vẫn còn nguyên.</li>
-        <li><b>Khung Rà soát lỗi</b> (Chấm bài › Xem &amp; sửa): mỗi loại lỗi một mục kèm số bài, xếp theo thứ tự nên sửa (chưa rõ học sinh → trùng → mã đề → tô nhiều ô, tô mờ). Chạm mục để xem các bài: tô nhiều ô/tô mờ có ảnh cắt đúng câu và nút A B C D Trống để sửa ngay, hoặc <b>Giữ nguyên như máy đọc</b>; chưa rõ học sinh có ô gõ SBD. Mục nào xong thì tự ẩn. Nút <b>▶ Mở lần lượt</b> mở từng bài, Lưu là sang bài tiếp.</li>
+        <li><b>Khung Rà soát lỗi</b> (Chấm bài › Xem &amp; sửa): mỗi loại lỗi một mục kèm số bài, xếp theo thứ tự nên sửa (chưa rõ học sinh → trùng → mã đề → tô nhiều ô, tô mờ). Chạm mục để xem các bài: tô nhiều ô/tô mờ có ảnh cắt đúng câu và nút A B C D Trống để sửa ngay, hoặc <b>Giữ nguyên như máy đọc</b>; chưa rõ học sinh có ô gõ SBD. Trả lời ngắn có ảnh cả cột ô tô và ô gõ số để sửa tại chỗ. Câu <b>tô nhạt</b>, câu <b>bỏ trống</b> ở phần I, II cũng nằm trong khung này, xem rồi bấm giữ nguyên một lần cho cả nhóm. Mục nào xong thì tự ẩn. Nút <b>▶ Mở lần lượt</b> mở từng bài, Lưu là sang bài tiếp.</li>
         <li>Một em có 2 bài (tô trùng SBD với bạn): mở bài trùng, khung đỏ dưới tên hiện <b>đủ các bài cùng SBD</b> kèm ảnh cắt vùng SBD và mã đề. So số tô trên phiếu, bài nào app đọc sai thì gõ SBD đúng ở bài đó rồi bấm <b>Đổi</b> – bài còn lại hết trùng.</li>
         <li>Hai ảnh giống hệt nhau (phiếu bị scan 2 lần): app ghi rõ và có nút <b>🗑 Xoá bản thừa</b>.</li></ul>`],
       ['', 'Chấm lại, xem lại bài đã chấm', `<ul>
@@ -85,15 +85,21 @@
         <li><b>↻ Chấm lại cả lớp</b>: khi chấm nhầm đợt/lớp hoặc muốn chụp lại từ đầu.</li></ul>`]] },
     tKq: { t: 'Hướng dẫn trang Kết quả', s: [
       ['', 'Xem điểm', `<ul><li>Chọn <b>Năm học</b>, <b>Đợt chấm</b> và <b>Lớp</b> (hoặc <b>Tất cả lớp</b>). Bảng hiện điểm từng em; bấm vào một em để xem lại ảnh bài, sửa đáp án đã đọc.</li></ul>`],
+      ['', 'SBD tô sai một số', `<ul><li>Phiếu tô SBD không có trong danh sách hoặc trùng em khác: app gợi ý các em <b>còn thiếu bài</b> có SBD chỉ lệch một số. Đối chiếu tên trên phiếu rồi bấm vào tên để gán bài.</li></ul>`],
+      ['', 'Ghi đúng, tô sai', `<ul>
+        <li>App chấm theo <b>ô tô</b>. Em nào ghi đúng số mà tô nhầm ô thì câu đó chưa có điểm. Mục <b>Ghi đúng, tô sai?</b> ở cuối khung Rà soát lỗi gom các câu trả lời ngắn tô sai, kèm ảnh số em ghi; câu tô chỉ lệch đáp án một ô xếp lên đầu.</li>
+        <li>Từng câu: <b>Cho điểm</b> hoặc <b>Giữ nguyên</b>. Cả nhóm: <b>Chấp nhận hết</b> mở bảng xem nhanh để tick từng câu rồi mới cộng điểm; <b>Bỏ qua hết nhóm này</b> thì điểm giữ nguyên. Cả hai đều có nút <b>Hoàn tác</b>.</li>
+        <li>Câu được cộng có ghi trong nhật ký sửa và Excel: “GV chấp nhận theo số ghi”. Mục này không bắt buộc, và chỉ có ở phiếu Bộ (mẫu có ô ghi số).</li></ul>`],
       ['', 'Rà soát lỗi trước khi xuất', `<ul>
         <li>Ô <b>Rà soát lỗi</b> đếm từng loại: STT lỗi, trùng STT, mã đề lỗi, câu nghi ngờ, tô nhiều ô… Ô đỏ nên sửa hết; ô vàng nên xem qua.</li>
         <li>Bấm vào một loại để chỉ hiện các bài đó, rồi bấm từng bài để sửa.</li>
         <li>Có nút <b>Dọn bài trùng</b> khi một em có nhiều bài: app cho xem trước, mỗi em giữ bài chấm sau cùng.</li></ul>`],
       ['', 'Xuất Excel và ảnh', `<ul>
-        <li><b>Excel cả đợt</b> gồm: <b>Tong hop</b> (số câu đúng và điểm từng phần, Ghi chú, Nhắc học sinh, tên ảnh), <b>Thong ke</b> (bảng so sánh các lớp, đồ thị mức điểm và phổ điểm, danh sách em chưa có bài), <b>Can xem lai</b> (bài còn cảnh báo, cột Đã xem để đánh dấu), mỗi lớp 1 trang chi tiết từng câu, cuối trang có bảng thống kê của lớp, <b>Dap an</b> (đáp án các mã + cách tính điểm), <b>Phan tich cau</b>.</li>
+        <li><b>Excel</b>: bấm một lần, tải về 1 file .zip gồm file chung cả đợt và thư mục <b>Tung lop</b> có mỗi lớp 1 file riêng (đợt chỉ một lớp thì tải thẳng file Excel). Trên máy tính, bấm chuột phải vào file .zip, chọn <b>Giải nén (Extract All)</b> rồi mới mở và nhập điểm, mở thẳng trong file nén thì có thể không lưu được.</li>
+        <li><b>File chung cả đợt</b> gồm: <b>Tong hop</b> (số câu đúng và điểm từng phần, Ghi chú, Nhắc học sinh, tên ảnh), <b>Thong ke</b> (bảng so sánh các lớp, đồ thị mức điểm và phổ điểm, danh sách em chưa có bài), <b>Can xem lai</b> (bài còn cảnh báo, cột Đã xem để đánh dấu), mỗi lớp 1 trang chi tiết từng câu, cuối trang có bảng thống kê của lớp, <b>Dap an</b> (đáp án các mã + cách tính điểm), <b>Phan tich cau</b>.</li>
         <li>Đề có tự luận (trắc nghiệm dưới 10 điểm): trang Tong hop có cột vàng <b>Điểm tự luận</b> để thầy cô điền, cột <b>Tổng</b>, trang từng lớp và trang Thống kê tự tính lại. Chỉ nhập ở trang Tong hop, trang từng lớp tự hiện theo.</li>
         <li>Cột <b>Nhắc học sinh</b> ghi câu em tô nhiều ô, bỏ trống, tô nhạt, tẩy chưa sạch, để nhắc trước kì thi sau.</li>
-        <li><b>Excel từng lớp</b>: mỗi lớp 1 file riêng để gửi giáo viên lớp đó, không có điểm lớp khác. Chọn tải tất cả (1 file .zip) hoặc một lớp; kì thi chung chia theo lớp thật của học sinh. Đề có tự luận thì nhập điểm tự luận ngay trong file của lớp, không tự lấy từ file cả đợt.</li>
+        <li><b>File từng lớp</b> để gửi giáo viên lớp đó, không có điểm lớp khác; kì thi chung chia theo lớp thật của học sinh. Đề có tự luận thì nhập điểm tự luận ngay trong file của lớp, không tự lấy từ file chung.</li>
         <li>Trong trang từng lớp, ô đáp án tô xanh (đúng), đỏ (sai, tô nhiều ô), cam (bỏ trống).</li>
         <li><b>Mức điểm trong thống kê</b> tự theo điểm tối đa của đợt: 10 điểm chia Giỏi, Khá, Trung bình, Yếu, Kém (8 – 6,5 – 5 – 3,5); 7 điểm chia 7 – 5 – 3,5; điểm tối đa khác thì quy theo tỉ lệ, đạt là từ một nửa. Đợt có tự luận: nhập điểm vào cột vàng ở <b>Tong hop</b>, thống kê tổng điểm cả bài tự tính.</li>
         <li><b>Ảnh bài</b>: file .zip, cả đợt thì mỗi lớp một thư mục. Danh sách kì thi chung (có cột Lớp) thì ảnh chia theo lớp thật của học sinh (10A1, 10A2…), bài chưa rõ học sinh ở thư mục riêng; Excel cũng có trang Ca khoi và mỗi lớp thật một trang. Trên iPhone, chọn Lưu vào Tệp hoặc gửi Zalo ở bảng chia sẻ.</li></ul>`],
@@ -117,7 +123,7 @@
     tLs: { t: 'Hướng dẫn trang Lịch sử', s: [
       ['', 'Tìm lại đợt đã chấm xong', `<ul>
         <li>Đợt đã bấm <b>✓ Chấm xong đợt</b> nằm ở đây. Chọn <b>Năm học</b>, rồi chọn một <b>Đợt kiểm tra</b> để xem bảng từng lớp.</li>
-        <li>Mỗi đợt: <b>⬇ Excel cả đợt</b> (có cả phần phân tích), <b>⬇ PDF</b>, <b>⬇ HTML</b>, <b>⬇ Ảnh cả đợt</b>, <b>📂 Mở lại</b> (đưa về Đang chấm để chấm thêm, sửa), <b>🗑 Xoá đợt</b>.</li></ul>`],
+        <li>Mỗi đợt: <b>⬇ Excel</b> (file chung có cả phần phân tích, kèm mỗi lớp 1 file), <b>⬇ PDF</b>, <b>⬇ HTML</b>, <b>⬇ Ảnh cả đợt</b>, <b>📂 Mở lại</b> (đưa về Đang chấm để chấm thêm, sửa), <b>🗑 Xoá đợt</b>.</li></ul>`],
       ['', 'Lấy lại bài lỡ xoá', `<ul>
         <li>Cuối trang có <b>🗑 Thùng rác</b>: bài bị xoá trên máy này, kể cả do máy khác xoá rồi đồng bộ sang, được giữ 30 ngày. Bấm <b>↩ Lấy lại</b> để đưa bài về đúng đợt, đúng lớp; nếu đợt cũng đã xoá thì app dựng lại cả đợt, có đáp án.</li>
         <li>Bài được chấm lại thì bản cũ vào Thùng rác chỉ còn điểm, không còn ảnh. <b>Xoá hẳn</b> thì không lấy lại được nữa.</li></ul>`],

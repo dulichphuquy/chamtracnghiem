@@ -19,7 +19,7 @@ const step = async (name, fn) => { try { await fn(); console.log('OK  ', name); 
   await step('nhập đáp án 2', async () => { await p.setInputFiles('#keyFile', k2); await p.waitForTimeout(700); await p.click('#askModal [data-ask="0"]'); await p.waitForTimeout(300); });
   console.log('  điểm:', (await T('#stPts')).slice(-160));
   await shot(p, 'dot-sau-nhap-dap-an', true);
-  await step('lưu đợt', async () => { await p.click('#btnEdSave'); await p.waitForTimeout(500); await shot(p, 'sau-luu-dot', true); });
+  await step('lưu đợt', async () => { await p.click('#btnEdSave'); await require('./test_goi').luu(p); await p.waitForTimeout(500); await shot(p, 'sau-luu-dot', true); });
   await step('thêm lớp từ file', async () => {
     await p.evaluate(() => document.querySelector('#addBox').open = true); await p.fill('#newCls', 'Khối 10 – Lí Hóa Sinh'); await p.setInputFiles('#clsFile', ds); await p.waitForTimeout(900);
     if (await p.isVisible('#askModal.show')) { console.log('  hỏi:', (await T('#askModal')).slice(0, 300)); await shot(p, 'hoi-mon'); await p.click('#askModal [data-ask="0"]'); await p.waitForTimeout(400); }

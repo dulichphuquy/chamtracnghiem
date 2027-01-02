@@ -104,6 +104,11 @@
   .dupF { display:flex; gap:6px; margin-top:6px; } .dupF input { flex:1; min-width:0; padding:7px; } .dupF button, .dupB button { border:1px solid var(--line); background:#fff; border-radius:8px; padding:6px 10px; font-weight:700; }
   .dupB { display:flex; gap:6px; flex-wrap:wrap; margin-top:6px; } .dupB button.del { color:#b91c1c; }
   .rsBox { border:2px solid #f5b5bd; border-radius:12px; padding:8px; margin:6px 0 10px; background:#fff; } .rsBox.ok { border-color:var(--tl); background:var(--tint); color:var(--pri); font-weight:700; }
+  .rsBox.nhe { border-color:var(--line); } .rsT.nhe span small { font-weight:400; color:#64748b; display:block; } .rsL .help { margin:4px 0 8px; }
+  .rsQ > .rsC { align-self:flex-start; } .rsQ.tl { flex-direction:row; gap:10px; align-items:flex-start; } .rsQ.tl > .rsC { height:230px; flex:0 0 auto; margin:6px 0; } .rsTl { flex:1; min-width:0; display:flex; flex-direction:column; gap:6px; padding-top:6px; } .rsTl .rsC.ghi { height:44px; width:auto; align-self:flex-start; margin:0; } .rsTl .dupF { margin-top:0; flex-wrap:wrap; } .rsTl .dupF input { flex:1 1 100px; font-size:17px; font-weight:700; } .rsTl .dupB { flex-wrap:wrap; }
+  .goiY { display:flex; flex-direction:column; gap:4px; margin:8px 0; padding:8px; border:1px dashed var(--pri); border-radius:8px; background:var(--tint); } .goiY button { text-align:left; min-height:42px; border:1px solid var(--line); background:#fff; border-radius:8px; padding:4px 10px; font-weight:700; }
+  .hoan { background:#eff6ff; border-radius:8px; padding:6px 10px; margin:8px 0; font-size:14px; } .hoan button, [data-gtall], [data-gt0] { border:1px solid var(--line); background:#fff; border-radius:8px; padding:6px 10px; font-weight:700; }
+  .gtB { max-height:52vh; overflow:auto; } .gtR { display:flex; align-items:center; gap:8px; border-bottom:1px solid var(--line); padding:8px 2px; flex-wrap:wrap; } .gtR input { width:22px; height:22px; flex:0 0 auto; } .gtR .n { flex:1 1 110px; min-width:0; } .gtR small { display:block; color:#64748b; font-weight:400; } .gtR img { height:38px; border:1px solid var(--line); border-radius:6px; } .gtR .d { font-size:14px; white-space:nowrap; }
   .rsH { font-size:14px; margin:0 0 6px; } .rsT { display:flex; width:100%; align-items:center; gap:8px; border:1px solid var(--line); background:#fff; border-radius:10px; padding:10px 12px; margin:4px 0; font-size:15px; text-align:left; }
   .rsT span { flex:1; font-weight:700; } .rsT.red span { color:#b91c1c; } .rsT.yel span { color:#92400e; } .rsT.sel { background:#fdf2f3; } .rsT i { font-style:normal; color:#94a3b8; }
   .rsL { padding:4px 0 8px 6px; border-left:3px solid #f5b5bd; margin:0 0 6px 6px; } .rsI { border-bottom:1px solid #f1e4e6; padding:8px 4px; font-size:14px; }
@@ -278,8 +283,8 @@
 .xuat button:hover{background:var(--soft);border-color:var(--pri)}
 .xuat i{flex:none;font:700 12px/1 Arial,sans-serif;color:#fff;border-radius:6px;padding:11px 7px;letter-spacing:.5px}
 .xuat b{display:block;font-size:16px}.xuat small{display:block;color:var(--mutd);font-size:13px;line-height:1.3}
-.xuat.hai{grid-template-columns:repeat(2,1fr);margin-bottom:0}#btnImgsDot:has(+[style*="none"]){grid-column:span 2}.xuat.hai button{justify-content:flex-start;padding-left:18px}.xuat.hai i{box-sizing:border-box;width:40px;padding-left:0;padding-right:0;text-align:center}
-@media(max-width:560px){.xuat{gap:8px}.xuat button{flex-direction:column;justify-content:flex-start;gap:7px;text-align:center;padding:12px 4px}.xuat small{font-size:12px}.xuat.hai button{flex-direction:row;text-align:left;padding:10px 8px;gap:8px;align-items:center}.xuat.hai i{width:34px;padding:9px 0;font-size:11px}.xuat.hai b{font-size:15px}}
+.xuat.hai{margin-bottom:0}.xuat.hai:has(#btnImgs[style*="none"]){grid-template-columns:repeat(2,1fr)}.xuat.hai button{justify-content:flex-start;padding-left:18px}.xuat.hai i{box-sizing:border-box;width:40px;padding-left:0;padding-right:0;text-align:center}
+@media(max-width:560px){.xuat{gap:8px}.xuat button{flex-direction:column;justify-content:flex-start;gap:7px;text-align:center;padding:12px 4px}.xuat small{font-size:12px}.xuat.hai{grid-template-columns:repeat(2,1fr)}.xuat.hai:not(:has(#btnImgs[style*="none"])) #btnXlsxDot{grid-column:span 2}.xuat.hai button{flex-direction:row;text-align:left;padding:10px 8px;gap:8px;align-items:center}.xuat.hai i{width:34px;padding:9px 0;font-size:11px}.xuat.hai b{font-size:15px}}
 
   /* ---- đổ bóng nhẹ: khung, nút chính, thanh tiêu đề. Bảng điểm và ô đúng/sai để phẳng ---- */
   header { background-image:linear-gradient(180deg,rgba(255,255,255,.09),rgba(0,0,0,.13)); }
@@ -364,8 +369,7 @@
   <div class="card"><h3>Tỉ lệ đúng từng câu</h3><div id="rsQ"></div><div style="height:18px"></div></div>
   <div class="card"><h3>Xuất file</h3>
     <div class="xuat hai">
-      <button id="btnXlsxDot"><i style="background:#15803d">XLS</i><span><b>Excel cả đợt</b><small>tổng hợp, mỗi lớp 1 trang</small></span></button>
-      <button id="btnXlsxTung"><i style="background:#15803d">XLS</i><span><b>Excel từng lớp</b><small>mỗi lớp 1 file riêng</small></span></button>
+      <button id="btnXlsxDot"><i style="background:#15803d">XLS</i><span><b>Excel</b><small>file chung + mỗi lớp 1 file</small></span></button>
       <button id="btnImgsDot"><i style="background:#1d6fb8">ZIP</i><span><b>Ảnh cả đợt</b><small>mỗi lớp 1 thư mục</small></span></button>
       <button id="btnImgs"><i style="background:#1d6fb8">ZIP</i><span><b>Ảnh lớp này</b><small>lớp đang chọn ở trên</small></span></button>
     </div></div>

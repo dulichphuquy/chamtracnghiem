@@ -10,7 +10,7 @@ const ok = (c, m) => { console.log((c ? 'OK  ' : 'FAIL') + ' ' + m); if (!c) pro
   await p.click('#btnNewDot'); await p.fill('#stTen', 'KTGK I – Vật lý'); await p.selectOption('#stTpl', 'bo25'); await p.waitForTimeout(200);
   await p.setInputFiles('#keyFile', k1); await p.waitForTimeout(600); await p.waitForTimeout(300);
   await p.setInputFiles('#keyFile', k2); await p.waitForTimeout(600); await p.click('#askModal [data-ask="0"]'); await p.waitForTimeout(300);
-  await p.click('#btnEdSave'); await p.waitForTimeout(400);
+  await p.click('#btnEdSave'); await require('./test_goi').luu(p); await p.waitForTimeout(400);
   await p.evaluate(() => document.querySelector('#addBox').open = true);
   await p.fill('#newCls', 'KHỐI 10'); await p.setInputFiles('#clsFile', ds); await p.waitForTimeout(800);
   if (await p.isVisible('#askModal.show')) await p.click('#askModal [data-ask="0"]'); await p.waitForTimeout(300);
@@ -26,7 +26,7 @@ const ok = (c, m) => { console.log((c ? 'OK  ' : 'FAIL') + ' ' + m); if (!c) pro
   const wd = [...new Set(want)].sort();
   ok(names.length === files.length && names.every(n => n.split('/').length === 2), `${names.length} ảnh, mỗi ảnh trong 1 thư mục lớp`);
   ok(JSON.stringify(dirs) === JSON.stringify(wd), 'thư mục = các lớp thật của bài đã chấm');
-  const [dx] = await Promise.all([p.waitForEvent('download', { timeout: 60000 }), p.click('#btnXlsxDot')]); await dx.saveAs(out + 'diem.xlsx');
+  const [dx] = await Promise.all([p.waitForEvent('download', { timeout: 60000 }), p.click('#btnXlsxDot')]); await dx.saveAs(out + 'diem.xlsx'); require('./test_goi')(out + 'diem.xlsx');
   const sh = execSync(`python3 -c "import openpyxl,sys;print('|'.join(openpyxl.load_workbook(sys.argv[1]).sheetnames))" ${out}diem.xlsx`).toString().trim(); console.log('  trang Excel:', sh);
   ok(wd.filter(l => l !== 'Chua ro hoc sinh').every(l => sh.includes('Lop ' + l)), 'Excel có mỗi lớp thật 1 trang');
   // điện thoại, 1 lớp: hỏi .zip hay từng ảnh
